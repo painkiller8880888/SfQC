@@ -85,7 +85,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - math-algebra-sigma: sigma
 - data-types: observation-unit, counting, types
 - math-arithmetic: operations
-- math-ratios-percentages: ratio
+- math-ratios-percentages: denominator, reverse, comparing, rate-units, rounding-zero
 - math-powers-roots: powers-roots
 - descriptive-statistics: mean, deviation, variance, standard-deviation
 - sampling: error, design

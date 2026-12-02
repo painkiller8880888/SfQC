@@ -40,7 +40,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   const expectedSections = new Map([
     ['data-types', ['observation-unit', 'counting', 'types']],
     ['math-arithmetic', ['operations']],
-    ['math-ratios-percentages', ['ratio']],
+    ['math-ratios-percentages', ['denominator', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
     ['math-powers-roots', ['powers-roots']],
     ['math-algebra-sigma', ['sigma']],
     ['descriptive-statistics', ['mean', 'deviation', 'variance', 'standard-deviation']],
@@ -54,7 +54,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.equal(item.revision, 1)
       continue
     }
-    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : 2)
+    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : item.lessonId === 'math-ratios-percentages' ? 3 : 2)
     assert.deepEqual(item.declaredSectionIds, sectionIds)
     assert.equal(item.sections.length, sectionIds.length)
     const paragraphs = item.sections.flatMap((section) => section.blocks
@@ -63,6 +63,9 @@ test('fixture and the six included lessons satisfy the contract and keep other l
     if (item.lessonId === 'data-types') {
       assert.ok(item.overview.some((block) => block.kind === 'table'))
       assert.ok(item.sections[0].blocks.some((block) => block.kind === 'table'))
+    } else if (item.lessonId === 'math-ratios-percentages') {
+      assert.ok(item.overview.some((block) => block.kind === 'table'))
+      assert.equal(item.references.length, 3)
     } else if (item.lessonId !== 'descriptive-statistics') {
       assert.ok(paragraphs.some((paragraph) => paragraph.includes('例：')))
       assert.ok(paragraphs.some((paragraph) => paragraph.startsWith('出典')))
@@ -75,8 +78,8 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), PRACTICE_CATEGORY_IDS)
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'mean', 'deviation', 'variance', 'standard-deviation'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 22)
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'denominator', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 27)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.deepEqual(lesson(lessonRegistry, 'data-types').sourceRefs, ['jsa-l3', 'jsa-l4'])

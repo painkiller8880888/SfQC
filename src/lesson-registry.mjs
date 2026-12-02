@@ -1,5 +1,6 @@
 import { previewExerciseDefinitions } from './descriptive-statistics-preview-exercises.mjs'
 import { descriptiveStatisticsExerciseCategories } from './descriptive-statistics-exercise-preview-data.mjs'
+import { ratiosPercentagesExerciseDefinitions } from './math-ratios-percentages-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -227,26 +228,168 @@ const lessons = [
     title: '分数・比・割合',
     domain: 'math-foundations',
     learningObjectives: ['分数・比・割合・百分率・比率を相互変換し、丸めを説明する。'],
-    declaredSectionIds: ['ratio'],
+    declaredSectionIds: ['denominator', 'reverse', 'comparing', 'rate-units', 'rounding-zero'],
     commonPrerequisites: ['math-arithmetic'],
     conditionalPrerequisites: [],
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 2,
-    sections: [{
-      sectionId: 'ratio',
-      title: '比・割合・百分率',
-      blocks: [
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '比は二つの数量の大きさを順序付きで比べる表し方です。同じ単位なら単位をそろえた後に約分できます。全体に占める部分の割合は「部分 / 全体」で、百分率は割合を 100 倍した値です。分母は、何を全体として数えたかを表します。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '例：300 個を検査して不適合品が 12 個なら、不適合品数と検査総数の比は 12:300 = 1:25 です。全体を検査した 300 個とする割合は 12 / 300 = 0.04 = 4% です。比の 1:25 は二つの数量の比較、4% は検査総数を全体とした割合です。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '例：不適合品 7 個 / 検査 300 個では、割合は 7 / 300 = 0.023333…（3 が続く）です。百分率に直すと 2.3333…% となり、百分率の小数第 1 位で最後に丸めると約 2.3% です。途中で丸めないことで、変換と丸めを区別できます。逆に 4% = 4 / 100 = 0.04 = 1 / 25 です。' }] },
-        { kind: 'formula', parts: [{ kind: 'mathText', text: '部分 / 全体 = 割合; 百分率（%） = 割合 × 100; a / 0 は定義できない' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '分母が 0 の割り算は定義できないため、その割合や率も定義できません。異なる単位の数量の商は単位を消さず、たとえば 5 mm / (2 s) = 2.5 mm/s のような単位付きの率になります。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '出典（確認日：2026-10-23）：OpenStax, Prealgebra 2e, §5.6 “Ratios and Rate”、§6.1 “Understand Percent”、§6.5 “Solve Proportions and Their Applications”。各節の直接URLは https://openstax.org/books/prealgebra-2e/pages/5-6-ratios-and-rate 、https://openstax.org/books/prealgebra-2e/pages/6-1-understand-percent 、https://openstax.org/books/prealgebra-2e/pages/6-5-solve-proportions-and-their-applications 。比・率・百分率の定義と変換の確認に使用。' }] },
-      ],
-    }],
-    figures: [],
+    revision: 3,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ日に、ライン A、B、C の完成品を検査しました。基準を満たさなかった製品を不適合品といい、1個、2個と数えます。' }] },
+      { kind: 'table', caption: 'ラインごとの検査結果', columns: ['ライン', '検査数（個）', '不適合品数（個）'], rows: [
+            ['A', '200', '6'],
+            ['B', '50', '3'],
+            ['C', '750', '15'],
+            ['合計', '1,000', '24'],
+          ] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '不適合品の個数だけを見ると、いちばん多いのはライン C の 15 個です。しかし C は、検査した個数もいちばん多いラインでした。C は、不適合品がいちばん出やすいラインだと言ってよいでしょうか。5つの節を続けて読み、分母に何を置くか、割合から逆算する方法、割合にそろえて比べてよい条件、単位つきの率、丸めと分母 0 の扱いを順に確かめます。図の操作は保存されません。' }] },
+    ],
+    sections: [
+      {
+        sectionId: 'denominator',
+        title: '分母は「何を全体としたか」で決まる',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ライン B では、50 個を検査して不適合品が 3 個でした。この「3 個」を何と比べると、不適合品の出やすさが分かるでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '不適合品の出やすさは、「検査した個数のうち、不適合品が占める部分の大きさ」で表します。この大きさを割合といい、不適合品についての割合を不適合品率といいます。割合を求めるときは、まず「何を全体として数えたか」を決めます。全体が分母、その中の部分が分子です。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '割合 ＝ 部分 ÷ 全体\n百分率（%）＝ 割合 × 100' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ライン B では、全体は検査数の 50 個、部分は不適合品数の 3 個です。割合は 3 ÷ 50 ＝ 0.06、百分率にすると 6 % です。百分率を割合に戻すときは 100 で割ります。分数にするときは約分します。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '6 % ＝ 6 ÷ 100 ＝ 0.06 ＝ 6/100 ＝ 3/50' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ 50 個と 3 個でも、何と比べるかで別の数が作れます。次の表は、ライン B の値を、分母（比べる相手）に注目して並べたものです。' }] },
+          { kind: 'table', caption: 'ライン B の値の表し方', columns: ['表し方', '値', '分母（比べる相手）にした量'], rows: [
+            ['分数', '3/50', '検査数（50 個）'],
+            ['小数', '0.06', '検査数（50 個）'],
+            ['百分率', '6 %', '検査数（50 個）'],
+            ['比（不適合品数 : 検査数）', '3 : 50', '検査数（50 個）'],
+            ['比（不適合品数 : 適合品数）', '3 : 47', '適合品数（47 個）'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '上の 4 行は、不適合品数を検査数と比べた、同じ割合の別の書き方です。最後の行は、適合品数と比べた別の比なので、値も別になります。数を見たら、まず「何と比べているか」を確かめるのが、割合と比を読むときの判断の軸です。比は、両方の数を同じ数で割って、最も簡単な整数の比にして書きます（例：6 : 100 ＝ 3 : 50）。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '次の図で、検査数と不適合品数を動かして、割合と比がどう変わるかを確かめます。図の最初の値はライン B のものですが、検査数は 0〜100 個の範囲で動かせます。' }] },
+          { kind: 'figureRef', figureId: 'FIG-RATIO-METER' },
+          { kind: 'details', summary: 'もっと正確に：割合の範囲と、比の約分', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '部分が全体に含まれているとき、割合は 0 以上 1 以下（百分率では 0〜100 %）になります。一方、「前の月の量を 100 % としたとき、今月は 120 %」のように、基準にした量が全体でない場合は、100 % を超えることがあります。割合を読むときは、基準にした量が何かを確かめます。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '比 a : b は、b が 0 でないとき、a ÷ b の値に対応します。最も簡単な整数の比は、a と b をその最大公約数で割って求めます。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'denominator' },
+        ],
+      },
+      {
+        sectionId: 'reverse',
+        title: '割合から個数や全体を逆に求める',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ライン B の不適合品率が 6 % で、検査数が 50 個だと分かっているとします。不適合品は何個でしょうか。逆に、不適合品が 3 個で、それが検査数の 6 % にあたるとき、検査数は何個でしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '第 1 節の式 割合 ＝ 部分 ÷ 全体 は、分からない量について解き直せます。式の形を暗記するのではなく、分からない量が部分か全体かを先に決めます。百分率で与えられたときは、100 で割って割合に直してから使います。' }] },
+          { kind: 'table', caption: '求めたい量と式（ライン B）', columns: ['求めたい量', '式', 'ライン B の場合'], rows: [
+            ['割合', '部分 ÷ 全体', '3 個 ÷ 50 個 ＝ 0.06'],
+            ['部分（不適合品数）', '全体 × 割合', '50 個 × 0.06 ＝ 3 個'],
+            ['全体（検査数）', '部分 ÷ 割合', '3 個 ÷ 0.06 ＝ 50 個'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '割合 ＝ 部分 ÷ 全体 の両辺に全体を掛けると、部分 ＝ 全体 × 割合 になります。この式を割合で割ると、全体 ＝ 部分 ÷ 割合 です。逆算したら、答えを元の式に戻して確かめます（例：3 ÷ 50 ＝ 0.06 ＝ 6 %）。' }] },
+          { kind: 'details', summary: 'もっと正確に：割合が 0 のとき、整数にならないとき', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '割合が 0 % のときは、部分が 0 個になるので、部分 ÷ 割合 は 0 ÷ 0 の形になり、全体を決められません。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '実際に数えた個数は整数です。割合から逆算した値が整数にならないとき（例：検査数 130 個の 2 % は 2.6 個）は、実際の個数ではなく、その割合が続いたときの目安として読みます。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'reverse' },
+        ],
+      },
+      {
+        sectionId: 'comparing',
+        title: '分母が違う結果は、割合にそろえて比べる',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ライン A〜C を比べるとき、不適合品の個数を比べる場合と、不適合品率を比べる場合とで、結論はどう変わるでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '導入の表に、各ラインの不適合品率を加えます。' }] },
+          { kind: 'table', caption: 'ラインごとの不適合品率', columns: ['ライン', '検査数（個）', '不適合品数（個）', '不適合品率（%）'], rows: [
+            ['A', '200', '6', '3.0'],
+            ['B', '50', '3', '6.0'],
+            ['C', '750', '15', '2.0'],
+          ] },
+          { kind: 'figureRef', figureId: 'FIG-RATIO-BARS' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '個数で比べると、C（15 個）、A（6 個）、B（3 個）の順です。割合で比べると、B（6.0 %）、A（3.0 %）、C（2.0 %）の順になり、順番が逆になります。不適合品の個数は検査した個数の影響を受けるので、検査数が違うと、個数の大小は不適合品の出やすさの大小を表すとは限りません。出やすさを比べるには、検査数という同じ土台に対する割合にそろえます。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '割合にそろえて比べてよいのは、分母の意味が同じ（ここでは、どのラインも検査数）で、検査の基準と方法が同じときです。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '百分率どうしの差は「%」ではなく「ポイント」で表します。B と A の差は 6.0 % − 3.0 % ＝ 3 ポイントです。何倍かは割り算で求め、B は A の 6.0 ÷ 3.0 ＝ 2 倍です。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '3 つのラインを合わせた全体の割合は、部分の合計を全体の合計で割って求めます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '全体の割合 ＝ 部分の合計 ÷ 全体の合計\n＝ (6 ＋ 3 ＋ 15) ÷ (200 ＋ 50 ＋ 750) ＝ 24 ÷ 1000 ＝ 0.024 ＝ 2.4 %' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ラインごとの割合を単純に平均すると、(3.0 ＋ 6.0 ＋ 2.0) ÷ 3 ＝ 約 3.7 % となり、2.4 % と一致しません。検査数がすべて同じなら一致しますが、ここでは検査数が違うので一致しません。' }] },
+          { kind: 'details', summary: 'もっと正確に：検査数が少ないときの割合の動きやすさ', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '検査数が少ないと、不適合品が 1 個増えただけで割合が大きく動きます。ライン B で 1 個増えると 4 ÷ 50 ＝ 8 % で、2 ポイント上がります。ライン C で 1 個増えても 16 ÷ 750 ＝ 約 2.13 % で、約 0.13 ポイントしか上がりません。割合の差が偶然によるものかどうかは、別の方法で調べます。この単元では扱いません。' }] },
+          ] },
+          { kind: 'details', summary: 'もっと正確に：全体の割合は、検査数で重みを付けた平均', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '全体の割合 2.4 % は、各ラインの割合に検査数の重みを付けた平均になっています。各ラインの不適合品数は「検査数 × 割合」で、200 個 × 0.03 ＝ 6 個、50 個 × 0.06 ＝ 3 個、750 個 × 0.02 ＝ 15 個です。この合計 24 個を、検査数の合計 1,000 個で割ったものが 2.4 % です。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'comparing' },
+        ],
+      },
+      {
+        sectionId: 'rate-units',
+        title: '単位つきの率は、単位をそろえて求める',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ライン A〜C は、検査にかけた時間も違いました。どのラインがいちばん速く検査したかを比べるには、何をそろえればよいでしょうか。' }] },
+          { kind: 'table', caption: 'ラインごとの検査数と検査時間', columns: ['ライン', '検査数（個）', '検査時間'], rows: [
+            ['A', '200', '2 時間'],
+            ['B', '50', '30 分'],
+            ['C', '750', '5 時間'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '検査時間の単位が、時間と分で混ざっています。B を 50 個 ÷ 30 分 ＝ 約 1.67 個/分 と計算しても、A の「個/時」とは単位が違うので、そのままでは比べられません。分母の時間を同じ単位にそろえます。1 時間 ＝ 60 分なので、B の 30 分は 30 ÷ 60 ＝ 0.5 時間です。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '検査速度（個/時）＝ 検査数（個）÷ 検査時間（時）\nA：200 個 ÷ 2 時間 ＝ 100 個/時\nB：50 個 ÷ 0.5 時間 ＝ 100 個/時\nC：750 個 ÷ 5 時間 ＝ 150 個/時' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '単位を付けたまま計算すると、個 ÷ 時間 ＝ 個/時 のように、答えの単位が分かります。ここまでの割合は、個 ÷ 個 のように同じ単位の量どうしを割るので、単位が消えて、単位のない数になりました。違う単位の量どうしを割ると、単位が残ります。これを率といいます。検査速度は、A と B が同じ 100 個/時で、C がいちばん速いことが分かります。' }] },
+          { kind: 'details', summary: 'もっと正確に：面積の換算と、分母を入れ替えた率', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '長さの単位を二乗した面積では、換算の数も二乗になります。1 m ＝ 100 cm なので、1 m² ＝ 100 × 100 ＝ 10,000 cm² です。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '率は、分母にする量を入れ替えると別の量になります。100 個/時 は、1 個あたり 0.01 時間（36 秒）とも書けます。何あたりを知りたいかで、分母を決めます。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'rate-units' },
+        ],
+      },
+      {
+        sectionId: 'rounding-zero',
+        title: '丸めは最後に行い、分母が 0 の割合は定義しない',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '別の日のロットで、300 個を検査して不適合品が 7 個でした。この割合を 12,000 個の生産に当てはめるとき、割合を途中で丸めてもよいでしょうか。また、検査をしなかった日の不適合品率は、どう扱えばよいでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '7 ÷ 300 ＝ 0.02333…（3 が続く）で、割り切れません。百分率にすると 2.333…% で、小数第 2 位を四捨五入すると、小数第 1 位まで求めて約 2.3 % です。四捨五入は、求める桁の 1 つ下の数字が 5 以上なら切り上げ、4 以下なら切り捨てる丸め方です。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'この割合を 12,000 個に当てはめるとき、割合をどこで丸めるかで、結果が変わります。' }] },
+          { kind: 'table', caption: '割合を丸める位置による不適合品数の見込み', columns: ['割合の使い方', '使った割合', '不適合品数の見込み（個）'], rows: [
+            ['丸めない（7 ÷ 300）', '0.02333…', '280'],
+            ['小数第 4 位で丸める', '0.0233', '279.6'],
+            ['小数第 2 位で丸める', '0.02', '240'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '丸めた割合で後の計算を進めると、結果がずれることがあります。そこで、途中の値は丸めずに持ち、丸めるのは、答えとして書く最後の値だけにします。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '次に、検査をしなかった日を考えます。検査数が 0 個なら、不適合品数も 0 個で、不適合品率は 0 ÷ 0 になります。分母が 0 の割り算は、値が決まりません。この日の不適合品率は、0 % ではなく、定義できないと考えます。0 % になるのは、検査をしたうえで不適合品が 0 個だったとき（例：0 ÷ 50 ＝ 0 %）です。第 1 節の図で検査数を 0 にすると、この違いを確かめられます。' }] },
+          { kind: 'details', summary: 'もっと正確に：5 のときの丸めと、分子が 0 でないとき', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'ちょうど 5 のとき（例：2.5 を整数にする）も、四捨五入では切り上げて 3 にします。他の丸め方もありますが、この教材では四捨五入に統一します。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '分母が 0 の割り算は、分子が 0 でない場合（例：5 ÷ 0）も定義できません。ただし、不適合品数は検査数を超えないので、検査数が 0 個のロットで不適合品数が 1 個以上になることはありません。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'rounding-zero' },
+        ],
+      },
+    ],
+    figures: /** @type {import('./lesson-contract.mjs').FigureDefinition[]} */ ([
+      {
+        kind: 'diagram',
+        figureId: 'FIG-RATIO-METER',
+        rendererRef: 'code:ratio-meter',
+        educationalPurpose: '検査数（分母）と不適合品数（分子）を動かし、割合・百分率・比の変化と、検査数 0 のときの違いを確かめる。',
+        legend: [
+          { label: '検査した 1 個（全体）', meaning: '検査数だけ並べたマス。最大 100 マスで表す。' },
+          { label: 'そのうち不適合品（部分）', meaning: '不適合品の割合に応じて色を付けたマス。' },
+        ],
+        altText: '検査数と不適合品数のスライダーを動かすと、マスの色分けと、割合・百分率・比の値が変わる図。検査数が 0 個のときは、割合が定義できないと表示する。',
+      },
+      {
+        kind: 'diagram',
+        figureId: 'FIG-RATIO-BARS',
+        rendererRef: 'code:ratio-bars',
+        educationalPurpose: '個数で見た順番と、割合で見た順番が逆になることを、同じ3つのラインで比べる。',
+        legend: [
+          { label: '不適合品数（個）', meaning: 'ラインごとの不適合品の個数。' },
+          { label: '不適合品率（%）', meaning: 'ラインごとの不適合品数を検査数で割った百分率。' },
+        ],
+        altText: '左は不適合品数の棒グラフで、ライン A が 6 個、ライン B が 3 個、ライン C が 15 個。右は不適合品率の棒グラフで、ライン A が 3.0 %、ライン B が 6.0 %、ライン C が 2.0 %。個数は C が最大、割合は B が最大。',
+      },
+    ]),
+    references: [
+      { title: 'OpenStax, Prealgebra, §5.6 “Ratios and Rate”', url: 'https://openstax.org/books/prealgebra/pages/5-6-ratios-and-rate', details: '同じ単位の量どうしの比と、違う単位の量どうしの率の区別を照合。確認日：2026-11-27。' },
+      { title: 'OpenStax, Prealgebra, §6.1 “Understand Percent”', url: 'https://openstax.org/books/prealgebra/pages/6-1-understand-percent', details: '百分率と分数・小数の変換（100 で割る、100 を掛ける）を照合。確認日：2026-11-27。' },
+      { title: 'OpenStax, Prealgebra 2e, §6.5 “Solve Proportions and their Applications”', url: 'https://openstax.org/books/prealgebra-2e/pages/6-5-solve-proportions-and-their-applications', details: '百分率の問題で、部分や全体を求める考え方を照合。例と設問は独自に作成しました。確認日：2026-11-27。' },
+    ],
   },
   {
     availability: 'included',
@@ -662,6 +805,15 @@ const exerciseCatalog = {
       types: [{ typeId: 'defect-aggregation', mode: 'index', minimum: 0, maximum: 2 }],
     },
     {
+      generatorId: 'math-ratios-percentages-inline',
+      types: Object.entries(ratiosPercentagesExerciseDefinitions).map(([typeId, definition]) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: definition.count - 1,
+      })),
+    },
+    {
       generatorId: 'descriptive-statistics-inline',
       types: Object.entries(previewExerciseDefinitions).map(([typeId, definition]) => ({
         typeId,
@@ -793,6 +945,19 @@ const exerciseCatalog = {
         },
       },
     },
+    ...Object.entries(ratiosPercentagesExerciseDefinitions).map(([exerciseId, definition]) => ({
+      lessonId: 'math-ratios-percentages',
+      exerciseId,
+      revision: 1,
+      placement: { kind: /** @type {'section'} */ ('section'), sectionId: exerciseId },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'math-ratios-percentages-inline',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: definition.count - 1,
+      },
+    })),
     ...Object.entries(previewExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'descriptive-statistics',
       exerciseId,

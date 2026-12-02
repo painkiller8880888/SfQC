@@ -6,6 +6,7 @@ import {
 import {
   generateDescriptiveStatisticsExercisePreviewQuestionById,
 } from './descriptive-statistics-exercise-preview-data.mjs'
+import { generateRatiosPercentagesExercise } from './math-ratios-percentages-exercises.mjs'
 
 function adaptQuestion(definition, source) {
   const display = {
@@ -41,7 +42,7 @@ function adaptQuestion(definition, source) {
         id: `answer-${index + 1}`,
         label: field.label,
         unit: field.unit,
-        roundingDigits: 0,
+        roundingDigits: field.roundingDigits ?? 0,
       })) ?? [{ id: 'answer', label: '答え', unit: source.unit, roundingDigits: 0 }],
     }
     const expected = source.answers ?? [String(source.answer)]
@@ -50,7 +51,7 @@ function adaptQuestion(definition, source) {
       answers: expected.map((value, index) => ({
         fieldId: display.response.fields[index].id,
         expected: String(value),
-        roundingDigits: 0,
+        roundingDigits: display.response.fields[index].roundingDigits,
       })),
     }
   }
@@ -168,6 +169,10 @@ export const lessonExerciseGenerators = Object.freeze({
       definition.generation.typeId,
       seed,
     ),
+  ),
+  'math-ratios-percentages-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateRatiosPercentagesExercise(definition.generation.typeId, index),
   ),
   'data-types-cases': (definition, index) => adaptQuestion(
     definition,

@@ -1,5 +1,7 @@
 import type { LessonDefinition } from '../lesson-contract.mjs'
 import { DataTypeFlow } from './data-type-flow'
+import { RatioBars } from './ratio-bars'
+import { RatioMeter } from './ratio-meter'
 import { VarianceDeviationBars } from './variance-deviation-bars'
 import { InteractiveVarianceComparison, VarianceSimulation } from './interactive-variance-comparison'
 
@@ -17,6 +19,8 @@ export function FigureRef({ lesson, figureId }: Props) {
     return <InteractiveVarianceComparison mode={mode} />
   }
   if (figure.rendererRef === 'code:data-type-flow') return <DataTypeFlow description={figure.altText} />
+  if (figure.rendererRef === 'code:ratio-meter') return <RatioMeter description={figure.altText} />
+  if (figure.rendererRef === 'code:ratio-bars') return <RatioBars description={figure.altText} />
   if (figure.rendererRef === 'code:variance-simulation') return <VarianceSimulation />
   if (figure.rendererRef === 'code:variance-deviation-bars') {
     return <VarianceDeviationBars description={figure.altText} />
