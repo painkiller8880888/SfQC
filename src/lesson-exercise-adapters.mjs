@@ -8,10 +8,16 @@ import {
 } from './descriptive-statistics-exercise-preview-data.mjs'
 import { generateRatiosPercentagesExercise } from './math-ratios-percentages-exercises.mjs'
 
+function qualifyReviewRefs(definition, refs = []) {
+  return refs.map((reference) => reference.includes('#')
+    ? reference
+    : `${definition.lessonId}#${reference}`)
+}
+
 function adaptQuestion(definition, source) {
   const display = {
     prompt: source.prompt,
-    reviewSectionRefs: source.sections?.map((sectionId) => `${definition.lessonId}#${sectionId}`) ?? [],
+    reviewSectionRefs: qualifyReviewRefs(definition, source.reviewSectionRefs ?? source.sections),
     ...(source.table ? { table: source.table } : {}),
     ...(source.calculation ? { calculations: source.calculation } : {}),
   }
@@ -28,10 +34,12 @@ function adaptQuestion(definition, source) {
       solution: {
         ...(source.steps ? { steps: source.steps } : {}),
         explanation: source.solution ?? source.explanation,
-        ...(source.choiceFeedback ? { choiceFeedback: source.choiceFeedback.map(({ choiceIndex, misconception, sections = source.sections }) => ({
+        ...(source.choiceFeedback ? { choiceFeedback: source.choiceFeedback.map(({ choiceIndex, misconception, sections, reviewSectionRefs }) => ({
           choiceId: `choice-${choiceIndex}`,
           misconception,
-          ...(sections ? { reviewSectionRefs: sections.map((sectionId) => `${definition.lessonId}#${sectionId}`) } : {}),
+          ...((reviewSectionRefs ?? sections ?? source.sections)
+            ? { reviewSectionRefs: qualifyReviewRefs(definition, reviewSectionRefs ?? sections ?? source.sections) }
+            : {}),
         })) } : {}),
       },
     }

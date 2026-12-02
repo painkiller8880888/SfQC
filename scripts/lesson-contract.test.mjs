@@ -31,7 +31,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 4)
+  assert.equal(lessonRegistry.curriculumRevision, 5)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -40,7 +40,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   const expectedSections = new Map([
     ['data-types', ['observation-unit', 'counting', 'types']],
     ['math-arithmetic', ['operations']],
-    ['math-ratios-percentages', ['denominator', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
+    ['math-ratios-percentages', ['ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
     ['math-powers-roots', ['powers-roots']],
     ['math-algebra-sigma', ['sigma']],
     ['descriptive-statistics', ['mean', 'deviation', 'variance', 'standard-deviation']],
@@ -78,7 +78,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), PRACTICE_CATEGORY_IDS)
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'denominator', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
   assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 27)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)

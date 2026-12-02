@@ -76,6 +76,10 @@ test('preview exercises reproduce the four reviewed seed questions and calculati
     assert.equal(display.prompt, exercise.prompt)
     assert.deepEqual(display.response.type === 'numeric' ? display.response.fields.map(({ label, unit }) => ({ label, unit })) : [], exercise.fields)
     assert.deepEqual(evaluation.type === 'numeric' ? evaluation.answers.map(({ expected: answer }) => answer) : [], exercise.answers)
+    assert.deepEqual(display.response.type === 'numeric' ? display.response.fields.map(({ roundingDigits }) => roundingDigits) : [],
+      exercise.fields.map(() => 0))
+    assert.deepEqual(evaluation.type === 'numeric' ? evaluation.answers.map(({ roundingDigits }) => roundingDigits) : [],
+      exercise.fields.map(() => 0))
     assert.equal(solution.explanation, exercise.solution)
     assert.deepEqual(solution.steps, exercise.steps)
     assert.equal(Object.hasOwn(display, 'evaluation'), false)

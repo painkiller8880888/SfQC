@@ -28,7 +28,7 @@
 
 .ratio-meter-cell {
   aspect-ratio: 1;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
   background: var(--surface-subtle);
 }
@@ -41,7 +41,7 @@
 .ratio-meter-empty {
   margin: 0 0 0.75rem;
   padding: 0.75rem;
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--control-border);
   border-radius: 0.5rem;
 }
 
@@ -61,7 +61,7 @@
   width: 0.8rem;
   height: 0.8rem;
   margin-right: 0.4rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
   vertical-align: -0.1rem;
 }
@@ -91,7 +91,7 @@
 .ratio-bars-svg text { fill: var(--text); font-size: 12px; }
 .ratio-bars-svg .ratio-bars-tick { fill: var(--text-muted); font-size: 11px; }
 .ratio-bars-svg .ratio-bars-title { font-size: 13px; font-weight: 700; }
-.ratio-bars-svg .ratio-bars-line { stroke: var(--border); stroke-width: 1; }
+.ratio-bars-svg .ratio-bars-line { stroke: var(--control-border); stroke-width: 1; }
 .ratio-bars-svg .ratio-bars-count { fill: var(--accent); }
 .ratio-bars-svg .ratio-bars-rate { fill: var(--warning); }
 

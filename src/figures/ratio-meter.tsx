@@ -7,6 +7,11 @@ function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b)
 }
 
+function simplifiedRatio(a: number, b: number) {
+  const divisor = gcd(a, b) || 1
+  return `${a / divisor} : ${b / divisor}`
+}
+
 /** num/den を小数第 digits 位まで、割り切れなければ「…」を付けて書く。 */
 function decimalText(num: number, den: number, digits: number) {
   let rest = num % den
@@ -35,15 +40,19 @@ export function RatioMeter({ description }: { description: string }) {
   const part = Math.min(rawPart, whole)
   const cells = Math.min(whole, 100)
   const shownPart = whole === 0 ? 0 : Math.max(part > 0 ? 1 : 0, Math.round(part * cells / whole))
-  const divisor = part > 0 ? gcd(part, whole) : 1
-  const ratio = `${part} : ${whole}${divisor > 1 ? ` ＝ ${part / divisor} : ${whole / divisor}` : ''}`
+  const ratio = simplifiedRatio(part, whole)
+  const productRatio = simplifiedRatio(part, whole - part)
 
   return <figure className="ratio-meter" aria-label={description}>
     
     <div className="ratio-meter-controls">
       <label htmlFor={`${id}-whole`}>検査数：{whole} 個
         <input id={`${id}-whole`} type="range" min={0} max={100} step={1} value={whole}
-          onChange={(event) => setWhole(Number(event.target.value))} />
+          onChange={(event) => {
+            const nextWhole = Number(event.target.value)
+            setWhole(nextWhole)
+            setPart((currentPart) => Math.min(currentPart, nextWhole))
+          }} />
       </label>
       <label htmlFor={`${id}-part`}>不適合品数：{part} 個
         <input id={`${id}-part`} type="range" min={0} max={whole} step={1} value={part}
@@ -64,12 +73,13 @@ export function RatioMeter({ description }: { description: string }) {
       {whole === 0 ? <>
         <dt>割合</dt><dd>定義できない（分母が 0）</dd>
         <dt>百分率</dt><dd>定義できない（分母が 0）</dd>
-        <dt>比（不適合品数 : 検査数）</dt><dd>作れない（検査数が 0 個）</dd>
+        <dt>比（不適合品数 : 検査数）</dt><dd>0 : 0（量の対。商 0 ÷ 0 は定義できない）</dd>
+        <dt>比（不適合品数 : 適合品数）</dt><dd>0 : 0（量の対。商 0 ÷ 0 は定義できない）</dd>
       </> : <>
         <dt>割合（不適合品数 ÷ 検査数）</dt><dd>{decimalText(part, whole, 6)}</dd>
         <dt>百分率</dt><dd>{percentText(part, whole)} %（小数第 2 位を四捨五入）</dd>
         <dt>比（不適合品数 : 検査数）</dt><dd>{ratio}</dd>
-        <dt>比（不適合品数 : 適合品数）</dt><dd>{whole - part === 0 ? '適合品が 0 個のため作れない' : `${part} : ${whole - part}`}</dd>
+        <dt>比（不適合品数 : 適合品数）</dt><dd>{productRatio}{whole - part === 0 ? '（商は定義できない）' : ''}</dd>
       </>}
     </dl>
     <p>この図の操作は保存されません。ページを開き直すと、最初の値に戻ります。</p>
