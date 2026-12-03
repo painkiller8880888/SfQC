@@ -6,11 +6,18 @@ import {
 import {
   generateDescriptiveStatisticsExercisePreviewQuestionById,
 } from './descriptive-statistics-exercise-preview-data.mjs'
+import { generateRatiosPercentagesExercise } from './math-ratios-percentages-exercises.mjs'
+
+function qualifyReviewRefs(definition, refs = []) {
+  return refs.map((reference) => reference.includes('#')
+    ? reference
+    : `${definition.lessonId}#${reference}`)
+}
 
 function adaptQuestion(definition, source) {
   const display = {
     prompt: source.prompt,
-    reviewSectionRefs: source.sections?.map((sectionId) => `${definition.lessonId}#${sectionId}`) ?? [],
+    reviewSectionRefs: qualifyReviewRefs(definition, source.reviewSectionRefs ?? source.sections),
     ...(source.table ? { table: source.table } : {}),
     ...(source.calculation ? { calculations: source.calculation } : {}),
   }
@@ -27,10 +34,12 @@ function adaptQuestion(definition, source) {
       solution: {
         ...(source.steps ? { steps: source.steps } : {}),
         explanation: source.solution ?? source.explanation,
-        ...(source.choiceFeedback ? { choiceFeedback: source.choiceFeedback.map(({ choiceIndex, misconception, sections = source.sections }) => ({
+        ...(source.choiceFeedback ? { choiceFeedback: source.choiceFeedback.map(({ choiceIndex, misconception, sections, reviewSectionRefs }) => ({
           choiceId: `choice-${choiceIndex}`,
           misconception,
-          ...(sections ? { reviewSectionRefs: sections.map((sectionId) => `${definition.lessonId}#${sectionId}`) } : {}),
+          ...((reviewSectionRefs ?? sections ?? source.sections)
+            ? { reviewSectionRefs: qualifyReviewRefs(definition, reviewSectionRefs ?? sections ?? source.sections) }
+            : {}),
         })) } : {}),
       },
     }
@@ -41,7 +50,7 @@ function adaptQuestion(definition, source) {
         id: `answer-${index + 1}`,
         label: field.label,
         unit: field.unit,
-        roundingDigits: 0,
+        roundingDigits: field.roundingDigits ?? 0,
       })) ?? [{ id: 'answer', label: '答え', unit: source.unit, roundingDigits: 0 }],
     }
     const expected = source.answers ?? [String(source.answer)]
@@ -50,7 +59,7 @@ function adaptQuestion(definition, source) {
       answers: expected.map((value, index) => ({
         fieldId: display.response.fields[index].id,
         expected: String(value),
-        roundingDigits: 0,
+        roundingDigits: display.response.fields[index].roundingDigits,
       })),
     }
   }
@@ -168,6 +177,10 @@ export const lessonExerciseGenerators = Object.freeze({
       definition.generation.typeId,
       seed,
     ),
+  ),
+  'math-ratios-percentages-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateRatiosPercentagesExercise(definition.generation.typeId, index),
   ),
   'data-types-cases': (definition, index) => adaptQuestion(
     definition,
