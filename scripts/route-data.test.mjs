@@ -22,6 +22,9 @@ test('course routes resolve the new lesson and independent practice pages', () =
     assert.equal(lesson.section?.sectionId, 'variance')
   }
   assert.equal(resolveRouteData({ kind: 'course-practice', courseId: 'descriptive-statistics' }).status, 'course-practice')
+  const otherPractice = resolveRouteData({ kind: 'course-practice', courseId: 'math-ratios-percentages' })
+  assert.equal(otherPractice.status, 'course-practice')
+  if (otherPractice.status === 'course-practice') assert.equal(otherPractice.lesson.lessonId, 'math-ratios-percentages')
   assert.deepEqual(resolveRouteData({ kind: 'course-lesson', courseId: 'descriptive-statistics', sectionId: 'missing' }), {
     status: 'unknown-id', target: 'section',
   })

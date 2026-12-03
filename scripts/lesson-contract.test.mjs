@@ -11,7 +11,6 @@ import {
   validateLessonRegistry,
 } from '../src/lesson-contract.mjs'
 import { lessonRegistryFixture } from './lesson-contract.fixture.mjs'
-import { PRACTICE_CATEGORY_IDS } from '../src/practice-results.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 
 const copy = (value) => structuredClone(value)
@@ -75,7 +74,9 @@ test('fixture and the six included lessons satisfy the contract and keep other l
     }
   }
   assert.equal(lessonRegistry.officialSourceItemIds.length, 64)
-  assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), PRACTICE_CATEGORY_IDS)
+  assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), [
+    'mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation',
+  ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
   ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
@@ -729,4 +730,27 @@ test('exercise contract errors identify definitions and reject broken data and n
     { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値と計数値を区別します。' }] },
   ]
   assert.equal(validateLessonRegistry(missingSlot), false)
+})
+
+test('independent practice categories use lesson-scoped IDs and require an included lesson', () => {
+  const crossLessonCategory = copy(lessonRegistry)
+  const source = crossLessonCategory.exerciseCatalog.definitions.find((definition) =>
+    definition.lessonId === 'data-types' && definition.exerciseId === 'defect-aggregation')
+  crossLessonCategory.exerciseCatalog.categories.push({
+    lessonId: 'data-types', categoryId: 'mean-deviation', title: '別教材の計算問題', exerciseIds: ['data-types-independent'],
+  })
+  crossLessonCategory.exerciseCatalog.definitions.push({
+    ...copy(source), exerciseId: 'data-types-independent', revision: 1,
+    placement: { kind: 'category', categoryId: 'mean-deviation' },
+  })
+  assert.equal(validateLessonRegistry(crossLessonCategory), true)
+
+  const plannedCategory = copy(lessonRegistry)
+  const plannedLesson = plannedCategory.lessons.find((item) => item.availability === 'planned')
+  plannedCategory.exerciseCatalog.categories.push({
+    lessonId: plannedLesson.lessonId, categoryId: 'planned-category', title: '未収録教材', exerciseIds: ['future-exercise'],
+  })
+  assert.equal(validateLessonRegistry(plannedCategory), false)
+  assert.ok(getExerciseCatalogErrors(plannedCategory.exerciseCatalog, plannedCategory.lessons)
+    .some((error) => error.includes('must resolve to an included lesson')))
 })

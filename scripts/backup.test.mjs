@@ -24,7 +24,14 @@ function emptyLearningState() {
 }
 
 function emptyPracticeResults() {
-  return { schemaVersion: 1, records: [] }
+  return { schemaVersion: 2, attempts: [] }
+}
+
+function practiceAttempt(index, categoryId, isCorrect, attemptedAt = '2026-11-12T12:34:56.789Z', lessonId = 'descriptive-statistics') {
+  return {
+    judgementId: `00000000-0000-4000-8000-${index.toString(16).padStart(12, '0')}`,
+    lessonId, categoryId, isCorrect, attemptedAt,
+  }
 }
 
 function learningStorage(entries = {}) {
@@ -57,25 +64,25 @@ function learningBackup(state = emptyLearningState(), results = emptyPracticeRes
   return serializeLearningBackup(state, results)
 }
 
-test('version 2 learning backup round-trips strict schemas and preserves unresolved lesson IDs', () => {
+test('version 3 learning backup round-trips strict schemas and preserves unresolved lesson IDs', () => {
   const first = lessonRegistry.lessons[0]
   const state = emptyLearningState()
   state.lessons[first.lessonId].completedAt = '2026-11-12T12:34:56.789Z'
   state.lessons['retired-lesson'] = { completedAt: '2026-11-11T00:00:00.000Z' }
   const results = {
-    schemaVersion: 1,
-    records: [{ categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-11-12T12:34:56.789Z' }],
+    schemaVersion: 2,
+    attempts: [practiceAttempt(1, 'mean-deviation', false)],
   }
   const backup = serializeLearningBackup(state, results)
   const parsed = parseLearningBackup(backup)
-  assert.equal(JSON.parse(backup).version, 2)
+  assert.equal(JSON.parse(backup).version, 3)
   assert.equal(parsed.learningState.positions, undefined)
   assert.deepEqual(parsed.learningState.lessons['retired-lesson'], state.lessons['retired-lesson'])
   assert.deepEqual(parsed.practiceResults, results)
   assert.equal(new TextEncoder().encode(backup).byteLength <= LEARNING_BACKUP_MAX_BYTES, true)
   assert.equal(LEARNING_BACKUP_ENVELOPE_MAX_BYTES, 1_024)
   assert.equal(LEARNING_STATE_MAX_BYTES, 65_536)
-  assert.equal(PRACTICE_RESULTS_MAX_BYTES, 8_192)
+  assert.equal(PRACTICE_RESULTS_MAX_BYTES, 262_144)
 
   const extra = JSON.parse(backup)
   extra.extra = true
@@ -84,17 +91,15 @@ test('version 2 learning backup round-trips strict schemas and preserves unresol
   assert.equal(JSON.parse(serializeLearningRecoveryRaw('broken', null)).format, LEARNING_RECOVERY_FORMAT)
 })
 
-test('version 1 backup is rejected before reading or changing current v2 data', async () => {
+test('version 2 backup is rejected before reading or changing current v2 data', async () => {
   const v1 = JSON.parse(learningBackup())
-  v1.version = 1
+  v1.version = 2
   const legacyBackup = JSON.stringify(v1)
   assert.throws(() => parseLearningBackup(legacyBackup), (error) => error.code === 'unsupported-version')
 
   const state = emptyLearningState()
   state.lessons[lessonRegistry.lessons[0].lessonId].completedAt = '2026-11-12T12:34:56.789Z'
-  const practice = { schemaVersion: 1, records: [
-    { categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-11-12T12:34:56.789Z' },
-  ] }
+  const practice = { schemaVersion: 2, attempts: [practiceAttempt(2, 'mean-deviation', false)] }
   const beforeLearning = serializeLearningState(state)
   const beforePractice = serializePracticeResults(practice)
   const fixture = learningStorage({ [LEARNING_STATE_KEY]: beforeLearning, [PRACTICE_RESULTS_KEY]: beforePractice })
@@ -109,7 +114,7 @@ test('new backup export and import use only new keys and preserve the existing s
   const first = lessonRegistry.lessons[0]
   const state = emptyLearningState()
   state.lessons[first.lessonId].completedAt = '2026-11-12T12:34:56.789Z'
-  const results = { schemaVersion: 1, records: [{ categoryId: 'comprehensive', isCorrect: true, attemptedAt: '2026-11-12T12:34:56.789Z' }] }
+  const results = { schemaVersion: 2, attempts: [practiceAttempt(3, 'comprehensive', true)] }
   const source = learningStorage({
     [LEARNING_STATE_KEY]: serializeLearningState(state),
     [PRACTICE_RESULTS_KEY]: serializePracticeResults(results),
@@ -123,7 +128,7 @@ test('new backup export and import use only new keys and preserve the existing s
   const destination = learningStorage({ [LOCAL_DATA_KEY]: 'keep practice', [MAP_STATE_KEY]: 'keep map' })
   const result = await importLearningBackup(file(exported), (confirmation) => {
     assert.equal(confirmation.existing.learningState.status, 'missing')
-    assert.equal(confirmation.imported.practiceResults.records, 1)
+    assert.equal(confirmation.imported.practiceResults.attempts, 1)
     return true
   }, { getStorage: () => destination.storage })
   assert.equal(result.status, 'imported')
@@ -137,7 +142,7 @@ test('new backup export and import use only new keys and preserve the existing s
 test('new backup import requires both replacement and damaged-data preservation confirmations', async () => {
   const backup = learningBackup()
   const originalState = '{broken learning raw'
-  const originalPractice = '{"schemaVersion":2,"records":[]}'
+  const originalPractice = '{"schemaVersion":3,"attempts":[]}'
   const fixture = learningStorage({ [LEARNING_STATE_KEY]: originalState, [PRACTICE_RESULTS_KEY]: originalPractice })
   let recoveryText
   const cancelled = await importLearningBackup(file(backup), () => true, {
@@ -166,8 +171,8 @@ test('new backup import requires both replacement and damaged-data preservation 
 
 test('new backup cancellation reports a concurrent update instead of claiming unchanged cancellation', async () => {
   const fixture = learningStorage()
-  const external = serializePracticeResults({ schemaVersion: 1, records: [
-    { categoryId: 'unbiased-variance', isCorrect: false, attemptedAt: '2026-11-12T12:34:56.789Z' },
+  const external = serializePracticeResults({ schemaVersion: 2, attempts: [
+    practiceAttempt(10, 'unbiased-variance', false),
   ] })
   const result = await importLearningBackup(file(learningBackup()), () => {
     fixture.values.set(PRACTICE_RESULTS_KEY, external)
@@ -209,8 +214,8 @@ test('new backup rollback restores only values still written by the import', asy
   const nextState = emptyLearningState()
   nextState.lessons[lessonRegistry.lessons[0].lessonId].completedAt = '2026-11-12T12:34:56.789Z'
   const backup = learningBackup(nextState, {
-    schemaVersion: 1,
-    records: [{ categoryId: 'data-transformation', isCorrect: true, attemptedAt: '2026-11-12T12:34:56.789Z' }],
+    schemaVersion: 2,
+    attempts: [practiceAttempt(11, 'data-transformation', true)],
   })
   const failsSecondWrite = learningStorage({ [LEARNING_STATE_KEY]: beforeState, [PRACTICE_RESULTS_KEY]: beforePractice })
   failsSecondWrite.config.failSet = (key) => key === PRACTICE_RESULTS_KEY
@@ -219,8 +224,8 @@ test('new backup rollback restores only values still written by the import', asy
   assert.equal(failsSecondWrite.values.get(LEARNING_STATE_KEY), beforeState)
   assert.equal(failsSecondWrite.values.get(PRACTICE_RESULTS_KEY), beforePractice)
 
-  const otherTabPractice = serializePracticeResults({ schemaVersion: 1, records: [
-    { categoryId: 'comprehensive', isCorrect: false, attemptedAt: '2026-11-13T00:00:00.000Z' },
+  const otherTabPractice = serializePracticeResults({ schemaVersion: 2, attempts: [
+    practiceAttempt(12, 'comprehensive', false, '2026-11-13T00:00:00.000Z'),
   ] })
   const raced = learningStorage({ [LEARNING_STATE_KEY]: beforeState, [PRACTICE_RESULTS_KEY]: beforePractice })
   raced.config.afterSet = (key) => {
@@ -240,8 +245,8 @@ test('new backup import remains unknown after final read failure and recheck nev
   const nextState = emptyLearningState()
   nextState.lessons[lessonRegistry.lessons[0].lessonId].completedAt = '2026-11-12T12:34:56.789Z'
   const backup = learningBackup(nextState, {
-    schemaVersion: 1,
-    records: [{ categoryId: 'unbiased-variance', isCorrect: true, attemptedAt: '2026-11-12T12:34:56.789Z' }],
+    schemaVersion: 2,
+    attempts: [practiceAttempt(13, 'unbiased-variance', true)],
   })
   const fixture = learningStorage({ [LEARNING_STATE_KEY]: beforeState, [PRACTICE_RESULTS_KEY]: beforePractice })
   fixture.config.failGet = (key, count) => key === PRACTICE_RESULTS_KEY && count === 4
@@ -253,8 +258,8 @@ test('new backup import remains unknown after final read failure and recheck nev
   assert.equal(confirmed.status, 'imported')
   assert.equal(fixture.writes.length, 2)
 
-  const competing = serializePracticeResults({ schemaVersion: 1, records: [
-    { categoryId: 'comprehensive', isCorrect: false, attemptedAt: '2026-11-13T00:00:00.000Z' },
+  const competing = serializePracticeResults({ schemaVersion: 2, attempts: [
+    practiceAttempt(14, 'comprehensive', false, '2026-11-13T00:00:00.000Z'),
   ] })
   fixture.values.set(PRACTICE_RESULTS_KEY, competing)
   const conflict = recheckLearningBackupImport(unknown.pending, lessonRegistry, () => fixture.storage)
@@ -288,9 +293,7 @@ test('new backup import remains unknown after final read failure and recheck nev
 test('new backup recheck preserves a competing change to an unchanged learning key', async () => {
   const beforeState = serializeLearningState(emptyLearningState())
   const beforePractice = serializePracticeResults(emptyPracticeResults())
-  const candidatePractice = { schemaVersion: 1, records: [
-    { categoryId: 'unbiased-variance', isCorrect: true, attemptedAt: '2026-11-12T12:34:56.789Z' },
-  ] }
+  const candidatePractice = { schemaVersion: 2, attempts: [practiceAttempt(15, 'unbiased-variance', true)] }
   const candidatePracticeRaw = serializePracticeResults(candidatePractice)
   const fixture = learningStorage({ [LEARNING_STATE_KEY]: beforeState, [PRACTICE_RESULTS_KEY]: beforePractice })
   fixture.config.failGet = (key, count) => key === PRACTICE_RESULTS_KEY && count === 3
@@ -315,15 +318,14 @@ test('new backup recheck preserves a competing change to an unchanged learning k
   assert.ok(rechecked.recoveryRaw)
 })
 
-test('new backup rejects malformed outer envelopes, oversized nested states, and too many imported records', () => {
+test('new backup rejects malformed outer envelopes, oversized nested states, and too many imported attempts', () => {
   assert.throws(() => serializeLearningBackup({ ...emptyLearningState(), extra: true }, emptyPracticeResults()))
   const largeState = emptyLearningState()
   largeState.lessons['x'.repeat(LEARNING_STATE_MAX_BYTES)] = { completedAt: null }
   assert.throws(() => serializeLearningBackup(largeState, emptyPracticeResults()), (error) => error.code === 'too-large')
-  const tooMany = { schemaVersion: 1, records: Array.from({ length: 26 }, (_, index) => ({
-    categoryId: 'mean-deviation', isCorrect: index % 2 === 0, attemptedAt: '2026-11-12T12:34:56.789Z',
-  })) }
+  const tooMany = { schemaVersion: 2, attempts: Array.from({ length: 26 }, (_, index) =>
+    practiceAttempt(index, 'mean-deviation', index % 2 === 0)) }
   assert.throws(() => serializeLearningBackup(emptyLearningState(), tooMany), (error) => error.code === 'invalid-schema')
   assert.throws(() => parseLearningBackup(' '.repeat(LEARNING_BACKUP_MAX_BYTES + 1)), (error) => error.code === 'too-large')
-  assert.equal(LEARNING_BACKUP_MAX_BYTES, 74_752)
+  assert.equal(LEARNING_BACKUP_MAX_BYTES, 328_704)
 })

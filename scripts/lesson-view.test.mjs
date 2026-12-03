@@ -12,6 +12,14 @@ function createManualProgress() {
   return Object.fromEntries(lessonRegistry.lessons.map((lesson) => [lesson.lessonId, { completedAt: null }]))
 }
 
+function practiceResults(attempts = []) {
+  return { schemaVersion: 2, attempts: attempts.map((attempt, index) => ({
+    judgementId: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    lessonId: 'descriptive-statistics',
+    ...attempt,
+  })) }
+}
+
 test('registry-driven map, references, lesson blocks, and app routes render only available lessons', async () => {
   const server = await createServer({
     configFile: 'vite.config.ts',
@@ -22,7 +30,7 @@ test('registry-driven map, references, lesson blocks, and app routes render only
   try {
     const { getLessonAccuracyDisplay, ExerciseQuestionCard, LessonDetailCard, LessonMap, LessonReference, LessonRouteContent, resolveLessonRef } = await server.ssrLoadModule('/src/lesson-view.tsx')
     const render = (component, props = {}) => renderToStaticMarkup(createElement(component, props))
-    const emptyProgress = deriveCourseProgress(null, { schemaVersion: 1, records: [] }, lessonRegistry)
+    const emptyProgress = deriveCourseProgress(null, practiceResults(), lessonRegistry)
     const manualProgress = createManualProgress()
     const map = render(LessonMap, { progress: emptyProgress, manualProgress, manualProgressConfirmed: true })
     const included = lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included')
@@ -34,6 +42,11 @@ test('registry-driven map, references, lesson blocks, and app routes render only
       .map((match) => match[1])
       .filter((href) => href.startsWith('#/course/') || href.split('/').length === 4))
 
+    for (const lesson of included) {
+      if (lessonRegistry.exerciseCatalog.categories.some((category) => category.lessonId === lesson.lessonId)) {
+        expectedSectionRoutes.add(`#/course/${lesson.lessonId}/practice`)
+      }
+    }
     assert.deepEqual([...mapSectionRoutes].sort(), [...expectedSectionRoutes].sort())
     assert.match(map, /収録済みの単元/u)
     assert.match(map, /未収録の単元/u)
@@ -79,16 +92,14 @@ test('registry-driven map, references, lesson blocks, and app routes render only
     assert.ok(reviewCard.includes(`>${otherLesson.title}：${otherLesson.sections[0].title}</a>`))
     assert.doesNotMatch(reviewCard, /3 範囲と分散/u)
 
-    const courseProgress = deriveCourseProgress(null, { schemaVersion: 1, records: [
+    const courseProgress = deriveCourseProgress(null, practiceResults([
       { categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-10-26T00:00:00.000Z' },
-    ] }, lessonRegistry)
+    ]), lessonRegistry)
     const descriptive = lessonRegistry.lessons.find((lesson) => lesson.lessonId === 'descriptive-statistics')
-    const accuracyFor = (values) => getLessonAccuracyDisplay(descriptive, deriveCourseProgress(null, {
-      schemaVersion: 1,
-      records: values.map((isCorrect, index) => ({
+    const accuracyFor = (values) => getLessonAccuracyDisplay(descriptive, deriveCourseProgress(null,
+      practiceResults(values.map((isCorrect, index) => ({
         categoryId: 'mean-deviation', isCorrect, attemptedAt: `2026-10-27T00:00:${String(index).padStart(2, '0')}.000Z`,
-      })),
-    }, lessonRegistry))
+      }))), lessonRegistry))
     assert.deepEqual(getLessonAccuracyDisplay(descriptive, null), { label: '集計未確認', value: null })
     assert.deepEqual(getLessonAccuracyDisplay(descriptive, emptyProgress), { label: '未記録', value: null })
     assert.deepEqual(getLessonAccuracyDisplay(lessonRegistry.lessons.find((lesson) => lesson.lessonId === 'math-arithmetic'), null), {
@@ -198,7 +209,7 @@ test('registry-driven map, references, lesson blocks, and app routes render only
       sectionId: mathBridge.sections[0].sectionId,
       sectionHeadingRef: { current: null },
     })
-    assert.match(mathBridgeRoute, /この単元の演習は準備中です。/u)
+    assert.match(mathBridgeRoute, /この単元の独立演習は準備中です。/u)
     assert.doesNotMatch(mathBridgeRoute, /href="#\/practice"/u)
 
     const formulaLesson = {
@@ -293,7 +304,7 @@ test('all common prerequisite edges are listed in the target lesson detail card'
   try {
     const { LessonDetailCard } = await server.ssrLoadModule('/src/lesson-view.tsx')
     const manualProgress = createManualProgress()
-    const emptyProgress = deriveCourseProgress(null, { schemaVersion: 1, records: [] }, lessonRegistry)
+    const emptyProgress = deriveCourseProgress(null, practiceResults(), lessonRegistry)
     const { commonPrerequisiteEdges } = deriveLessonGraph(lessonRegistry)
     assert.equal(commonPrerequisiteEdges.length, 64)
 

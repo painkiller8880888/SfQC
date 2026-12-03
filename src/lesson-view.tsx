@@ -100,8 +100,9 @@ type ExerciseQuestionCardProps = {
   onFirstGrade?: (correct: boolean) => void
   onRegenerate?: () => void
   regenerateLabel?: string
-  dataPracticeCategory?: number
-  dataPracticeType?: number
+  dataPracticeCategory?: number | string
+  dataPracticeCategoryId?: string
+  dataPracticeType?: number | string
   dataPracticeSeed?: number
   className?: string
 }
@@ -239,7 +240,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
 
 export function ExerciseQuestionCard({ instance, title, headingLevel = 2, exerciseId, registry = lessonRegistry,
   initialAttempt, attemptRef, error, onFirstGrade, onRegenerate, regenerateLabel = 'この問題を入れ替える',
-  dataPracticeCategory, dataPracticeType, dataPracticeSeed, className = '' }: ExerciseQuestionCardProps) {
+  dataPracticeCategory, dataPracticeCategoryId, dataPracticeType, dataPracticeSeed, className = '' }: ExerciseQuestionCardProps) {
   const id = useId()
   let display: ExerciseQuestionDisplay | null = null
   let grading: ReturnType<typeof getExerciseGradingData> | null = null
@@ -256,7 +257,8 @@ export function ExerciseQuestionCard({ instance, title, headingLevel = 2, exerci
 
   return <section className={`ds-practice-question ${className}`.trim()} aria-labelledby={`${id}-title`}
     data-exercise-id={exerciseId ?? instance?.exerciseId}
-    data-practice-category={dataPracticeCategory} data-practice-type={dataPracticeType} data-practice-seed={dataPracticeSeed}>
+    data-practice-category={dataPracticeCategory} data-practice-category-id={dataPracticeCategoryId}
+    data-practice-type={dataPracticeType} data-practice-seed={dataPracticeSeed}>
     <div className="ds-practice-question-heading">
       <Heading id={`${id}-title`}>{title}</Heading>
       {!!display?.reviewSectionRefs.length && <p>確認する節：{display.reviewSectionRefs.map((targetRef, index) => {
@@ -449,9 +451,9 @@ function LessonBlock({ block, lesson, registry, exerciseGenerators, exerciseRese
   return <LessonExerciseSlot key={key} exerciseId={block.exerciseId} lesson={lesson} registry={registry} exerciseGenerators={exerciseGenerators} history={history} />
 }
 
-export function getLessonAccuracyDisplay(lesson: LessonDefinition, progress: CourseProgress | null) {
+export function getLessonAccuracyDisplay(lesson: LessonDefinition, progress: CourseProgress | null, registry: LessonRegistry = lessonRegistry) {
   if (lesson.availability === 'planned') return { label: '未収録', value: null }
-  if (!hasCoursePractice(lesson.lessonId)) return { label: '演習なし', value: null }
+  if (!hasCoursePractice(lesson.lessonId, registry)) return { label: '演習なし', value: null }
   if (!progress) return { label: '集計未確認', value: null }
   const observation = progress.lessons.find((item) => item.lessonId === lesson.lessonId)
   if (!observation) return { label: '集計未確認', value: null }
@@ -466,7 +468,7 @@ function LessonCard({ lesson, registry, progress, manualProgress, manualProgress
   manualProgress: ManualProgressState
   manualProgressConfirmed: boolean
 }) {
-  const accuracy = getLessonAccuracyDisplay(lesson, progress)
+  const accuracy = getLessonAccuracyDisplay(lesson, progress, registry)
   const manualStatus = getManualProgressLabel(lesson, manualProgress[lesson.lessonId], manualProgressConfirmed)
   const progressText = manualStatus && <p className="lesson-observation">
     手動進捗：{manualStatus}{accuracy.value === null ? <> · 演習成績：{accuracy.label}</> : null}
@@ -497,6 +499,9 @@ function LessonCard({ lesson, registry, progress, manualProgress, manualProgress
         </InternalLink>
       </li>)}</ul>
     </nav>
+    {hasCoursePractice(lesson.lessonId, registry) && <p className="lesson-actions">
+      <InternalLink route={{ kind: 'course-practice', courseId: lesson.lessonId }}>独立演習へ</InternalLink>
+    </p>}
     <ReferenceGroups lesson={lesson} headingLevel={4} registry={registry} />
   </article>
 
@@ -522,11 +527,11 @@ export function LessonDetailCard({ lesson, registry = lessonRegistry, manualProg
   onClose: () => void
   onMapPrerequisiteSelect?: (targetRef: string) => void
 }) {
-  const hasPractice = lesson.availability === 'included' && lesson.lessonId === 'descriptive-statistics'
+  const hasPractice = lesson.availability === 'included' && hasCoursePractice(lesson.lessonId, registry)
   const markCompletedRef = useRef<HTMLButtonElement>(null)
   const reopenRef = useRef<HTMLButtonElement>(null)
   const localHeadingRef = useRef<HTMLHeadingElement>(null)
-  const accuracy = getLessonAccuracyDisplay(lesson, progress)
+  const accuracy = getLessonAccuracyDisplay(lesson, progress, registry)
   const manualStatus = getManualProgressLabel(lesson, manualProgress, manualProgressConfirmed)
   const applyProgressAction = (action: ManualProgressCommand, nextActionRef: RefObject<HTMLButtonElement | null>) => {
     onManualProgressAction(action)
@@ -638,6 +643,11 @@ export function LessonCourse({ lesson, activeSectionId, sectionHeadingRef, secti
       {section.sectionId === activeSectionId && sectionReturn}
       {section.blocks.map((block, index) => <LessonBlock key={index} block={block} {...blockProps} />)}
     </section>)}</div>
+    {hasCoursePractice(lesson.lessonId, registry) && <p className="lesson-actions">
+      <a href={routeToHash({ kind: 'course-practice', courseId: lesson.lessonId })}>
+        {lesson.lessonId === 'descriptive-statistics' ? '5分野の演習へ' : '単元全体の演習へ'}
+      </a>
+    </p>}
     {!!lesson.references?.length && <details className="course-references"><summary>{lesson.credit ? '参考資料・クレジット' : '出典'}</summary>
       <ul>{lesson.references.map((reference) => <li key={reference.url + reference.title}>
         <a href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a><p>{reference.details}</p>
@@ -687,6 +697,8 @@ export function LessonRouteContent({ lesson, sectionId, sectionHeadingRef, secti
       </li>)}</ul>
     </nav>
     <ReferenceGroups lesson={lesson} currentRef={currentRef} registry={registry} />
-    <p className="lesson-actions">この単元の演習は準備中です。</p>
+    <p className="lesson-actions">{hasCoursePractice(lesson.lessonId, registry)
+      ? <InternalLink route={{ kind: 'course-practice', courseId: lesson.lessonId }}>独立演習へ</InternalLink>
+      : 'この単元の独立演習は準備中です。'}</p>
   </section>
 }

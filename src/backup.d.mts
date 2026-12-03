@@ -4,7 +4,7 @@ import type { PracticeResults, PracticeResultsReadResult, PracticeResultsStorage
 
 export const LEARNING_BACKUP_FORMAT: 'sfqc-learning-backup'
 export const LEARNING_RECOVERY_FORMAT: 'sfqc-learning-recovery-raw'
-export const LEARNING_BACKUP_MAX_BYTES: 74_752
+export const LEARNING_BACKUP_MAX_BYTES: 328_704
 export const LEARNING_BACKUP_ENVELOPE_MAX_BYTES: 1_024
 export class LearningBackupError extends Error { code: string }
 export type LearningBackupStorage = LearningStateStorage & PracticeResultsStorage & {
@@ -25,11 +25,11 @@ export type LearningBackupImportLatest = {
 export type LearningBackupImportConfirmation = {
   existing: {
     learningState: { status: string; completedLessons: number }
-    practiceResults: { status: string; records: number }
+    practiceResults: { status: string; attempts: number }
   }
   imported: {
     learningState: { completedLessons: number }
-    practiceResults: { records: number }
+    practiceResults: { attempts: number }
   }
 }
 type LearningBackupImportBase = {

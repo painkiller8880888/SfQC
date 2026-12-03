@@ -1,8 +1,8 @@
 import { lessonRegistry } from './lesson-registry.mjs'
 
-export function resolveRouteData(route) {
+export function resolveRouteData(route, registry = lessonRegistry) {
   if (route.kind === 'course-lesson' || route.kind === 'course-practice') {
-    const lesson = lessonRegistry.lessons.find((item) => item.lessonId === route.courseId)
+    const lesson = registry.lessons.find((item) => item.lessonId === route.courseId)
     if (!lesson) return { status: 'unknown-id', target: 'lesson' }
     if (lesson.availability !== 'included') return { status: 'unavailable-lesson', lesson }
     if (route.kind === 'course-practice') return { status: 'course-practice', lesson }
@@ -11,7 +11,7 @@ export function resolveRouteData(route) {
   }
   if (route.kind === 'lesson-id') {
     if (route.lessonId === 'descriptive-statistics') return { status: 'unknown-id', target: 'lesson' }
-    const lesson = lessonRegistry.lessons.find((item) => item.lessonId === route.lessonId)
+    const lesson = registry.lessons.find((item) => item.lessonId === route.lessonId)
     if (!lesson) return { status: 'unknown-id', target: 'lesson' }
     if (lesson.availability !== 'included') return { status: 'unavailable-lesson', lesson }
     if (route.sectionId !== null) {

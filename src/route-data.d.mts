@@ -1,4 +1,4 @@
-import type { IncludedLessonDefinition, LessonDefinition } from './lesson-contract.mjs'
+import type { IncludedLessonDefinition, LessonDefinition, LessonRegistry } from './lesson-contract.mjs'
 import type { AppRoute } from './resolve-screen.mjs'
 
 export type RouteDataResult =
@@ -8,4 +8,4 @@ export type RouteDataResult =
   | { status: 'unknown-id'; target: 'lesson' | 'section' }
   | { status: 'unavailable-lesson'; lesson: Exclude<LessonDefinition, IncludedLessonDefinition> }
 
-export function resolveRouteData(route: AppRoute): RouteDataResult
+export function resolveRouteData(route: AppRoute, registry?: LessonRegistry): RouteDataResult

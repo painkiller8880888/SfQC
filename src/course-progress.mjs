@@ -1,6 +1,4 @@
 import { lessonRegistry } from './lesson-registry.mjs'
-import { PRACTICE_CATEGORY_IDS } from './practice-results.mjs'
-import { descriptiveStatisticsExerciseCategories } from './descriptive-statistics-exercise-preview-data.mjs'
 
 export function compareCourseProgressAccuracy(left, right) {
   if (left.correctRate === null && right.correctRate !== null) return 1
@@ -15,41 +13,43 @@ export function sortCourseProgressByAccuracy(items) {
     .map(({ item }) => item)
 }
 
-export function hasCoursePractice(lessonId) {
-  return lessonId === 'descriptive-statistics'
+export function hasCoursePractice(lessonId, registry = lessonRegistry) {
+  return registry.lessons.some((lesson) => lesson.lessonId === lessonId && lesson.availability === 'included')
+    && (registry.exerciseCatalog?.categories.some((category) => category.lessonId === lessonId) ?? false)
+}
+
+function deriveRate(attempts) {
+  const correctCount = attempts.filter((attempt) => attempt.isCorrect).length
+  const attemptCount = attempts.length
+  return {
+    attemptCount,
+    correctCount,
+    incorrectCount: attemptCount - correctCount,
+    correctRate: attemptCount === 0 ? null : correctCount / attemptCount,
+  }
 }
 
 export function deriveCourseProgress(learningState, practiceResults, registry = lessonRegistry) {
-  const records = practiceResults?.records ?? []
-  const progress = registry.lessons.map((lesson) => {
-    const lessonRecords = lesson.lessonId === 'descriptive-statistics' ? records : []
-    const correctCount = lessonRecords.filter((record) => record.isCorrect).length
-    const attemptCount = lessonRecords.length
+  const attempts = practiceResults?.attempts ?? []
+  const categories = (registry.exerciseCatalog?.categories ?? []).map((category) => {
+    const categoryAttempts = attempts.filter((attempt) => attempt.lessonId === category.lessonId
+      && attempt.categoryId === category.categoryId)
+    return {
+      lessonId: category.lessonId,
+      categoryId: category.categoryId,
+      title: category.title,
+      ...deriveRate(categoryAttempts),
+    }
+  })
+  const lessons = registry.lessons.map((lesson) => {
+    const lessonAttempts = attempts.filter((attempt) => attempt.lessonId === lesson.lessonId)
     return {
       lessonId: lesson.lessonId,
       completedAt: learningState?.lessons[lesson.lessonId]?.completedAt ?? null,
-      attemptCount,
-      correctCount,
-      incorrectCount: attemptCount - correctCount,
-      correctRate: attemptCount === 0 ? null : correctCount / attemptCount,
-      hasPractice: hasCoursePractice(lesson.lessonId),
+      hasPractice: categories.some((category) => category.lessonId === lesson.lessonId),
+      categories: categories.filter((category) => category.lessonId === lesson.lessonId),
+      ...deriveRate(lessonAttempts),
     }
   })
-  const categories = PRACTICE_CATEGORY_IDS.map((categoryId) => {
-    const categoryRecords = records.filter((record) => record.categoryId === categoryId)
-    const correctCount = categoryRecords.filter((record) => record.isCorrect).length
-    const attemptCount = categoryRecords.length
-    const definition = registry.exerciseCatalog?.categories.find((category) =>
-      category.lessonId === 'descriptive-statistics' && category.categoryId === categoryId)
-    const fallback = descriptiveStatisticsExerciseCategories.find((category) => category.id === categoryId)
-    return {
-      categoryId,
-      title: definition?.title ?? fallback?.title ?? categoryId,
-      attemptCount,
-      correctCount,
-      incorrectCount: attemptCount - correctCount,
-      correctRate: attemptCount === 0 ? null : correctCount / attemptCount,
-    }
-  })
-  return { lessons: progress, categories }
+  return { lessons, categories }
 }
