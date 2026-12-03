@@ -19,7 +19,7 @@ function hasExactKeys(value, keys) {
 
 export const LEARNING_BACKUP_FORMAT = 'sfqc-learning-backup'
 export const LEARNING_RECOVERY_FORMAT = 'sfqc-learning-recovery-raw'
-export const LEARNING_BACKUP_MAX_BYTES = 74_752
+export const LEARNING_BACKUP_MAX_BYTES = 328_704
 export const LEARNING_BACKUP_ENVELOPE_MAX_BYTES = 1_024
 
 export class LearningBackupError extends Error {
@@ -51,10 +51,10 @@ function checkLearningBackupSize(text, learningState, practiceResults) {
 
 export function serializeLearningBackup(learningState, practiceResults, registry = lessonRegistry) {
   const normalizedLearningState = JSON.parse(serializeLearningState(learningState, registry))
-  const normalizedPracticeResults = JSON.parse(serializePracticeResults(practiceResults))
+  const normalizedPracticeResults = JSON.parse(serializePracticeResults(practiceResults, registry))
   const text = JSON.stringify({
     format: LEARNING_BACKUP_FORMAT,
-    version: 2,
+    version: 3,
     learningState: normalizedLearningState,
     practiceResults: normalizedPracticeResults,
   })
@@ -70,7 +70,7 @@ export function parseLearningBackup(text, registry = lessonRegistry) {
   if (!isRecord(value) || value.format !== LEARNING_BACKUP_FORMAT) {
     learningFail('invalid-schema', '新形式の統合バックアップではありません。')
   }
-  if (value.version !== 2) {
+  if (value.version !== 3) {
     if (typeof value.version === 'number') learningFail('unsupported-version', '未対応の統合バックアップ形式です。')
     learningFail('invalid-schema', '統合バックアップの形式が不正です。')
   }
@@ -81,14 +81,14 @@ export function parseLearningBackup(text, registry = lessonRegistry) {
   let practiceResults
   try {
     learningState = parseLearningState(JSON.stringify(value.learningState), registry).state
-    practiceResults = parsePracticeResults(JSON.stringify(value.practiceResults))
+    practiceResults = parsePracticeResults(JSON.stringify(value.practiceResults), registry)
     serializeLearningState(learningState, registry)
   } catch (error) {
     if (error instanceof LearningStateError || error instanceof PracticeResultsError) throw error
     learningFail('invalid-schema', '統合バックアップの形式が不正です。')
   }
   const canonical = JSON.stringify({
-    format: LEARNING_BACKUP_FORMAT, version: 2, learningState, practiceResults,
+    format: LEARNING_BACKUP_FORMAT, version: 3, learningState, practiceResults,
   })
   checkLearningBackupSize(canonical, learningState, practiceResults)
   return { learningState, practiceResults }
@@ -101,7 +101,7 @@ function getLearningStorage(getStorageFactory) {
 function readLearningPair(storage, registry) {
   return {
     learningState: readLearningState(registry, () => storage),
-    practiceResults: readPracticeResults(() => storage),
+    practiceResults: readPracticeResults(() => storage, registry),
   }
 }
 
@@ -156,7 +156,7 @@ function learningBackupSummary(pair, registry) {
         ? registry.lessons.filter((lesson) => state.state.lessons[lesson.lessonId]
           && state.state.lessons[lesson.lessonId].completedAt !== null).length : 0,
     },
-    practiceResults: { status: results.status, records: results.results?.records.length ?? 0 },
+    practiceResults: { status: results.status, attempts: results.results?.attempts.length ?? 0 },
   }
 }
 
@@ -231,7 +231,7 @@ function validatePending(pending, registry) {
     learningFail('invalid-pending', 'バックアップ復元の再確認情報が不正です。')
   }
   parseLearningState(pending.candidateRaw.learningState, registry)
-  parsePracticeResults(pending.candidateRaw.practiceResults)
+  parsePracticeResults(pending.candidateRaw.practiceResults, registry)
   return pending
 }
 
@@ -295,7 +295,7 @@ export async function importLearningBackup(file, confirmReplacement, {
   const imported = parseLearningBackup(text, registry)
   const candidateRaw = {
     learningState: serializeLearningState(imported.learningState, registry),
-    practiceResults: serializePracticeResults(imported.practiceResults),
+    practiceResults: serializePracticeResults(imported.practiceResults, registry),
   }
   const storage = getLearningStorage(getStorageFactory)
   if (!storage) return latestResult('not-applied', null, candidateRaw, readLearningPair(null, registry), null,
@@ -310,7 +310,7 @@ export async function importLearningBackup(file, confirmReplacement, {
   const confirmation = { existing: learningBackupSummary(before, registry), imported: {
     learningState: { completedLessons: registry.lessons.filter((lesson) => imported.learningState.lessons[lesson.lessonId]
       && imported.learningState.lessons[lesson.lessonId].completedAt !== null).length },
-    practiceResults: { records: imported.practiceResults.records.length },
+    practiceResults: { attempts: imported.practiceResults.attempts.length },
   } }
   let replace = false
   try { replace = await confirmReplacement(confirmation) === true } catch { replace = false }

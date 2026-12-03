@@ -17,9 +17,12 @@ export async function checkLearningStorageTypes(storage, file) {
   const expectedLearningRaw = learning.status === 'missing' || learning.status === 'ok' ? learning.raw : null
   const expectedPracticeRaw = practice.status === 'missing' || practice.status === 'ok' ? practice.raw : null
   const saved = saveLearningState(state, expectedLearningRaw, lessonRegistry, () => storage)
-  const appended = appendPracticeResult({ categoryId: 'mean-deviation', isCorrect: true }, expectedPracticeRaw, () => storage)
+  const appended = appendPracticeResult({
+    judgementId: '00000000-0000-4000-8000-000000000001', lessonId: 'descriptive-statistics',
+    categoryId: 'mean-deviation', isCorrect: true, attemptedAt: new Date().toISOString(),
+  }, expectedPracticeRaw, () => storage)
   const checked = recheckPracticeResult(appended, () => storage)
-  const json = serializeLearningBackup(state, { schemaVersion: 1, records: [] }, lessonRegistry)
+  const json = serializeLearningBackup(state, { schemaVersion: 2, attempts: [] }, lessonRegistry)
   const backup = parseLearningBackup(json, lessonRegistry)
   const exported = exportLearningBackup(() => storage, lessonRegistry)
   const restored = await importLearningBackup(file, () => true, { getStorage: () => storage, registry: lessonRegistry })

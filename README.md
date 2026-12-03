@@ -45,10 +45,10 @@ previewは `http://127.0.0.1:4173/SfQC/` で確認できます。`check`はTypeS
 `sfqc-learning-recovery-raw`形式の救出ファイルは保全専用で、アプリの通常の読み込み操作では復元できません。保守者が復旧する場合は、同じブラウザープロファイルで対象アプリのoriginを開き、開発者ツールのApplication（またはStorage）> Local Storageから次のキーを個別に扱います。
 
 - `raw["sfqc:learning-state:v2"]`を`sfqc:learning-state:v2`の値へ、その文字列のまま設定します。
-- `raw["sfqc:practice-results:v1"]`を`sfqc:practice-results:v1`の値へ、その文字列のまま設定します。
+- `raw["sfqc:practice-results:v2"]`を`sfqc:practice-results:v2`の値へ、その文字列のまま設定します。
 - 対応する値が`null`なら、そのキーを削除します。空文字やJSON文字列の`"null"`は代わりに使いません。
 
-救出ファイルの外側JSONをキーの値として貼り付けず、元ファイルは編集せず保管してください。旧`sfqc:learning-state:v1`は自動で読み取り・変換・削除せず、手動完了も引き継ぎません。片方ずつ設定または削除した後にアプリを再読み込みし、データ管理画面で保存状態を確認します。
+救出ファイルの外側JSONをキーの値として貼り付けず、元ファイルは編集せず保管してください。旧`sfqc:learning-state:v1`と`sfqc:practice-results:v1`は自動で読み取り・変換・削除せず、新しい形式へ引き継ぎません。片方ずつ設定または削除した後にアプリを再読み込みし、データ管理画面で保存状態を確認します。
 
 ## CI と GitHub Pages
 

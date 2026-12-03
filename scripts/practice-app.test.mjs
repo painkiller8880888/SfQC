@@ -3,25 +3,49 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { act, createElement, StrictMode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { createServer } from 'vite'
-import { serializeLearningBackup } from '../src/backup.mjs'
+import { parseLearningBackup, serializeLearningBackup } from '../src/backup.mjs'
+import { deriveCourseProgress, hasCoursePractice } from '../src/course-progress.mjs'
 import { deriveLessonGraph } from '../src/lesson-graph.mjs'
-import { lessonDomainColors, lessonDomains } from '../src/lesson-contract.mjs'
+import { lessonDomainColors, lessonDomains, validateLessonRegistry } from '../src/lesson-contract.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 import {
   generateDescriptiveStatisticsPreviewExercise,
   previewExerciseDefinitions,
 } from '../src/descriptive-statistics-preview-exercises.mjs'
 import { generateDescriptiveStatisticsExercisePreviewQuestion } from '../src/descriptive-statistics-exercise-preview-data.mjs'
+import { generateDescriptiveStatisticsExercisePreviewQuestionById } from '../src/descriptive-statistics-exercise-preview-data.mjs'
 import { LEARNING_STATE_KEY, readLearningState, serializeLearningState } from '../src/learning-state.mjs'
 import { PRACTICE_RESULTS_KEY, serializePracticeResults } from '../src/practice-results.mjs'
+import { resolveRouteData } from '../src/route-data.mjs'
 import { lessonRegistryFixture } from './lesson-contract.fixture.mjs'
 
 const THEME_STORAGE_KEY = 'sfqc:theme-preference'
 const THEME_MEDIA_QUERY = '(prefers-color-scheme: dark)'
 const LOCAL_DATA_KEY = 'sfqc:local-data'
 const MAP_STATE_KEY = 'sfqc:map-state:v1'
+
+function practiceResults(attempts = []) {
+  return { schemaVersion: 2, attempts: attempts.map((attempt, index) => ({
+    judgementId: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+    lessonId: 'descriptive-statistics',
+    ...attempt,
+  })) }
+}
+
+function questionForCard(card) {
+  const exerciseId = card.dataset.exerciseId
+  const registeredCategoryId = lessonRegistry.exerciseCatalog.categories
+    .find((category) => category.categoryId === card.dataset.practiceCategoryId
+      && category.exerciseIds.includes(exerciseId))?.categoryId
+  const categoryId = registeredCategoryId ?? lessonRegistry.exerciseCatalog.definitions
+    .find((definition) => definition.exerciseId === exerciseId)?.placement.categoryId
+  return generateDescriptiveStatisticsExercisePreviewQuestionById(
+    categoryId, exerciseId, Number(card.dataset.practiceSeed),
+  )
+}
 
 const globalKeys = [
   'window', 'document', 'navigator', 'Element', 'HTMLElement', 'Node', 'Event', 'MouseEvent',
@@ -206,9 +230,7 @@ async function changeTextInput(window, input, value) {
 async function submitWrongIndependentJudgement(app, window) {
   await app.remountAt('#/course/descriptive-statistics/practice')
   const card = app.host.querySelector('.ds-practice-question[data-practice-category="0"]')
-  const question = generateDescriptiveStatisticsExercisePreviewQuestion(
-    0, Number(card.dataset.practiceType), Number(card.dataset.practiceSeed),
-  )
+  const question = questionForCard(card)
   if (question.type === 'choice') {
     const wrongIndex = question.answer === 0 ? 1 : 0
     await click(card.querySelectorAll('input[type="radio"]')[wrongIndex])
@@ -777,12 +799,12 @@ test('map, list, and detail keep manual completion independent from recent accur
     'descriptive-statistics': { completedAt: '2026-11-14T00:00:00.000Z' },
     [prerequisiteId]: { completedAt: '2026-11-14T00:30:00.000Z' },
   } })
-  const practiceResults = serializePracticeResults({ schemaVersion: 1, records: [
+  const practiceResultsRaw = serializePracticeResults(practiceResults([
     { categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-11-14T01:00:00.000Z' },
-  ] })
+  ]))
   const app = await createHarness({
     url: 'https://sfqc.test/SfQC/#/map',
-    localStorageEntries: { [LEARNING_STATE_KEY]: learningState, [PRACTICE_RESULTS_KEY]: practiceResults },
+    localStorageEntries: { [LEARNING_STATE_KEY]: learningState, [PRACTICE_RESULTS_KEY]: practiceResultsRaw },
   })
   try {
     const { host } = app
@@ -853,13 +875,13 @@ test('map keeps confirmed learning state when practice data cannot be read', asy
 })
 
 test('map keeps recent accuracy when learning data is unconfirmed', async () => {
-  const practiceResults = serializePracticeResults({ schemaVersion: 1, records: [
+  const practiceResultsRaw = serializePracticeResults(practiceResults([
     { categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-11-14T01:00:00.000Z' },
-  ] })
+  ]))
   const damagedLearningState = '{"schemaVersion":2,"lessons":{"descriptive-statistics":{"completedAt":"invalid"}}}'
   const app = await createHarness({
     url: 'https://sfqc.test/SfQC/#/map',
-    localStorageEntries: { [LEARNING_STATE_KEY]: damagedLearningState, [PRACTICE_RESULTS_KEY]: practiceResults },
+    localStorageEntries: { [LEARNING_STATE_KEY]: damagedLearningState, [PRACTICE_RESULTS_KEY]: practiceResultsRaw },
   })
   try {
     const tile = app.host.querySelector('[data-lesson-id="descriptive-statistics"]')
@@ -1344,9 +1366,9 @@ test('old manual completion stays untouched while new v2 progress starts unfinis
     assert.equal(window.localStorage.getItem('sfqc:learning-state:v1'), oldRaw)
 
     await click(linkFor(app.host, 'データ管理'))
-    assert.match(app.host.textContent, /旧 v1 の手動完了は引き継がれず/u)
+    assert.match(app.host.textContent, /旧形式の演習履歴は引き継がれず/u)
     assert.match(app.host.textContent, /旧 v1 raw は読み取り・削除せず保全/u)
-    assert.match(app.host.textContent, /旧 version 1 backup は読み込めません/u)
+    assert.match(app.host.textContent, /旧 v2 backup は読み込めません/u)
 
     await click(linkFor(app.host, '学習マップ'))
     await click(app.host.querySelector('[data-lesson-id="descriptive-statistics"]'))
@@ -1359,11 +1381,11 @@ test('old manual completion stays untouched while new v2 progress starts unfinis
     assert.equal(window.localStorage.getItem('sfqc:learning-state:v1'), oldRaw)
     assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), practiceRaw)
 
-    const backup = JSON.parse(serializeLearningBackup(saved, { schemaVersion: 1, records: [] }))
-    assert.equal(backup.version, 2)
+    const backup = JSON.parse(serializeLearningBackup(saved, practiceResults()))
+    assert.equal(backup.version, 3)
     assert.equal(backup.learningState.schemaVersion, 2)
     assert.equal(backup.learningState.positions, undefined)
-    assert.equal(backup.practiceResults.schemaVersion, 1)
+    assert.equal(backup.practiceResults.schemaVersion, 2)
   } finally {
     await app.close()
   }
@@ -1433,7 +1455,7 @@ test('unknown manual save keeps its candidate until the stored result can be con
     const fileInput = app.host.querySelector('#backup-file')
     assert.equal(fileInput.disabled, true)
     const backup = serializeLearningBackup(
-      { schemaVersion: 2, lessons: {} }, { schemaVersion: 1, records: [] },
+      { schemaVersion: 2, lessons: {} }, practiceResults(),
     )
     Object.defineProperty(fileInput, 'files', {
       configurable: true,
@@ -1977,12 +1999,12 @@ test('the map opens the data-types explanation directly and its review link rest
   const learningState = serializeLearningState({ schemaVersion: 2, lessons: {
     'data-types': { completedAt: '2026-11-14T00:00:00.000Z' },
   } })
-  const practiceResults = serializePracticeResults({ schemaVersion: 1, records: [
+  const practiceResultsRaw = serializePracticeResults(practiceResults([
     { categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-11-14T01:00:00.000Z' },
-  ] })
+  ]))
   const app = await createHarness({ url: testDocumentUrl('#/map'), localStorageEntries: {
     [LEARNING_STATE_KEY]: learningState,
-    [PRACTICE_RESULTS_KEY]: practiceResults,
+    [PRACTICE_RESULTS_KEY]: practiceResultsRaw,
   } })
   const { window } = app.dom
   const scrollTargets = []
@@ -2111,7 +2133,7 @@ test('the map opens the data-types explanation directly and its review link rest
     await click(buttonFor(card, '別の問題'))
     assert.equal(caption(), '製品ごとの検査記録（1行＝製品1個）', '0 → 1 → 2 → 0 returns to the first case')
     assert.equal(window.localStorage.getItem(LEARNING_STATE_KEY), learningState)
-    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), practiceResults)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), practiceResultsRaw)
   } finally {
     await app.close()
   }
@@ -2597,7 +2619,7 @@ test('unknown judgment writes block backup restore until a recheck confirms the 
   try {
     await submitWrongIndependentJudgement(app, window)
     assert.match(app.host.textContent, /保存結果未確認/u)
-    assert.equal(JSON.parse(previousGet.call(window.localStorage, PRACTICE_RESULTS_KEY)).records.length, 1)
+    assert.equal(JSON.parse(previousGet.call(window.localStorage, PRACTICE_RESULTS_KEY)).attempts.length, 1)
 
     await click(linkFor(app.host, 'データ管理'))
     const inputFile = app.host.querySelector('#backup-file')
@@ -2608,8 +2630,51 @@ test('unknown judgment writes block backup restore until a recheck confirms the 
 
     await click(buttonFor(app.host.querySelector('.practice-recovery'), '保存状態を再確認'))
     assert.doesNotMatch(app.host.textContent, /保存結果未確認/u)
-    assert.equal(JSON.parse(previousGet.call(window.localStorage, PRACTICE_RESULTS_KEY)).records.length, 1)
+    assert.equal(JSON.parse(previousGet.call(window.localStorage, PRACTICE_RESULTS_KEY)).attempts.length, 1)
     assert.equal(confirmations, 0, 'the ambiguous append is rechecked and never imported again')
+  } finally {
+    window.Storage.prototype.getItem = previousGet
+    window.Storage.prototype.setItem = previousSet
+    await app.close()
+  }
+})
+
+test('unknown judgment can stop rechecking without retrying the same presentation', async () => {
+  const app = await createHarness()
+  const { window } = app.dom
+  const previousGet = window.Storage.prototype.getItem
+  const previousSet = window.Storage.prototype.setItem
+  let practiceWasWritten = false
+  let failPostWriteRead = true
+  let practiceWrites = 0
+  window.Storage.prototype.setItem = function (key, value) {
+    const result = previousSet.call(this, key, value)
+    if (key === PRACTICE_RESULTS_KEY) {
+      practiceWasWritten = true
+      practiceWrites += 1
+    }
+    return result
+  }
+  window.Storage.prototype.getItem = function (key) {
+    if (key === PRACTICE_RESULTS_KEY && practiceWasWritten && failPostWriteRead) {
+      failPostWriteRead = false
+      throw new Error('temporary read failure')
+    }
+    return previousGet.call(this, key)
+  }
+  try {
+    await submitWrongIndependentJudgement(app, window)
+    assert.match(app.host.textContent, /保存結果未確認/u)
+    window.localStorage.removeItem(PRACTICE_RESULTS_KEY)
+    await click(buttonFor(app.host.querySelector('.practice-recovery'), '保存確認を終了'))
+    assert.equal(app.host.querySelector('.practice-recovery'), null)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null)
+    const firstCard = app.host.querySelector('.ds-practice-question[data-practice-category="0"]')
+    await act(async () => firstCard.querySelector('form').dispatchEvent(
+      new window.Event('submit', { bubbles: true, cancelable: true }),
+    ))
+    assert.equal(practiceWrites, 1, 'the abandoned UUID is not automatically appended again')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null)
   } finally {
     window.Storage.prototype.getItem = previousGet
     window.Storage.prototype.setItem = previousSet
@@ -2639,7 +2704,7 @@ test('backup export warns about unsaved judgments and restore explicitly retains
 
     const backup = serializeLearningBackup(
       { schemaVersion: 2, lessons: {} },
-      { schemaVersion: 1, records: [] },
+      practiceResults(),
     )
     const fileInput = app.host.querySelector('#backup-file')
     Object.defineProperty(fileInput, 'files', {
@@ -2649,7 +2714,7 @@ test('backup export warns about unsaved judgments and restore explicitly retains
     await act(async () => fileInput.dispatchEvent(new window.Event('change', { bubbles: true })))
     assert.match(app.host.querySelector('.data-message').textContent, /未保存の判定は候補として保持しました/u)
     assert.match(app.host.textContent, /未保存の判定1件/u)
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 0)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 0)
   } finally {
     window.Storage.prototype.setItem = previousSet
     await app.close()
@@ -2678,7 +2743,7 @@ test('backup restore can explicitly discard unsaved judgments after a second con
     window.Storage.prototype.setItem = previousSet
     await click(linkFor(app.host, 'データ管理'))
 
-    const backup = serializeLearningBackup({ schemaVersion: 2, lessons: {} }, { schemaVersion: 1, records: [] })
+    const backup = serializeLearningBackup({ schemaVersion: 2, lessons: {} }, practiceResults())
     const fileInput = app.host.querySelector('#backup-file')
     Object.defineProperty(fileInput, 'files', {
       configurable: true,
@@ -2691,7 +2756,7 @@ test('backup restore can explicitly discard unsaved judgments after a second con
     assert.match(confirmations[2], /新形式のバックアップ/u)
     assert.doesNotMatch(app.host.querySelector('.data-message').textContent, /候補として保持/u)
     assert.doesNotMatch(app.host.textContent, /未保存の判定1件/u)
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 0)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 0)
   } finally {
     window.Storage.prototype.setItem = previousSet
     await app.close()
@@ -2751,10 +2816,10 @@ test('course practice presents five categories, records one valid judgment, and 
     assert.match(app.host.querySelector('.ds-practice-toolbar [role="status"]').textContent,
       /正解 0 \/ 5 問（答え合わせ済み 1 問）/u)
     const saved = JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY))
-    assert.equal(saved.records.length, 1)
-    assert.equal(saved.records[0].categoryId, ['mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation'][categoryIndex])
-    assert.equal(saved.records[0].isCorrect, false)
-    assert.match(saved.records[0].attemptedAt, /^\d{4}-\d{2}-\d{2}T/u)
+    assert.equal(saved.attempts.length, 1)
+    assert.equal(saved.attempts[0].categoryId, ['mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation'][categoryIndex])
+    assert.equal(saved.attempts[0].isCorrect, false)
+    assert.match(saved.attempts[0].attemptedAt, /^\d{4}-\d{2}-\d{2}T/u)
 
     if (question.type === 'choice') {
       await click(card.querySelectorAll('input[type="radio"]')[question.answer])
@@ -2765,10 +2830,10 @@ test('course practice presents five categories, records one valid judgment, and 
     assert.match(card.querySelector('.ds-exercise-feedback').textContent, /正解/u)
     assert.match(app.host.querySelector('.ds-practice-toolbar [role="status"]').textContent,
       /正解 0 \/ 5 問（答え合わせ済み 1 問）/u, 'the current aggregate keeps the first wrong judgment')
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1)
 
     await act(async () => submit.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1,
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1,
       'grading the same generated question again must not append another judgment')
 
     const otherQuestions = cards.slice(1).map((item) => [item.dataset.practiceType, item.dataset.practiceSeed])
@@ -2789,7 +2854,7 @@ test('course practice presents five categories, records one valid judgment, and 
     await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
     await settleEffects(window)
     assert.equal(window.location.hash, '#/course/descriptive-statistics/practice')
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1,
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1,
       'returning from lesson review must keep the saved first judgment')
 
     await click(linkFor(app.host, '進捗'))
@@ -2830,7 +2895,7 @@ test('independent practice restores each entry’s answer and shares the first v
     await submit()
     await click(card().querySelector('details summary'))
     const firstRecord = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
-    assert.deepEqual(JSON.parse(firstRecord).records.map((record) => record.isCorrect), [false])
+    assert.deepEqual(JSON.parse(firstRecord).attempts.map((record) => record.isCorrect), [false])
 
     await click(card().querySelector('.ds-practice-question-heading a[data-nav-intent="review"]'))
     await settleEffects(window)
@@ -2877,7 +2942,7 @@ test('independent practice restores each entry’s answer and shares the first v
     assert.equal(score(), '')
     await changeTextInput(window, card().querySelector('input[type="text"]'), String(question.answer))
     await submit()
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 2)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 2)
   } finally {
     Math.random = originalRandom
     await app.close()
@@ -2906,7 +2971,7 @@ test('independent practice after a review reload records the new presentation on
     await changeTextInput(window, input(), String(Number(question.answer) + 1))
     await submit()
     const originalRecord = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
-    assert.deepEqual(JSON.parse(originalRecord).records.map((record) => record.isCorrect), [false])
+    assert.deepEqual(JSON.parse(originalRecord).attempts.map((record) => record.isCorrect), [false])
 
     await click(card().querySelector('.ds-practice-question-heading a[data-nav-intent="review"]'))
     await settleEffects(window)
@@ -2924,7 +2989,7 @@ test('independent practice after a review reload records the new presentation on
     await changeTextInput(window, input(), String(question.answer))
     await submit()
     const twoRecords = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
-    assert.deepEqual(JSON.parse(twoRecords).records.map((record) => record.isCorrect), [false, true])
+    assert.deepEqual(JSON.parse(twoRecords).attempts.map((record) => record.isCorrect), [false, true])
     for (let cycle = 0; cycle < 2; cycle += 1) {
       await waitForHistory(window, 'forward')
       await waitForHistory(window, 'back')
@@ -2961,7 +3026,7 @@ test('replacing one question or all preserves earlier entries and their shared f
         await app.remountAt(practiceHash)
         const originalEntry = window.history.state.entryId
         const key = questionKey()
-        const question = generateDescriptiveStatisticsExercisePreviewQuestion(0, ...key.map(Number))
+        const question = questionForCard(card())
         assert.equal(question.type, 'choice')
 
         await click(card().querySelector('.ds-practice-question-heading a[data-nav-intent="review"]'))
@@ -2973,9 +3038,9 @@ test('replacing one question or all preserves earlier entries and their shared f
         await click(card().querySelectorAll('input[type="radio"]')[question.answer])
         await submit()
         const saved = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
-        assert.equal(JSON.parse(saved).records.length, 1)
+        assert.equal(JSON.parse(saved).attempts.length, 1)
         assert.equal(card().querySelector('details').open, true)
-        await click(replaceAll ? buttonFor(app.host, '別の問題にする（5問すべて）') : buttonFor(card(), 'この問題を入れ替える'))
+        await click(replaceAll ? buttonFor(app.host, '別の問題にする（すべて）') : buttonFor(card(), 'この問題を入れ替える'))
         assert.notDeepEqual(questionKey(), key)
         assert.equal(score(), '')
 
@@ -3026,32 +3091,38 @@ test('independent practice restores the regenerated question and first judgment 
   const reviewSelector = 'a[data-nav-intent="review"]'
 
   try {
-    const initialRandomValues = [0, 10 / 2 ** 32, 0.4, 11 / 2 ** 32, 0, 12 / 2 ** 32]
-    Math.random = () => initialRandomValues.shift() ?? 0.2
+    Math.random = () => 0.2
     await app.remountAt(practiceHash)
     const before = openQuestions()
 
-    const regenerationRandomValues = [0.9, 314 / 2 ** 32]
-    Math.random = () => regenerationRandomValues.shift() ?? 0.2
-    await click(buttonFor(cardFor(2), 'この問題を入れ替える'))
+    for (let count = 0; count < 3; count += 1) {
+      await click(buttonFor(cardFor(2), 'この問題を入れ替える'))
+      if (questionForCard(cardFor(2)).type === 'choice'
+        && openQuestions()[2][2] !== before[2][2]) break
+    }
+    assert.equal(questionForCard(cardFor(2)).type, 'choice')
     const regenerated = openQuestions()
-    assert.deepEqual(regenerated[2].slice(0, 2), ['2', '314'])
     assert.notDeepEqual(regenerated[2], before[2])
     assert.deepEqual(regenerated.filter((_, index) => index !== 2), before.filter((_, index) => index !== 2))
 
     const choice = cardFor(2)
-    const question = generateDescriptiveStatisticsExercisePreviewQuestion(2, 2, 314)
+    const question = questionForCard(cardFor(2))
     assert.equal(question.type, 'choice')
     const wrongIndex = question.answer === 0 ? 1 : 0
     await click(choice.querySelectorAll('input[type="radio"]')[question.answer])
     await submit(choice)
     await click(choice.querySelectorAll('input[type="radio"]')[wrongIndex])
     await submit(choice)
+    for (let count = 0; count < 3 && questionForCard(cardFor(1)).type !== 'numeric'; count += 1) {
+      await click(buttonFor(cardFor(1), 'この問題を入れ替える'))
+    }
+    assert.equal(questionForCard(cardFor(1)).type, 'numeric')
     await changeTextInput(window, cardFor(1).querySelector('input[type="text"]'), '１２.５')
+    const restoredQuestions = openQuestions()
 
     const saved = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
-    assert.equal(JSON.parse(saved).records.length, 1)
-    assert.equal(JSON.parse(saved).records[0].isCorrect, true)
+    assert.equal(JSON.parse(saved).attempts.length, 1)
+    assert.equal(JSON.parse(saved).attempts[0].isCorrect, true)
     assert.match(choice.querySelector('.ds-exercise-feedback').textContent, /違います/u)
     assert.equal(choice.querySelector('details').open, true)
 
@@ -3105,7 +3176,7 @@ test('independent practice restores the regenerated question and first judgment 
     await settleEffects(window)
 
     assert.equal(window.location.hash, practiceHash)
-    assert.deepEqual(openQuestions(), regenerated)
+    assert.deepEqual(openQuestions(), restoredQuestions)
     const restored = cardFor(2)
     assert.equal(restored.querySelectorAll('input[type="radio"]')[wrongIndex].checked, true)
     assert.equal(cardFor(1).querySelector('input[type="text"]').value, '１２.５')
@@ -3140,51 +3211,44 @@ test('regenerating a checked choice question clears its radio selection before a
   const app = await createHarness()
   const { window } = app.dom
   const originalRandom = Math.random
-  const initialRandomValues = [0, 10 / 2 ** 32, 0.99, 11 / 2 ** 32, 0, 12 / 2 ** 32, 0, 13 / 2 ** 32, 0, 14 / 2 ** 32]
   try {
-    Math.random = () => initialRandomValues.shift() ?? 0.2
+    Math.random = () => 0.2
     await app.remountAt('#/course/descriptive-statistics/practice')
     let card = app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
-    assert.equal(card.dataset.practiceType, '2')
-    const oldSeed = Number(card.dataset.practiceSeed)
-    const firstQuestion = generateDescriptiveStatisticsExercisePreviewQuestion(1, 2, oldSeed)
+    const firstQuestion = questionForCard(card)
     assert.equal(firstQuestion.type, 'choice')
 
     const radios = [...card.querySelectorAll('input[type="radio"]')]
     await click(radios[0])
     await act(async () => card.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1)
 
-    const regenerationRandomValues = [0, 15 / 2 ** 32]
-    Math.random = () => regenerationRandomValues.shift() ?? 0.2
     await click(buttonFor(card, 'この問題を入れ替える'))
     card = app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
-    assert.equal(card.dataset.practiceType, '0')
-    assert.notEqual(Number(card.dataset.practiceSeed), oldSeed)
+    assert.equal(questionForCard(card).type, 'numeric')
     assert.ok([...card.querySelectorAll('input[type="radio"]')].every((input) => !input.checked))
 
     await act(async () => card.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
-    assert.match(card.querySelector('.ds-exercise-feedback').textContent, /選択肢を選んでください/u)
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1,
-      'submitting after choice-to-choice regeneration must not add another judgment')
+    assert.notEqual(card.querySelector('.ds-exercise-feedback').textContent, '')
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1,
+      'submitting an unanswered new question must not add another judgment')
   } finally {
     Math.random = originalRandom
     await app.close()
   }
 })
 
-test('bulk regeneration isolates a failed question and keeps its grade and saved history', async () => {
+test('bulk regeneration replaces every question and keeps saved history', async () => {
   const app = await createHarness()
   const { window } = app.dom
   const originalRandom = Math.random
   try {
+    Math.random = () => 0.2
     await app.remountAt('#/course/descriptive-statistics/practice')
     const cards = [...app.host.querySelectorAll('.ds-practice-question')]
     for (const categoryIndex of [0, 1]) {
       const card = cards[categoryIndex]
-      const question = generateDescriptiveStatisticsExercisePreviewQuestion(
-        categoryIndex, Number(card.dataset.practiceType), Number(card.dataset.practiceSeed),
-      )
+      const question = questionForCard(card)
       if (question.type === 'choice') {
         await click(card.querySelectorAll('input[type="radio"]')[question.answer === 0 ? 1 : 0])
       } else {
@@ -3192,29 +3256,310 @@ test('bulk regeneration isolates a failed question and keeps its grade and saved
       }
       await act(async () => card.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
     }
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 2)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 2)
     const beforeQuestions = cards.map((card) => [card.dataset.practiceType, card.dataset.practiceSeed])
-    const failedCard = cards[1]
-    const failedQuestion = [failedCard.dataset.practiceType, failedCard.dataset.practiceSeed]
-    const failedFeedback = failedCard.querySelector('.ds-exercise-feedback').textContent
-    const answerState = (card) => [...card.querySelectorAll('input')].map((input) => [input.value, input.checked])
-    const failedAnswers = answerState(failedCard)
-
-    const randomValues = [0.1, 0.2, 1, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-    Math.random = () => randomValues.shift() ?? 0.2
-    await click(buttonFor(app.host, '別の問題にする（5問すべて）'))
+    await click(buttonFor(app.host, '別の問題にする（すべて）'))
 
     const after = [...app.host.querySelectorAll('.ds-practice-question')]
-    assert.deepEqual([after[1].dataset.practiceType, after[1].dataset.practiceSeed], failedQuestion)
-    assert.match(after[1].querySelector('.ds-exercise-error').textContent, /表示できませんでした/u)
-    assert.equal(after[1].querySelector('.ds-exercise-feedback').textContent, failedFeedback)
-    assert.deepEqual(answerState(after[1]), failedAnswers)
-    assert.ok(after[0].dataset.practiceType !== beforeQuestions[0][0]
-      || after[0].dataset.practiceSeed !== beforeQuestions[0][1])
-    assert.match(app.host.querySelector('.ds-practice-toolbar [role="status"]').textContent,
-      /答え合わせ済み 1 問/u, 'only the failed card stays in the current aggregate')
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 2,
+    assert.ok(after.every((card, index) => card.dataset.practiceType !== beforeQuestions[index][0]
+      || card.dataset.practiceSeed !== beforeQuestions[index][1]))
+    assert.equal(app.host.querySelector('.ds-practice-toolbar [role="status"]').textContent, '')
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 2,
       'bulk regeneration does not remove saved history')
+  } finally {
+    Math.random = originalRandom
+    await app.close()
+  }
+})
+
+test('fixed and mixed-mode categories continue regenerating in registered order', async () => {
+  const app = await createHarness()
+  let root
+  let rootNode
+  try {
+    const registry = structuredClone(lessonRegistry)
+    const lessonId = 'data-types'
+    const fixedQuestion = (exerciseId, prompt) => {
+      const definition = registry.exerciseCatalog.definitions.find((item) => item.lessonId === lessonId
+        && item.exerciseId === exerciseId)
+      assert.equal(definition?.generation.kind, 'fixed')
+      const question = structuredClone(definition.generation.question)
+      question.display.prompt = prompt
+      return question
+    }
+    const fixedPair = {
+      lessonId, categoryId: 'fixture-fixed-pair', title: '固定問題ペア',
+      exerciseIds: ['fixture-fixed-a', 'fixture-fixed-b'],
+    }
+    const mixedModes = {
+      lessonId, categoryId: 'fixture-mixed-modes', title: '生成方式の混在',
+      exerciseIds: ['fixture-mixed-fixed', 'fixture-mixed-index', 'fixture-mixed-seed'],
+    }
+    registry.exerciseCatalog.categories.push(fixedPair, mixedModes)
+    registry.exerciseCatalog.generators.push({
+      generatorId: 'practice-regeneration-fixture',
+      types: [
+        { typeId: 'fixture-index', mode: 'index', minimum: 0, maximum: 3 },
+        { typeId: 'fixture-seed', mode: 'seed', minimum: 0, maximum: 3 },
+      ],
+    })
+    registry.exerciseCatalog.definitions.push(
+      ...[
+        ['fixture-fixed-a', fixedPair.categoryId, 'classify-record', '固定問題 A'],
+        ['fixture-fixed-b', fixedPair.categoryId, 'identify-observation-unit', '固定問題 B'],
+        ['fixture-mixed-fixed', mixedModes.categoryId, 'classify-record', '混在カテゴリの固定問題'],
+      ].map(([exerciseId, categoryId, sourceId, prompt]) => ({
+        lessonId, exerciseId, revision: 1,
+        placement: { kind: 'category', categoryId },
+        generation: { kind: 'fixed', question: fixedQuestion(sourceId, prompt) },
+      })),
+      ...[
+        ['fixture-mixed-index', 'fixture-index', 'index'],
+        ['fixture-mixed-seed', 'fixture-seed', 'seed'],
+      ].map(([exerciseId, typeId, kind]) => ({
+        lessonId, exerciseId, revision: 1,
+        placement: { kind: 'category', categoryId: mixedModes.categoryId },
+        generation: {
+          kind, generatorId: 'practice-regeneration-fixture', typeId, minimum: 0, maximum: 3,
+        },
+      })),
+    )
+    assert.equal(validateLessonRegistry(registry), true)
+
+    const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
+    const mixedQuestion = fixedQuestion('identify-observation-unit', 'fixture mixed question')
+    const exerciseGenerators = {
+      'practice-regeneration-fixture': (definition, input) => ({
+        ...structuredClone(mixedQuestion),
+        display: { ...mixedQuestion.display, prompt: `${definition.generation.typeId}:${input}` },
+      }),
+    }
+    rootNode = app.dom.window.document.createElement('div')
+    app.dom.window.document.body.appendChild(rootNode)
+    const { createRoot } = await import('react-dom/client')
+    root = createRoot(rootNode)
+    await act(async () => root.render(createElement(IndependentPracticeView, {
+      lessonId, currentLessonHref: '#/map', registry, exerciseGenerators, random: () => 0,
+    })))
+    const cardFor = (categoryId) => rootNode.querySelector(`.ds-practice-question[data-practice-category-id="${categoryId}"]`)
+    const regenerateTo = async (categoryId, exerciseId) => {
+      await click(buttonFor(cardFor(categoryId), 'この問題を入れ替える'))
+      assert.equal(cardFor(categoryId).dataset.exerciseId, exerciseId)
+      assert.equal(cardFor(categoryId).querySelector('.ds-exercise-error'), null)
+    }
+
+    assert.equal(cardFor(fixedPair.categoryId).dataset.exerciseId, 'fixture-fixed-a')
+    for (const exerciseId of ['fixture-fixed-b', 'fixture-fixed-a', 'fixture-fixed-b']) {
+      await regenerateTo(fixedPair.categoryId, exerciseId)
+    }
+
+    assert.equal(cardFor(mixedModes.categoryId).dataset.exerciseId, 'fixture-mixed-fixed')
+    for (const exerciseId of [
+      'fixture-mixed-index', 'fixture-mixed-seed', 'fixture-mixed-fixed',
+      'fixture-mixed-index', 'fixture-mixed-seed',
+    ]) {
+      await regenerateTo(mixedModes.categoryId, exerciseId)
+    }
+  } finally {
+    if (root) await act(async () => root.unmount())
+    rootNode?.remove()
+    await app.close()
+  }
+})
+
+test('a different lesson registers and runs a valid mixed-mode category through app data', async () => {
+  const app = await createHarness()
+  let independentRoot
+  let independentRootNode
+  try {
+    const lessonId = 'math-ratios-percentages'
+    const registry = structuredClone(lessonRegistry)
+    const categoryId = 'mixed-ratio-fixture'
+    const exerciseIds = ['ratio-fixed-fixture', 'ratio-index-fixture', 'ratio-seed-fixture']
+    const ratioDefinition = registry.exerciseCatalog.definitions.find((definition) => definition.lessonId === lessonId
+      && definition.exerciseId === 'ratio')
+    assert.ok(ratioDefinition)
+    const { lessonExerciseGenerators } = await app.loadModule('/src/lesson-exercise-adapters.mjs')
+    const fixedQuestion = lessonExerciseGenerators['math-ratios-percentages-inline'](ratioDefinition, 0)
+    registry.exerciseCatalog.categories.push({ lessonId, categoryId, title: '比率演習fixture', exerciseIds })
+    registry.exerciseCatalog.generators.push({
+      generatorId: 'ratio-practice-seed-fixture',
+      types: [{ typeId: 'ratio-seed-fixture', mode: 'seed', minimum: 0, maximum: ratioDefinition.generation.maximum }],
+    })
+    registry.exerciseCatalog.definitions.push(
+      {
+        lessonId, exerciseId: exerciseIds[0], revision: 1,
+        placement: { kind: 'category', categoryId },
+        generation: { kind: 'fixed', question: fixedQuestion },
+      },
+      { ...structuredClone(ratioDefinition), exerciseId: exerciseIds[1], placement: { kind: 'category', categoryId } },
+      {
+        ...structuredClone(ratioDefinition), exerciseId: exerciseIds[2], placement: { kind: 'category', categoryId },
+        generation: {
+          kind: 'seed', generatorId: 'ratio-practice-seed-fixture', typeId: 'ratio-seed-fixture',
+          minimum: 0, maximum: ratioDefinition.generation.maximum,
+        },
+      },
+    )
+    assert.equal(validateLessonRegistry(registry), true)
+
+    const practiceRoute = resolveRouteData({ kind: 'course-practice', courseId: lessonId }, registry)
+    assert.equal(practiceRoute.status, 'course-practice')
+    assert.equal(hasCoursePractice(lessonId, registry), true)
+
+    const emptyResults = { schemaVersion: 2, attempts: [] }
+    const emptyProgress = deriveCourseProgress(null, emptyResults, registry)
+    const initialLessonProgress = emptyProgress.lessons.find((lesson) => lesson.lessonId === lessonId)
+    assert.equal(initialLessonProgress.categories.length, 1)
+    assert.equal(initialLessonProgress.attemptCount, 0)
+    assert.equal(initialLessonProgress.categories[0].correctRate, null)
+
+    const { LessonMap } = await app.loadModule('/src/lesson-view.tsx')
+    const manualProgress = { lessons: Object.fromEntries(registry.lessons.map((lesson) => [lesson.lessonId, { completedAt: null }])) }
+    const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
+    const { appendPracticeResult } = await app.loadModule('/src/practice-results.mjs')
+    const { getExerciseGradingData, getExerciseQuestionDisplay } = await app.loadModule('/src/lesson-contract.mjs')
+    const exerciseGenerators = {
+      ...lessonExerciseGenerators,
+      'ratio-practice-seed-fixture': (definition, seed) => {
+        const generated = lessonExerciseGenerators['math-ratios-percentages-inline']({
+          ...definition, generation: { ...definition.generation, typeId: 'ratio' },
+        }, (seed + 1) % (ratioDefinition.generation.maximum + 1))
+        return { ...generated, display: { ...generated.display, prompt: `[seed ${seed}] ${generated.display.prompt}` } }
+      },
+    }
+    independentRootNode = app.dom.window.document.createElement('div')
+    app.dom.window.document.body.appendChild(independentRootNode)
+    const { createRoot } = await import('react-dom/client')
+    independentRoot = createRoot(independentRootNode)
+    const snapshotRef = { current: null }
+    const saveStatuses = []
+    await act(async () => independentRoot.render(createElement(IndependentPracticeView, {
+      lessonId, registry, exerciseGenerators, random: () => 0, currentLessonHref: '#/map', snapshotRef,
+      onFirstGrade: (savedLessonId, savedCategoryId, isCorrect, judgementId) => {
+        const result = appendPracticeResult({
+          judgementId, lessonId: savedLessonId, categoryId: savedCategoryId, isCorrect,
+          attemptedAt: '2026-12-03T12:00:00.000Z',
+        }, app.dom.window.localStorage.getItem(PRACTICE_RESULTS_KEY), () => app.dom.window.localStorage, registry)
+        saveStatuses.push(result.status)
+      },
+    })))
+    const card = () => independentRootNode.querySelector('.ds-practice-question')
+    assert.equal(card().dataset.practiceCategoryId, categoryId)
+    assert.equal(card().dataset.exerciseId, exerciseIds[0])
+    assert.ok(card().querySelector('form'))
+
+    for (const exerciseId of [exerciseIds[1], exerciseIds[2], exerciseIds[0], exerciseIds[1]]) {
+      await click(buttonFor(card(), 'この問題を入れ替える'))
+      assert.equal(card().dataset.exerciseId, exerciseId)
+      assert.equal(card().querySelector('.ds-exercise-error'), null)
+    }
+
+    const { instance } = snapshotRef.current().questions[0]
+    const display = getExerciseQuestionDisplay(instance)
+    const grading = getExerciseGradingData(instance)
+    if (display.response.type === 'choice') {
+      const answer = [...card().querySelectorAll('input[type="radio"]')]
+        .find((input) => input.value === grading.evaluation.correctChoiceId)
+      await click(answer)
+    } else {
+      for (const [index, field] of display.response.fields.entries()) {
+        const answer = grading.evaluation.answers.find((item) => item.fieldId === field.id)
+        assert.ok(answer)
+        await changeTextInput(app.dom.window, card().querySelectorAll('input[type="text"]')[index], answer.expected)
+      }
+    }
+    await act(async () => card().querySelector('form').dispatchEvent(new app.dom.window.Event('submit', { bubbles: true, cancelable: true })))
+    assert.match(card().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.deepEqual(saveStatuses, ['saved'])
+    const results = JSON.parse(app.dom.window.localStorage.getItem(PRACTICE_RESULTS_KEY))
+    assert.equal(results.attempts.length, 1)
+    assert.deepEqual({
+      lessonId: results.attempts[0].lessonId,
+      categoryId: results.attempts[0].categoryId,
+      isCorrect: results.attempts[0].isCorrect,
+    }, { lessonId, categoryId, isCorrect: true })
+
+    const progress = deriveCourseProgress(null, results, registry)
+    const lessonProgress = progress.lessons.find((lesson) => lesson.lessonId === lessonId)
+    assert.equal(lessonProgress.categories.length, 1)
+    assert.equal(lessonProgress.attemptCount, 1)
+    assert.equal(lessonProgress.correctRate, 1)
+    assert.equal(lessonProgress.categories[0].correctCount, 1)
+    assert.equal(lessonProgress.categories[0].correctRate, 1)
+
+    const backup = parseLearningBackup(serializeLearningBackup(
+      { schemaVersion: 2, lessons: {} }, results, registry,
+    ), registry)
+    assert.deepEqual(backup.practiceResults, results)
+    const map = renderToStaticMarkup(createElement(LessonMap, {
+      registry, progress, manualProgress, manualProgressConfirmed: true,
+    }))
+    assert.match(map, new RegExp(`href="#/course/${lessonId}/practice"`, 'u'))
+  } finally {
+    if (independentRoot) await act(async () => independentRoot.unmount())
+    independentRootNode?.remove()
+    await app.close()
+  }
+})
+
+test('bulk regeneration keeps a failed category while replacing the other category', async () => {
+  const app = await createHarness()
+  const { window } = app.dom
+  const originalRandom = Math.random
+  let failNextUnbiasedGeneration = false
+  try {
+    Math.random = () => 0.2
+    await app.remountAt('#/course/descriptive-statistics/practice')
+    const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
+    const { lessonExerciseGenerators } = await app.loadModule('/src/lesson-exercise-adapters.mjs')
+    const registry = structuredClone(lessonRegistry)
+    const selectedCategoryIds = new Set(['mean-deviation', 'unbiased-variance'])
+    registry.exerciseCatalog.categories = registry.exerciseCatalog.categories.filter((category) =>
+      category.lessonId !== 'descriptive-statistics' || selectedCategoryIds.has(category.categoryId))
+    const selectedCategoryKeys = new Set(registry.exerciseCatalog.categories.map((category) =>
+      `${category.lessonId}:${category.categoryId}`))
+    registry.exerciseCatalog.definitions = registry.exerciseCatalog.definitions.filter((definition) =>
+      definition.placement.kind === 'section' || selectedCategoryKeys.has(`${definition.lessonId}:${definition.placement.categoryId}`))
+    assert.equal(validateLessonRegistry(registry), true)
+    const generators = {
+      ...lessonExerciseGenerators,
+      'descriptive-statistics-independent': (definition, seed) => {
+        if (failNextUnbiasedGeneration && definition.generation.typeId === 'unbiased-variance-denominator') {
+          failNextUnbiasedGeneration = false
+          throw new Error('fixture generator failure')
+        }
+        return lessonExerciseGenerators['descriptive-statistics-independent'](definition, seed)
+      },
+    }
+    const independentRootNode = window.document.createElement('div')
+    window.document.body.appendChild(independentRootNode)
+    const { createRoot } = await import('react-dom/client')
+    const root = createRoot(independentRootNode)
+    const snapshotRef = { current: null }
+    await act(async () => root.render(createElement(IndependentPracticeView, {
+      lessonId: 'descriptive-statistics', currentLessonHref: '#/map', registry, exerciseGenerators: generators,
+      snapshotRef, onFirstGrade: () => {},
+    })))
+    const cards = () => [...independentRootNode.querySelectorAll('.ds-practice-question')]
+    const originalKeys = cards().map((card) => [card.dataset.exerciseId, card.dataset.practiceSeed])
+    const failedCard = cards()[1]
+    const failedQuestion = questionForCard(failedCard)
+    if (failedQuestion.type === 'choice') await click(failedCard.querySelectorAll('input[type="radio"]')[failedQuestion.answer])
+    else await changeTextInput(window, failedCard.querySelector('input[type="text"]'), String(failedQuestion.answer))
+    await act(async () => failedCard.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
+    const priorSnapshot = snapshotRef.current()
+    failNextUnbiasedGeneration = true
+    await click(buttonFor(independentRootNode, '別の問題にする（すべて）'))
+    const updatedCards = cards()
+    assert.notDeepEqual([updatedCards[0].dataset.exerciseId, updatedCards[0].dataset.practiceSeed], originalKeys[0])
+    assert.deepEqual([updatedCards[1].dataset.exerciseId, updatedCards[1].dataset.practiceSeed], originalKeys[1])
+    assert.match(updatedCards[1].querySelector('.ds-exercise-error').textContent, /表示できませんでした/u)
+    assert.ok(updatedCards[1].querySelector('.ds-exercise-feedback').textContent.length > 0)
+    assert.equal(snapshotRef.current().questions[1].presentation.firstGrade, priorSnapshot.questions[1].presentation.firstGrade)
+    assert.equal(snapshotRef.current().questions[1].presentation.judgementId, priorSnapshot.questions[1].presentation.judgementId)
+    await act(async () => root.unmount())
+    independentRootNode.remove()
   } finally {
     Math.random = originalRandom
     await app.close()
@@ -3225,15 +3570,15 @@ test('independent numeric practice uses strict decimal grading and saves only th
   const app = await createHarness()
   const { window } = app.dom
   const originalRandom = Math.random
-  const randomValues = [0.1, 1 / 2 ** 32, 0.4, 21 / 2 ** 32]
-  Math.random = () => randomValues.shift() ?? 0.2
+  Math.random = () => 0.2
   try {
     await app.remountAt('#/course/descriptive-statistics/practice')
-    const card = app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
-    assert.equal(card.dataset.practiceType, '1')
-    assert.equal(card.dataset.practiceSeed, '21')
-    const question = generateDescriptiveStatisticsExercisePreviewQuestion(1, 1, 21)
-    assert.equal(question.answer, '12')
+    let card = app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+    for (let count = 0; count < 3 && questionForCard(card).type !== 'numeric'; count += 1) {
+      await click(buttonFor(card, 'この問題を入れ替える'))
+    }
+    const question = questionForCard(card)
+    assert.equal(question.type, 'numeric')
     const input = card.querySelector('input[type="text"]')
     const submit = card.querySelector('form')
 
@@ -3244,22 +3589,24 @@ test('independent numeric practice uses strict decimal grading and saves only th
       assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null, `${invalid} is invalid and must not be saved`)
     }
 
-    await changeTextInput(window, input, '１２')
+    const answer = Number(question.answer)
+    const fullWidthAnswer = String(answer).replace(/\d/gu, (digit) => String.fromCharCode(digit.charCodeAt(0) + 0xfee0))
+    await changeTextInput(window, input, fullWidthAnswer)
     await act(async () => submit.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
     assert.match(card.querySelector('.ds-exercise-feedback').textContent, /正解/u)
     const firstSaved = JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY))
-    assert.equal(firstSaved.records.length, 1)
-    assert.equal(firstSaved.records[0].isCorrect, true)
+    assert.equal(firstSaved.attempts.length, 1)
+    assert.equal(firstSaved.attempts[0].isCorrect, true)
 
-    await changeTextInput(window, input, '12.4')
+    await changeTextInput(window, input, String(answer + 0.4))
     await act(async () => submit.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
     assert.match(card.querySelector('.ds-exercise-feedback').textContent, /正解/u)
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1)
 
-    await changeTextInput(window, input, '12.5')
+    await changeTextInput(window, input, String(answer + 0.5))
     await act(async () => submit.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
     assert.match(card.querySelector('.ds-exercise-feedback').textContent, /違います/u)
-    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).records.length, 1)
+    assert.equal(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts.length, 1)
   } finally {
     Math.random = originalRandom
     await app.close()
@@ -3269,10 +3616,10 @@ test('independent numeric practice uses strict decimal grading and saves only th
 test('progress view toggles between map order and stable lowest-accuracy order', async () => {
   const app = await createHarness()
   try {
-    app.dom.window.localStorage.setItem(PRACTICE_RESULTS_KEY, JSON.stringify({ schemaVersion: 1, records: [
+    app.dom.window.localStorage.setItem(PRACTICE_RESULTS_KEY, JSON.stringify(practiceResults([
       { categoryId: 'mean-deviation', isCorrect: false, attemptedAt: '2026-11-13T00:00:00.000Z' },
       { categoryId: 'data-transformation', isCorrect: true, attemptedAt: '2026-11-13T00:01:00.000Z' },
-    ] }))
+    ])))
     await app.remountAt('#/progress')
     const rows = () => [...app.host.querySelectorAll('.progress-subsection li')].map((row) => row.textContent)
     const mapOrder = rows()

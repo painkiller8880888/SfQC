@@ -18,7 +18,7 @@ import { exportLearningBackup, importLearningBackup, recheckLearningBackupImport
 import { lessonRegistry } from './lesson-registry.mjs'
 import { parseLessonRef } from './lesson-contract.mjs'
 import { LessonMap, LessonRouteContent, type InlineExerciseSnapshot } from './lesson-view'
-import { DescriptiveStatisticsExercisePreview, type PracticeScreenSnapshot } from './descriptive-statistics-exercise-preview'
+import { IndependentPracticeView, type PracticeScreenSnapshot } from './independent-practice-view'
 import { DescriptiveStatisticsCourse } from './descriptive-statistics-course'
 import { CourseProgressView } from './course-progress-view'
 import { LessonMapView } from './lesson-map-view'
@@ -28,7 +28,7 @@ import {
   type ManualProgressState,
 } from './manual-progress.mjs'
 import { readLearningState, saveLearningState, type LearningState, type LearningStateReadResult } from './learning-state.mjs'
-import { appendPracticeResult, readPracticeResults, recheckPracticeResult, type PracticeResultSaveResult, type PracticeResultsReadResult } from './practice-results.mjs'
+import { appendPracticeResult, readPracticeResults, recheckPracticeResult, type PracticeRecord, type PracticeResultSaveResult, type PracticeResultsReadResult } from './practice-results.mjs'
 import {
   applyRouteNavigationEffect,
   resolveRouteView,
@@ -50,7 +50,7 @@ const themeMediaQuery = '(prefers-color-scheme: dark)'
 
 type PendingJudgement = {
   id: string
-  record: { categoryId: string; isCorrect: boolean; attemptedAt: string }
+  record: PracticeRecord
   status: 'waiting' | 'not-written' | 'unknown' | 'conflict'
   pendingResult?: PracticeResultSaveResult
 }
@@ -275,7 +275,7 @@ function App() {
   const expectedPracticeRawRef = useRef(isReadablePracticeResults(practiceResultsRead) ? practiceResultsRead.raw : null)
   const [pendingJudgements, setPendingJudgements] = useState<PendingJudgement[]>([])
   const pendingJudgementsRef = useRef<PendingJudgement[]>([])
-  const judgementIdRef = useRef(0)
+  const judgementStatesRef = useRef(new Map<string, 'waiting' | 'saved' | 'abandoned'>())
   const [pendingBackupImport, setPendingBackupImport] = useState<LearningBackupImportResult | null>(null)
   const keepJudgementsAfterRestoreRef = useRef(true)
   const pendingReviewReturnRef = useRef<ReviewReturn | null>(null)
@@ -620,6 +620,7 @@ function App() {
     const result = appendPracticeResult(current.record as Parameters<typeof appendPracticeResult>[0], expectedPracticeRawRef.current)
     publishPracticeResultsRead(result.latest)
     if (result.status === 'saved') {
+      judgementStatesRef.current.set(current.id, 'saved')
       publishPendingJudgements(pendingJudgementsRef.current.filter((item) => item.id !== id))
       return
     }
@@ -639,10 +640,12 @@ function App() {
     }
   }
 
-  const handleFirstGrade = (categoryId: string, isCorrect: boolean) => {
+  const handleFirstGrade = (lessonId: string, categoryId: string, isCorrect: boolean, judgementId: string) => {
+    if (judgementStatesRef.current.has(judgementId)) return
+    judgementStatesRef.current.set(judgementId, 'waiting')
     const candidate: PendingJudgement = {
-      id: 'judgement-' + Date.now() + '-' + (++judgementIdRef.current),
-      record: { categoryId, isCorrect, attemptedAt: new Date().toISOString() },
+      id: judgementId,
+      record: { judgementId, lessonId, categoryId, isCorrect, attemptedAt: new Date().toISOString() },
       status: 'waiting',
     }
     publishPendingJudgements([...pendingJudgementsRef.current, candidate])
@@ -654,6 +657,7 @@ function App() {
       const result = recheckPracticeResult(candidate.pendingResult)
       publishPracticeResultsRead(result.latest)
       if (result.status === 'saved') {
+        judgementStatesRef.current.set(candidate.id, 'saved')
         publishPendingJudgements(pendingJudgementsRef.current.filter((item) => item.id !== candidate.id))
         drainPendingJudgements()
         return
@@ -675,6 +679,14 @@ function App() {
     const latest = readPracticeResults()
     publishPracticeResultsRead(latest)
     if (latest.status === 'missing' || latest.status === 'ok') drainPendingJudgements()
+  }
+
+  const finishPracticeResultCheck = (candidate: PendingJudgement) => {
+    if (candidate.status !== 'unknown') return
+    judgementStatesRef.current.set(candidate.id, 'abandoned')
+    publishPendingJudgements(pendingJudgementsRef.current.filter((item) => item.id !== candidate.id))
+    setDataMessage('この演習判定の保存確認を終了しました。判定は保存されないまま扱い、同じ出題から再記録しません。')
+    drainPendingJudgements()
   }
 
   useEffect(() => {
@@ -964,9 +976,9 @@ function App() {
       const result = await importLearningBackup(file, (state) => window.confirm(
         '全データを新形式のバックアップで置き換えます。現在は手動完了'
         + state.existing.learningState.completedLessons + '単元・演習判定'
-        + state.existing.practiceResults.records + '件、選択ファイルは手動完了'
+        + state.existing.practiceResults.attempts + '件、選択ファイルは手動完了'
         + state.imported.learningState.completedLessons + '単元・演習判定'
-        + state.imported.practiceResults.records + '件です。復元しますか？',
+        + state.imported.practiceResults.attempts + '件です。復元しますか？',
       ), {
         requestRecoveryDownload: (json) => requestDownload(json, 'sfqc-recovery-raw.json'),
         confirmRecovery: () => window.confirm('元データの保全ファイルのダウンロード要求を出しました。ブラウザーは実際にファイルへ保存されたかを確認できません。保全ファイルを保存できたことを確認した場合だけ続行してください。'),
@@ -1250,10 +1262,13 @@ function App() {
       <h2>未保存の判定</h2>
       <p>未保存の判定{pendingJudgements.length}件はこのページのメモリにあります。再読み込みすると失われます。</p>
       <ul>{pendingJudgements.map((candidate) => <li key={candidate.id}>
-        {candidate.record.categoryId}：{candidate.record.isCorrect ? '正解' : '不正解'} · {candidate.status === 'unknown' ? '保存結果未確認' : candidate.status === 'conflict' ? '保存データに競合' : candidate.status === 'not-written' ? '未保存' : '保存待ち'}
+        {candidate.record.lessonId} / {candidate.record.categoryId}：{candidate.record.isCorrect ? '正解' : '不正解'} · {candidate.status === 'unknown' ? '保存結果未確認' : candidate.status === 'conflict' ? '保存データに競合' : candidate.status === 'not-written' ? '未保存' : '保存待ち'}
         {' '}<button type="button" onClick={() => retryPendingJudgement(candidate)}>
           {candidate.status === 'unknown' ? '保存状態を再確認' : candidate.status === 'conflict' ? '確認して再保存' : '再保存'}
         </button>
+        {candidate.status === 'unknown' && <button type="button" onClick={() => finishPracticeResultCheck(candidate)}>
+          保存確認を終了
+        </button>}
       </li>)}</ul>
     </section>}
     {pendingBackupImport?.pending && <section className="practice-recovery" role="alert">
@@ -1318,12 +1333,16 @@ function App() {
     if (view.resolved.status === 'unknown-id') return <RouteProblem message="指定した単元は教材レジストリにありません。" />
     if (view.resolved.status === 'unavailable-lesson') return <RouteProblem message="この教材はまだ収録されていません。" />
     if (view.resolved.status !== 'course-practice') return null
-    if (view.route.courseId !== 'descriptive-statistics') return <RouteProblem message="この単元の演習は準備中です。" />
-    return <DescriptiveStatisticsExercisePreview
+    const lesson = view.resolved.lesson
+    const currentLessonHref = lesson.lessonId === 'descriptive-statistics'
+      ? routeToHash({ kind: 'course-lesson', courseId: lesson.lessonId, sectionId: lesson.sections[0]?.sectionId ?? 'mean' })
+      : routeToHash({ kind: 'lesson-id', lessonId: lesson.lessonId, sectionId: null })
+    return <IndependentPracticeView
       key={view.historyState.entryId}
+      lessonId={lesson.lessonId}
       initialSnapshot={practiceEntrySnapshotsRef.current.get(view.historyState.entryId)}
       snapshotRef={practiceSnapshotRef}
-      currentLessonHref={routeToHash({ kind: 'course-lesson', courseId: view.route.courseId, sectionId: 'mean' })}
+      currentLessonHref={currentLessonHref}
       onFirstGrade={handleFirstGrade}
     />
   }
@@ -1434,11 +1453,11 @@ function App() {
           {screen === 'data' ? (
             <section className="data-panel" aria-labelledby="data-title">
               <h2 id="data-title">保存データ</h2>
-              <p>保存済み演習判定：{isReadablePracticeResults(practiceResultsRead) ? practiceResultsRead.results.records.length + '件' : '読み込みエラー'}</p>
+              <p>保存済み演習判定：{isReadablePracticeResults(practiceResultsRead) ? practiceResultsRead.results.attempts.length + '件' : '読み込みエラー'}</p>
               <p>未保存の判定：{pendingJudgements.length}件（このページのメモリ上に保持）</p>
               <p>手動進捗：{mapStateStatusLabel}{!mapStateUnavailable ? `（手動完了 ${manualCompletedCount} / ${lessonRegistry.lessons.length}）` : ''}</p>
               <p>データはこのブラウザー内に保存され、サーバーへ送信されません。統合バックアップは手動進捗と保存済み演習判定を含みます。</p>
-              <p>保存形式は v2 です。旧 v1 の手動完了は引き継がれず、手動進捗は未完了から始まります。旧 v1 raw は読み取り・削除せず保全し、旧 version 1 backup は読み込めません。</p>
+              <p>保存形式は手動進捗 v2、演習判定 v2、統合バックアップ v3 です。旧形式の演習履歴は引き継がれず、旧 v1 raw は読み取り・削除せず保全します。旧 v2 backup は読み込めません。</p>
               {pendingJudgements.length > 0 && <p className="storage-alert" role="status">このバックアップには未保存の判定{pendingJudgements.length}件が含まれません。</p>}
               <div className="data-actions">
                 <button type="button" onClick={handleExport} disabled={busy || !canExportCombined}>
@@ -1455,7 +1474,7 @@ function App() {
               </div>
               {pendingLearningWrite && <p className="storage-alert" role="status">未確定の手動進捗変更が1件あります。候補はこのページのメモリに保持しています。</p>}
               {mapStateUnavailable && !pendingLearningWrite && <button type="button" onClick={refreshMapState}>手動進捗の保存状態を再確認</button>}
-              <p className="data-limit">手動進捗は64 KiB、演習判定は最大25件・8 KiBです。</p>
+              <p className="data-limit">手動進捗は64 KiB、演習判定は単元ごとに最大25件・合計256 KiBです。</p>
               <p className="data-message" role="status" aria-live="polite">{dataMessage}</p>
             </section>
           ) : screen === 'lesson' && view.route.kind === 'course-lesson' ? (

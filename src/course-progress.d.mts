@@ -2,26 +2,22 @@ import type { LearningState } from './learning-state.mjs'
 import type { LessonRegistry } from './lesson-contract.mjs'
 import type { PracticeResults } from './practice-results.mjs'
 
-export type CourseLessonProgress = {
+export type CourseProgressRate = { correctCount: number; attemptCount: number; correctRate: number | null }
+export type CourseCategoryProgress = CourseProgressRate & {
+  lessonId: string
+  categoryId: string
+  title: string
+  incorrectCount: number
+}
+export type CourseLessonProgress = CourseProgressRate & {
   lessonId: string
   completedAt: string | null
-  attemptCount: number
-  correctCount: number
   incorrectCount: number
-  correctRate: number | null
   hasPractice: boolean
-}
-export type CourseCategoryProgress = {
-  categoryId: import('./practice-results.mjs').PracticeRecord['categoryId']
-  title: string
-  attemptCount: number
-  correctCount: number
-  incorrectCount: number
-  correctRate: number | null
+  categories: CourseCategoryProgress[]
 }
 export type CourseProgress = { lessons: CourseLessonProgress[]; categories: CourseCategoryProgress[] }
-export type CourseProgressRate = { correctCount: number; attemptCount: number; correctRate: number | null }
-export function hasCoursePractice(lessonId: string): boolean
+export function hasCoursePractice(lessonId: string, registry?: LessonRegistry): boolean
 export function compareCourseProgressAccuracy(left: CourseProgressRate, right: CourseProgressRate): number
 export function sortCourseProgressByAccuracy<T extends CourseProgressRate>(items: readonly T[]): T[]
 export function deriveCourseProgress(

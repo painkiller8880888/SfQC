@@ -499,6 +499,9 @@ function collectExerciseCatalogErrors(value, lessons) {
     if (categoriesById.has(key)) errors.push(`${path} duplicates category ${key}`)
     categoriesById.set(key, category)
     if (!lessonsById.has(category.lessonId)) errors.push(`${path}.lessonId does not resolve`)
+    else if (lessonsById.get(category.lessonId).availability !== 'included') {
+      errors.push(`${path}.lessonId must resolve to an included lesson`)
+    }
   }
 
   const generatorTypes = new Map()

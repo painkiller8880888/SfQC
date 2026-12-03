@@ -1,7 +1,6 @@
 import { useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { IncludedLessonDefinition, LessonRegistry } from './lesson-contract.mjs'
 import { lessonRegistry } from './lesson-registry.mjs'
-import { routeToHash } from './resolve-screen.mjs'
 import { nextPreviewExerciseIndex, previewExerciseDefinitions } from './descriptive-statistics-preview-exercises.mjs'
 import { generateLessonExercise } from './lesson-exercise-adapters.mjs'
 import { ExerciseQuestionCard, LessonCourse, type ExerciseAttemptSnapshot, type InlineExerciseHistory, type InlineExerciseSnapshot } from './lesson-view'
@@ -58,7 +57,5 @@ export function DescriptiveStatisticsCourse({ lesson, activeSectionId, sectionHe
     sectionReturn={sectionReturn}
     exerciseResetKeys={exerciseResetKeys}
     inlineExerciseHistory={inlineExerciseHistory}
-    renderExercise={(exerciseId, key, history) => <InlineExercise key={key} exerciseId={exerciseId} registry={registry} history={history} />}>
-    <p className="lesson-actions"><a href={routeToHash({ kind: 'course-practice', courseId: lesson.lessonId })}>5分野の演習へ</a></p>
-  </LessonCourse>
+    renderExercise={(exerciseId, key, history) => <InlineExercise key={key} exerciseId={exerciseId} registry={registry} history={history} />} />
 }
