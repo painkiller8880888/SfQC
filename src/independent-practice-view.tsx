@@ -147,7 +147,7 @@ function nextQuestion(category: ExerciseCategoryDefinition, current: PracticeQue
             question: {
               exerciseId, input: null, instance, error: null, attempt: null,
               presentation: { firstGrade: null, judgementId: null },
-              exploration: restartQuestionExploration(category, registry, { ...current, exploration: {
+              exploration: restartQuestionExploration(category, registry, { ...current, exerciseId, input: null, exploration: {
                 nextInputs, triedInputs: { ...triedInputs, [exerciseId]: [-1] }, exhaustedExerciseIds: [],
               } }, random),
             },

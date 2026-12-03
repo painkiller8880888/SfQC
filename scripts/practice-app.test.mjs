@@ -9,7 +9,7 @@ import { createServer } from 'vite'
 import { parseLearningBackup, serializeLearningBackup } from '../src/backup.mjs'
 import { deriveCourseProgress, hasCoursePractice } from '../src/course-progress.mjs'
 import { deriveLessonGraph } from '../src/lesson-graph.mjs'
-import { lessonDomainColors, lessonDomains } from '../src/lesson-contract.mjs'
+import { lessonDomainColors, lessonDomains, validateLessonRegistry } from '../src/lesson-contract.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 import {
   generateDescriptiveStatisticsPreviewExercise,
@@ -3272,60 +3272,230 @@ test('bulk regeneration replaces every question and keeps saved history', async 
   }
 })
 
-test('a different lesson can register three independent practice categories across app data', async () => {
+test('fixed and mixed-mode categories continue regenerating in registered order', async () => {
+  const app = await createHarness()
+  let root
+  let rootNode
+  try {
+    const registry = structuredClone(lessonRegistry)
+    const lessonId = 'data-types'
+    const fixedQuestion = (exerciseId, prompt) => {
+      const definition = registry.exerciseCatalog.definitions.find((item) => item.lessonId === lessonId
+        && item.exerciseId === exerciseId)
+      assert.equal(definition?.generation.kind, 'fixed')
+      const question = structuredClone(definition.generation.question)
+      question.display.prompt = prompt
+      return question
+    }
+    const fixedPair = {
+      lessonId, categoryId: 'fixture-fixed-pair', title: '固定問題ペア',
+      exerciseIds: ['fixture-fixed-a', 'fixture-fixed-b'],
+    }
+    const mixedModes = {
+      lessonId, categoryId: 'fixture-mixed-modes', title: '生成方式の混在',
+      exerciseIds: ['fixture-mixed-fixed', 'fixture-mixed-index', 'fixture-mixed-seed'],
+    }
+    registry.exerciseCatalog.categories.push(fixedPair, mixedModes)
+    registry.exerciseCatalog.generators.push({
+      generatorId: 'practice-regeneration-fixture',
+      types: [
+        { typeId: 'fixture-index', mode: 'index', minimum: 0, maximum: 3 },
+        { typeId: 'fixture-seed', mode: 'seed', minimum: 0, maximum: 3 },
+      ],
+    })
+    registry.exerciseCatalog.definitions.push(
+      ...[
+        ['fixture-fixed-a', fixedPair.categoryId, 'classify-record', '固定問題 A'],
+        ['fixture-fixed-b', fixedPair.categoryId, 'identify-observation-unit', '固定問題 B'],
+        ['fixture-mixed-fixed', mixedModes.categoryId, 'classify-record', '混在カテゴリの固定問題'],
+      ].map(([exerciseId, categoryId, sourceId, prompt]) => ({
+        lessonId, exerciseId, revision: 1,
+        placement: { kind: 'category', categoryId },
+        generation: { kind: 'fixed', question: fixedQuestion(sourceId, prompt) },
+      })),
+      ...[
+        ['fixture-mixed-index', 'fixture-index', 'index'],
+        ['fixture-mixed-seed', 'fixture-seed', 'seed'],
+      ].map(([exerciseId, typeId, kind]) => ({
+        lessonId, exerciseId, revision: 1,
+        placement: { kind: 'category', categoryId: mixedModes.categoryId },
+        generation: {
+          kind, generatorId: 'practice-regeneration-fixture', typeId, minimum: 0, maximum: 3,
+        },
+      })),
+    )
+    assert.equal(validateLessonRegistry(registry), true)
+
+    const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
+    const mixedQuestion = fixedQuestion('identify-observation-unit', 'fixture mixed question')
+    const exerciseGenerators = {
+      'practice-regeneration-fixture': (definition, input) => ({
+        ...structuredClone(mixedQuestion),
+        display: { ...mixedQuestion.display, prompt: `${definition.generation.typeId}:${input}` },
+      }),
+    }
+    rootNode = app.dom.window.document.createElement('div')
+    app.dom.window.document.body.appendChild(rootNode)
+    const { createRoot } = await import('react-dom/client')
+    root = createRoot(rootNode)
+    await act(async () => root.render(createElement(IndependentPracticeView, {
+      lessonId, currentLessonHref: '#/map', registry, exerciseGenerators, random: () => 0,
+    })))
+    const cardFor = (categoryId) => rootNode.querySelector(`.ds-practice-question[data-practice-category-id="${categoryId}"]`)
+    const regenerateTo = async (categoryId, exerciseId) => {
+      await click(buttonFor(cardFor(categoryId), 'この問題を入れ替える'))
+      assert.equal(cardFor(categoryId).dataset.exerciseId, exerciseId)
+      assert.equal(cardFor(categoryId).querySelector('.ds-exercise-error'), null)
+    }
+
+    assert.equal(cardFor(fixedPair.categoryId).dataset.exerciseId, 'fixture-fixed-a')
+    for (const exerciseId of ['fixture-fixed-b', 'fixture-fixed-a', 'fixture-fixed-b']) {
+      await regenerateTo(fixedPair.categoryId, exerciseId)
+    }
+
+    assert.equal(cardFor(mixedModes.categoryId).dataset.exerciseId, 'fixture-mixed-fixed')
+    for (const exerciseId of [
+      'fixture-mixed-index', 'fixture-mixed-seed', 'fixture-mixed-fixed',
+      'fixture-mixed-index', 'fixture-mixed-seed',
+    ]) {
+      await regenerateTo(mixedModes.categoryId, exerciseId)
+    }
+  } finally {
+    if (root) await act(async () => root.unmount())
+    rootNode?.remove()
+    await app.close()
+  }
+})
+
+test('a different lesson registers and runs a valid mixed-mode category through app data', async () => {
   const app = await createHarness()
   let independentRoot
   let independentRootNode
   try {
     const lessonId = 'math-ratios-percentages'
     const registry = structuredClone(lessonRegistry)
-    registry.exerciseCatalog.categories.push(
-      { lessonId, categoryId: 'ratio-fixture', title: '比率', exerciseIds: ['ratio'] },
-      { lessonId, categoryId: 'reverse-fixture', title: '逆算', exerciseIds: ['reverse'] },
-      { lessonId, categoryId: 'comparison-fixture', title: '比較', exerciseIds: ['comparing'] },
+    const categoryId = 'mixed-ratio-fixture'
+    const exerciseIds = ['ratio-fixed-fixture', 'ratio-index-fixture', 'ratio-seed-fixture']
+    const ratioDefinition = registry.exerciseCatalog.definitions.find((definition) => definition.lessonId === lessonId
+      && definition.exerciseId === 'ratio')
+    assert.ok(ratioDefinition)
+    const { lessonExerciseGenerators } = await app.loadModule('/src/lesson-exercise-adapters.mjs')
+    const fixedQuestion = lessonExerciseGenerators['math-ratios-percentages-inline'](ratioDefinition, 0)
+    registry.exerciseCatalog.categories.push({ lessonId, categoryId, title: '比率演習fixture', exerciseIds })
+    registry.exerciseCatalog.generators.push({
+      generatorId: 'ratio-practice-seed-fixture',
+      types: [{ typeId: 'ratio-seed-fixture', mode: 'seed', minimum: 0, maximum: ratioDefinition.generation.maximum }],
+    })
+    registry.exerciseCatalog.definitions.push(
+      {
+        lessonId, exerciseId: exerciseIds[0], revision: 1,
+        placement: { kind: 'category', categoryId },
+        generation: { kind: 'fixed', question: fixedQuestion },
+      },
+      { ...structuredClone(ratioDefinition), exerciseId: exerciseIds[1], placement: { kind: 'category', categoryId } },
+      {
+        ...structuredClone(ratioDefinition), exerciseId: exerciseIds[2], placement: { kind: 'category', categoryId },
+        generation: {
+          kind: 'seed', generatorId: 'ratio-practice-seed-fixture', typeId: 'ratio-seed-fixture',
+          minimum: 0, maximum: ratioDefinition.generation.maximum,
+        },
+      },
     )
+    assert.equal(validateLessonRegistry(registry), true)
+
     const practiceRoute = resolveRouteData({ kind: 'course-practice', courseId: lessonId }, registry)
     assert.equal(practiceRoute.status, 'course-practice')
     assert.equal(hasCoursePractice(lessonId, registry), true)
 
-    const attempt = {
-      judgementId: '00000000-0000-4000-8000-000000000101', lessonId, categoryId: 'ratio-fixture',
-      isCorrect: true, attemptedAt: '2026-11-20T12:00:00.000Z',
+    const emptyResults = { schemaVersion: 2, attempts: [] }
+    const emptyProgress = deriveCourseProgress(null, emptyResults, registry)
+    const initialLessonProgress = emptyProgress.lessons.find((lesson) => lesson.lessonId === lessonId)
+    assert.equal(initialLessonProgress.categories.length, 1)
+    assert.equal(initialLessonProgress.attemptCount, 0)
+    assert.equal(initialLessonProgress.categories[0].correctRate, null)
+
+    const { LessonMap } = await app.loadModule('/src/lesson-view.tsx')
+    const manualProgress = { lessons: Object.fromEntries(registry.lessons.map((lesson) => [lesson.lessonId, { completedAt: null }])) }
+    const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
+    const { appendPracticeResult } = await app.loadModule('/src/practice-results.mjs')
+    const { getExerciseGradingData, getExerciseQuestionDisplay } = await app.loadModule('/src/lesson-contract.mjs')
+    const exerciseGenerators = {
+      ...lessonExerciseGenerators,
+      'ratio-practice-seed-fixture': (definition, seed) => {
+        const generated = lessonExerciseGenerators['math-ratios-percentages-inline']({
+          ...definition, generation: { ...definition.generation, typeId: 'ratio' },
+        }, (seed + 1) % (ratioDefinition.generation.maximum + 1))
+        return { ...generated, display: { ...generated.display, prompt: `[seed ${seed}] ${generated.display.prompt}` } }
+      },
     }
-    const results = JSON.parse(serializePracticeResults({ schemaVersion: 2, attempts: [attempt] }, registry))
+    independentRootNode = app.dom.window.document.createElement('div')
+    app.dom.window.document.body.appendChild(independentRootNode)
+    const { createRoot } = await import('react-dom/client')
+    independentRoot = createRoot(independentRootNode)
+    const snapshotRef = { current: null }
+    const saveStatuses = []
+    await act(async () => independentRoot.render(createElement(IndependentPracticeView, {
+      lessonId, registry, exerciseGenerators, random: () => 0, currentLessonHref: '#/map', snapshotRef,
+      onFirstGrade: (savedLessonId, savedCategoryId, isCorrect, judgementId) => {
+        const result = appendPracticeResult({
+          judgementId, lessonId: savedLessonId, categoryId: savedCategoryId, isCorrect,
+          attemptedAt: '2026-12-03T12:00:00.000Z',
+        }, app.dom.window.localStorage.getItem(PRACTICE_RESULTS_KEY), () => app.dom.window.localStorage, registry)
+        saveStatuses.push(result.status)
+      },
+    })))
+    const card = () => independentRootNode.querySelector('.ds-practice-question')
+    assert.equal(card().dataset.practiceCategoryId, categoryId)
+    assert.equal(card().dataset.exerciseId, exerciseIds[0])
+    assert.ok(card().querySelector('form'))
+
+    for (const exerciseId of [exerciseIds[1], exerciseIds[2], exerciseIds[0], exerciseIds[1]]) {
+      await click(buttonFor(card(), 'この問題を入れ替える'))
+      assert.equal(card().dataset.exerciseId, exerciseId)
+      assert.equal(card().querySelector('.ds-exercise-error'), null)
+    }
+
+    const { instance } = snapshotRef.current().questions[0]
+    const display = getExerciseQuestionDisplay(instance)
+    const grading = getExerciseGradingData(instance)
+    if (display.response.type === 'choice') {
+      const answer = [...card().querySelectorAll('input[type="radio"]')]
+        .find((input) => input.value === grading.evaluation.correctChoiceId)
+      await click(answer)
+    } else {
+      for (const [index, field] of display.response.fields.entries()) {
+        const answer = grading.evaluation.answers.find((item) => item.fieldId === field.id)
+        assert.ok(answer)
+        await changeTextInput(app.dom.window, card().querySelectorAll('input[type="text"]')[index], answer.expected)
+      }
+    }
+    await act(async () => card().querySelector('form').dispatchEvent(new app.dom.window.Event('submit', { bubbles: true, cancelable: true })))
+    assert.match(card().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.deepEqual(saveStatuses, ['saved'])
+    const results = JSON.parse(app.dom.window.localStorage.getItem(PRACTICE_RESULTS_KEY))
+    assert.equal(results.attempts.length, 1)
+    assert.deepEqual({
+      lessonId: results.attempts[0].lessonId,
+      categoryId: results.attempts[0].categoryId,
+      isCorrect: results.attempts[0].isCorrect,
+    }, { lessonId, categoryId, isCorrect: true })
+
     const progress = deriveCourseProgress(null, results, registry)
     const lessonProgress = progress.lessons.find((lesson) => lesson.lessonId === lessonId)
-    assert.equal(lessonProgress.categories.length, 3)
+    assert.equal(lessonProgress.categories.length, 1)
     assert.equal(lessonProgress.attemptCount, 1)
+    assert.equal(lessonProgress.correctRate, 1)
     assert.equal(lessonProgress.categories[0].correctCount, 1)
-    assert.equal(lessonProgress.categories[1].correctRate, null)
+    assert.equal(lessonProgress.categories[0].correctRate, 1)
 
     const backup = parseLearningBackup(serializeLearningBackup(
       { schemaVersion: 2, lessons: {} }, results, registry,
     ), registry)
     assert.deepEqual(backup.practiceResults, results)
-
-    const { LessonMap } = await app.loadModule('/src/lesson-view.tsx')
-    const manualProgress = { lessons: Object.fromEntries(registry.lessons.map((lesson) => [lesson.lessonId, { completedAt: null }])) }
     const map = renderToStaticMarkup(createElement(LessonMap, {
       registry, progress, manualProgress, manualProgressConfirmed: true,
     }))
     assert.match(map, new RegExp(`href="#/course/${lessonId}/practice"`, 'u'))
-
-    const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
-    independentRootNode = app.dom.window.document.createElement('div')
-    app.dom.window.document.body.appendChild(independentRootNode)
-    const { createRoot } = await import('react-dom/client')
-    independentRoot = createRoot(independentRootNode)
-    await act(async () => independentRoot.render(createElement(IndependentPracticeView, {
-      lessonId, registry, random: () => 0, currentLessonHref: '#/map',
-    })))
-    const cards = [...independentRootNode.querySelectorAll('.ds-practice-question')]
-    assert.equal(cards.length, 3)
-    assert.deepEqual(cards.map((card) => card.dataset.practiceCategoryId), [
-      'ratio-fixture', 'reverse-fixture', 'comparison-fixture',
-    ])
-    assert.ok(cards.every((card) => card.querySelector('form')))
   } finally {
     if (independentRoot) await act(async () => independentRoot.unmount())
     independentRootNode?.remove()
@@ -3344,16 +3514,18 @@ test('bulk regeneration keeps a failed category while replacing the other catego
     const { IndependentPracticeView } = await app.loadModule('/src/independent-practice-view.tsx')
     const { lessonExerciseGenerators } = await app.loadModule('/src/lesson-exercise-adapters.mjs')
     const registry = structuredClone(lessonRegistry)
-    registry.exerciseCatalog.categories = [
-      { lessonId: 'descriptive-statistics', categoryId: 'mean-deviation', title: '平均と偏差',
-        exerciseIds: ['mean-deviation-average', 'mean-deviation-deviation', 'mean-deviation-meaning'] },
-      { lessonId: 'descriptive-statistics', categoryId: 'fixture-failure', title: '生成失敗テスト',
-        exerciseIds: ['unbiased-variance-mean-and-sum', 'unbiased-variance-mean-and-sum'] },
-    ]
+    const selectedCategoryIds = new Set(['mean-deviation', 'unbiased-variance'])
+    registry.exerciseCatalog.categories = registry.exerciseCatalog.categories.filter((category) =>
+      category.lessonId !== 'descriptive-statistics' || selectedCategoryIds.has(category.categoryId))
+    const selectedCategoryKeys = new Set(registry.exerciseCatalog.categories.map((category) =>
+      `${category.lessonId}:${category.categoryId}`))
+    registry.exerciseCatalog.definitions = registry.exerciseCatalog.definitions.filter((definition) =>
+      definition.placement.kind === 'section' || selectedCategoryKeys.has(`${definition.lessonId}:${definition.placement.categoryId}`))
+    assert.equal(validateLessonRegistry(registry), true)
     const generators = {
       ...lessonExerciseGenerators,
       'descriptive-statistics-independent': (definition, seed) => {
-        if (failNextUnbiasedGeneration && definition.generation.typeId === 'unbiased-variance-mean-and-sum') {
+        if (failNextUnbiasedGeneration && definition.generation.typeId === 'unbiased-variance-denominator') {
           failNextUnbiasedGeneration = false
           throw new Error('fixture generator failure')
         }
