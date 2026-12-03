@@ -4,7 +4,10 @@ import { lessonRegistry } from '../src/lesson-registry.mjs'
 import { getExerciseGradingData, getExerciseQuestionDisplay } from '../src/lesson-contract.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { gradeNumericExerciseAnswers } from '../src/question-grading.mjs'
-import { ratiosPercentagesExerciseDefinitions as definitions } from '../src/math-ratios-percentages-exercises.mjs'
+import {
+  ratiosPercentagesExerciseDefinitions as definitions,
+  ratiosPercentagesExerciseInternals,
+} from '../src/math-ratios-percentages-exercises.mjs'
 
 const LESSON = 'math-ratios-percentages'
 const SECTIONS = ['ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero']
@@ -180,11 +183,14 @@ test('the lesson explains general percentages, observation units, non-overlappin
   assert.match(content, /同じ 0\.05/u)
   assert.match(content, /0\.05 件\/個/u)
   assert.match(content, /50 : 0.*50 ÷ 0/u)
-  assert.match(content, /重複せず/u)
+  assert.match(content, /互いに重ならず/u)
   assert.match(content, /再検査/u)
   assert.match(content, /検査回数/u)
   assert.match(content, /data-types#observation-unit/u)
   assert.match(content, /分母が違っても.*率が同じ/u)
+  assert.match(content, /同じ判定基準・方法/u)
+  assert.match(content, /小数第 5 位を四捨五入し、第 4 位まで/u)
+  assert.match(content, /小数第 3 位を四捨五入し、第 2 位まで/u)
 })
 
 test('all five sections have exactly 50 unique, deterministic questions with mixed opening order', () => {
@@ -286,7 +292,9 @@ test('the count confusion question links to the prior data-types lesson', () => 
   const instance = generateLessonExercise(LESSON, 'ratio', 6)
   const display = getExerciseQuestionDisplay(instance)
   const grading = getExerciseGradingData(instance)
-  assert.match(display.prompt, /同じ数値部分 0\.05/u)
+  assert.match(display.prompt, /製品 80 個.*不適合品が 4 個/u)
+  assert.match(display.prompt, /対象製品 80 個から傷が 4 件/u)
+  assert.match(display.prompt, /どちらも数値部分が 0\.05/u)
   const countingFeedback = grading.solution.choiceFeedback.find(({ choiceId }) => choiceId === 'choice-3')
   assert.ok(countingFeedback)
   assert.deepEqual(countingFeedback.reviewSectionRefs, [
@@ -294,6 +302,41 @@ test('the count confusion question links to the prior data-types lesson', () => 
     'data-types#counting',
   ])
   assert.ok(definition.count > 6)
+})
+
+test('fixed questions spell out positive denominators, observed scope, aggregation conditions, and rounding', () => {
+  const zeroReverse = getExerciseGradingData(generateLessonExercise(LESSON, 'reverse', 4))
+  assert.match(zeroReverse.solution.explanation, /検査数が 1 個以上/u)
+  assert.match(zeroReverse.solution.explanation, /検査数が 0 個なら 0 ÷ 0/u)
+
+  const integerCountFeedback = getExerciseGradingData(generateLessonExercise(LESSON, 'reverse', 6))
+    .solution.choiceFeedback.find(({ choiceId }) => choiceId === 'choice-0')
+  assert.match(integerCountFeedback.misconception, /2\.7 個/u)
+  assert.doesNotMatch(integerCountFeedback.misconception, /2\.6/u)
+
+  const observedComparison = generateLessonExercise(LESSON, 'comparing', 0)
+  const observedPrompt = getExerciseQuestionDisplay(observedComparison).prompt
+  const observedExplanation = getExerciseGradingData(observedComparison).solution.explanation
+  assert.match(observedPrompt, /今回の検査で観測された不適合品率/u)
+  assert.match(observedExplanation, /工程で本来.*断定できません/u)
+
+  const aggregatePrompt = getExerciseQuestionDisplay(generateLessonExercise(LESSON, 'comparing', 2)).prompt
+  assert.match(aggregatePrompt, /同じ判定基準・方法/u)
+  assert.match(aggregatePrompt, /互いに重ならない/u)
+  assert.match(aggregatePrompt, /再検査は含みません/u)
+
+  const earlyRounding = generateLessonExercise(LESSON, 'rounding-zero', 2)
+  const earlyRoundingDisplay = getExerciseQuestionDisplay(earlyRounding)
+  const earlyRoundingGrading = getExerciseGradingData(earlyRounding)
+  assert.match(earlyRoundingDisplay.response.choices[1].text, /小数第 3 位を四捨五入し、小数第 2 位まで/u)
+  assert.match(earlyRoundingGrading.solution.steps[1], /小数第 3 位を四捨五入し、小数第 2 位まで/u)
+
+  const referenceSteps = Array.from({ length: 180 }, (_, seed) =>
+    ratiosPercentagesExerciseInternals.NUMERIC['rounding-zero'](seed).steps)
+    .flat()
+    .filter((step) => step.startsWith('参考：割合は'))
+  assert.ok(referenceSteps.length > 0, 'at least one generated problem shows early rounding')
+  assert.ok(referenceSteps.every((step) => /小数第 4 位を四捨五入して小数第 3 位まで/u.test(step)))
 })
 
 test('6.25 percent rounds to 6.3, while the shared grader keeps its approved rounding tolerance', () => {
