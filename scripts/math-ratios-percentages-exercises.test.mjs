@@ -309,10 +309,18 @@ test('fixed questions spell out positive denominators, observed scope, aggregati
   assert.match(zeroReverse.solution.explanation, /検査数が 1 個以上/u)
   assert.match(zeroReverse.solution.explanation, /検査数が 0 個なら 0 ÷ 0/u)
 
-  const integerCountFeedback = getExerciseGradingData(generateLessonExercise(LESSON, 'reverse', 6))
-    .solution.choiceFeedback.find(({ choiceId }) => choiceId === 'choice-0')
+  const roundedRateGrading = getExerciseGradingData(generateLessonExercise(LESSON, 'reverse', 6))
+  const integerCountFeedback = roundedRateGrading.solution.choiceFeedback
+    .find(({ choiceId }) => choiceId === 'choice-0')
   assert.match(integerCountFeedback.misconception, /2\.7 個/u)
   assert.doesNotMatch(integerCountFeedback.misconception, /2\.6/u)
+  assert.match(roundedRateGrading.solution.steps[2], /丸めた率から直接計算しても正確な実績個数が得られるとは限りません/u)
+  assert.match(roundedRateGrading.solution.steps[2], /丸め方と検査数によっては、実績個数の候補を一つに絞れる場合もあります/u)
+
+  const reverseSectionText = JSON.stringify(lessonRegistry.lessons.find(({ lessonId }) => lessonId === LESSON)
+    .sections.find(({ sectionId }) => sectionId === 'reverse').blocks)
+  assert.match(reverseSectionText, /丸めた率から直接計算しても正確な実績個数が得られるとは限りません/u)
+  assert.match(reverseSectionText, /丸め方と検査数によっては、実績個数の候補を一つに絞れる場合もあります/u)
 
   const observedComparison = generateLessonExercise(LESSON, 'comparing', 0)
   const observedPrompt = getExerciseQuestionDisplay(observedComparison).prompt
@@ -329,7 +337,7 @@ test('fixed questions spell out positive denominators, observed scope, aggregati
   const earlyRoundingDisplay = getExerciseQuestionDisplay(earlyRounding)
   const earlyRoundingGrading = getExerciseGradingData(earlyRounding)
   assert.match(earlyRoundingDisplay.response.choices[1].text, /小数第 3 位を四捨五入し、小数第 2 位まで/u)
-  assert.match(earlyRoundingGrading.solution.steps[1], /小数第 3 位を四捨五入し、小数第 2 位まで/u)
+  assert.match(earlyRoundingDisplay.calculations[1], /①の値の小数第 3 位を四捨五入して/u)
 
   const referenceSteps = Array.from({ length: 180 }, (_, seed) =>
     ratiosPercentagesExerciseInternals.NUMERIC['rounding-zero'](seed).steps)
