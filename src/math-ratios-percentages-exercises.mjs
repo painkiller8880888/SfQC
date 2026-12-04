@@ -635,3 +635,541 @@ export function generateRatiosPercentagesExercise(sectionId, index) {
 }
 
 export const ratiosPercentagesExerciseInternals = Object.freeze({ BODY_WHOLES, CHOICES, NUMERIC, roundScaled, formatScaled, exactDecimal });
+
+const independentExerciseGroups = [
+  {
+    id: 'ratio',
+    title: '分母と比の意味',
+    numericId: 'ratio-calculation',
+    choiceId: 'ratio-meaning',
+    numericCandidates: [
+      { kind: 'part-whole', whole: 84, part: 5, digits: 1 },
+      { kind: 'part-whole', whole: 128, part: 7, digits: 2 },
+      { kind: 'fraction-percent', numerator: 7, denominator: 16, digits: 1 },
+      { kind: 'fraction-percent', numerator: 5, denominator: 24, digits: 2 },
+      { kind: 'ratio-decimal', numerator: 5, denominator: 16, digits: 3 },
+      { kind: 'ratio-decimal', numerator: 7, denominator: 20, digits: 2 },
+    ],
+    choices: [
+      choiceDef('ratio',
+        '検査した 240 個のうち不適合品は 18 個で、別に傷は 31 件ありました。不適合品率の分子と分母の組を選んでください。',
+        [opt('a', '分子は傷 31 件、分母は検査数 240 個。'),
+          opt('b', '分子は不適合品 18 個、分母は検査数 240 個。'),
+          opt('c', '分子は検査数 240 個、分母は不適合品 18 個。'),
+          opt('d', '分子は不適合品 18 個、分母は傷 31 件。')],
+        'b',
+        ['求めるのは検査した製品のうち不適合品が占める割合です。', '全体は検査数の 240 個、部分は不適合品数の 18 個です。'],
+        '割合は部分を基準となる全体で割ります。先に数える対象と分母を決めます。',
+        { a: fb('この選択肢は、傷の件数を不適合品の個数として使っています。分子の対象が違います。', ['ratio', 'data-types#counting']),
+          c: fb('この選択肢は、部分と全体を逆にしています。分母には基準となる検査数を置きます。', ['ratio']),
+          d: fb('この選択肢は、傷の件数を分母にしています。求める割合の基準は検査数です。', ['ratio', 'data-types#counting']) }),
+      choiceDef('ratio',
+        '2 種類の部品を同じ箱に入れました。A 部品は 6 個、B 部品は 10 個です。A の個数を B の個数と比べる表記として正しいものを選んでください。',
+        [opt('a', 'A : B は 6 : 10、A ÷ B は 0.6。'),
+          opt('b', 'A : B は 10 : 6、A ÷ B は 0.6。'),
+          opt('c', 'A : B は 6 : 10、A ÷ B は 1.6。'),
+          opt('d', 'A : B は 6 : 10、A ÷ B は 6.0。')],
+        'a',
+        ['比 A : B は、A の個数を先、B の個数を後に書きます。', '商 A ÷ B は 6 ÷ 10 = 0.6 です。'],
+        '比は順序を保った 2 量の比較で、商は前の量を後の量で割った値です。',
+        { b: fb('この選択肢は、比の順序だけを B : A に入れ替えています。', ['ratio']),
+          c: fb('この選択肢は、A ÷ B ではなく A + B を計算しています。', ['ratio']),
+          d: fb('この選択肢は、割り算をせず A の個数だけを答えています。', ['ratio']) }),
+      choiceDef('ratio',
+        '量の対 50 : 0 と商 50 ÷ 0 を考えます。正しい説明を選んでください。',
+        [opt('a', '50 : 0 は量の対で、50 ÷ 0 は定義できない。'),
+          opt('b', '50 : 0 は 0 で、50 ÷ 0 は定義できない。'),
+          opt('c', '50 : 0 は書けるが、50 ÷ 0 は 0 になる。'),
+          opt('d', '50 : 0 も 50 ÷ 0 も定義できない。')],
+        'a',
+        ['比の表記 50 : 0 は 2 量の組として書けます。', '商 50 ÷ 0 は分母が 0 なので定義できません。'],
+        '比の表記は 2 量の組を保てますが、商に直すときは分母が 0 でないことを確かめます。',
+        { b: fb('50 : 0 は 0 という商ではなく、2 量の順序を表します。', ['ratio']),
+          c: fb('50 ÷ 0 は 0 ではなく、分母が 0 なので定義できません。', ['ratio']),
+          d: fb('量の対 50 : 0 は書けますが、商 50 ÷ 0 は定義できません。', ['ratio']) }),
+      choiceDef('ratio',
+        '前月の生産数を基準にすると、今月の生産数は 135 % でした。今月の生産数について正しい説明を選んでください。',
+        [opt('a', '今月は前月の 1.35 倍で、基準量を超える場合もある。'),
+          opt('b', '今月は前月の 0.35 倍で、基準量を超えない。'),
+          opt('c', '今月は前月より 135 個多く、生産数の単位は個。'),
+          opt('d', '今月の割合は全体の一部なので、100 % を超えない。')],
+        'a',
+        ['135 % = 135 ÷ 100 = 1.35 です。', '基準量を 1 とすると、今月の量は基準量の 1.35 倍です。'],
+        '割合を基準量に対する比として使うと、基準量より多い量は 100 % を超えます。',
+        { b: fb('135 % は 1.35 倍です。35 % 分だけを今月の量とみなすことはできません。', ['ratio']),
+          c: fb('135 % は個数の差ではなく、前月の生産数に対する比です。', ['ratio']),
+          d: fb('全体の一部を表す割合は 100 % 以下ですが、基準量に対する比は 100 % を超えることがあります。', ['ratio']) }),
+    ],
+  },
+  {
+    id: 'reverse',
+    title: '割合からの逆算',
+    numericId: 'reverse-calculation',
+    choiceId: 'reverse-judgment',
+    numericCandidates: [
+      { kind: 'part', whole: 200, percent: 12.5 },
+      { kind: 'part', whole: 145, percent: 2, expected: true },
+      { kind: 'part', whole: 240, percent: 7.5 },
+      { kind: 'whole', part: 14, percent: 3.5 },
+      { kind: 'whole', part: 11, percent: 2.5 },
+      { kind: 'whole', part: 13, percent: 2.5 },
+    ],
+    choices: [
+      choiceDef('reverse',
+        'ある検査で不適合品率が 0 % でした。割合と不適合品数だけから検査数を一つに決められるか選んでください。',
+        [opt('a', '検査数は 0 個で、割合は定義できる。'),
+          opt('b', '検査数は 1 個で、割合は 0 % になる。'),
+          opt('c', '検査数は決められず、割合は 0 % になる。'),
+          opt('d', '検査数は 100 個で、割合は 0 % になる。')],
+        'c',
+        ['0 % = 0 ÷ 検査数です。', '検査数が正なら不適合品数 0 個になりますが、検査数の値は一つに定まりません。'],
+        '部分が 0 で割合も 0 なら、正の検査数のどれでも条件を満たします。',
+        { a: fb('0 % は、検査数が 0 個であることを意味しません。正の検査数でも不適合品が 0 個なら 0 % です。', ['reverse', 'rounding-zero']),
+          b: fb('検査数が 1 個とは限りません。正の検査数であれば同じ割合になります。', ['reverse']),
+          d: fb('100 個とする条件は示されていません。0 % だけでは全体を逆算できません。', ['reverse']) }),
+      choiceDef('reverse',
+        '不適合品が 7 個で、割合が 3.5 % と報告されました。この割合は小数第 1 位までに丸めた値です。検査数を正確に逆算できるか選んでください。',
+        [opt('a', '丸め前の割合と同じとみなして、200 個に決まる。'),
+          opt('b', '丸め前の割合が不明なので、検査数は一つに決まらない。'),
+          opt('c', '3.5 % は 3.5 個なので、検査数は 7 個に決まる。'),
+          opt('d', '丸めた値なので、検査数は 100 個に決まる。')],
+        'b',
+        ['報告された 3.5 % は、丸め前の割合が 3.45 % 以上 3.55 % 未満だったことを示します。', '異なる検査数がこの範囲の割合を作るため、全体を一つに決められません。'],
+        '丸め済みの割合から逆算するときは、丸めの前にあった値の範囲を考えます。',
+        { a: fb('7 ÷ 200 × 100 は 3.5 % ですが、これが唯一の検査数とは限りません。', ['reverse', 'rounding-zero']),
+          c: fb('3.5 % は個数ではありません。7 個を割合で割る前に、割合を小数に直します。', ['reverse']),
+          d: fb('100 個は報告値だけから決まりません。検査数候補を割合の丸め範囲と照らします。', ['reverse']) }),
+      choiceDef('reverse',
+        '145 個に対する 3 % の計算結果は 4.35 個です。この値の説明として適切なものを選んでください。',
+        [opt('a', '観測した個数として 4.35 個を記録できる。'),
+          opt('b', '計算上は 4.35 個、実際の個数は整数で記録する。'),
+          opt('c', '個数は整数なので、計算上の見込み値は使えない。'),
+          opt('d', '4.35 個を 4 個に丸めれば、観測した個数が分かる。')],
+        'b',
+        ['割合を小数に直すと 0.03 です。', '145 × 0.03 = 4.35 個は、この割合を基準量に当てはめた計算上の見込みです。', '小数第 1 位までの見込みは 4.4 個です。実際に数えた個数は整数になります。'],
+        '逆算結果の意味を、計算上の見込みと実際に観測した個数に分けます。',
+        { a: fb('4.35 個は計算上の見込みで、実際に観測した個数の記録ではありません。', ['reverse', 'data-types#counting']),
+          c: fb('計算上の見込みは整数でなくても割合を使った計算結果として読めます。', ['reverse']),
+          d: fb('計算上の見込みを丸めても、実際に観測した個数を特定したことにはなりません。', ['reverse', 'rounding-zero']) }),
+    ],
+  },
+  {
+    id: 'comparing',
+    title: '件数と率の比較',
+    numericId: 'comparison-calculation',
+    choiceId: 'comparison-judgment',
+    numericCandidates: [
+      { kind: 'overall', groups: [['A', 20, 1], ['B', 400, 32]], digits: 1 },
+      { kind: 'overall', groups: [['A', 80, 6], ['B', 240, 24], ['C', 60, 3]], digits: 1 },
+      { kind: 'difference', groups: [['A', 100, 5], ['B', 80, 6]], digits: 1 },
+      { kind: 'difference', groups: [['A', 120, 9], ['B', 200, 12]], digits: 1 },
+      { kind: 'multiple', groups: [['A', 100, 2], ['B', 150, 9]], digits: 1 },
+      { kind: 'multiple', groups: [['A', 80, 4], ['B', 120, 12]], digits: 1 },
+    ],
+    choices: [
+      choiceDef('comparing',
+        '手直しに必要な不適合品の個数を知りたい場合、優先して比較する量を選んでください。',
+        [opt('a', '各群の不適合品数を数える。'),
+          opt('b', '各群の不適合品率だけを並べる。'),
+          opt('c', '検査数の差だけを比較する。'),
+          opt('d', '群別率の単純平均を求める。')],
+        'a',
+        ['問いは手直しする対象の個数です。', '不適合品数は個数で数えます。'],
+        '何を決めるために比べるかを先に確かめると、件数と率を選び分けられます。',
+        { b: fb('率は検査数の違いをならして比較するときに使います。手直し対象の実際の個数を求める問いには件数が必要です。', ['comparing']),
+          c: fb('検査数は分母の情報で、手直しする不適合品数ではありません。', ['comparing']),
+          d: fb('群別率の平均は、手直し対象の個数を表しません。', ['comparing']) }),
+      choiceDef('comparing',
+        'A 群は 7 / 90 個、B 群は 14 / 180 個が不適合でした。両群で同じ判定基準・方法を使っています。率を比べる説明として正しいものを選んでください。',
+        [opt('a', '分母が異なるため、率を比べることはできない。'),
+          opt('b', '不適合品の件数だけなら、率の比較と同じ結論になる。'),
+          opt('c', '率を計算すれば比べられ、分母の値が違ってもよい。'),
+          opt('d', '分母を同じ数に直さないと、率は計算できない。')],
+        'c',
+        ['A 群は 7 ÷ 90 です。', 'B 群は 14 ÷ 180 です。', 'どちらも 7.78 % で、分母の大きさが違っても同じ率として比較できます。'],
+        '率の比較では、分母の定義や観測条件をそろえます。分母の数値そのものを同じにする必要はありません。',
+        { a: fb('分母の数値が異なっても、同じ対象・判定基準の率なら比較できます。', ['comparing']),
+          b: fb('件数は分母の大きさに影響されます。率の比較と同じ結論になるとは限りません。', ['comparing']),
+          d: fb('各群の割合は、それぞれの群の分母で計算します。分母を同じ個数に直す必要はありません。', ['comparing']) }),
+      choiceDef('comparing',
+        'A 群 50 個中 1 個、B 群 500 個中 30 個が不適合でした。群を合わせた率の説明を選んでください。',
+        [opt('a', '2 % と 6 % の単純平均 4 % が全体率になる。'),
+          opt('b', '不適合品の合計を検査数の合計で割る。'),
+          opt('c', '分母が違うため、全体率を求めることはできない。'),
+          opt('d', '大きい群だけを使い、全体率を 8 % とする。')],
+        'b',
+        ['不適合品数は 1 + 30 = 31 個です。', '検査数は 50 + 500 = 550 個です。', '全体率 = 31 ÷ 550 × 100 ≈ 5.6 % です。'],
+        '全体率は、互いに重ならない群の件数と分母をそれぞれ合計して求めます。',
+        { a: fb('分母が異なる群では、率の単純平均が全体率と一致するとは限りません。', ['comparing']),
+          c: fb('同じ条件の重ならない群なら、件数と分母を合計して全体率を求められます。', ['comparing']),
+          d: fb('一方の群だけでは、もう一方の群を含む全体率になりません。', ['comparing']) }),
+      choiceDef('comparing',
+        '今回の検査で A 群の不適合品率が B 群より高くなりました。ここから言えることとして適切なものを選んでください。',
+        [opt('a', '今回の観測率は高いが、原因までは決められない。'),
+          opt('b', 'A 群の工程は、今後も不適合を多く発生させる。'),
+          opt('c', 'A 群の検査方法が正しく、B 群は誤っている。'),
+          opt('d', '今回の差だけで、A 群の不適合品数も多いと分かる。')],
+        'a',
+        ['率の差は、今回観測した検査結果の比較です。', '検査条件や変動を調べず、今回の値だけから工程の性質を断定できません。'],
+        '観測した結果と、工程に本来ある性質についての結論は分けて扱います。',
+        { b: fb('今回の観測率だけでは、今後の工程品質を断定できません。', ['comparing']),
+          c: fb('観測率の差は、検査方法の正しさを示すものではありません。条件を確認します。', ['comparing']),
+          d: fb('分母の大きさによって件数は変わります。率の差から個数の大小は決まりません。', ['comparing']) }),
+      choiceDef('comparing',
+        '不適合品 6 個 / 製品 120 個と、不適合 6 件 / 製品 120 個を比べました。数値部分はどちらも 0.05 です。正しい説明を選んでください。',
+        [opt('a', '同じ数値部分なので、どちらも製品不適合率 5 %。'),
+          opt('b', '個と件は同じ対象なので、割合の意味も同じ。'),
+          opt('c', '単位が違うため、どちらも割合は計算できない。'),
+          opt('d', '数値部分が同じでも、分子の対象と単位は異なる。')],
+        'd',
+        ['6 個 ÷ 120 個は、不適合品の割合 0.05 です。', '6 件 ÷ 120 個は、製品あたりの傷の件数 0.05 件/個です。'],
+        '同じ数値でも、数える対象と単位が違えば表している量は異なります。',
+        { a: fb('傷の件数を製品の個数と置き換えて、どちらも製品不適合率として扱っています。', ['comparing', 'data-types#counting']),
+          b: fb('不適合品は個、不適合は件で数えます。単位の違いは数える対象の違いを表します。', ['comparing', 'data-types#counting']),
+          c: fb('6 件 ÷ 120 個は 0.05 件/個という率で表せます。製品不適合率とは意味が異なります。', ['comparing', 'data-types#counting']) }),
+      choiceDef('comparing',
+        'A 群の率は 0 %、B 群の率は 4 % でした。A 群を基準にした B 群の倍率を求められるか選んでください。',
+        [opt('a', 'B 群の率は A 群の率の 4 倍になる。'),
+          opt('b', 'B 群の率は A 群の率の 0 倍になる。'),
+          opt('c', 'A 群の率が 0 % なので、倍率は定義できない。'),
+          opt('d', 'A 群との差が 4 ポイントなので、倍率も 4 倍になる。')],
+        'c',
+        ['倍率は B 群の率を A 群の率で割ります。', '4 % ÷ 0 % は分母が 0 なので定義できません。'],
+        'ポイント差は引き算、倍率は基準率での割り算です。基準率が 0 なら倍率は定義できません。',
+        { a: fb('B 群の率を A 群の率で割ると分母が 0 になります。', ['comparing', 'rounding-zero']),
+          b: fb('基準率が 0 % でも、4 % の率が 0 %になるわけではありません。', ['comparing']),
+          d: fb('4 ポイントは率の差です。倍率を求める計算とは異なります。', ['comparing']) }),
+    ],
+  },
+  {
+    id: 'rate-units',
+    title: '単位率と換算',
+    numericId: 'rate-unit-calculation',
+    choiceId: 'rate-unit-judgment',
+    numericCandidates: [
+      { kind: 'time', count: 7, minutes: 32 },
+      { kind: 'time', count: 11, minutes: 48 },
+      { kind: 'time', count: 5, minutes: 18 },
+      { kind: 'area', count: 5, squareCentimeters: 40000 },
+      { kind: 'area', count: 11, squareCentimeters: 80000 },
+      { kind: 'area', count: 9, squareCentimeters: 75000 },
+    ],
+    choices: [
+      choiceDef('rate-units',
+        '傷 9 件の検査に 30 分かかりました。件数を 1 時間あたりの率で表す式を選んでください。',
+        [opt('a', '0.5 時間 ÷ 9 件で、0.056 時/件。'),
+          opt('b', '9 件 ÷ 30 時間で、0.3 件/時。'),
+          opt('c', '9 件 ÷ 0.5 時間で、18 件/時。'),
+          opt('d', '30 分 ÷ 9 件で、3.3 分/件。')],
+        'c',
+        ['30 分 = 0.5 時間です。', '9 件 ÷ 0.5 時間 = 18 件/時です。'],
+        '分母の時間を求める率の単位に合わせて、件数 ÷ 時間で計算します。',
+        { a: fb('この式は時間を件数で割っており、単位は時/件です。求める件/時とは逆です。', ['rate-units']),
+          b: fb('30 分を 30 時間として扱っています。時間へ換算してから割ります。', ['rate-units']),
+          d: fb('この式は時間 ÷ 件数なので、求める率の向きと逆です。', ['rate-units']) }),
+      choiceDef('rate-units',
+        '板の面積 60,000 cm² で傷 9 件を記録しました。1 m² あたりの件数を求める式を選んでください。1 m² = 10,000 cm² です。',
+        [opt('a', '9 件 ÷ 60,000 m² で、0.00015 件/m²。'),
+          opt('b', '9 件 ÷ 6 m² で、1.5 件/m²。'),
+          opt('c', '6 m² ÷ 9 件で、0.67 m²/件。'),
+          opt('d', '60,000 cm² ÷ 9 件で、6,667 cm²/件。')],
+        'b',
+        ['60,000 cm² ÷ 10,000 = 6 m² です。', '9 件 ÷ 6 m² = 1.5 件/m² です.'],
+        '面積を求める単位の m² にそろえてから、件数を面積で割ります。',
+        { a: fb('60,000 の単位は cm² です。m² に換算せず、60,000 m² と読んでいます。', ['rate-units']),
+          c: fb('この式は面積 ÷ 件数で、単位は m²/件です。', ['rate-units']),
+          d: fb('この式は面積 ÷ 件数で、求める件/m²とは逆です。', ['rate-units']) }),
+      choiceDef('rate-units',
+        '同じ種類の傷を同じ範囲・方法で数えました。A は 6 件 / 3 時間、B は 8 件 / 4 時間です。率を正しく比べる説明を選んでください。',
+        [opt('a', 'A は 3 時間/件、B は 2 件/時なので同じ率。'),
+          opt('b', 'A は 6 件/時、B は 8 件/時で件数を比べる。'),
+          opt('c', '時間の値が違うため、率は比べられない。'),
+          opt('d', 'A は 2 件/時、B は 2 件/時で同じ率。')],
+        'd',
+        ['A は 6 件 ÷ 3 時間 = 2 件/時です。', 'B は 8 件 ÷ 4 時間 = 2 件/時です。'],
+        '率の単位をそろえてから、それぞれの分子を分母で割って比べます。',
+        { a: fb('A の単位は時間/件で、B の件/時とは向きが違います。', ['rate-units']),
+          b: fb('件数だけでは、観測した時間の違いが反映されません。', ['rate-units']),
+          c: fb('時間を分母にした率へ換算すれば、観測時間が違っても比較できます。', ['rate-units']) }),
+    ],
+  },
+  {
+    id: 'rounding-zero',
+    title: '計算条件と報告',
+    numericId: 'rounding-calculation',
+    choiceId: 'rounding-judgment',
+    numericCandidates: [
+      { kind: 'round-percent', part: 8, whole: 128, digits: 1 },
+      { kind: 'round-percent', part: 11, whole: 128, digits: 2 },
+      { kind: 'forecast', part: 13, whole: 240, production: 250, digits: 1 },
+      { kind: 'forecast', part: 9, whole: 200, production: 360, digits: 2 },
+      { kind: 'zero-part', whole: 48 },
+    ],
+    choices: [
+      choiceDef('rounding-zero',
+        '分子と分母がそれぞれ 0 の割合 0 ÷ 0 について、正しい説明を選んでください。',
+        [opt('a', '0 ÷ 0 は 0 で、割合は 0 %。'),
+          opt('b', '0 ÷ 0 は 1 で、割合は 100 %。'),
+          opt('c', '0 ÷ 0 は定義できず、割合も求められない。'),
+          opt('d', '分子が 0 なので、分母の値にかかわらず 0 %。')],
+        'c',
+        ['割合は分子を分母で割って求めます。', '分母が 0 の 0 ÷ 0 は定義されないので、割合を求められません。'],
+        '0 を分子に持つ割合が 0 になるのは、分母が正のときです。',
+        { a: fb('0 ÷ 0 は 0 ではありません。分母が 0 の割り算は定義できません。', ['rounding-zero', 'ratio']),
+          b: fb('分子と分母が同じでも、0 ÷ 0 を 1 とすることはできません。', ['rounding-zero', 'ratio']),
+          d: fb('分母が 0 なら割合は求められません。0 ÷ 0 を 0 と扱えません。', ['rounding-zero', 'ratio']) }),
+      choiceDef('rounding-zero',
+        '量の対 50 : 0 と商 50 ÷ 0 について、正しい説明を選んでください。',
+        [opt('a', '50 : 0 は量の対で、50 ÷ 0 は定義できない。'),
+          opt('b', '50 : 0 は約分して 1 : 0、商は 1 になる。'),
+          opt('c', '50 : 0 は書けないが、50 ÷ 0 は 0 になる。'),
+          opt('d', '50 : 0 は 50 ÷ 0 と同じ意味で、どちらも 1。')],
+        'a',
+        ['50 : 0 は、順序を保った 2 量の組として書けます。', '商に直すと 50 ÷ 0 になり、分母が 0 なので定義できません。'],
+        '量の対としての比の表記と、比を商に直したときの割り算を区別します。',
+        { b: fb('1 : 0 は量の対の表記ですが、50 ÷ 0 の商を 1 とすることはできません。', ['rounding-zero', 'ratio']),
+          c: fb('量の対 50 : 0 は書けます。50 ÷ 0 は 0 ではなく定義できません。', ['rounding-zero', 'ratio']),
+          d: fb('量の対から商へ直す計算は、後ろの量が 0 のとき定義できません。', ['rounding-zero', 'ratio']) }),
+      choiceDef('rounding-zero',
+        '割合が 7 ÷ 160 = 0.04375 のロットで 250 個を生産します。最終値だけを小数第 1 位まで丸めた見込み個数を選んでください。',
+        [opt('a', '7 ÷ 160 を 0.04 に丸め、10.0 個。'),
+          opt('b', '7 ÷ 160 を 0.0438 に丸め、11.0 個。'),
+          opt('c', '250 × 7 ÷ 160 = 10.9375 を最後に丸め、10.9 個。'),
+          opt('d', '250 × 7 ÷ 160 = 10.9375 を整数に丸め、11 個。')],
+        'c',
+        ['割合を途中で丸めずに使うと、250 × 7 ÷ 160 = 10.9375 個です。', '小数第 2 位を四捨五入し、小数第 1 位までにすると 10.9 個です。'],
+        '途中で丸めると最終値が変わることがあるため、指示された最後の桁で丸めます。',
+        { a: fb('割合を 0.04 に途中丸めすると、計算結果が 10.0 個に変わります。', ['rounding-zero']),
+          b: fb('0.0438 に途中丸めすると、250 倍した値は 10.95 個となり、最終値は 11.0 個です。', ['rounding-zero']),
+          d: fb('問題では整数ではなく、小数第 1 位までの見込み個数を求めています。', ['rounding-zero']) }),
+      choiceDef('rounding-zero',
+        '不適合品が 0 個、検査数が 48 個でした。割合と百分率の組として正しいものを選んでください。',
+        [opt('a', '割合は 0、百分率は 0 %。'),
+          opt('b', '割合は 1、百分率は 100 %。'),
+          opt('c', '分子が 0 なので、割合は定義できない。'),
+          opt('d', '分母が 48 なので、割合は 48 %。')],
+        'a',
+        ['割合 = 0 ÷ 48 = 0 です。', '百分率 = 0 × 100 = 0 % です。'],
+        '分母が正のとき、分子が 0 の割合は 0 です。',
+        { b: fb('0 ÷ 48 は 0 です。分子と分母が等しい場合の 1 にはなりません。', ['rounding-zero']),
+          c: fb('分母が 48 と正なので、0 ÷ 48 は定義でき、答えは 0 です。', ['rounding-zero']),
+          d: fb('分母の数値 48 を割合の値として使うことはできません。0 を 48 で割ります。', ['rounding-zero']) }),
+    ],
+  },
+]
+
+export const ratiosPercentagesIndependentCategories = Object.freeze(independentExerciseGroups.map((group) => Object.freeze({
+  id: group.id,
+  title: group.title,
+  exerciseIds: Object.freeze([group.numericId, group.choiceId]),
+  numericId: group.numericId,
+  choiceId: group.choiceId,
+  choiceCount: group.choices.length,
+})))
+
+export const ratiosPercentagesIndependentGeneratorTypes = Object.freeze(independentExerciseGroups.flatMap((group) => [
+  Object.freeze({ typeId: group.numericId, mode: 'seed', minimum: 0, maximum: 0xffffffff }),
+  Object.freeze({ typeId: group.choiceId, mode: 'index', minimum: 0, maximum: group.choices.length - 1 }),
+]))
+
+function buildIndependentNumericQuestion(sectionId, candidate) {
+  const rounding = candidate.digits ?? 1
+  const response = (unit) => ({ response: { type: 'numeric', digits: rounding, unit }, reviewSectionRefs: [sectionId] })
+
+  if (sectionId === 'ratio') {
+    if (candidate.kind === 'ratio-decimal') {
+      const { numerator, denominator, digits } = candidate
+      const scaled = roundScaled(numerator, denominator, digits)
+      return numericResult({
+        prompt: `比 ${numerator} : ${denominator} を商 ${numerator} ÷ ${denominator} に直し、小数第 ${digits + 1} 位を四捨五入して小数第 ${digits} 位まで答えてください。`,
+        ...response('小数'),
+      }, scaled, digits, [
+        `商は比の前の数を後ろの数で割ります。${numerator} ÷ ${denominator} = ${exactDecimal(numerator, denominator, digits + 3)} です。`,
+        `小数第 ${digits + 1} 位を四捨五入すると ${formatScaled(scaled, digits)} です。`,
+      ], '比の順序を保って割り算をし、最後に指定された桁で丸めます。')
+    }
+    const { whole, part, digits } = candidate
+    const isFraction = candidate.kind === 'fraction-percent'
+    const numerator = isFraction ? candidate.numerator : part
+    const denominator = isFraction ? candidate.denominator : whole
+    const scaled = roundScaled(numerator * 100, denominator, digits)
+    const prompt = isFraction
+      ? `比 ${numerator} : ${denominator} を分数 ${numerator}/${denominator} と見て、百分率を小数第 ${digits} 位まで求めてください。`
+      : `ある日の検査で全体 ${whole} 個のうち不適合品が ${part} 個でした。不適合品の割合を百分率で、小数第 ${digits} 位まで求めてください。`
+    return numericResult({ prompt, ...response('%') }, scaled, digits, [
+      `割合 = ${numerator} ÷ ${denominator} = ${exactDecimal(numerator, denominator, digits + 4)} です。`,
+      `百分率 = ${numerator} ÷ ${denominator} × 100 = ${exactDecimal(numerator * 100, denominator, digits + 3)} % です。`,
+      `小数第 ${digits + 1} 位を四捨五入すると ${formatScaled(scaled, digits)} % です。`,
+    ], '割合は分子を分母で割り、百分率はその値を 100 倍します。丸めは最後に行います。')
+  }
+
+  if (sectionId === 'reverse') {
+    if (candidate.kind === 'part') {
+      const expected = candidate.whole * candidate.percent / 100
+      const digits = candidate.expected ? 1 : 0
+      const scaled = roundScaled(candidate.whole * candidate.percent, 100, digits)
+      const prompt = candidate.expected
+        ? `全体 ${candidate.whole} 個に ${candidate.percent} % を当てはめた計算上の見込みを、小数第 1 位まで求めてください。実際に観測した個数ではありません。`
+        : `全体 ${candidate.whole} 個の ${candidate.percent} % にあたる部分は何個ですか。整数で答えてください。`
+      return numericResult({ prompt, ...response('個') }, scaled, digits, [
+        `${candidate.percent} % = ${candidate.percent} ÷ 100 = ${exactDecimal(candidate.percent, 100, 4)} です。`,
+        `部分 = 全体 × 割合 = ${candidate.whole} × ${exactDecimal(candidate.percent, 100, 4)} = ${formatScaled(Math.round(expected * 10), 1)} 個です。`,
+      ...(candidate.expected ? [`${exactDecimal(candidate.whole * candidate.percent, 100, 2)} 個は計算上の見込みです。実際に観測した個数とは区別します。`] : []),
+      ], candidate.expected
+        ? '割合から計算した非整数の値は、実績個数ではなく計算上の見込みとして読みます。'
+        : '求めたい部分は、全体に百分率を小数へ直した割合を掛けて求めます。')
+    }
+    const whole = candidate.part * 100 / candidate.percent
+    return numericResult({
+      prompt: `不適合品 ${candidate.part} 個は全体の ${candidate.percent} % でした。全体は何個ですか。整数で答えてください。`,
+      ...response('個'),
+    }, whole, 0, [
+      `${candidate.percent} % = ${candidate.percent} ÷ 100 = ${exactDecimal(candidate.percent, 100, 4)} です。`,
+      `全体 = 部分 ÷ 割合 = ${candidate.part} ÷ ${exactDecimal(candidate.percent, 100, 4)} = ${whole} 個です。`,
+      `確かめ：${candidate.part} ÷ ${whole} × 100 = ${candidate.percent} % です。`,
+    ], '全体は、部分を割合で割って求めます。答えを元の式に戻して確かめます。')
+  }
+
+  if (sectionId === 'comparing') {
+    const rows = candidate.groups.map(([label, whole, part]) => [label, whole, part])
+    const totalWhole = rows.reduce((sum, [, whole]) => sum + whole, 0)
+    const totalPart = rows.reduce((sum, [, , part]) => sum + part, 0)
+    let expected
+    let unit
+    let steps
+    let explanation
+    let target
+    if (candidate.kind === 'overall') {
+      expected = roundScaled(totalPart * 100, totalWhole, rounding)
+      unit = '%'
+      target = '群を合わせた全体の不適合品率'
+      steps = [
+        `不適合品数の合計 = ${rows.map(([, , part]) => part).join(' + ')} = ${totalPart} 個です。`,
+        `検査数の合計 = ${rows.map(([, whole]) => whole).join(' + ')} = ${totalWhole} 個です。`,
+        `全体率 = ${totalPart} ÷ ${totalWhole} × 100 = ${exactDecimal(totalPart * 100, totalWhole, rounding + 3)} % です。`,
+        `丸めた全体率は ${formatScaled(expected, rounding)} % です。`,
+      ]
+      explanation = '全体率は、互いに重ならない群の不適合品数と検査数をそれぞれ合計して求めます。'
+    } else {
+      const [[, firstWhole, firstPart], [, secondWhole, secondPart]] = rows
+      const firstRate = firstPart * 100 / firstWhole
+      const secondRate = secondPart * 100 / secondWhole
+      if (candidate.kind === 'difference') {
+        expected = roundScaled(Math.abs(secondPart * firstWhole - firstPart * secondWhole) * 100,
+          firstWhole * secondWhole, rounding)
+        unit = 'ポイント'
+        target = 'A 群と B 群の不適合品率の差'
+        const firstDisplayedRate = formatScaled(roundScaled(firstPart * 100, firstWhole, rounding), rounding)
+        const secondDisplayedRate = formatScaled(roundScaled(secondPart * 100, secondWhole, rounding), rounding)
+        steps = [
+          `A 群の率 = ${firstPart} ÷ ${firstWhole} × 100 = ${firstDisplayedRate} % です。`,
+          `B 群の率 = ${secondPart} ÷ ${secondWhole} × 100 = ${secondDisplayedRate} % です。`,
+          `差 = |${secondDisplayedRate} − ${firstDisplayedRate}| = ${formatScaled(expected, rounding)} ポイントです。`,
+        ]
+        explanation = '百分率の差は、ポイント（百分点）で表します。'
+      } else {
+        expected = roundScaled(secondPart * firstWhole, firstPart * secondWhole, rounding)
+        unit = '倍'
+        target = 'B 群の率が A 群の率の何倍か'
+        steps = [
+          `A 群の率 = ${firstPart} ÷ ${firstWhole} × 100 = ${formatScaled(roundScaled(firstPart * 100, firstWhole, rounding + 2), rounding + 2)} % です。`,
+          `B 群の率 = ${secondPart} ÷ ${secondWhole} × 100 = ${formatScaled(roundScaled(secondPart * 100, secondWhole, rounding + 2), rounding + 2)} % です。`,
+          `倍率 = B 群の率 ÷ A 群の率 = ${exactDecimal(Math.round(secondRate * 100), Math.round(firstRate * 100), rounding + 3)} 倍です。`,
+          `丸めた倍率は ${formatScaled(expected, rounding)} 倍です。`,
+        ]
+        explanation = '倍率は、比べる率を基準となる率で割って求めます。'
+      }
+    }
+    const precision = rounding
+    const compareText = candidate.kind === 'overall'
+      ? 'A、B などの群は互いに重ならず、同じ判定基準・方法で検査しました。'
+      : 'A 群と B 群は同じ判定基準・観測条件で検査しました。'
+    return numericResult({
+      prompt: `${compareText}下の表から${target}を求め、小数第 ${precision} 位まで答えてください。`,
+      table: tableOf('群ごとの検査結果', '群', ['検査数（個）', '不適合品数（個）'], rows),
+      ...response(unit),
+    }, expected, precision, steps, explanation)
+  }
+
+  if (sectionId === 'rate-units') {
+    if (candidate.kind === 'time') {
+      const scaled = roundScaled(candidate.count * 60, candidate.minutes, 1)
+      return numericResult({
+        prompt: '同じ対象を一定時間観測し、基準を超えた傷の件数を記録しました。1 時間あたりの件数を小数第 1 位まで求めてください。',
+        table: tableOf('観測した時間と傷の件数', '観測', ['時間（分）', '傷の件数（件）'], [['A', candidate.minutes, candidate.count]]),
+        response: { type: 'numeric', digits: 1, unit: '件/時' }, reviewSectionRefs: ['rate-units'],
+      }, scaled, 1, [
+        `時間 = ${candidate.minutes} ÷ 60 = ${exactDecimal(candidate.minutes, 60, 4)} 時間です。`,
+        `率 = ${candidate.count} 件 ÷ ${exactDecimal(candidate.minutes, 60, 4)} 時間 = ${exactDecimal(candidate.count * 60, candidate.minutes, 4)} 件/時です。`,
+        `小数第 2 位を四捨五入すると ${formatScaled(scaled, 1)} 件/時です。`,
+      ], '分母の時間を時にそろえ、件数を時間で割ります。単位も件/時になることを確かめます。')
+    }
+    const squareMeters = candidate.squareCentimeters / 10000
+    const scaled = roundScaled(candidate.count * 10000, candidate.squareCentimeters, 1)
+    return numericResult({
+      prompt: '面積 1 m² あたりの傷の件数を小数第 1 位まで求めてください。1 m² = 10,000 cm² です。',
+      table: tableOf('検査した面積と傷の件数', '範囲', ['面積（cm²）', '傷の件数（件）'], [['A', candidate.squareCentimeters, candidate.count]]),
+      response: { type: 'numeric', digits: 1, unit: '件/m²' }, reviewSectionRefs: ['rate-units'],
+    }, scaled, 1, [
+      `${candidate.squareCentimeters.toLocaleString('en-US')} cm² ÷ 10,000 = ${squareMeters} m²です。`,
+      `率 = ${candidate.count} 件 ÷ ${squareMeters} m² = ${exactDecimal(candidate.count * 10000, candidate.squareCentimeters, 4)} 件/m²です。`,
+      `小数第 2 位を四捨五入すると ${formatScaled(scaled, 1)} 件/m²です。`,
+    ], '面積を m² にそろえてから件数を割り、単位が件/m²になることを確かめます。')
+  }
+
+  if (candidate.kind === 'zero-part') {
+    return numericResult({
+      prompt: `不適合品が 0 個、検査数が ${candidate.whole} 個でした。不適合品率を百分率で、整数で答えてください。`,
+      ...response('%'),
+    }, 0, 0, [
+      `割合 = 0 ÷ ${candidate.whole} = 0 です。`,
+      '百分率 = 0 × 100 = 0 % です。',
+    ], '分母が正なら、分子が 0 の割合と百分率は 0 です。')
+  }
+  if (candidate.kind === 'round-percent') {
+    const scaled = roundScaled(candidate.part * 100, candidate.whole, candidate.digits)
+    return numericResult({
+      prompt: `検査した ${candidate.whole} 個のうち不適合品は ${candidate.part} 個でした。不適合品率を小数第 ${candidate.digits} 位まで求めてください。`,
+      ...response('%'),
+    }, scaled, candidate.digits, [
+      `割合 = ${candidate.part} ÷ ${candidate.whole} = ${exactDecimal(candidate.part, candidate.whole, 6)} です。`,
+      `百分率 = ${candidate.part} ÷ ${candidate.whole} × 100 = ${exactDecimal(candidate.part * 100, candidate.whole, 5)} % です。`,
+      `小数第 ${candidate.digits + 1} 位を四捨五入すると ${formatScaled(scaled, candidate.digits)} %です。`,
+    ], '指示された精度で、百分率の最終値を丸めます。')
+  }
+  const scaled = roundScaled(candidate.part * candidate.production, candidate.whole, candidate.digits)
+  return numericResult({
+    prompt: `あるロットでは ${candidate.whole} 個を検査し、不適合品が ${candidate.part} 個でした。この割合が続くとして ${candidate.production} 個を生産するときの見込み個数を、最後に小数第 ${candidate.digits} 位まで求めてください。`,
+    ...response('個'),
+  }, scaled, candidate.digits, [
+    `割合 = ${candidate.part} ÷ ${candidate.whole} = ${exactDecimal(candidate.part, candidate.whole, 6)} です。途中では丸めません。`,
+    `見込み = ${candidate.production} × ${candidate.part} ÷ ${candidate.whole} = ${exactDecimal(candidate.production * candidate.part, candidate.whole, candidate.digits + 4)} 個です。`,
+    `最後に小数第 ${candidate.digits + 1} 位を四捨五入すると ${formatScaled(scaled, candidate.digits)} 個です。`,
+  ], '割合を途中で丸めると、見込み個数が変わることがあります。最後に指定された桁で丸めます。')
+}
+
+export const ratiosPercentagesIndependentInternals = Object.freeze({
+  groups: Object.freeze(independentExerciseGroups.map((group) => Object.freeze({
+    id: group.id,
+    numericId: group.numericId,
+    choiceId: group.choiceId,
+    numericCandidates: Object.freeze(group.numericCandidates.map((candidate) => Object.freeze({ ...candidate }))),
+    choices: Object.freeze(group.choices),
+  }))),
+})
+
+export function generateRatiosPercentagesIndependentExercise(definition, input) {
+  const group = independentExerciseGroups.find(({ numericId, choiceId }) =>
+    definition.generation.typeId === numericId || definition.generation.typeId === choiceId)
+  if (!group) throw new RangeError(`Unknown independent ratios exercise: ${definition.generation.typeId}`)
+  if (definition.generation.kind === 'seed') {
+    if (!Number.isInteger(input) || input < 0 || input > 0xffffffff) {
+      throw new RangeError('Independent ratios exercise seed must be an unsigned 32-bit integer')
+    }
+    return buildIndependentNumericQuestion(group.id, group.numericCandidates[input % group.numericCandidates.length])
+  }
+  if (!Number.isInteger(input) || input < 0 || input >= group.choices.length) {
+    throw new RangeError(`Independent ratios choice index must be an integer from 0 to ${group.choices.length - 1}`)
+  }
+  return structuredClone(group.choices[input])
+}

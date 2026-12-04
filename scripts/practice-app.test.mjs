@@ -9,8 +9,15 @@ import { createServer } from 'vite'
 import { parseLearningBackup, serializeLearningBackup } from '../src/backup.mjs'
 import { deriveCourseProgress, hasCoursePractice } from '../src/course-progress.mjs'
 import { deriveLessonGraph } from '../src/lesson-graph.mjs'
-import { lessonDomainColors, lessonDomains, validateLessonRegistry } from '../src/lesson-contract.mjs'
+import {
+  getExerciseGradingData,
+  getExerciseQuestionDisplay,
+  lessonDomainColors,
+  lessonDomains,
+  validateLessonRegistry,
+} from '../src/lesson-contract.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
+import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import {
   generateDescriptiveStatisticsPreviewExercise,
   previewExerciseDefinitions,
@@ -2859,12 +2866,88 @@ test('course practice presents five categories, records one valid judgment, and 
 
     await click(linkFor(app.host, '進捗'))
     const categoryRows = [...app.host.querySelectorAll('.progress-subsection li')]
-    assert.equal(categoryRows.length, 5)
-    assert.match(categoryRows[0].textContent, /0\/1回 · 正答率 0%/u)
-    assert.equal(categoryRows.slice(1).filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 4)
+    assert.equal(categoryRows.length, 10)
+    const statisticsRows = categoryRows.filter((row) => /^(平均と偏差|データの変換|不偏分散|総合|分散と標準偏差)：/u.test(row.textContent))
+    const ratioRows = categoryRows.filter((row) => /^(分母と比の意味|割合からの逆算|件数と率の比較|単位率と換算|計算条件と報告)：/u.test(row.textContent))
+    assert.equal(statisticsRows.length, 5)
+    assert.equal(ratioRows.length, 5)
+    assert.match(statisticsRows[0].textContent, /0\/1回 · 正答率 0%/u)
+    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 9)
     assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
       'answering a question must not mark the lesson manually complete')
   } finally {
+    await app.close()
+  }
+})
+
+test('registered ratio practice presents five categories and switches between seed and index exercises', async () => {
+  const app = await createHarness({ viewportWidth: 1280, viewportHeight: 900 })
+  const originalRandom = Math.random
+  const card = (index) => app.host.querySelector(`.ds-practice-question[data-practice-category="${index}"]`)
+  const numericIds = ['ratio-calculation', 'reverse-calculation', 'comparison-calculation', 'rate-unit-calculation', 'rounding-calculation']
+  const choiceIds = ['ratio-meaning', 'reverse-judgment', 'comparison-judgment', 'rate-unit-judgment', 'rounding-judgment']
+
+  try {
+    Math.random = () => 0
+    await app.remountAt('#/course/math-ratios-percentages/practice')
+    let cards = [...app.host.querySelectorAll('.ds-practice-question')]
+    const firstSeed = cards[0].dataset.practiceSeed
+    const firstPrompt = cards[0].querySelector('.ds-practice-prompt').textContent
+    assert.equal(cards.length, 5)
+    assert.deepEqual(cards.map((item) => item.dataset.practiceCategoryId), [
+      'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero',
+    ])
+    assert.deepEqual(cards.map((item) => item.dataset.exerciseId), numericIds)
+    assert.ok(cards.every((item) => item.querySelector('input[type="text"]')))
+
+    const reviewLink = card(0).querySelector('a[data-nav-intent="review"]')
+    assert.ok(reviewLink)
+    await click(reviewLink)
+    await settleEffects(app.dom.window)
+    assert.equal(app.dom.window.location.hash, '#/lesson/math-ratios-percentages/ratio')
+    assert.equal(app.dom.window.document.activeElement.id, 'course-section-ratio')
+    assert.ok(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    const inlineCard = app.host.querySelector('.course-section [data-exercise-id="ratio"]')
+    assert.ok(inlineCard)
+    const inlineInstance = generateLessonExercise('math-ratios-percentages', 'ratio', 0)
+    const inlineDisplay = getExerciseQuestionDisplay(inlineInstance)
+    const inlineGrading = getExerciseGradingData(inlineInstance)
+    if (inlineDisplay.response.type === 'choice') {
+      const correctChoice = inlineGrading.evaluation.correctChoiceId
+      await click(inlineCard.querySelector(`input[type="radio"][value="${correctChoice}"]`))
+    } else {
+      await changeTextInput(app.dom.window, inlineCard.querySelector('input[type="text"]'),
+        inlineGrading.evaluation.answers[0].expected)
+    }
+    await act(async () => inlineCard.querySelector('form').dispatchEvent(
+      new app.dom.window.Event('submit', { bubbles: true, cancelable: true }),
+    ))
+    assert.match(inlineCard.querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.equal(app.dom.window.localStorage.getItem(PRACTICE_RESULTS_KEY), null,
+      'answering the section-inline question does not add an independent practice judgment')
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(app.dom.window)
+    assert.equal(app.dom.window.location.hash, '#/course/math-ratios-percentages/practice')
+    assert.equal(card(0).dataset.practiceSeed, firstSeed)
+    assert.equal(card(0).querySelector('.ds-practice-prompt').textContent, firstPrompt)
+
+    for (let index = 0; index < cards.length; index += 1) {
+      await click(buttonFor(card(index), 'この問題を入れ替える'))
+      assert.equal(card(index).dataset.exerciseId, choiceIds[index])
+      assert.equal(card(index).querySelectorAll('input[type="radio"]').length, 4)
+      await click(buttonFor(card(index), 'この問題を入れ替える'))
+      assert.equal(card(index).dataset.exerciseId, numericIds[index])
+      assert.ok(card(index).querySelector('input[type="text"]'))
+    }
+
+    await click(buttonFor(app.host, '別の問題にする（すべて）'))
+    cards = [...app.host.querySelectorAll('.ds-practice-question')]
+    assert.deepEqual(cards.map((item) => item.dataset.exerciseId), choiceIds)
+    assert.ok(cards.every((item) => item.querySelectorAll('input[type="radio"]').length === 4))
+    assert.equal(app.dom.window.localStorage.getItem(PRACTICE_RESULTS_KEY), null,
+      'regeneration does not create practice history')
+  } finally {
+    Math.random = originalRandom
     await app.close()
   }
 })
@@ -3374,6 +3457,11 @@ test('a different lesson registers and runs a valid mixed-mode category through 
   try {
     const lessonId = 'math-ratios-percentages'
     const registry = structuredClone(lessonRegistry)
+    registry.exerciseCatalog.categories = registry.exerciseCatalog.categories.filter((category) => category.lessonId !== lessonId)
+    registry.exerciseCatalog.definitions = registry.exerciseCatalog.definitions.filter((definition) =>
+      definition.lessonId !== lessonId || definition.placement.kind !== 'category')
+    registry.exerciseCatalog.generators = registry.exerciseCatalog.generators.filter((generator) =>
+      generator.generatorId !== 'math-ratios-percentages-independent')
     const categoryId = 'mixed-ratio-fixture'
     const exerciseIds = ['ratio-fixed-fixture', 'ratio-index-fixture', 'ratio-seed-fixture']
     const ratioDefinition = registry.exerciseCatalog.definitions.find((definition) => definition.lessonId === lessonId
@@ -3412,7 +3500,8 @@ test('a different lesson registers and runs a valid mixed-mode category through 
     const initialLessonProgress = emptyProgress.lessons.find((lesson) => lesson.lessonId === lessonId)
     assert.equal(initialLessonProgress.categories.length, 1)
     assert.equal(initialLessonProgress.attemptCount, 0)
-    assert.equal(initialLessonProgress.categories[0].correctRate, null)
+    const fixtureProgress = initialLessonProgress.categories.find((category) => category.categoryId === categoryId)
+    assert.equal(fixtureProgress?.correctRate, null)
 
     const { LessonMap } = await app.loadModule('/src/lesson-view.tsx')
     const manualProgress = { lessons: Object.fromEntries(registry.lessons.map((lesson) => [lesson.lessonId, { completedAt: null }])) }
@@ -3623,8 +3712,11 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     await app.remountAt('#/progress')
     const rows = () => [...app.host.querySelectorAll('.progress-subsection li')].map((row) => row.textContent)
     const mapOrder = rows()
-    assert.match(mapOrder[0], /^平均と偏差/u)
-    assert.match(mapOrder[1], /^データの変換/u)
+    assert.deepEqual(mapOrder.slice(0, 5).map((row) => row.split('：')[0]), [
+      '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
+    ])
+    assert.match(mapOrder[5], /^平均と偏差/u)
+    assert.match(mapOrder[6], /^データの変換/u)
     assert.equal(buttonFor(app.host, '学習マップ順').getAttribute('aria-pressed'), 'true')
 
     await click(buttonFor(app.host, '正答率の低い順'))
@@ -3632,7 +3724,10 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     const lowOrder = rows()
     assert.match(lowOrder[0], /^平均と偏差：0\/1回 · 正答率 0%/u)
     assert.match(lowOrder[1], /^データの変換：1\/1回 · 正答率 100%/u)
-    assert.deepEqual(lowOrder.slice(2).map((row) => row.split('：')[0]), ['不偏分散', '総合', '分散と標準偏差'])
+    assert.deepEqual(lowOrder.slice(2).map((row) => row.split('：')[0]), [
+      '不偏分散', '総合', '分散と標準偏差',
+      '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
+    ])
 
     await click(buttonFor(app.host, '学習マップ順'))
     assert.deepEqual(rows(), mapOrder)

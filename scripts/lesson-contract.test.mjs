@@ -76,13 +76,16 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(lessonRegistry.officialSourceItemIds.length, 64)
   assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), [
     'mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation',
+    'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero',
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
   ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 27)
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 37)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
+  assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
+    generatorId === 'math-ratios-percentages-independent').types.length, 10)
   assert.deepEqual(lesson(lessonRegistry, 'data-types').sourceRefs, ['jsa-l3', 'jsa-l4'])
   assert.deepEqual(lesson(lessonRegistry, 'data-types').commonPrerequisites, [])
   assert.ok(lessonRegistry.sources.every((source) => source.url.endsWith('.pdf')))

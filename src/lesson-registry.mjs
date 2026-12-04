@@ -1,6 +1,10 @@
 import { previewExerciseDefinitions } from './descriptive-statistics-preview-exercises.mjs'
 import { descriptiveStatisticsExerciseCategories } from './descriptive-statistics-exercise-preview-data.mjs'
-import { ratiosPercentagesExerciseDefinitions } from './math-ratios-percentages-exercises.mjs'
+import {
+  ratiosPercentagesExerciseDefinitions,
+  ratiosPercentagesIndependentCategories,
+  ratiosPercentagesIndependentGeneratorTypes,
+} from './math-ratios-percentages-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -810,12 +814,20 @@ const statisticsExerciseRevisions = new Map([
 
 /** @type {import('./lesson-contract.mjs').ExerciseCatalog} */
 const exerciseCatalog = {
-  categories: descriptiveStatisticsExerciseCategories.map(({ id, title, typeIds }) => ({
-    lessonId: 'descriptive-statistics',
-    categoryId: id,
-    title,
-    exerciseIds: [...typeIds],
-  })),
+  categories: [
+    ...descriptiveStatisticsExerciseCategories.map(({ id, title, typeIds }) => ({
+      lessonId: 'descriptive-statistics',
+      categoryId: id,
+      title,
+      exerciseIds: [...typeIds],
+    })),
+    ...ratiosPercentagesIndependentCategories.map(({ id, title, exerciseIds }) => ({
+      lessonId: 'math-ratios-percentages',
+      categoryId: id,
+      title,
+      exerciseIds: [...exerciseIds],
+    })),
+  ],
   generators: [
     {
       generatorId: 'data-types-cases',
@@ -829,6 +841,10 @@ const exerciseCatalog = {
         minimum: 0,
         maximum: definition.count - 1,
       })),
+    },
+    {
+      generatorId: 'math-ratios-percentages-independent',
+      types: ratiosPercentagesIndependentGeneratorTypes.map((type) => ({ ...type })),
     },
     {
       generatorId: 'descriptive-statistics-inline',
@@ -1001,6 +1017,34 @@ const exerciseCatalog = {
         maximum: 0xffffffff,
       },
     }))),
+    ...ratiosPercentagesIndependentCategories.flatMap(({ id: categoryId, numericId, choiceId, choiceCount }) => [
+      {
+        lessonId: 'math-ratios-percentages',
+        exerciseId: numericId,
+        revision: 1,
+        placement: { kind: /** @type {'category'} */ ('category'), categoryId },
+        generation: {
+          kind: /** @type {'seed'} */ ('seed'),
+          generatorId: 'math-ratios-percentages-independent',
+          typeId: numericId,
+          minimum: 0,
+          maximum: 0xffffffff,
+        },
+      },
+      {
+        lessonId: 'math-ratios-percentages',
+        exerciseId: choiceId,
+        revision: 1,
+        placement: { kind: /** @type {'category'} */ ('category'), categoryId },
+        generation: {
+          kind: /** @type {'index'} */ ('index'),
+          generatorId: 'math-ratios-percentages-independent',
+          typeId: choiceId,
+          minimum: 0,
+          maximum: choiceCount - 1,
+        },
+      },
+    ]),
   ],
 }
 

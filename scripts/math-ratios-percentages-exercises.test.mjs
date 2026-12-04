@@ -4,7 +4,17 @@ import { lessonRegistry } from '../src/lesson-registry.mjs'
 import { getExerciseGradingData, getExerciseQuestionDisplay } from '../src/lesson-contract.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { gradeNumericExerciseAnswers } from '../src/question-grading.mjs'
+import { deriveCourseProgress } from '../src/course-progress.mjs'
+import { parseLearningBackup, serializeLearningBackup } from '../src/backup.mjs'
 import {
+  appendPracticeResult,
+  getPracticeCategories,
+  PRACTICE_RESULTS_KEY,
+  readPracticeResults,
+} from '../src/practice-results.mjs'
+import {
+  ratiosPercentagesIndependentCategories,
+  ratiosPercentagesIndependentInternals,
   ratiosPercentagesExerciseDefinitions as definitions,
   ratiosPercentagesExerciseInternals,
 } from '../src/math-ratios-percentages-exercises.mjs'
@@ -172,6 +182,131 @@ function inspectNumericProblem(sectionId, index, display, grading, branches) {
   const accepted = gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers, { [field.id]: answer.expected })
   assert.deepEqual(accepted, { status: 'graded', isCorrect: true })
   return inputSignature
+}
+
+function collectInlineInputSignatures() {
+  const signatures = new Map(SECTIONS.map((sectionId) => [sectionId, new Set()]))
+  const inlineBranches = { reverse: new Set(), rateUnits: new Set(), comparing: new Set() }
+  for (const sectionId of SECTIONS) {
+    const definition = definitions[sectionId]
+    for (let index = 0; index < definition.count; index += 1) {
+      const instance = generateLessonExercise(LESSON, sectionId, index)
+      const display = getExerciseQuestionDisplay(instance)
+      if (display.response.type !== 'numeric') continue
+      const grading = getExerciseGradingData(instance)
+      signatures.get(sectionId).add(inspectNumericProblem(sectionId, index, display, grading, inlineBranches))
+    }
+  }
+  return signatures
+}
+
+function independentlyCalculateIndependentAnswer(sectionId, display, digits) {
+  const prompt = display.prompt
+  if (sectionId === 'ratio') {
+    const inspection = prompt.match(/全体 (\d+) 個のうち不適合品が (\d+) 個/u)
+    const pair = prompt.match(/比 (\d+) : (\d+)/u)
+    assert.ok(inspection || pair, `independent ratio values in prompt: ${prompt}`)
+    const [, numeratorText, denominatorText] = inspection
+      ? ['', inspection[2], inspection[1]]
+      : ['', pair[1], pair[2]]
+    const multiplier = display.response.fields[0].unit === '%' ? 100n : 1n
+    return roundHalfUp(BigInt(numeratorText) * multiplier, BigInt(denominatorText), digits)
+  }
+
+  if (sectionId === 'reverse') {
+    const partCase = prompt.match(/全体 (\d+) 個(?:の|に) ([\d.]+) %/u)
+    const wholeCase = prompt.match(/不適合品 (\d+) 個は全体の ([\d.]+) %/u)
+    assert.ok(partCase || wholeCase, `independent reverse values in prompt: ${prompt}`)
+    if (partCase) {
+      const [, wholeText, percentText] = partCase
+      const percent = decimalFraction(percentText)
+      return roundHalfUp(BigInt(wholeText) * percent.numerator, 100n * percent.denominator, digits)
+    }
+    const [, partText, percentText] = wholeCase
+    const percent = decimalFraction(percentText)
+    const denominator = percent.numerator
+    const numerator = BigInt(partText) * 100n * percent.denominator
+    assert.equal(numerator % denominator, 0n, 'independent whole-count reverse calculation is exact')
+    return String(numerator / denominator)
+  }
+
+  if (sectionId === 'comparing') {
+    const rows = display.table.rows.map(({ values }) => values.map((value) => BigInt(value)))
+    if (prompt.includes('群を合わせた全体')) {
+      const whole = rows.reduce((sum, [count]) => sum + count, 0n)
+      const part = rows.reduce((sum, [, count]) => sum + count, 0n)
+      return roundHalfUp(part * 100n, whole, digits)
+    }
+    const [[firstWhole, firstPart], [secondWhole, secondPart]] = rows
+    if (prompt.includes('率の差')) {
+      const difference = secondPart * firstWhole - firstPart * secondWhole
+      return roundHalfUp((difference < 0n ? -difference : difference) * 100n,
+        firstWhole * secondWhole, digits)
+    }
+    assert.match(prompt, /何倍/u)
+    return roundHalfUp(secondPart * firstWhole, secondWhole * firstPart, digits)
+  }
+
+  if (sectionId === 'rate-units') {
+    const [firstValue, countValue] = display.table.rows[0].values.map((value) => BigInt(value))
+    if (display.table.columnLabels[0].includes('分')) return roundHalfUp(countValue * 60n, firstValue, digits)
+    assert.match(display.table.columnLabels[0], /cm²/u)
+    return roundHalfUp(countValue * 10000n, firstValue, digits)
+  }
+
+  const zeroPart = prompt.match(/不適合品が 0 個、検査数が (\d+) 個/u)
+  if (zeroPart) return '0'
+  const rateCase = prompt.match(/検査した (\d+) 個のうち不適合品は (\d+) 個/u)
+  if (rateCase) {
+    const [, wholeText, partText] = rateCase
+    return roundHalfUp(BigInt(partText) * 100n, BigInt(wholeText), digits)
+  }
+  const forecast = prompt.match(/あるロットでは (\d+) 個を検査し、不適合品が (\d+) 個でした.*?([\d,]+) 個を生産/u)
+  assert.ok(forecast, `independent rounding values in prompt: ${prompt}`)
+  const [, wholeText, partText, productionText] = forecast
+  return roundHalfUp(BigInt(partText) * BigInt(integer(productionText)), BigInt(wholeText), digits)
+}
+
+function independentNumericInputSignature(sectionId, display) {
+  const prompt = display.prompt
+  if (sectionId === 'ratio') {
+    const inspection = prompt.match(/全体 (\d+) 個のうち不適合品が (\d+) 個/u)
+    const pair = prompt.match(/比 (\d+) : (\d+)/u)
+    assert.ok(inspection || pair)
+    return inspection ? `${inspection[2]}/${inspection[1]}` : `${pair[1]}/${pair[2]}`
+  }
+  if (sectionId === 'reverse') {
+    const partCase = prompt.match(/全体 (\d+) 個(?:の|に) ([\d.]+) %/u)
+    if (partCase) {
+      const [, wholeText, percentText] = partCase
+      const percent = decimalFraction(percentText)
+      const numerator = BigInt(wholeText) * percent.numerator
+      const denominator = 100n * percent.denominator
+      const part = roundHalfUp(numerator, denominator, display.response.fields[0].roundingDigits)
+      return `${part}|${percentText}|${wholeText}`
+    }
+    const [, partText, percentText] = prompt.match(/不適合品 (\d+) 個は全体の ([\d.]+) %/u) ?? []
+    assert.ok(partText && percentText)
+    const percent = decimalFraction(percentText)
+    const whole = BigInt(partText) * 100n * percent.denominator / percent.numerator
+    return `${partText}|${percentText}|${whole}`
+  }
+  if (sectionId === 'comparing') {
+    return display.table.rows.map(({ values }) => `${values[1]}:${values[0]}`).sort().join('|')
+  }
+  if (sectionId === 'rate-units') {
+    const [denominator, count] = display.table.rows[0].values
+    return display.table.columnLabels[0].includes('分')
+      ? `${count}|${denominator}|time`
+      : `${count}|${denominator}|area`
+  }
+  const forecast = prompt.match(/あるロットでは (\d+) 個を検査し、不適合品が (\d+) 個でした.*?([\d,]+) 個を生産/u)
+  if (forecast) return `${forecast[2]}|${forecast[1]}|${integer(forecast[3])}`
+  const rateCase = prompt.match(/検査した (\d+) 個のうち不適合品は (\d+) 個/u)
+  if (rateCase) return `${rateCase[2]}|${rateCase[1]}`
+  const zeroPart = prompt.match(/不適合品が 0 個、検査数が (\d+) 個/u)
+  assert.ok(zeroPart)
+  return `0|${zeroPart[1]}`
 }
 
 test('the lesson explains general percentages, observation units, non-overlapping groups, and exceptions', () => {
@@ -365,3 +500,156 @@ test('6.25 percent rounds to 6.3, while the shared grader keeps its approved rou
 })
 
 const branches = { reverse: new Set(), rateUnits: new Set(), comparing: new Set() }
+
+test('five registered independent categories cover every numeric candidate and indexed choice', () => {
+  const categories = getPracticeCategories(LESSON)
+  assert.deepEqual(categories.map(({ categoryId }) => categoryId), SECTIONS)
+  assert.deepEqual(ratiosPercentagesIndependentCategories.map(({ id }) => id), SECTIONS)
+  const inlineSignatures = collectInlineInputSignatures()
+  const choicePositions = new Map()
+  const choiceQuestionSignatures = new Set()
+
+  for (const category of ratiosPercentagesIndependentCategories) {
+    const { id, numericId, choiceId, choiceCount } = category
+    const group = ratiosPercentagesIndependentInternals.groups.find((item) => item.id === id)
+    assert.ok(group)
+    assert.ok(group.numericCandidates.length >= 5)
+    assert.equal(choiceCount, group.choices.length)
+    const numericDefinition = lessonRegistry.exerciseCatalog.definitions.find((item) =>
+      item.lessonId === LESSON && item.exerciseId === numericId)
+    const choiceDefinition = lessonRegistry.exerciseCatalog.definitions.find((item) =>
+      item.lessonId === LESSON && item.exerciseId === choiceId)
+    assert.equal(numericDefinition.generation.kind, 'seed')
+    assert.equal(numericDefinition.revision, 1)
+    assert.equal(choiceDefinition.generation.kind, 'index')
+    assert.equal(choiceDefinition.revision, 1)
+
+    const numericSignatures = new Set()
+    for (let seed = 0; seed < group.numericCandidates.length; seed += 1) {
+      const exercise = generateLessonExercise(LESSON, numericId, seed)
+      const repeated = generateLessonExercise(LESSON, numericId, seed)
+      const display = getExerciseQuestionDisplay(exercise)
+      const grading = getExerciseGradingData(exercise)
+      assert.deepEqual(getExerciseQuestionDisplay(repeated), display, `${id} numeric seed ${seed} display`)
+      assert.deepEqual(getExerciseGradingData(repeated), grading, `${id} numeric seed ${seed} grading`)
+      assert.equal(display.response.type, 'numeric')
+      assert.equal(grading.evaluation.type, 'numeric')
+      assert.deepEqual(display.reviewSectionRefs, [`${LESSON}#${id}`])
+      const { answer, digits } = numericQuestion(id, seed, display, grading)
+      const expected = independentlyCalculateIndependentAnswer(id, display, digits)
+      assert.equal(answer.expected, expected, `${id} numeric seed ${seed}: independently calculated answer`)
+      assert.deepEqual(gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers,
+        { [display.response.fields[0].id]: expected }), { status: 'graded', isCorrect: true })
+      const signature = independentNumericInputSignature(id, display)
+      assert.ok(!numericSignatures.has(signature), `${id} repeats numeric candidate inputs: ${signature}`)
+      numericSignatures.add(signature)
+      assert.ok(!inlineSignatures.get(id).has(signature), `${id} overlaps inline numeric inputs: ${signature}`)
+      if (id === 'ratio') assert.ok(!bodyPairs.has(signature), `${id} repeats inline lesson data: ${signature}`)
+      if (id === 'reverse') assert.ok(!bodyReverseCases.has(signature), `${id} repeats inline lesson data: ${signature}`)
+      if (id === 'comparing') assert.ok(!bodyComparingRows.has(signature), `${id} repeats inline lesson data: ${signature}`)
+      if (id === 'rounding-zero') assert.ok(!bodyRoundingCases.has(signature), `${id} repeats inline lesson data: ${signature}`)
+    }
+
+    const maxSeedExercise = generateLessonExercise(LESSON, numericId, 0xffffffff)
+    const wrappedExercise = generateLessonExercise(LESSON, numericId, 0xffffffff % group.numericCandidates.length)
+    assert.deepEqual(getExerciseQuestionDisplay(maxSeedExercise), getExerciseQuestionDisplay(wrappedExercise),
+      `${id} uint32 max seed wraps by candidate count`)
+    assert.throws(() => generateLessonExercise(LESSON, numericId, 0x100000000), RangeError,
+      `${id} rejects a seed outside uint32`)
+
+    const answerPositions = new Set()
+    for (let index = 0; index < choiceCount; index += 1) {
+      const exercise = generateLessonExercise(LESSON, choiceId, index)
+      const repeated = generateLessonExercise(LESSON, choiceId, index)
+      const display = getExerciseQuestionDisplay(exercise)
+      const grading = getExerciseGradingData(exercise)
+      assert.deepEqual(getExerciseQuestionDisplay(repeated), display, `${id} choice index ${index} display`)
+      assert.deepEqual(getExerciseGradingData(repeated), grading, `${id} choice index ${index} grading`)
+      assert.equal(display.response.type, 'choice')
+      assert.equal(grading.evaluation.type, 'choice')
+      assert.deepEqual(display.reviewSectionRefs, [`${LESSON}#${id}`])
+      const ids = display.response.choices.map(({ id: choiceOptionId }) => choiceOptionId)
+      const text = display.response.choices.map(({ text: choiceText }) => choiceText)
+      assert.equal(new Set(ids).size, 4, `${id} choice ${index}: unique answer ids`)
+      assert.equal(new Set(text).size, 4, `${id} choice ${index}: distinct answer text`)
+      const correctIndex = ids.indexOf(grading.evaluation.correctChoiceId)
+      assert.notEqual(correctIndex, -1)
+      answerPositions.add(correctIndex)
+      const wrongIds = ids.filter((choiceOptionId) => choiceOptionId !== grading.evaluation.correctChoiceId).sort()
+      assert.deepEqual(grading.solution.choiceFeedback.map(({ choiceId: feedbackId }) => feedbackId).sort(), wrongIds)
+      assert.ok(grading.solution.choiceFeedback.every(({ misconception, reviewSectionRefs }) =>
+        misconception.length > 0 && reviewSectionRefs?.length > 0
+          && reviewSectionRefs.every((reference) => reference.includes('#'))))
+      const correctLength = text[correctIndex].length
+      const longestWrongLength = Math.max(...text.filter((_, optionIndex) => optionIndex !== correctIndex).map((item) => item.length))
+      assert.ok(correctLength <= longestWrongLength + 2, `${id} choice ${index}: correct option is uniquely longest`)
+      const signature = `${display.prompt}|${JSON.stringify(display.response.choices)}`
+      assert.ok(!choiceQuestionSignatures.has(signature), `${id} repeats an indexed choice`)
+      choiceQuestionSignatures.add(signature)
+    }
+    assert.ok(answerPositions.size >= 2, `${id} varies the correct answer position`)
+    choicePositions.set(id, answerPositions)
+    assert.throws(() => generateLessonExercise(LESSON, choiceId, choiceCount), RangeError,
+      `${id} rejects a choice index beyond its fixed cases`)
+  }
+
+  assert.ok(choicePositions.size === SECTIONS.length)
+  const allChoiceFeedback = ratiosPercentagesIndependentInternals.groups.flatMap(({ choices }) =>
+    choices.flatMap(({ choiceFeedback }) => choiceFeedback))
+  assert.ok(allChoiceFeedback.some(({ reviewSectionRefs }) => reviewSectionRefs.includes('data-types#counting')),
+    'at least one counting misconception links to the prior data-types lesson')
+})
+
+test('ratio and descriptive-statistics practice records stay separate through course progress and backup', () => {
+  const ratioCategories = getPracticeCategories(LESSON)
+  const statisticsCategories = getPracticeCategories('descriptive-statistics')
+  assert.equal(ratioCategories.length, 5)
+  assert.ok(statisticsCategories.length >= 2)
+
+  const storageValues = new Map()
+  const getStorage = () => ({
+    getItem(key) { return storageValues.get(key) ?? null },
+    setItem(key, value) { storageValues.set(key, value) },
+  })
+  const attempts = [
+    { judgementId: '00000000-0000-4000-8000-000000000101', lessonId: LESSON, categoryId: 'ratio', isCorrect: true, attemptedAt: '2026-12-01T10:00:00.000Z' },
+    { judgementId: '00000000-0000-4000-8000-000000000102', lessonId: LESSON, categoryId: 'reverse', isCorrect: false, attemptedAt: '2026-12-01T10:01:00.000Z' },
+    { judgementId: '00000000-0000-4000-8000-000000000103', lessonId: LESSON, categoryId: 'rate-units', isCorrect: true, attemptedAt: '2026-12-01T10:02:00.000Z' },
+    { judgementId: '00000000-0000-4000-8000-000000000104', lessonId: 'descriptive-statistics', categoryId: statisticsCategories[0].categoryId, isCorrect: true, attemptedAt: '2026-12-02T10:00:00.000Z' },
+    { judgementId: '00000000-0000-4000-8000-000000000105', lessonId: 'descriptive-statistics', categoryId: statisticsCategories[1].categoryId, isCorrect: false, attemptedAt: '2026-12-02T10:01:00.000Z' },
+  ]
+
+  let expectedRaw = null
+  for (const attempt of attempts) {
+    const result = appendPracticeResult(attempt, expectedRaw, getStorage)
+    assert.equal(result.status, 'saved')
+    expectedRaw = result.candidateRaw
+    assert.equal(storageValues.get(PRACTICE_RESULTS_KEY), expectedRaw)
+  }
+  const persisted = readPracticeResults(getStorage)
+  assert.equal(persisted.status, 'ok')
+  assert.equal(persisted.results.attempts.length, attempts.length)
+
+  const backupText = serializeLearningBackup({ schemaVersion: 2, lessons: {} }, persisted.results)
+  const restored = parseLearningBackup(backupText)
+  assert.deepEqual(restored.practiceResults, persisted.results)
+  const progress = deriveCourseProgress(restored.learningState, restored.practiceResults)
+  const ratioProgress = progress.lessons.find(({ lessonId }) => lessonId === LESSON)
+  const statisticsProgress = progress.lessons.find(({ lessonId }) => lessonId === 'descriptive-statistics')
+  assert.equal(ratioProgress.attemptCount, 3)
+  assert.equal(ratioProgress.correctCount, 2)
+  assert.equal(statisticsProgress.attemptCount, 2)
+  assert.equal(statisticsProgress.correctCount, 1)
+  assert.deepEqual(ratioProgress.categories.map(({ categoryId, attemptCount }) => ({ categoryId, attemptCount })), [
+    { categoryId: 'ratio', attemptCount: 1 },
+    { categoryId: 'reverse', attemptCount: 1 },
+    { categoryId: 'comparing', attemptCount: 0 },
+    { categoryId: 'rate-units', attemptCount: 1 },
+    { categoryId: 'rounding-zero', attemptCount: 0 },
+  ])
+  assert.deepEqual(statisticsProgress.categories.map(({ categoryId, attemptCount }) => ({ categoryId, attemptCount })), [
+    { categoryId: statisticsCategories[0].categoryId, attemptCount: 1 },
+    { categoryId: statisticsCategories[1].categoryId, attemptCount: 1 },
+    ...statisticsCategories.slice(2).map(({ categoryId }) => ({ categoryId, attemptCount: 0 })),
+  ])
+})

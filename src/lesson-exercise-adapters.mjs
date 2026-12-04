@@ -6,7 +6,10 @@ import {
 import {
   generateDescriptiveStatisticsExercisePreviewQuestionById,
 } from './descriptive-statistics-exercise-preview-data.mjs'
-import { generateRatiosPercentagesExercise } from './math-ratios-percentages-exercises.mjs'
+import {
+  generateRatiosPercentagesExercise,
+  generateRatiosPercentagesIndependentExercise,
+} from './math-ratios-percentages-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -181,6 +184,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'math-ratios-percentages-inline': (definition, index) => adaptQuestion(
     definition,
     generateRatiosPercentagesExercise(definition.generation.typeId, index),
+  ),
+  'math-ratios-percentages-independent': (definition, input) => adaptQuestion(
+    definition,
+    generateRatiosPercentagesIndependentExercise(definition, input),
   ),
   'data-types-cases': (definition, index) => adaptQuestion(
     definition,
