@@ -2952,6 +2952,136 @@ test('registered ratio practice presents five categories and switches between se
   }
 })
 
+test('registered ratio and statistics questions save first grades to progress and backup', async () => {
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/map', viewportWidth: 1280, viewportHeight: 900,
+  })
+  const { window } = app.dom
+  const originalRandom = Math.random
+  const comparisonChoiceCount = lessonRegistry.exerciseCatalog.definitions
+    .find((definition) => definition.exerciseId === 'comparison-judgment').generation.maximum + 1
+  const draws = Array(15).fill(0)
+  draws[8] = (4.5 / comparisonChoiceCount)
+  let randomIndex = 0
+  const card = (index) => app.host.querySelector(`.ds-practice-question[data-practice-category="${index}"]`)
+  const submit = async (target) => act(async () => target.querySelector('form').dispatchEvent(
+    new window.Event('submit', { bubbles: true, cancelable: true }),
+  ))
+  const savedAttempts = () => JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts
+
+  try {
+    Math.random = () => draws[randomIndex++] ?? 0
+    await app.remountAt('#/course/math-ratios-percentages/practice')
+
+    const ratioCard = card(0)
+    assert.equal(ratioCard.dataset.exerciseId, 'ratio-calculation')
+    const ratioQuestion = generateLessonExercise('math-ratios-percentages', ratioCard.dataset.exerciseId,
+      Number(ratioCard.dataset.practiceSeed))
+    const ratioGrading = getExerciseGradingData(ratioQuestion)
+    await changeTextInput(window, ratioCard.querySelector('input[type="text"]'),
+      String(Number(ratioGrading.evaluation.answers[0].expected) + 1))
+    await submit(ratioCard)
+    const firstRatioRecord = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+    assert.deepEqual(savedAttempts().map(({ lessonId, categoryId, isCorrect }) => [lessonId, categoryId, isCorrect]), [
+      ['math-ratios-percentages', 'ratio', false],
+    ])
+    await changeTextInput(window, ratioCard.querySelector('input[type="text"]'), ratioGrading.evaluation.answers[0].expected)
+    await submit(ratioCard)
+    assert.match(ratioCard.querySelector('.ds-exercise-feedback').textContent, /正解です/u)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), firstRatioRecord,
+      'a later correct grade does not replace the first saved numeric grade')
+
+    await click(ratioCard.querySelector('a[data-nav-intent="review"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/lesson/math-ratios-percentages/ratio')
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/course/math-ratios-percentages/practice')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), firstRatioRecord,
+      'returning from lesson review does not add or remove the first grade')
+
+    const comparisonCard = card(2)
+    assert.equal(comparisonCard.dataset.exerciseId, 'comparison-calculation')
+    await click(buttonFor(comparisonCard, 'この問題を入れ替える'))
+    assert.equal(comparisonCard.dataset.exerciseId, 'comparison-judgment')
+    assert.match(comparisonCard.querySelector('.ds-practice-prompt').textContent,
+      /不適合品 6 個 \/ 製品 120 個.*不適合 6 件 \/ 製品 120 個/u)
+    const comparisonQuestion = generateLessonExercise('math-ratios-percentages', comparisonCard.dataset.exerciseId, 4)
+    const comparisonDisplay = getExerciseQuestionDisplay(comparisonQuestion)
+    const comparisonGrading = getExerciseGradingData(comparisonQuestion)
+    assert.match(comparisonDisplay.prompt, /不適合品 6 個 \/ 製品 120 個.*不適合 6 件 \/ 製品 120 個/u)
+    assert.ok(comparisonGrading.solution.choiceFeedback
+      .find((feedback) => feedback.choiceId === 'choice-0').reviewSectionRefs.includes('data-types#counting'))
+    await click(comparisonCard.querySelector('input[type="radio"][value="choice-0"]'))
+    await submit(comparisonCard)
+    assert.match(comparisonCard.querySelector('.ds-exercise-misconception').textContent, /傷の件数/u)
+    assert.deepEqual(savedAttempts().map(({ lessonId, categoryId, isCorrect }) => [lessonId, categoryId, isCorrect]), [
+      ['math-ratios-percentages', 'ratio', false],
+      ['math-ratios-percentages', 'comparing', false],
+    ])
+    const comparisonFirstRecord = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+    await click(comparisonCard.querySelector('.ds-exercise-review-links a[href="#/lesson/data-types/counting"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/lesson/data-types/counting')
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/course/math-ratios-percentages/practice')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), comparisonFirstRecord,
+      'returning from data-types counting review keeps one first choice grade')
+
+    await app.remountAt('#/course/descriptive-statistics/practice')
+    const statisticsCard = card(0)
+    const statisticsQuestion = generateLessonExercise('descriptive-statistics', statisticsCard.dataset.exerciseId,
+      Number(statisticsCard.dataset.practiceSeed))
+    const statisticsDisplay = getExerciseQuestionDisplay(statisticsQuestion)
+    const statisticsGrading = getExerciseGradingData(statisticsQuestion)
+    if (statisticsDisplay.response.type === 'choice') {
+      await click(statisticsCard.querySelector(`input[type="radio"][value="${statisticsGrading.evaluation.correctChoiceId}"]`))
+    } else {
+      await changeTextInput(window, statisticsCard.querySelector('input[type="text"]'),
+        statisticsGrading.evaluation.answers[0].expected)
+    }
+    await submit(statisticsCard)
+    assert.deepEqual(savedAttempts().map(({ lessonId, categoryId, isCorrect }) => [lessonId, categoryId, isCorrect]), [
+      ['math-ratios-percentages', 'ratio', false],
+      ['math-ratios-percentages', 'comparing', false],
+      ['descriptive-statistics', statisticsCard.dataset.practiceCategoryId, true],
+    ])
+
+    await click(linkFor(app.host, '進捗'))
+    const progressRows = [...app.host.querySelectorAll('.progress-subsection li')].map((row) => row.textContent)
+    assert.match(progressRows.find((row) => row.startsWith('分母と比の意味：')), /0\/1回 · 正答率 0%/u)
+    assert.match(progressRows.find((row) => row.startsWith('件数と率の比較：')), /0\/1回 · 正答率 0%/u)
+    assert.match(progressRows.find((row) => row.startsWith('平均と偏差：')), /1\/1回 · 正答率 100%/u)
+    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 7)
+
+    await click(linkFor(app.host, 'データ管理'))
+    const originalCreateObjectURL = URL.createObjectURL
+    const originalAnchorClick = window.HTMLAnchorElement.prototype.click
+    let exportedBackupBlob
+    URL.createObjectURL = function (blob) {
+      exportedBackupBlob = blob
+      return originalCreateObjectURL.call(this, blob)
+    }
+    window.HTMLAnchorElement.prototype.click = function () {
+      if (this.hasAttribute('download')) return
+      return originalAnchorClick.call(this)
+    }
+    try {
+      await click(buttonFor(app.host, '全データを書き出し'))
+      assert.ok(exportedBackupBlob, 'the app exports a backup after registered questions have been graded')
+      const backup = parseLearningBackup(await exportedBackupBlob.text(), lessonRegistry)
+      assert.deepEqual(backup.practiceResults.attempts, savedAttempts())
+    } finally {
+      URL.createObjectURL = originalCreateObjectURL
+      window.HTMLAnchorElement.prototype.click = originalAnchorClick
+    }
+  } finally {
+    Math.random = originalRandom
+    await app.close()
+  }
+})
+
 test('independent practice restores each entry’s answer and shares the first valid judgment', async () => {
   const practiceHash = '#/course/descriptive-statistics/practice'
   const app = await createHarness()

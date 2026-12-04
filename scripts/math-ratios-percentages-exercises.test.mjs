@@ -26,6 +26,217 @@ const bodyReverseCases = new Set(['3|6|50', '2.6|2|130'])
 const bodyComparingRows = new Set(['15:750|3:50|6:200'])
 const bodyRoundingCases = new Set(['7|300|12000'])
 
+const independentChoiceOracle = {
+  ratio: [
+    {
+      semanticCase: 'ratio.part-whole-from-context',
+      prompt: /ロットから製品 12 個.*3 個が不適合/u, correctIndex: 0,
+      correct: /部分は 3 個、全体は抽出した 12 個/u,
+      steps: [/不適合品が占める割合/u, /部分は 3 個.*全体は抽出した 12 個/u],
+      explanation: /部分を基準となる全体/u,
+      feedback: { 1: /適合品ではなく適合品.*分子/u, 2: /部分と全体を逆/u, 3: /適合品 9 個.*分母/u },
+    },
+    {
+      semanticCase: 'ratio.ordered-pair-and-quotient',
+      prompt: /A 部品は 6 個、B 部品は 10 個/u, correctIndex: 0,
+      correct: /A : B は 6 : 10、A ÷ B は 0\.6/u,
+      steps: [/比 A : B/u, /6 ÷ 10 = 0\.6/u],
+      explanation: /比は順序を保/u,
+      feedback: { 1: /比の順序/u, 2: /6 \+ 10 = 16.*1\.6.*商 0\.6/u, 3: /割り算をせず/u },
+    },
+    {
+      semanticCase: 'ratio.zero-numerator-and-denominator',
+      prompt: /0 : 32 と 64 : 0/u, correctIndex: 0,
+      correct: /0 ÷ 32 = 0.*64 ÷ 0 は計算できない/u,
+      steps: [/2 量の組として書け/u, /0 ÷ 32 は 0.*64 ÷ 0/u],
+      explanation: /分母が 0 でない/u,
+      feedback: { 1: /0 ÷ 32 は分母が正.*64 ÷ 0/u, 2: /64 : 0 も.*書け/u, 3: /0 : 32 は書け.*64 ÷ 0/u },
+    },
+    {
+      semanticCase: 'ratio.base-rate-over-100',
+      prompt: /生産数は 135 %/u, correctIndex: 0,
+      correct: /1\.35 倍/u,
+      steps: [/135 % = 135 ÷ 100 = 1\.35/u, /基準量の 1\.35 倍/u],
+      explanation: /基準量に対する比/u,
+      feedback: { 1: /35 % 分だけ/u, 2: /個数の差/u, 3: /全体の一部.*100 % 以下/u },
+    },
+    {
+      semanticCase: 'ratio.equivalent-ratio-scaling',
+      prompt: /比は 5 : 8.*個数を 3 倍/u, correctIndex: 0,
+      correct: /15 : 24 は 5 : 8 と同じ比/u,
+      steps: [/5 : 8.*3 倍.*15 : 24/u, /両方を 3 で割ると 5 : 8/u],
+      explanation: /前後の量を同じ数/u,
+      feedback: { 1: /前後の両方を 3 倍/u, 2: /順序を保ちます/u, 3: /両方を同じ数で割/u },
+    },
+    {
+      semanticCase: 'ratio.whole-is-100-percent',
+      prompt: /製品 40 個がすべて不適合/u, correctIndex: 2,
+      correct: /100 %.*不適合品数と全体が同じ/u,
+      steps: [/40 ÷ 40 = 1/u, /1 × 100 = 100 %/u],
+      explanation: /部分と全体が同じ正の個数/u,
+      feedback: { 0: /0 個の場合/u, 1: /40 個は個数/u, 3: /正の 40 個/u },
+    },
+  ],
+  reverse: [
+    {
+      semanticCase: 'reverse.exact-zero-rate-no-total',
+      prompt: /正の個数.*不適合品は 0 個.*丸め前の正確な.*0 %/u, correctIndex: 2,
+      correct: /検査数は決められず/u,
+      steps: [/0 % = 0 ÷ 検査数/u, /正なら.*値は一つに定まりません/u],
+      explanation: /正の検査数のどれ/u,
+      feedback: { 0: /正の検査数でも不適合品が 0 個/u, 1: /1 個とは限りません/u, 3: /100 個とする条件/u },
+    },
+    {
+      semanticCase: 'reverse.rounded-rate-ambiguous-total',
+      prompt: /7 個.*3\.5 %.*小数第 1 位までに丸め/u, correctIndex: 1,
+      correct: /丸め前の割合が不明/u,
+      steps: [/3\.45 % 以上 3\.55 % 未満/u, /一つに決められません/u],
+      explanation: /丸めの前にあった値の範囲/u,
+      feedback: { 0: /唯一の検査数とは限りません/u, 2: /3\.5 % は個数/u, 3: /100 個は.*決まりません/u },
+    },
+    {
+      semanticCase: 'reverse.expected-count-is-not-observed-count',
+      prompt: /145 個に対する 3 %.*4\.35 個/u, correctIndex: 1,
+      correct: /計算上は 4\.35 個、実際の個数は整数/u,
+      steps: [/割合を小数に直すと 0\.03/u, /145 × 0\.03 = 4\.35 個.*計算上の見込み/u, /4\.4 個.*実際に数えた個数は整数/u],
+      explanation: /計算上の見込みと実際に観測した個数/u,
+      feedback: { 0: /実際に観測した個数/u, 2: /計算上の見込みは整数/u, 3: /実際に観測した個数を特定/u },
+    },
+  ],
+  comparing: [
+    {
+      semanticCase: 'comparing.choose-count-for-rework',
+      prompt: /手直しに必要な不適合品の個数/u, correctIndex: 0,
+      correct: /各群の不適合品数を数/u,
+      steps: [/問いは手直しする対象の個数/u, /不適合品数は個数/u],
+      explanation: /何を決めるため/u,
+      feedback: { 1: /率は検査数の違い/u, 2: /検査数は分母/u, 3: /群別率の平均/u },
+    },
+    {
+      semanticCase: 'comparing.compare-rates-with-different-denominators',
+      prompt: /7 \/ 90.*14 \/ 180.*同じ判定基準/u, correctIndex: 2,
+      correct: /分母の値が違っても/u,
+      steps: [/7 ÷ 90/u, /14 ÷ 180/u, /7\.78 %/u],
+      explanation: /分母の数値そのものを同じ/u,
+      feedback: { 0: /分母の数値が異なっても/u, 1: /件数は分母/u, 3: /分母を同じ個数/u },
+    },
+    {
+      semanticCase: 'comparing.weighted-rate-for-overlapping-free-groups',
+      prompt: /互いに重ならない.*一度だけ.*再検査は含めません.*50 個中 1 個.*500 個中 30 個/u, correctIndex: 1,
+      correct: /不適合品の合計を検査数の合計/u,
+      steps: [/1 \+ 30 = 31 個/u, /50 \+ 500 = 550 個/u, /31 ÷ 550 × 100.*5\.6 %/u],
+      explanation: /互いに重ならない群/u,
+      feedback: { 0: /単純平均/u, 2: /同じ条件の重ならない群/u, 3: /一方の群だけ/u },
+    },
+    {
+      semanticCase: 'comparing.observed-rate-does-not-prove-process-quality',
+      prompt: /今回の検査で.*率.*高くなりました/u, correctIndex: 0,
+      correct: /観測率は高いが、原因までは決められない/u,
+      steps: [/今回観測した検査結果/u, /工程の性質を断定/u],
+      explanation: /観測した結果.*工程/u,
+      feedback: { 1: /今後の工程品質/u, 2: /検査方法の正しさ/u, 3: /分母の大きさ/u },
+    },
+    {
+      semanticCase: 'comparing.unit-of-products-versus-events',
+      prompt: /不適合品 6 個 \/ 製品 120 個.*不適合 6 件 \/ 製品 120 個/u, correctIndex: 3,
+      correct: /分子の対象と単位は異なる/u,
+      steps: [/6 個 ÷ 120 個.*0\.05/u, /6 件 ÷ 120 個.*0\.05 件\/個/u],
+      explanation: /数える対象と単位/u,
+      feedback: { 0: /傷の件数.*製品不適合率/u, 1: /不適合品は個/u, 2: /0\.05 件\/個/u },
+      countingLinks: [0, 1, 2],
+    },
+    {
+      semanticCase: 'comparing.multiple-with-zero-reference',
+      prompt: /A 群の率は 0 %、B 群の率は 4 %.*倍率/u, correctIndex: 2,
+      correct: /倍率は定義できない/u,
+      steps: [/倍率は B 群の率/u, /4 % ÷ 0 %.*分母が 0/u],
+      explanation: /基準率が 0/u,
+      feedback: { 0: /分母が 0/u, 1: /4 % の率が 0 %/u, 3: /4 ポイントは率の差/u },
+    },
+    {
+      semanticCase: 'comparing.different-inspection-criteria',
+      prompt: /基準 S.*100 個中 4 個.*基準 T.*100 個中 6 個/u, correctIndex: 2,
+      correct: /判定基準が異なるため、同じ率としては比較できない/u,
+      steps: [/A の観測割合は 4 %、B は 6 %/u, /判定基準 S と T/u, /先に判定基準と観測条件/u],
+      explanation: /対象・判定基準・観測方法/u,
+      feedback: { 0: /工程の本来の品質/u, 1: /同じ不適合を表す/u, 3: /どちらの判定基準/u },
+    },
+    {
+      semanticCase: 'comparing.simple-average-when-denominators-match',
+      prompt: /A 群は 80 個中 4 個、B 群は 80 個中 8 個/u, correctIndex: 0,
+      correct: /同じ分母なら、単純平均 7\.5 % は全体率と一致/u,
+      steps: [/4 ÷ 80 = 5 %.*8 ÷ 80 = 10 %/u, /\(5 % \+ 10 %\) ÷ 2 = 7\.5 %/u, /\(4 \+ 8\) ÷ \(80 \+ 80\).*7\.5 %/u],
+      explanation: /分母が等しいとき.*分母が異なる/u,
+      table: {
+        caption: '群ごとの検査結果', rowHeaderLabel: '群', columnLabels: ['検査数（個）', '不適合品数（個）'],
+        rows: [{ label: 'A', values: [80, 4] }, { label: 'B', values: [80, 8] }],
+      },
+      feedback: { 1: /分母が等しい場合は一致/u, 2: /率を足すのではなく/u, 3: /B 群も含めた/u },
+    },
+  ],
+  'rate-units': [
+    {
+      semanticCase: 'rate.convert-count-per-time',
+      prompt: /9 件.*30 分.*1 時間あたり/u, correctIndex: 2,
+      correct: /9 件 ÷ 0\.5 時間で、18 件\/時/u,
+      steps: [/30 分 = 0\.5 時間/u, /9 件 ÷ 0\.5 時間 = 18 件\/時/u],
+      explanation: /分母の時間.*件数 ÷ 時間/u,
+      feedback: { 0: /時\/件/u, 1: /30 分を 30 時間/u, 3: /時間 ÷ 件数/u },
+    },
+    {
+      semanticCase: 'rate.convert-count-per-area',
+      prompt: /60,000 cm².*9 件.*1 m²/u, correctIndex: 1,
+      correct: /9 件 ÷ 6 m².*1\.5 件\/m²/u,
+      steps: [/60,000 cm² ÷ 10,000 = 6 m²/u, /9 件 ÷ 6 m² = 1\.5 件\/m²/u],
+      explanation: /m² にそろえて/u,
+      feedback: { 0: /60,000 m²/u, 2: /m²\/件/u, 3: /面積 ÷ 件数/u },
+    },
+    {
+      semanticCase: 'rate.compare-equal-rate',
+      prompt: /A は 6 件 \/ 3 時間、B は 8 件 \/ 4 時間/u, correctIndex: 3,
+      correct: /A は 2 件\/時、B は 2 件\/時/u,
+      steps: [/6 件 ÷ 3 時間 = 2 件\/時/u, /8 件 ÷ 4 時間 = 2 件\/時/u],
+      explanation: /率の単位をそろえ/u,
+      feedback: { 0: /時間\/件/u, 1: /件数だけ/u, 2: /率へ換算/u },
+    },
+  ],
+  'rounding-zero': [
+    {
+      semanticCase: 'rounding.avoid-zero-over-zero',
+      prompt: /0 ÷ 0/u, correctIndex: 2,
+      correct: /0 ÷ 0 は定義できず/u,
+      steps: [/分子を分母で割/u, /分母が 0.*定義されない/u],
+      explanation: /分母が正/u,
+      feedback: { 0: /0 ÷ 0 は 0 ではありません/u, 1: /0 ÷ 0 を 1/u, 3: /0 ÷ 0 を 0/u },
+    },
+    {
+      semanticCase: 'rounding.delay-rounding-until-final-result',
+      prompt: /7 ÷ 160 = 0\.04375.*250 個/u, correctIndex: 2,
+      correct: /10\.9375 を最後に丸め、10\.9 個/u,
+      steps: [/250 × 7 ÷ 160 = 10\.9375/u, /小数第 2 位.*10\.9 個/u],
+      explanation: /指示された最後の桁で丸め/u,
+      feedback: { 0: /0\.04/u, 1: /0\.0438/u, 3: /整数ではなく/u },
+    },
+    {
+      semanticCase: 'rounding.select-units-from-table-and-round',
+      prompt: /このロットの製品不適合率.*小数第 1 位/u, correctIndex: 0,
+      correct: /5 個 ÷ 80 個 × 100 = 6\.3 %/u,
+      steps: [/不適合品数 5 個.*検査した製品 80 個/u, /5 ÷ 80 × 100 = 6\.25 %/u, /小数第 2 位が 5.*6\.3 %/u],
+      explanation: /問いに合う対象.*単位と分母.*指定された精度/u,
+      table: {
+        caption: 'ロット A の検査と傷の記録', rowHeaderLabel: '記録', columnLabels: ['数える対象', '値'],
+        rows: [
+          { label: '製品検査', values: ['検査した製品（個）', 80] },
+          { label: '判定結果', values: ['不適合品（個）', 5] },
+          { label: '傷の明細', values: ['傷（件）', 9] },
+        ],
+      },
+      feedback: { 1: /傷の件数.*不適合品の個数.*件\/個/u, 2: /検査数 80 個.*傷の件数 9 件/u, 3: /6\.25 % を 6\.3 %/u },
+      countingLinks: [1, 2],
+    },
+  ],
+}
+
 function integer(value) {
   return Number(String(value).replaceAll(',', ''))
 }
@@ -254,8 +465,12 @@ function independentlyCalculateIndependentAnswer(sectionId, display, digits) {
     return roundHalfUp(countValue * 10000n, firstValue, digits)
   }
 
-  const zeroPart = prompt.match(/不適合品が 0 個、検査数が (\d+) 個/u)
-  if (zeroPart) return '0'
+  const zeroPart = prompt.match(/正の検査数 (\d+) 個で不適合品は 0 個/u)
+  if (zeroPart) {
+    assert.ok(Number(zeroPart[1]) > 0, 'zero-part percentage has a positive denominator')
+    assert.match(prompt, /丸め前の正確な不適合品率/u)
+    return '0'
+  }
   const rateCase = prompt.match(/検査した (\d+) 個のうち不適合品は (\d+) 個/u)
   if (rateCase) {
     const [, wholeText, partText] = rateCase
@@ -304,7 +519,7 @@ function independentNumericInputSignature(sectionId, display) {
   if (forecast) return `${forecast[2]}|${forecast[1]}|${integer(forecast[3])}`
   const rateCase = prompt.match(/検査した (\d+) 個のうち不適合品は (\d+) 個/u)
   if (rateCase) return `${rateCase[2]}|${rateCase[1]}`
-  const zeroPart = prompt.match(/不適合品が 0 個、検査数が (\d+) 個/u)
+  const zeroPart = prompt.match(/正の検査数 (\d+) 個で不適合品は 0 個/u)
   assert.ok(zeroPart)
   return `0|${zeroPart[1]}`
 }
@@ -505,9 +720,15 @@ test('five registered independent categories cover every numeric candidate and i
   const categories = getPracticeCategories(LESSON)
   assert.deepEqual(categories.map(({ categoryId }) => categoryId), SECTIONS)
   assert.deepEqual(ratiosPercentagesIndependentCategories.map(({ id }) => id), SECTIONS)
+  assert.deepEqual(Object.keys(independentChoiceOracle), SECTIONS)
   const inlineSignatures = collectInlineInputSignatures()
+  const inlineChoiceSignatures = new Set(SECTIONS.flatMap((sectionId) =>
+    ratiosPercentagesExerciseInternals.CHOICES[sectionId].map((question) => JSON.stringify([
+      question.prompt, question.table ?? null, question.choices,
+    ]))))
   const choicePositions = new Map()
   const choiceQuestionSignatures = new Set()
+  const semanticCases = new Set()
 
   for (const category of ratiosPercentagesIndependentCategories) {
     const { id, numericId, choiceId, choiceCount } = category
@@ -515,6 +736,7 @@ test('five registered independent categories cover every numeric candidate and i
     assert.ok(group)
     assert.ok(group.numericCandidates.length >= 5)
     assert.equal(choiceCount, group.choices.length)
+    assert.equal(choiceCount, independentChoiceOracle[id].length, `${id} has a reviewed expectation for every choice index`)
     const numericDefinition = lessonRegistry.exerciseCatalog.definitions.find((item) =>
       item.lessonId === LESSON && item.exerciseId === numericId)
     const choiceDefinition = lessonRegistry.exerciseCatalog.definitions.find((item) =>
@@ -563,11 +785,45 @@ test('five registered independent categories cover every numeric candidate and i
       const repeated = generateLessonExercise(LESSON, choiceId, index)
       const display = getExerciseQuestionDisplay(exercise)
       const grading = getExerciseGradingData(exercise)
+      const oracle = independentChoiceOracle[id][index]
       assert.deepEqual(getExerciseQuestionDisplay(repeated), display, `${id} choice index ${index} display`)
       assert.deepEqual(getExerciseGradingData(repeated), grading, `${id} choice index ${index} grading`)
+      assert.ok(oracle.semanticCase)
+      assert.ok(!semanticCases.has(oracle.semanticCase), `${id} choice ${index} duplicates semantic case ${oracle.semanticCase}`)
+      semanticCases.add(oracle.semanticCase)
+      assert.match(display.prompt, oracle.prompt, `${id} choice ${index}: expected scenario and premises`)
       assert.equal(display.response.type, 'choice')
       assert.equal(grading.evaluation.type, 'choice')
       assert.deepEqual(display.reviewSectionRefs, [`${LESSON}#${id}`])
+      assert.match(display.response.choices[oracle.correctIndex].text, oracle.correct,
+        `${id} choice ${index}: independent expected correct answer`)
+      assert.equal(grading.evaluation.correctChoiceId, `choice-${oracle.correctIndex}`,
+        `${id} choice ${index}: independently expected correct answer ID`)
+      assert.equal(grading.solution.steps.length, oracle.steps.length, `${id} choice ${index}: solution steps`)
+      oracle.steps.forEach((pattern, stepIndex) => assert.match(grading.solution.steps[stepIndex], pattern,
+        `${id} choice ${index}: step ${stepIndex} is grounded in the expected calculation`))
+      assert.match(grading.solution.explanation, oracle.explanation,
+        `${id} choice ${index}: expected rule or condition`)
+      if (oracle.table) assert.deepEqual(display.table, oracle.table, `${id} choice ${index}: table values and units`)
+      else assert.equal(display.table, undefined, `${id} choice ${index}: no unexpected table`)
+      const feedbackByIndex = new Map(grading.solution.choiceFeedback.map(({ choiceId: feedbackId, misconception, reviewSectionRefs }) =>
+        [Number(feedbackId.slice('choice-'.length)), { misconception, reviewSectionRefs }]))
+      const wrongIndexes = display.response.choices.map((_, choiceIndex) => choiceIndex)
+        .filter((choiceIndex) => choiceIndex !== oracle.correctIndex)
+      assert.deepEqual([...feedbackByIndex.keys()].sort((a, b) => a - b), wrongIndexes,
+        `${id} choice ${index}: every wrong option has feedback`)
+      for (const [wrongIndex, pattern] of Object.entries(oracle.feedback)) {
+        const feedback = feedbackByIndex.get(Number(wrongIndex))
+        assert.ok(feedback, `${id} choice ${index} option ${wrongIndex} has feedback`)
+        assert.match(feedback.misconception, pattern,
+          `${id} choice ${index} option ${wrongIndex}: independent expected misconception`)
+        assert.ok(feedback.reviewSectionRefs.includes(`${LESSON}#${id}`),
+          `${id} choice ${index} option ${wrongIndex}: returns to its lesson section`)
+      }
+      for (const wrongIndex of oracle.countingLinks ?? []) {
+        assert.ok(feedbackByIndex.get(wrongIndex).reviewSectionRefs.includes('data-types#counting'),
+          `${id} choice ${index} option ${wrongIndex}: counting confusion links to data-types`)
+      }
       const ids = display.response.choices.map(({ id: choiceOptionId }) => choiceOptionId)
       const text = display.response.choices.map(({ text: choiceText }) => choiceText)
       assert.equal(new Set(ids).size, 4, `${id} choice ${index}: unique answer ids`)
@@ -583,8 +839,10 @@ test('five registered independent categories cover every numeric candidate and i
       const correctLength = text[correctIndex].length
       const longestWrongLength = Math.max(...text.filter((_, optionIndex) => optionIndex !== correctIndex).map((item) => item.length))
       assert.ok(correctLength <= longestWrongLength + 2, `${id} choice ${index}: correct option is uniquely longest`)
-      const signature = `${display.prompt}|${JSON.stringify(display.response.choices)}`
+      const signature = JSON.stringify([display.prompt, display.table ?? null,
+        display.response.choices.map(({ text: choiceText }) => choiceText)])
       assert.ok(!choiceQuestionSignatures.has(signature), `${id} repeats an indexed choice`)
+      assert.ok(!inlineChoiceSignatures.has(signature), `${id} choice ${index} duplicates an inline choice`)
       choiceQuestionSignatures.add(signature)
     }
     assert.ok(answerPositions.size >= 2, `${id} varies the correct answer position`)
@@ -594,6 +852,7 @@ test('five registered independent categories cover every numeric candidate and i
   }
 
   assert.ok(choicePositions.size === SECTIONS.length)
+  assert.equal(semanticCases.size, SECTIONS.reduce((count, sectionId) => count + independentChoiceOracle[sectionId].length, 0))
   const allChoiceFeedback = ratiosPercentagesIndependentInternals.groups.flatMap(({ choices }) =>
     choices.flatMap(({ choiceFeedback }) => choiceFeedback))
   assert.ok(allChoiceFeedback.some(({ reviewSectionRefs }) => reviewSectionRefs.includes('data-types#counting')),
