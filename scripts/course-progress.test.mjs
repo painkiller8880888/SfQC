@@ -40,7 +40,7 @@ test('course progress uses registry categories, separates教材, and leaves manu
   const progress = deriveCourseProgress(learningState, practiceResults, registryWithSameCategoryId)
   const descriptive = progress.lessons.find((item) => item.lessonId === 'descriptive-statistics')
   const dataTypes = progress.lessons.find((item) => item.lessonId === 'data-types')
-  const noPractice = progress.lessons.find((item) => item.lessonId === 'math-ratios-percentages')
+  const ratios = progress.lessons.find((item) => item.lessonId === 'math-ratios-percentages')
 
   assert.equal(descriptive.completedAt, '2026-11-12T10:00:00.000Z')
   assert.equal(descriptive.attemptCount, 14)
@@ -52,11 +52,18 @@ test('course progress uses registry categories, separates教材, and leaves manu
   assert.equal(dataTypes.categories[0].correctRate, 0.5)
   assert.equal(descriptive.categories[0].attemptCount, 3)
   assert.notEqual(dataTypes.categories[0].correctRate, descriptive.categories[0].correctRate)
-  assert.equal(noPractice.hasPractice, false)
-  assert.equal(noPractice.correctRate, null)
+  assert.equal(ratios.hasPractice, true)
+  assert.equal(ratios.correctRate, null)
+  assert.deepEqual(ratios.categories.map(({ categoryId, title }) => ({ categoryId, title })), [
+    { categoryId: 'ratio', title: '分母と比の意味' },
+    { categoryId: 'reverse', title: '割合からの逆算' },
+    { categoryId: 'comparing', title: '件数と率の比較' },
+    { categoryId: 'rate-units', title: '単位率と換算' },
+    { categoryId: 'rounding-zero', title: '計算条件と報告' },
+  ])
   assert.deepEqual(progress.lessons.map((item) => item.lessonId), registryWithSameCategoryId.lessons.map((item) => item.lessonId))
   assert.equal(hasCoursePractice('descriptive-statistics', registryWithSameCategoryId), true)
-  assert.equal(hasCoursePractice('math-ratios-percentages', registryWithSameCategoryId), false)
+  assert.equal(hasCoursePractice('math-ratios-percentages', registryWithSameCategoryId), true)
 })
 
 test('low-accuracy sort uses exact cross multiplication and stable ties, with unrated entries last', () => {
@@ -91,7 +98,8 @@ test('category names follow registry display order and absence of catalog means 
   const reordered = deriveCourseProgress(null, null, reorderedRegistry)
   assert.deepEqual(reordered.categories.filter((item) => item.lessonId === 'descriptive-statistics')
     .map(({ categoryId, title }) => ({ categoryId, title })),
-  [...normal.categories].reverse().map(({ categoryId, title }) => ({ categoryId, title })))
+  [...normal.categories.filter((item) => item.lessonId === 'descriptive-statistics')].reverse()
+    .map(({ categoryId, title }) => ({ categoryId, title })))
   const registryWithoutCatalog = structuredClone(lessonRegistry)
   delete registryWithoutCatalog.exerciseCatalog
   const noCatalog = deriveCourseProgress(null, null, registryWithoutCatalog)
