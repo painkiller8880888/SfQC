@@ -653,7 +653,7 @@ const independentExerciseGroups = [
     ],
     choices: [
       choiceDef('ratio',
-        '一つのロットから製品 12 個を抽出して調べると、そのうち 3 個が不適合品でした。このロットの不適合品率で、部分と全体の組を選んでください。',
+        '一つのロットから製品 12 個を抽出して調べると、そのうち 3 個が不適合品でした。今回検査した 12 個における不適合品率の、部分と全体の組を選んでください。',
         [opt('a', '部分は 3 個、全体は抽出した 12 個。'),
           opt('b', '部分は適合した 9 個、全体は抽出した 12 個。'),
           opt('c', '部分は抽出した 12 個、全体は不適合品 3 個。'),
@@ -821,7 +821,7 @@ const independentExerciseGroups = [
         [opt('a', '2 % と 6 % の単純平均 4 % が全体率になる。'),
           opt('b', '不適合品の合計を検査数の合計で割る。'),
           opt('c', '分母が違うため、全体率を求めることはできない。'),
-          opt('d', '大きい群だけを使い、全体率を 8 % とする。')],
+          opt('d', '大きい群だけを使い、全体率を 6 % とする。')],
         'b',
         ['不適合品数は 1 + 30 = 31 個です。', '検査数は 50 + 500 = 550 個です。', '全体率 = 31 ÷ 550 × 100 ≈ 5.6 % です。'],
         '全体率は、互いに重ならない群の件数と分母をそれぞれ合計して求めます。',
@@ -877,7 +877,7 @@ const independentExerciseGroups = [
           b: fb('検査数が同じでも、異なる基準で数えた件数は同じ不適合を表すとは限りません。', ['comparing']),
           d: fb('観測率の差だけでは、どちらの判定基準が正しいか判断できません。', ['comparing']) }),
       choiceDef('comparing',
-        '同じ判定基準で検査した A 群は 80 個中 4 個、B 群は 80 個中 8 個が不適合でした。全体率と群別率の単純平均の関係を選んでください。',
+        '互いに重ならない A 群と B 群を、同じ判定基準・検査方法で各製品一度だけ検査し、再検査は含めません。A 群は 80 個中 4 個、B 群は 80 個中 8 個が不適合でした。全体率と群別率の単純平均の関係を選んでください。',
         [opt('a', '同じ分母なら、単純平均 7.5 % は全体率と一致する。'),
           opt('b', '群別率の単純平均は、どの分母でも全体率と必ず一致する。'),
           opt('c', '全体率は群別率を足した 15 % で、単純平均より大きい。'),
@@ -935,7 +935,7 @@ const independentExerciseGroups = [
           d: fb('この式は面積 ÷ 件数で、求める件/m²とは逆です。', ['rate-units']) }),
       choiceDef('rate-units',
         '同じ種類の傷を同じ範囲・方法で数えました。A は 6 件 / 3 時間、B は 8 件 / 4 時間です。率を正しく比べる説明を選んでください。',
-        [opt('a', 'A は 3 時間/件、B は 2 件/時なので同じ率。'),
+        [opt('a', 'A は 0.5 時間/件、B は 2 件/時なので単位が違う。'),
           opt('b', 'A は 6 件/時、B は 8 件/時で件数を比べる。'),
           opt('c', '時間の値が違うため、率は比べられない。'),
           opt('d', 'A は 2 件/時、B は 2 件/時で同じ率。')],
@@ -957,6 +957,7 @@ const independentExerciseGroups = [
       { kind: 'round-percent', part: 11, whole: 128, digits: 2 },
       { kind: 'forecast', part: 13, whole: 240, production: 250, digits: 1 },
       { kind: 'forecast', part: 9, whole: 200, production: 360, digits: 2 },
+      { kind: 'table-forecast', inspection: 160, part: 7, defectEvents: 9, production: 250, digits: 1 },
       { kind: 'zero-part', whole: 48 },
     ],
     choices: [
@@ -985,7 +986,7 @@ const independentExerciseGroups = [
           b: fb('0.0438 に途中丸めすると、250 倍した値は 10.95 個となり、最終値は 11.0 個です。', ['rounding-zero']),
           d: fb('問題では整数ではなく、小数第 1 位までの見込み個数を求めています。', ['rounding-zero']) }),
       choiceDef('rounding-zero',
-        'このロットの製品不適合率を小数第 1 位まで百分率で報告します。表から使う量と計算方法を選んでください。',
+        'このロットの製品不適合率を百分率で報告します。小数第 2 位を四捨五入して小数第 1 位までにするため、表から使う量と計算方法を選んでください。',
         [opt('a', '5 個 ÷ 80 個 × 100 = 6.3 %。'),
           opt('b', '9 件 ÷ 80 個 = 0.1125 件/個で、これを不適合品率とする。'),
           opt('c', '5 個 ÷ 9 件 × 100 = 55.6 %。'),
@@ -1042,8 +1043,8 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
     const denominator = isFraction ? candidate.denominator : whole
     const scaled = roundScaled(numerator * 100, denominator, digits)
     const prompt = isFraction
-      ? `比 ${numerator} : ${denominator} を分数 ${numerator}/${denominator} と見て、百分率を小数第 ${digits} 位まで求めてください。`
-      : `ある日の検査で全体 ${whole} 個のうち不適合品が ${part} 個でした。不適合品の割合を百分率で、小数第 ${digits} 位まで求めてください。`
+      ? `比 ${numerator} : ${denominator} を分数 ${numerator}/${denominator} と見て、百分率を小数第 ${digits + 1} 位を四捨五入して小数第 ${digits} 位まで求めてください。`
+      : `ある日の検査で全体 ${whole} 個のうち不適合品が ${part} 個でした。不適合品の割合を百分率で、小数第 ${digits + 1} 位を四捨五入して小数第 ${digits} 位まで求めてください。`
     return numericResult({ prompt, ...response('%') }, scaled, digits, [
       `割合 = ${numerator} ÷ ${denominator} = ${exactDecimal(numerator, denominator, digits + 4)} です。`,
       `百分率 = ${numerator} ÷ ${denominator} × 100 = ${exactDecimal(numerator * 100, denominator, digits + 3)} % です。`,
@@ -1057,11 +1058,11 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
       const digits = candidate.expected ? 1 : 0
       const scaled = roundScaled(candidate.whole * candidate.percent, 100, digits)
       const prompt = candidate.expected
-        ? `全体 ${candidate.whole} 個に ${candidate.percent} % を当てはめた計算上の見込みを、小数第 1 位まで求めてください。実際に観測した個数ではありません。`
+        ? `全体 ${candidate.whole} 個に ${candidate.percent} % を当てはめた計算上の見込みを、小数第 2 位を四捨五入して小数第 1 位まで求めてください。実際に観測した個数ではありません。`
         : `全体 ${candidate.whole} 個の ${candidate.percent} % にあたる部分は何個ですか。整数で答えてください。`
       return numericResult({ prompt, ...response('個') }, scaled, digits, [
         `${candidate.percent} % = ${candidate.percent} ÷ 100 = ${exactDecimal(candidate.percent, 100, 4)} です。`,
-        `部分 = 全体 × 割合 = ${candidate.whole} × ${exactDecimal(candidate.percent, 100, 4)} = ${formatScaled(Math.round(expected * 10), 1)} 個です。`,
+        `部分 = 全体 × 割合 = ${candidate.whole} × ${exactDecimal(candidate.percent, 100, 4)} = ${formatScaled(Math.round(expected * 10), 1)} 個です。${candidate.expected ? '小数第 2 位を四捨五入して小数第 1 位まで求めました。' : ''}`,
       ...(candidate.expected ? [`${exactDecimal(candidate.whole * candidate.percent, 100, 2)} 個は計算上の見込みです。実際に観測した個数とは区別します。`] : []),
       ], candidate.expected
         ? '割合から計算した非整数の値は、実績個数ではなく計算上の見込みとして読みます。'
@@ -1100,8 +1101,6 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
       explanation = '全体率は、互いに重ならない群の不適合品数と検査数をそれぞれ合計して求めます。'
     } else {
       const [[, firstWhole, firstPart], [, secondWhole, secondPart]] = rows
-      const firstRate = firstPart * 100 / firstWhole
-      const secondRate = secondPart * 100 / secondWhole
       if (candidate.kind === 'difference') {
         expected = roundScaled(Math.abs(secondPart * firstWhole - firstPart * secondWhole) * 100,
           firstWhole * secondWhole, rounding)
@@ -1122,7 +1121,7 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
         steps = [
           `A 群の率 = ${firstPart} ÷ ${firstWhole} × 100 = ${formatScaled(roundScaled(firstPart * 100, firstWhole, rounding + 2), rounding + 2)} % です。`,
           `B 群の率 = ${secondPart} ÷ ${secondWhole} × 100 = ${formatScaled(roundScaled(secondPart * 100, secondWhole, rounding + 2), rounding + 2)} % です。`,
-          `倍率 = B 群の率 ÷ A 群の率 = ${exactDecimal(Math.round(secondRate * 100), Math.round(firstRate * 100), rounding + 3)} 倍です。`,
+          `倍率 = B 群の率 ÷ A 群の率 = ${exactDecimal(secondPart * firstWhole, secondWhole * firstPart, rounding + 3)} 倍です。`,
           `丸めた倍率は ${formatScaled(expected, rounding)} 倍です。`,
         ]
         explanation = '倍率は、比べる率を基準となる率で割って求めます。'
@@ -1133,7 +1132,7 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
       ? 'A、B などの群は互いに重ならず、同じ判定基準・方法で検査しました。'
       : 'A 群と B 群は同じ判定基準・観測条件で検査しました。'
     return numericResult({
-      prompt: `${compareText}下の表から${target}を求め、小数第 ${precision} 位まで答えてください。`,
+      prompt: `${compareText}下の表から${target}を求め、小数第 ${precision + 1} 位を四捨五入して小数第 ${precision} 位まで答えてください。`,
       table: tableOf('群ごとの検査結果', '群', ['検査数（個）', '不適合品数（個）'], rows),
       ...response(unit),
     }, expected, precision, steps, explanation)
@@ -1143,7 +1142,7 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
     if (candidate.kind === 'time') {
       const scaled = roundScaled(candidate.count * 60, candidate.minutes, 1)
       return numericResult({
-        prompt: '同じ対象を一定時間観測し、基準を超えた傷の件数を記録しました。1 時間あたりの件数を小数第 1 位まで求めてください。',
+        prompt: '同じ対象を一定時間観測し、基準を超えた傷の件数を記録しました。1 時間あたりの件数を小数第 2 位を四捨五入して小数第 1 位まで求めてください。',
         table: tableOf('観測した時間と傷の件数', '観測', ['時間（分）', '傷の件数（件）'], [['A', candidate.minutes, candidate.count]]),
         response: { type: 'numeric', digits: 1, unit: '件/時' }, reviewSectionRefs: ['rate-units'],
       }, scaled, 1, [
@@ -1155,7 +1154,7 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
     const squareMeters = candidate.squareCentimeters / 10000
     const scaled = roundScaled(candidate.count * 10000, candidate.squareCentimeters, 1)
     return numericResult({
-      prompt: '面積 1 m² あたりの傷の件数を小数第 1 位まで求めてください。1 m² = 10,000 cm² です。',
+      prompt: '面積 1 m² あたりの傷の件数を小数第 2 位を四捨五入して小数第 1 位まで求めてください。1 m² = 10,000 cm² です。',
       table: tableOf('検査した面積と傷の件数', '範囲', ['面積（cm²）', '傷の件数（件）'], [['A', candidate.squareCentimeters, candidate.count]]),
       response: { type: 'numeric', digits: 1, unit: '件/m²' }, reviewSectionRefs: ['rate-units'],
     }, scaled, 1, [
@@ -1177,7 +1176,7 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
   if (candidate.kind === 'round-percent') {
     const scaled = roundScaled(candidate.part * 100, candidate.whole, candidate.digits)
     return numericResult({
-      prompt: `検査した ${candidate.whole} 個のうち不適合品は ${candidate.part} 個でした。不適合品率を小数第 ${candidate.digits} 位まで求めてください。`,
+      prompt: `検査した ${candidate.whole} 個のうち不適合品は ${candidate.part} 個でした。不適合品率を百分率で報告するため、小数第 ${candidate.digits + 1} 位を四捨五入して小数第 ${candidate.digits} 位まで求めてください。`,
       ...response('%'),
     }, scaled, candidate.digits, [
       `割合 = ${candidate.part} ÷ ${candidate.whole} = ${exactDecimal(candidate.part, candidate.whole, 6)} です。`,
@@ -1185,9 +1184,27 @@ function buildIndependentNumericQuestion(sectionId, candidate) {
       `小数第 ${candidate.digits + 1} 位を四捨五入すると ${formatScaled(scaled, candidate.digits)} %です。`,
     ], '指示された精度で、百分率の最終値を丸めます。')
   }
+  if (candidate.kind === 'table-forecast') {
+    const scaled = roundScaled(candidate.part * candidate.production, candidate.inspection, candidate.digits)
+    const rows = [
+      ['製品検査', '検査した製品（個）', candidate.inspection],
+      ['判定結果', '不適合品（個）', candidate.part],
+      ['傷の集計', '傷（件）', candidate.defectEvents],
+      ['次回生産計画', '生産予定（個）', candidate.production],
+    ]
+    return numericResult({
+      prompt: `表には製品検査・不適合品・傷の件数・次回の生産予定を記録しています。不適合品率が続くと仮定し、次回生産分の計算上の不適合品見込み個数は何個ですか。途中で割合を丸めず、小数第 ${candidate.digits + 1} 位を四捨五入して小数第 ${candidate.digits} 位まで答えてください。`,
+      table: tableOf('検査結果と次回生産の記録', '記録', ['数える対象', '値'], rows),
+      ...response('個'),
+    }, scaled, candidate.digits, [
+      `不適合品率 = 不適合品数 ÷ 検査した製品数 = ${candidate.part} ÷ ${candidate.inspection} = ${exactDecimal(candidate.part, candidate.inspection, 6)} です。傷の件数は製品数ではないので使いません。`,
+      `見込み不適合品数 = 生産予定数 × 不適合品数 ÷ 検査数 = ${candidate.production} × ${candidate.part} ÷ ${candidate.inspection} = ${exactDecimal(candidate.production * candidate.part, candidate.inspection, candidate.digits + 4)} 個です。`,
+      `小数第 ${candidate.digits + 1} 位を四捨五入すると ${formatScaled(scaled, candidate.digits)} 個です。これは計算上の見込みで、実際に観測した個数ではありません。`,
+    ], '表から不適合品率に必要な製品数と不適合品数を選び、生産予定数に当てはめます。傷の件数は製品不適合率の分子には使いません。')
+  }
   const scaled = roundScaled(candidate.part * candidate.production, candidate.whole, candidate.digits)
   return numericResult({
-    prompt: `あるロットでは ${candidate.whole} 個を検査し、不適合品が ${candidate.part} 個でした。この割合が続くとして ${candidate.production} 個を生産するときの見込み個数を、最後に小数第 ${candidate.digits} 位まで求めてください。`,
+    prompt: `あるロットでは ${candidate.whole} 個を検査し、不適合品が ${candidate.part} 個でした。この割合が続くとして ${candidate.production} 個を生産するときの見込み個数を、途中で割合を丸めず、小数第 ${candidate.digits + 1} 位を四捨五入して小数第 ${candidate.digits} 位まで求めてください。`,
     ...response('個'),
   }, scaled, candidate.digits, [
     `割合 = ${candidate.part} ÷ ${candidate.whole} = ${exactDecimal(candidate.part, candidate.whole, 6)} です。途中では丸めません。`,

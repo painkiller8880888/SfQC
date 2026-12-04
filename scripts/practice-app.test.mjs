@@ -3070,8 +3070,25 @@ test('registered ratio and statistics questions save first grades to progress an
     try {
       await click(buttonFor(app.host, '全データを書き出し'))
       assert.ok(exportedBackupBlob, 'the app exports a backup after registered questions have been graded')
-      const backup = parseLearningBackup(await exportedBackupBlob.text(), lessonRegistry)
+      const backupText = await exportedBackupBlob.text()
+      const backup = parseLearningBackup(backupText, lessonRegistry)
       assert.deepEqual(backup.practiceResults.attempts, savedAttempts())
+
+      window.localStorage.removeItem(LEARNING_STATE_KEY)
+      window.localStorage.removeItem(PRACTICE_RESULTS_KEY)
+      const fileInput = app.host.querySelector('#backup-file')
+      Object.defineProperty(fileInput, 'files', {
+        configurable: true,
+        value: [new window.File([backupText], 'learning-backup.json', { type: 'application/json' })],
+      })
+      await act(async () => fileInput.dispatchEvent(new window.Event('change', { bubbles: true })))
+      assert.match(app.host.querySelector('.data-message').textContent, /保存済み演習結果を復元しました/u)
+      assert.deepEqual(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts,
+        backup.practiceResults.attempts, 'the app restores the exact first-judgment records from its exported backup')
+
+      await click(linkFor(app.host, '進捗'))
+      const restoredProgressRows = [...app.host.querySelectorAll('.progress-subsection li')].map((row) => row.textContent)
+      assert.deepEqual(restoredProgressRows, progressRows, 'the restored ratio and statistics attempts reproduce category progress')
     } finally {
       URL.createObjectURL = originalCreateObjectURL
       window.HTMLAnchorElement.prototype.click = originalAnchorClick

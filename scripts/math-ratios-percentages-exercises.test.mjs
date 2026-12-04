@@ -30,11 +30,13 @@ const independentChoiceOracle = {
   ratio: [
     {
       semanticCase: 'ratio.part-whole-from-context',
-      prompt: /ロットから製品 12 個.*3 個が不適合/u, correctIndex: 0,
+      prompt: /ロットから製品 12 個.*今回検査した 12 個における不適合品率/u, correctIndex: 0,
       correct: /部分は 3 個、全体は抽出した 12 個/u,
+      optionChecks: [/部分は 3 個.*抽出した 12 個/u, /適合した 9 個.*抽出した 12 個/u,
+        /部分は抽出した 12 個.*不適合品 3 個/u, /不適合品 3 個.*適合した 9 個/u],
       steps: [/不適合品が占める割合/u, /部分は 3 個.*全体は抽出した 12 個/u],
       explanation: /部分を基準となる全体/u,
-      feedback: { 1: /適合品ではなく適合品.*分子/u, 2: /部分と全体を逆/u, 3: /適合品 9 個.*分母/u },
+      feedback: { 1: /不適合品ではなく適合品を分子/u, 2: /部分と全体を逆/u, 3: /適合品 9 個.*分母/u },
     },
     {
       semanticCase: 'ratio.ordered-pair-and-quotient',
@@ -124,6 +126,8 @@ const independentChoiceOracle = {
       semanticCase: 'comparing.weighted-rate-for-overlapping-free-groups',
       prompt: /互いに重ならない.*一度だけ.*再検査は含めません.*50 個中 1 個.*500 個中 30 個/u, correctIndex: 1,
       correct: /不適合品の合計を検査数の合計/u,
+      optionChecks: [/2 % と 6 %.*単純平均 4 %/u, /不適合品の合計を検査数の合計/u,
+        /分母が違うため.*求めることはできない/u, /大きい群だけ.*6 %/u],
       steps: [/1 \+ 30 = 31 個/u, /50 \+ 500 = 550 個/u, /31 ÷ 550 × 100.*5\.6 %/u],
       explanation: /互いに重ならない群/u,
       feedback: { 0: /単純平均/u, 2: /同じ条件の重ならない群/u, 3: /一方の群だけ/u },
@@ -163,8 +167,11 @@ const independentChoiceOracle = {
     },
     {
       semanticCase: 'comparing.simple-average-when-denominators-match',
-      prompt: /A 群は 80 個中 4 個、B 群は 80 個中 8 個/u, correctIndex: 0,
+      prompt: /互いに重ならない A 群と B 群.*同じ判定基準・検査方法で各製品一度だけ.*再検査は含めません.*A 群は 80 個中 4 個、B 群は 80 個中 8 個/u, correctIndex: 0,
       correct: /同じ分母なら、単純平均 7\.5 % は全体率と一致/u,
+      optionChecks: [/同じ分母.*単純平均 7\.5 %.*全体率と一致/u,
+        /どの分母でも.*必ず一致/u, /群別率を足した 15 %.*単純平均より大きい/u,
+        /A 群の率だけ.*5 %/u],
       steps: [/4 ÷ 80 = 5 %.*8 ÷ 80 = 10 %/u, /\(5 % \+ 10 %\) ÷ 2 = 7\.5 %/u, /\(4 \+ 8\) ÷ \(80 \+ 80\).*7\.5 %/u],
       explanation: /分母が等しいとき.*分母が異なる/u,
       table: {
@@ -195,6 +202,9 @@ const independentChoiceOracle = {
       semanticCase: 'rate.compare-equal-rate',
       prompt: /A は 6 件 \/ 3 時間、B は 8 件 \/ 4 時間/u, correctIndex: 3,
       correct: /A は 2 件\/時、B は 2 件\/時/u,
+      optionChecks: [/A は 0\.5 時間\/件、B は 2 件\/時なので単位が違う/u,
+        /A は 6 件\/時、B は 8 件\/時/u, /時間の値が違うため/u,
+        /A は 2 件\/時、B は 2 件\/時/u],
       steps: [/6 件 ÷ 3 時間 = 2 件\/時/u, /8 件 ÷ 4 時間 = 2 件\/時/u],
       explanation: /率の単位をそろえ/u,
       feedback: { 0: /時間\/件/u, 1: /件数だけ/u, 2: /率へ換算/u },
@@ -219,7 +229,7 @@ const independentChoiceOracle = {
     },
     {
       semanticCase: 'rounding.select-units-from-table-and-round',
-      prompt: /このロットの製品不適合率.*小数第 1 位/u, correctIndex: 0,
+      prompt: /このロットの製品不適合率.*小数第 2 位を四捨五入して小数第 1 位/u, correctIndex: 0,
       correct: /5 個 ÷ 80 個 × 100 = 6\.3 %/u,
       steps: [/不適合品数 5 個.*検査した製品 80 個/u, /5 ÷ 80 × 100 = 6\.25 %/u, /小数第 2 位が 5.*6\.3 %/u],
       explanation: /問いに合う対象.*単位と分母.*指定された精度/u,
@@ -251,6 +261,20 @@ function formatScaled(value, digits) {
   return digits === 0 ? text : `${text.slice(0, -digits)}.${text.slice(-digits)}`
 }
 
+function exactDecimalText(numerator, denominator, digits) {
+  const whole = numerator / denominator
+  let remainder = numerator % denominator
+  if (remainder === 0n) return String(whole)
+  let fractional = ''
+  for (let index = 0; index < digits && remainder !== 0n; index += 1) {
+    remainder *= 10n
+    fractional += String(remainder / denominator)
+    remainder %= denominator
+  }
+  fractional = fractional.replace(/0+$/u, '')
+  return `${whole}.${fractional}${remainder === 0n ? '' : '…'}`
+}
+
 function roundHalfUp(numerator, denominator, digits) {
   const scale = 10n ** BigInt(digits)
   const scaled = BigInt(numerator) * scale
@@ -267,6 +291,66 @@ function requestedDigits(prompt) {
   return 0
 }
 
+function requestedUnit(sectionId, prompt) {
+  if (sectionId === 'ratio') {
+    if (/百分率/u.test(prompt)) return '%'
+    assert.match(prompt, /商/u)
+    return '小数'
+  }
+  if (sectionId === 'reverse') {
+    assert.match(prompt, /個/u)
+    return '個'
+  }
+  if (sectionId === 'comparing') {
+    if (/率の差/u.test(prompt)) return 'ポイント'
+    if (/何倍/u.test(prompt)) return '倍'
+    if (/不適合品率/u.test(prompt)) return '%'
+    assert.fail(`comparison prompt states the requested quantity: ${prompt}`)
+  }
+  if (sectionId === 'rate-units') {
+    if (/1 時間あたり|何件\/時/u.test(prompt)) return '件/時'
+    assert.match(prompt, /1 m² あたり|何件\/m²/u)
+    return '件/m²'
+  }
+  if (/百分率/u.test(prompt)) return '%'
+  assert.match(prompt, /個/u)
+  return '個'
+}
+
+function requestedQuantity(sectionId, prompt) {
+  if (sectionId === 'ratio') return /百分率/u.test(prompt) ? 'defect-rate' : 'ratio-quotient'
+  if (sectionId === 'reverse') return /検査数は何個|全体は何個/u.test(prompt) ? 'inspection-count' : 'expected-defect-count'
+  if (sectionId === 'comparing') {
+    if (/合わせた全体|全体率/u.test(prompt)) return 'combined-defect-rate'
+    if (/率の差/u.test(prompt)) return 'defect-rate-difference'
+    assert.match(prompt, /何倍/u)
+    return 'defect-rate-multiple'
+  }
+  if (sectionId === 'rate-units') return /時間あたり|件\/時/u.test(prompt) ? 'events-per-hour' : 'events-per-area'
+  return /百分率/u.test(prompt) ? 'defect-rate' : 'expected-defect-count'
+}
+
+function normalizedNumericSignature(sectionId, prompt, unit, inputSignature) {
+  return JSON.stringify([
+    requestedQuantity(sectionId, prompt), unit,
+    inputSignature.replaceAll('/', '|').replaceAll(',', ''),
+  ])
+}
+
+function tableValue(display, label) {
+  const row = display.table?.rows.find(({ values }) => values[0] === label)
+  assert.ok(row, `table includes ${label}`)
+  return BigInt(row.values[1])
+}
+
+const bodyNumericSemanticSignatures = new Set([
+  ...[...bodyPairs].map((pair) => JSON.stringify(['defect-rate', '%', pair.replace('/', '|')])),
+  ...['3|6|50', '2.6|2|130'].map((signature) => JSON.stringify(['expected-defect-count', '個', signature])),
+  JSON.stringify(['inspection-count', '個', '9|1.5|600']),
+  JSON.stringify(['combined-defect-rate', '%', '15:750|3:50|6:200']),
+  ...['7|300|12000', '11|450|9000'].map((signature) => JSON.stringify(['expected-defect-count', '個', signature])),
+])
+
 function numericQuestion(sectionId, index, display, grading) {
   assert.equal(display.response.type, 'numeric', `${sectionId} index ${index}`)
   assert.equal(grading.evaluation.type, 'numeric', `${sectionId} index ${index}`)
@@ -275,6 +359,13 @@ function numericQuestion(sectionId, index, display, grading) {
   const field = display.response.fields[0]
   const answer = grading.evaluation.answers[0]
   const digits = requestedDigits(display.prompt)
+  assert.equal(field.unit, requestedUnit(sectionId, display.prompt), `${sectionId} index ${index}: unit is requested in the prompt`)
+  if (digits > 0) {
+    const roundingRule = display.prompt.match(/小数第\s*(\d+)\s*位を四捨五入して、?小数第\s*(\d+)\s*位まで/u)
+    assert.ok(roundingRule, `${sectionId} index ${index}: prompt states the rounded digit explicitly`)
+    assert.equal(Number(roundingRule[1]), digits + 1, `${sectionId} index ${index}: rounds the next digit`)
+    assert.equal(Number(roundingRule[2]), digits, `${sectionId} index ${index}: reports the requested digit`)
+  }
   assert.equal(field.roundingDigits, digits, `${sectionId} index ${index}: displayed rounding rule`)
   assert.equal(answer.roundingDigits, digits, `${sectionId} index ${index}: grading rounding rule`)
   assert.equal(answer.fieldId, field.id, `${sectionId} index ${index}: answer field`)
@@ -396,7 +487,7 @@ function inspectNumericProblem(sectionId, index, display, grading, branches) {
 }
 
 function collectInlineInputSignatures() {
-  const signatures = new Map(SECTIONS.map((sectionId) => [sectionId, new Set()]))
+  const signatures = new Set()
   const inlineBranches = { reverse: new Set(), rateUnits: new Set(), comparing: new Set() }
   for (const sectionId of SECTIONS) {
     const definition = definitions[sectionId]
@@ -405,7 +496,8 @@ function collectInlineInputSignatures() {
       const display = getExerciseQuestionDisplay(instance)
       if (display.response.type !== 'numeric') continue
       const grading = getExerciseGradingData(instance)
-      signatures.get(sectionId).add(inspectNumericProblem(sectionId, index, display, grading, inlineBranches))
+      const inputSignature = inspectNumericProblem(sectionId, index, display, grading, inlineBranches)
+      signatures.add(normalizedNumericSignature(sectionId, display.prompt, display.response.fields[0].unit, inputSignature))
     }
   }
   return signatures
@@ -420,7 +512,7 @@ function independentlyCalculateIndependentAnswer(sectionId, display, digits) {
     const [, numeratorText, denominatorText] = inspection
       ? ['', inspection[2], inspection[1]]
       : ['', pair[1], pair[2]]
-    const multiplier = display.response.fields[0].unit === '%' ? 100n : 1n
+    const multiplier = requestedUnit(sectionId, prompt) === '%' ? 100n : 1n
     return roundHalfUp(BigInt(numeratorText) * multiplier, BigInt(denominatorText), digits)
   }
 
@@ -460,7 +552,11 @@ function independentlyCalculateIndependentAnswer(sectionId, display, digits) {
 
   if (sectionId === 'rate-units') {
     const [firstValue, countValue] = display.table.rows[0].values.map((value) => BigInt(value))
-    if (display.table.columnLabels[0].includes('分')) return roundHalfUp(countValue * 60n, firstValue, digits)
+    if (requestedUnit(sectionId, prompt) === '件/時') {
+      assert.match(display.table.columnLabels[0], /分/u)
+      return roundHalfUp(countValue * 60n, firstValue, digits)
+    }
+    assert.equal(requestedUnit(sectionId, prompt), '件/m²')
     assert.match(display.table.columnLabels[0], /cm²/u)
     return roundHalfUp(countValue * 10000n, firstValue, digits)
   }
@@ -475,6 +571,14 @@ function independentlyCalculateIndependentAnswer(sectionId, display, digits) {
   if (rateCase) {
     const [, wholeText, partText] = rateCase
     return roundHalfUp(BigInt(partText) * 100n, BigInt(wholeText), digits)
+  }
+  if (display.table?.rows.some(({ values }) => values.includes('生産予定（個）'))) {
+    const inspection = tableValue(display, '検査した製品（個）')
+    const part = tableValue(display, '不適合品（個）')
+    const production = tableValue(display, '生産予定（個）')
+    assert.ok(tableValue(display, '傷（件）') > 0n)
+    assert.match(prompt, /見込み/u)
+    return roundHalfUp(part * production, inspection, digits)
   }
   const forecast = prompt.match(/あるロットでは (\d+) 個を検査し、不適合品が (\d+) 個でした.*?([\d,]+) 個を生産/u)
   assert.ok(forecast, `independent rounding values in prompt: ${prompt}`)
@@ -515,6 +619,9 @@ function independentNumericInputSignature(sectionId, display) {
       ? `${count}|${denominator}|time`
       : `${count}|${denominator}|area`
   }
+  if (display.table?.rows.some(({ values }) => values.includes('生産予定（個）'))) {
+    return `${tableValue(display, '不適合品（個）')}|${tableValue(display, '検査した製品（個）')}|${tableValue(display, '生産予定（個）')}`
+  }
   const forecast = prompt.match(/あるロットでは (\d+) 個を検査し、不適合品が (\d+) 個でした.*?([\d,]+) 個を生産/u)
   if (forecast) return `${forecast[2]}|${forecast[1]}|${integer(forecast[3])}`
   const rateCase = prompt.match(/検査した (\d+) 個のうち不適合品は (\d+) 個/u)
@@ -522,6 +629,141 @@ function independentNumericInputSignature(sectionId, display) {
   const zeroPart = prompt.match(/正の検査数 (\d+) 個で不適合品は 0 個/u)
   assert.ok(zeroPart)
   return `0|${zeroPart[1]}`
+}
+
+function assertIndependentCalculationSteps(sectionId, display, grading, digits, expected, unit) {
+  const { prompt, table } = display
+  const steps = grading.solution.steps
+  const includes = (index, ...values) => values.forEach((value) =>
+    assert.ok(steps[index]?.includes(value), `${sectionId}: step ${index} includes ${value}`))
+  const rounding = () => {
+    const formatted = formatScaled(BigInt(expected.replace('.', '')), digits)
+    const unitText = unit === '小数' ? formatted : `${formatted} ${unit}`
+    assert.ok(steps.some((step) => step.includes(`小数第 ${digits + 1} 位を四捨五入`)
+      && step.includes(unitText)),
+    `${sectionId}: a solution step shows the requested rounding and independently calculated answer`)
+  }
+
+  if (sectionId === 'ratio') {
+    const inspection = prompt.match(/全体 (\d+) 個のうち不適合品が (\d+) 個/u)
+    const pair = prompt.match(/比 (\d+) : (\d+)/u)
+    if (pair && unit === '小数') {
+      const numerator = BigInt(pair[1])
+      const denominator = BigInt(pair[2])
+      includes(0, `${numerator} ÷ ${denominator} = ${exactDecimalText(numerator, denominator, digits + 3)}`)
+    } else {
+      assert.ok(inspection || pair, `ratio values are present in prompt: ${prompt}`)
+      const whole = BigInt(inspection ? inspection[1] : pair[2])
+      const part = BigInt(inspection ? inspection[2] : pair[1])
+      includes(0, `${part} ÷ ${whole} = ${exactDecimalText(part, whole, digits + (inspection ? 4 : 4))}`)
+      includes(1, `${part} ÷ ${whole} × 100 = ${exactDecimalText(part * 100n, whole, digits + 3)} %`)
+    }
+    rounding()
+    return
+  }
+
+  if (sectionId === 'reverse') {
+    const partCase = prompt.match(/全体 (\d+) 個(?:の|に) ([\d.]+) %/u)
+    if (partCase) {
+      const whole = BigInt(partCase[1])
+      const percent = decimalFraction(partCase[2])
+      const rate = exactDecimalText(percent.numerator, 100n * percent.denominator, 4)
+      includes(0, `${partCase[2]} ÷ 100 = ${rate}`)
+      if (digits === 0) {
+        includes(1, `${whole} × ${rate} = ${formatScaled(BigInt(expected) * 10n, 1)} 個`)
+      } else {
+        includes(1, `${whole} × ${rate}`, '個')
+        includes(2, `${exactDecimalText(whole * percent.numerator, 100n * percent.denominator, 2)} 個`)
+        rounding()
+      }
+    } else {
+      const wholeCase = prompt.match(/不適合品 (\d+) 個は全体の ([\d.]+) %/u)
+      assert.ok(wholeCase, `reverse values are present in prompt: ${prompt}`)
+      const part = BigInt(wholeCase[1])
+      const percent = decimalFraction(wholeCase[2])
+      const whole = part * 100n * percent.denominator / percent.numerator
+      const rate = exactDecimalText(percent.numerator, 100n * percent.denominator, 4)
+      includes(0, `${wholeCase[2]} ÷ 100 = ${rate}`)
+      includes(1, `${part} ÷ ${rate} = ${whole} 個`)
+      includes(2, `${part} ÷ ${whole} × 100 = ${wholeCase[2]} %`)
+    }
+    return
+  }
+
+  if (sectionId === 'comparing') {
+    const rows = table.rows.map(({ values }) => values.map((value) => BigInt(value)))
+    if (/群を合わせた全体/u.test(prompt)) {
+      const totalPart = rows.reduce((sum, [, part]) => sum + part, 0n)
+      const totalWhole = rows.reduce((sum, [whole]) => sum + whole, 0n)
+      includes(0, `${rows.map(([, part]) => part).join(' + ')} = ${totalPart} 個`)
+      includes(1, `${rows.map(([whole]) => whole).join(' + ')} = ${totalWhole} 個`)
+      includes(2, `${totalPart} ÷ ${totalWhole} × 100 = ${exactDecimalText(totalPart * 100n, totalWhole, digits + 3)} %`)
+      includes(3, `${expected} %`)
+    } else {
+      const [[firstWhole, firstPart], [secondWhole, secondPart]] = rows
+      const rateDigits = /何倍/u.test(prompt) ? digits + 2 : digits
+      const firstRate = roundHalfUp(firstPart * 100n, firstWhole, rateDigits)
+      const secondRate = roundHalfUp(secondPart * 100n, secondWhole, rateDigits)
+      includes(0, `${firstPart} ÷ ${firstWhole} × 100 = ${firstRate} %`)
+      includes(1, `${secondPart} ÷ ${secondWhole} × 100 = ${secondRate} %`)
+      if (/率の差/u.test(prompt)) {
+        includes(2, `${secondRate} − ${firstRate}`, `${expected} ポイント`)
+      } else {
+        const exactRatio = exactDecimalText(secondPart * firstWhole, secondWhole * firstPart, digits + 3)
+        includes(2, 'B 群の率 ÷ A 群の率', `${exactRatio} 倍`)
+        includes(3, `${expected} 倍`)
+      }
+    }
+    return
+  }
+
+  if (sectionId === 'rate-units') {
+    const [baseValue, countValue] = table.rows[0].values.map((value) => BigInt(value))
+    if (unit === '件/時') {
+      const hours = exactDecimalText(baseValue, 60n, 4)
+      includes(0, `${baseValue} ÷ 60 = ${hours} 時間`)
+      includes(1, `${countValue} 件 ÷ ${hours} 時間`, `${exactDecimalText(countValue * 60n, baseValue, 4)} 件/時`)
+    } else {
+      const squareMeters = exactDecimalText(baseValue, 10000n, 4)
+      includes(0, `${baseValue.toLocaleString('en-US')} cm² ÷ 10,000 = ${squareMeters} m²`)
+      includes(1, `${countValue} 件 ÷ ${squareMeters} m²`, `${exactDecimalText(countValue * 10000n, baseValue, 4)} 件/m²`)
+    }
+    rounding()
+    return
+  }
+
+  const zeroPart = prompt.match(/正の検査数 (\d+) 個で不適合品は 0 個/u)
+  if (zeroPart) {
+    includes(0, `0 ÷ ${zeroPart[1]} = 0`)
+    includes(1, '0 × 100 = 0 %')
+    return
+  }
+  if (table?.rows.some(({ values }) => values.includes('生産予定（個）'))) {
+    const inspection = tableValue(display, '検査した製品（個）')
+    const part = tableValue(display, '不適合品（個）')
+    const production = tableValue(display, '生産予定（個）')
+    includes(0, `${part} ÷ ${inspection} = ${exactDecimalText(part, inspection, 6)}`, '傷の件数')
+    includes(1, `${production} × ${part} ÷ ${inspection} = ${exactDecimalText(production * part, inspection, digits + 4)} 個`)
+    rounding()
+    return
+  }
+  const rateCase = prompt.match(/検査した (\d+) 個のうち不適合品は (\d+) 個/u)
+  if (rateCase) {
+    const whole = BigInt(rateCase[1])
+    const part = BigInt(rateCase[2])
+    includes(0, `${part} ÷ ${whole} = ${exactDecimalText(part, whole, 6)}`)
+    includes(1, `${part} ÷ ${whole} × 100 = ${exactDecimalText(part * 100n, whole, 5)} %`)
+    rounding()
+    return
+  }
+  const forecast = prompt.match(/あるロットでは (\d+) 個を検査し、不適合品が (\d+) 個でした.*?([\d,]+) 個を生産/u)
+  assert.ok(forecast, `rounding values are present in prompt: ${prompt}`)
+  const whole = BigInt(forecast[1])
+  const part = BigInt(forecast[2])
+  const production = BigInt(integer(forecast[3]))
+  includes(0, `${part} ÷ ${whole} = ${exactDecimalText(part, whole, 6)}`)
+  includes(1, `${production} × ${part} ÷ ${whole} = ${exactDecimalText(production * part, whole, digits + 4)} 個`)
+  rounding()
 }
 
 test('the lesson explains general percentages, observation units, non-overlapping groups, and exceptions', () => {
@@ -729,6 +971,7 @@ test('five registered independent categories cover every numeric candidate and i
   const choicePositions = new Map()
   const choiceQuestionSignatures = new Set()
   const semanticCases = new Set()
+  const numericSignatures = new Set()
 
   for (const category of ratiosPercentagesIndependentCategories) {
     const { id, numericId, choiceId, choiceCount } = category
@@ -746,7 +989,6 @@ test('five registered independent categories cover every numeric candidate and i
     assert.equal(choiceDefinition.generation.kind, 'index')
     assert.equal(choiceDefinition.revision, 1)
 
-    const numericSignatures = new Set()
     for (let seed = 0; seed < group.numericCandidates.length; seed += 1) {
       const exercise = generateLessonExercise(LESSON, numericId, seed)
       const repeated = generateLessonExercise(LESSON, numericId, seed)
@@ -762,14 +1004,13 @@ test('five registered independent categories cover every numeric candidate and i
       assert.equal(answer.expected, expected, `${id} numeric seed ${seed}: independently calculated answer`)
       assert.deepEqual(gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers,
         { [display.response.fields[0].id]: expected }), { status: 'graded', isCorrect: true })
-      const signature = independentNumericInputSignature(id, display)
+      const inputSignature = independentNumericInputSignature(id, display)
+      const signature = normalizedNumericSignature(id, display.prompt, display.response.fields[0].unit, inputSignature)
       assert.ok(!numericSignatures.has(signature), `${id} repeats numeric candidate inputs: ${signature}`)
       numericSignatures.add(signature)
-      assert.ok(!inlineSignatures.get(id).has(signature), `${id} overlaps inline numeric inputs: ${signature}`)
-      if (id === 'ratio') assert.ok(!bodyPairs.has(signature), `${id} repeats inline lesson data: ${signature}`)
-      if (id === 'reverse') assert.ok(!bodyReverseCases.has(signature), `${id} repeats inline lesson data: ${signature}`)
-      if (id === 'comparing') assert.ok(!bodyComparingRows.has(signature), `${id} repeats inline lesson data: ${signature}`)
-      if (id === 'rounding-zero') assert.ok(!bodyRoundingCases.has(signature), `${id} repeats inline lesson data: ${signature}`)
+      assert.ok(!inlineSignatures.has(signature), `${id} overlaps inline numeric inputs: ${signature}`)
+      assert.ok(!bodyNumericSemanticSignatures.has(signature), `${id} repeats a worked example: ${signature}`)
+      assertIndependentCalculationSteps(id, display, grading, digits, expected, display.response.fields[0].unit)
     }
 
     const maxSeedExercise = generateLessonExercise(LESSON, numericId, 0xffffffff)
@@ -797,6 +1038,12 @@ test('five registered independent categories cover every numeric candidate and i
       assert.deepEqual(display.reviewSectionRefs, [`${LESSON}#${id}`])
       assert.match(display.response.choices[oracle.correctIndex].text, oracle.correct,
         `${id} choice ${index}: independent expected correct answer`)
+      if (oracle.optionChecks) {
+        assert.equal(oracle.optionChecks.length, display.response.choices.length,
+          `${id} choice ${index}: option math oracle covers every choice`)
+        oracle.optionChecks.forEach((pattern, optionIndex) => assert.match(display.response.choices[optionIndex].text, pattern,
+          `${id} choice ${index} option ${optionIndex}: reviewed procedure and stated value`))
+      }
       assert.equal(grading.evaluation.correctChoiceId, `choice-${oracle.correctIndex}`,
         `${id} choice ${index}: independently expected correct answer ID`)
       assert.equal(grading.solution.steps.length, oracle.steps.length, `${id} choice ${index}: solution steps`)
