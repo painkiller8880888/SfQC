@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8"><style id="qw-theme">:root {
+  --color-bg: #121218 !important;
+  --color-text: #e4e4ed !important;
+  --chat-column-base: 720px !important;
+  --chat-column-max: 720px !important;
+  --color-navbar-bg: #1a1a24 !important;
+  --color-navbar-fg: #e4e4ed !important;
+  --color-navbar-divider: #ffffff1f !important;
+  --color-leftnav-bg: #1a1a24 !important;
+  --color-bg-chat-view: #121218 !important;
+  --color-bg-secondary: #1a1a24 !important;
+  --color-bg-tertiary: #1e1e2a !important;
+  --color-bg-hover: #2a2a38 !important;
+  --color-surface: #1e1e2a !important;
+  --color-surface-hover: #2a2a38 !important;
+  --color-surface-active: #353546 !important;
+  --color-border: #ffffff1f !important;
+  --color-border-light: #ffffff0f !important;
+  --color-border-strong: #3a3a4e !important;
+  --background-toggle-off-default: #fff0 !important;
+  --color-primary: #8575ff !important;
+  --color-primary-dark: #4200db !important;
+  --color-primary-light: #8575ff !important;
+  --color-primary-bg: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-hover-border: #4200db !important;
+  --color-nav-icon-active: #8575ff !important;
+  --color-nav-hover-border: #8575ff !important;
+  --color-primary-alpha-3: color-mix(in srgb, #8575ff 3%, transparent) !important;
+  --color-primary-alpha-5: color-mix(in srgb, #8575ff 5%, transparent) !important;
+  --color-primary-alpha-8: color-mix(in srgb, #8575ff 8%, transparent) !important;
+  --color-primary-alpha-12: color-mix(in srgb, #8575ff 12%, transparent) !important;
+  --color-primary-alpha-15: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-alpha-20: color-mix(in srgb, #8575ff 20%, transparent) !important;
+  --color-primary-alpha-25: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-alpha-30: color-mix(in srgb, #8575ff 30%, transparent) !important;
+  --color-primary-alpha-40: color-mix(in srgb, #8575ff 40%, transparent) !important;
+  --color-primary-alpha-50: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-primary-alpha-60: color-mix(in srgb, #8575ff 60%, transparent) !important;
+  --color-primary-subtle: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-border: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-focus-ring: #8575ff !important;
+  --color-sidebar-hover: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-sidebar-hover-solid: color-mix(in srgb, #8575ff 12%, #121218) !important;
+  --block-selection-outline-offset: 2px !important;
+  --color-accent: #8575ff !important;
+  --color-accent-foreground: #8575ff !important;
+  --color-accent-dark: #4200db !important;
+  --color-accent-light: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-accent-inverse: #fff !important;
+  --color-link: #8575ff !important;
+  --color-brand-ai-gradient-start: #6842ff !important;
+  --color-brand-ai-gradient-mid: #d600ba !important;
+  --color-brand-ai-gradient-end: #ff4b14 !important;
+  --color-brand-kiro: #9147ff !important;
+  --color-primary-gradient-end: color-mix(in srgb, #8575ff 35%, transparent) !important;
+  --color-primary-bg-solid: #1a1530 !important;
+  --color-user-bubble: #333843 !important;
+  --color-user-bubble-text: #e4e4ed !important;
+  --color-text-secondary: #a0a0b4 !important;
+  --color-text-tertiary: #8a8a9a !important;
+  --color-text-muted: #8a8a9a !important;
+  --color-text-on-primary: #fff !important;
+  --color-success: #4ade80 !important;
+  --color-success-dark: #00802f !important;
+  --color-success-light: #d9ffd6 !important;
+  --color-success-hover: #005c26 !important;
+  --color-success-bg: #1c2c22 !important;
+  --color-success-border: #0e3d1c !important;
+  --color-success-foreground: #4ade80 !important;
+  --color-success-dark-foreground: #00802f !important;
+  --color-success-text: #4ade80 !important;
+  --color-error: #ff6b6b !important;
+  --color-error-dark: #db0000 !important;
+  --color-error-light: #ffe0e0 !important;
+  --color-error-hover: #3b1a24 !important;
+  --color-error-bg: #3b1a24 !important;
+  --color-error-border: #5e1a24 !important;
+  --color-error-active-border: #db0000 !important;
+  --color-error-foreground: #ff6b6b !important;
+  --color-error-dark-foreground: #db0000 !important;
+  --color-error-inverse: #fff !important;
+  --color-error-text: #ff6b6b !important;
+  --color-warning: #fbbf24 !important;
+  --color-warning-dark: #573a00 !important;
+  --color-warning-light: #fffbbd !important;
+  --color-warning-hover: #db9200 !important;
+  --color-warning-bg: #3d3520 !important;
+  --color-warning-border: #5e4a1a !important;
+  --color-warning-foreground: #fbbf24 !important;
+  --color-warning-dark-foreground: #573a00 !important;
+  --color-warning-inverse: #573a00 !important;
+  --color-surface-warning: #fffbbd !important;
+  --color-text-warning: #573a00 !important;
+  --color-info: #60a5fa !important;
+  --color-info-dark: #006ce0 !important;
+  --color-info-light: #d1f1ff !important;
+  --color-info-hover: #003b8f !important;
+  --color-info-bg: #1a2a42 !important;
+  --color-info-border: #0f3d6e !important;
+  --color-info-foreground: #60a5fa !important;
+  --color-info-dark-foreground: #002a66 !important;
+  --color-info-inverse: #fff !important;
+  --color-overlay: #000000b3 !important;
+  --color-shadow: #0000004d !important;
+  --color-hover: #ffffff0d !important;
+  --color-tooltip-bg: #1e1e2af2 !important;
+  --color-tooltip-text: #e4e4ed !important;
+  --color-voice-purple: #8575ff !important;
+  --color-voice-purple-dark: #4200db !important;
+  --color-voice-purple-light: #8575ff !important;
+  --color-voice-red: #ff6b6b !important;
+  --color-voice-red-dark: #db0000 !important;
+  --color-voice-amber: #fbbf24 !important;
+  --color-voice-purple-glow: #8575ff66 !important;
+  --color-voice-red-glow: #db000066 !important;
+  --font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace !important;
+  --text-2xs: .5625rem !important;
+  --text-xs: .625rem !important;
+  --text-sm: .6875rem !important;
+  --text-base: .75rem !important;
+  --text-md: .8125rem !important;
+  --text-lg: .875rem !important;
+  --text-xl: 1rem !important;
+  --text-2xl: 1.125rem !important;
+  --text-3xl: 1.25rem !important;
+  --text-4xl: 1.5rem !important;
+  --text-5xl: 2rem !important;
+  --spacing-1: calc(.25rem * 1) !important;
+  --spacing-1-5: calc(.25rem * 1.5) !important;
+  --spacing-2: calc(.25rem * 2) !important;
+  --spacing-3: calc(.25rem * 3) !important;
+  --spacing-4: calc(.25rem * 4) !important;
+  --spacing-5: calc(.25rem * 5) !important;
+  --spacing-6: calc(.25rem * 6) !important;
+  --spacing-7: calc(.25rem * 7) !important;
+  --spacing-8: calc(.25rem * 8) !important;
+  --spacing-9: calc(.25rem * 9) !important;
+  --spacing-10: calc(.25rem * 10) !important;
+  --border-radius-rounded-lg: 8px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-card: 12px !important;
+  --radius-lg: 16px !important;
+  --radius-pill: 8px !important;
+  --shadow-sm: 0 1px 2px #0003 !important;
+  --shadow-md: 0 4px 12px #0000004d !important;
+  --shadow-lg: 0 4px 16px 4px #0006, 0 2px 6px 1px #0006 !important;
+  --color-success-bg-solid: #1a3d28 !important;
+  --color-error-bg-solid: #4a2028 !important;
+  --color-error-border-solid: #5e1a24 !important;
+  --color-warning-bg-solid: #4a3a1e !important;
+  --color-warning-text: #fbbf24 !important;
+  --color-info-bg-solid: #1a3050 !important;
+  --color-info-bg-solid-alt: #222240 !important;
+  --color-info-text: #60a5fa !important;
+  --color-info-text-alt: #818cf8 !important;
+  --color-emerald: #34d399 !important;
+  --color-teal: #5eead4 !important;
+  --color-code-bg: #1e1e2a !important;
+  --color-code-header-bg: #252535 !important;
+  --color-code-text: #e4e4ed !important;
+  --color-code-border: #2e2e3e !important;
+  --color-code-muted: #6e6e82 !important;
+  --color-inline-code-bg: #1e1e2a !important;
+  --color-inline-code-text: #e4e4ed !important;
+  --color-inline-code-border: #2e2e3e !important;
+  --color-scrollbar-thumb: #3a3a4e !important;
+  --color-scrollbar-track: transparent !important;
+  --qs-data-cat-01: #6366f1 !important;
+  --qs-data-cat-02: #f59e0b !important;
+  --qs-data-cat-03: #06b6d4 !important;
+  --qs-data-cat-04: #a78bfa !important;
+  --qs-data-cat-05: #22c55e !important;
+  --qs-data-cat-06: #0284c7 !important;
+  --qs-data-cat-07: #e879f9 !important;
+  --qs-data-cat-08: #a3e635 !important;
+  --qs-data-cat-09: #60a5fa !important;
+  --qs-data-cat-10: #f9a8d4 !important;
+  --qs-data-cat-11: #f97316 !important;
+  --qs-data-cat-12: #5eead4 !important;
+  --qs-data-cat-other: #a3a3a3 !important;
+  --qs-content: #06080b !important;
+  --qs-main: #131920 !important;
+  --qs-primary-foreground: #f9f9fb !important;
+  --qs-secondary-foreground: #b4b4bb !important;
+  --qs-tertiary-foreground: #8a8a9a !important;
+  --qs-placeholder-foreground: #b4b4bb !important;
+  --qs-divider: #333843 !important;
+  --qs-default-border: #8c8c94 !important;
+  --qs-neutral-soft: #656871 !important;
+  --qs-neutral-gray-50: #1e1e2a !important;
+  --qs-tertiary-background: #1e1e2a !important;
+  --qs-action-hover: #1b232d !important;
+  --qs-primary-default: #8575ff !important;
+  --qs-primary-dark: #d2ccff !important;
+  --qs-primary-medium: #b2a8ff !important;
+  --qs-primary-light: #1b0051 !important;
+  --qs-primary-inverse: #06080b !important;
+  --qs-success-default: #2bb534 !important;
+  --qs-success-dark: #aeffa8 !important;
+  --qs-success-light: #001708 !important;
+  --qs-error-default: #ff7a7a !important;
+  --qs-error-dark: #ffe0e0 !important;
+  --qs-warning-default: #ffe347 !important;
+  --qs-warning-dark: #fffbbd !important;
+  --qs-warning-light: #271a00 !important;
+  --qs-info-default: #42b4ff !important;
+  --qs-info-dark: #b8e7ff !important;
+  --qs-font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --safe-top: 0px !important;
+  --safe-bottom: 0px !important;
+  --safe-left: 0px !important;
+  --safe-right: 0px !important;
+  --qs-action-active: #1b0051 !important;
+  --qs-action-active-hover: #35009e !important;
+  --qs-action-disabled: #1b232d !important;
+  --qs-active-border: #8575ff !important;
+  --qs-application-navbar: #8575ff !important;
+  --qs-application-navbar-dark: #d2ccff !important;
+  --qs-application-navbar-foreground: #06080b !important;
+  --qs-application-navbar-light: #1b0051 !important;
+  --qs-automation-dark: #ffccf8 !important;
+  --qs-automation-default: #ff57e9 !important;
+  --qs-automation-light: #1a0015 !important;
+  --qs-automation-medium: #d600ba !important;
+  --qs-automation-soft: #660052 !important;
+  --qs-avatar-blue-bg: #000e23 !important;
+  --qs-avatar-blue-fg: #b8e7ff !important;
+  --qs-avatar-fuchsia-bg: #19001d !important;
+  --qs-avatar-fuchsia-fg: #f8c7ff !important;
+  --qs-avatar-green-bg: #001708 !important;
+  --qs-avatar-green-fg: #aeffa8 !important;
+  --qs-avatar-neutral-bg: #333843 !important;
+  --qs-avatar-neutral-fg: #f9f9fb !important;
+  --qs-avatar-orange-bg: #2b0a00 !important;
+  --qs-avatar-orange-fg: #ffc0ad !important;
+  --qs-avatar-pink-bg: #1a0015 !important;
+  --qs-avatar-pink-fg: #ffccf8 !important;
+  --qs-avatar-primary-bg: #1b0051 !important;
+  --qs-avatar-primary-fg: #d2ccff !important;
+  --qs-avatar-red-bg: #370000 !important;
+  --qs-avatar-red-fg: #ffe0e0 !important;
+  --qs-avatar-violet-bg: #180030 !important;
+  --qs-avatar-violet-fg: #e8d1ff !important;
+  --qs-avatar-yellow-bg: #271a00 !important;
+  --qs-avatar-yellow-fg: #fffbbd !important;
+  --qs-blue-100: #e2ebff !important;
+  --qs-blue-1000: #060d27 !important;
+  --qs-blue-200: #c2d5ff !important;
+  --qs-blue-300: #9fbdff !important;
+  --qs-blue-400: #7ea0fc !important;
+  --qs-blue-50: #fafbff !important;
+  --qs-blue-500: #517df6 !important;
+  --qs-blue-600: #2d5fe8 !important;
+  --qs-blue-700: #1d3cb9 !important;
+  --qs-blue-800: #162c85 !important;
+  --qs-blue-900: #102165 !important;
+  --qs-blue-950: #0b1746 !important;
+  --qs-brand: #06080b !important;
+  --qs-brand-foreground: #f9f9fb !important;
+  --qs-brand-navbar: #f9f9fb !important;
+  --qs-brand-navbar-dark: #fff !important;
+  --qs-brand-navbar-foreground: #06080b !important;
+  --qs-brand-navbar-light: #333843 !important;
+  --qs-coachmark: #42b4ff !important;
+  --qs-connection-dark: #ffc0ad !important;
+  --qs-connection-default: #ff6a3d !important;
+  --qs-connection-light: #2b0a00 !important;
+  --qs-connection-soft: #661800 !important;
+  --qs-content-inverse: #dedee3 !important;
+  --qs-content-inverse-active: #f9f9fb !important;
+  --qs-contrast-foreground: #f9f9fb !important;
+  --qs-control-selected-bg: #8575ff !important;
+  --qs-control-selected-hover-bg: #d2ccff !important;
+  --qs-darkpurple1-100: #eee1ef !important;
+  --qs-darkpurple1-1000: #130b14 !important;
+  --qs-darkpurple1-200: #dcc0dd !important;
+  --qs-darkpurple1-300: #c99ecc !important;
+  --qs-darkpurple1-400: #b57ab8 !important;
+  --qs-darkpurple1-50: #f8f2f8 !important;
+  --qs-darkpurple1-500: #97529b !important;
+  --qs-darkpurple1-600: #754078 !important;
+  --qs-darkpurple1-700: #542e57 !important;
+  --qs-darkpurple1-800: #472749 !important;
+  --qs-darkpurple1-900: #341c35 !important;
+  --qs-darkpurple1-950: #241325 !important;
+  --qs-darkpurple2-100: #f1e3fc !important;
+  --qs-darkpurple2-1000: #1b042f !important;
+  --qs-darkpurple2-200: #e7d0fb !important;
+  --qs-darkpurple2-300: #d6b0f8 !important;
+  --qs-darkpurple2-400: #be81f3 !important;
+  --qs-darkpurple2-50: #f8f1fe !important;
+  --qs-darkpurple2-500: #a652ef !important;
+  --qs-darkpurple2-600: #8e24eb !important;
+  --qs-darkpurple2-700: #7413c9 !important;
+  --qs-darkpurple2-800: #580e98 !important;
+  --qs-darkpurple2-900: #36095d !important;
+  --qs-darkpurple2-950: #260642 !important;
+  --qs-data-categorical-01: #6366f1 !important;
+  --qs-data-categorical-02: #f59e0b !important;
+  --qs-data-categorical-03: #06b6d4 !important;
+  --qs-data-categorical-04: #a78bfa !important;
+  --qs-data-categorical-05: #22c55e !important;
+  --qs-data-categorical-06: #0284c7 !important;
+  --qs-data-categorical-07: #e879f9 !important;
+  --qs-data-categorical-08: #a3e635 !important;
+  --qs-data-categorical-09: #60a5fa !important;
+  --qs-data-categorical-10: #f9a8d4 !important;
+  --qs-data-categorical-11: #f97316 !important;
+  --qs-data-categorical-12: #5eead4 !important;
+  --qs-data-categorical-other: #a3a3a3 !important;
+  --qs-data-divergent-negative: #fb923c !important;
+  --qs-data-divergent-positive: #818cf8 !important;
+  --qs-data-divergent-red-green-negative: #f87171 !important;
+  --qs-data-divergent-red-green-positive: #4ade80 !important;
+  --qs-data-missing: #404040 !important;
+  --qs-data-sentiment-neutral: #a3a3a3 !important;
+  --qs-data-sentiment-warning: #ffe347 !important;
+  --qs-data-sequential-duochromatic-high: #6366f1 !important;
+  --qs-data-sequential-duochromatic-low: #ddd6fe !important;
+  --qs-data-sequential-monochromatic-high: #818cf8 !important;
+  --qs-default-badge: #656871 !important;
+  --qs-default-badge-dot: #b4b4bb !important;
+  --qs-dimension: #8575ff !important;
+  --qs-dimension-experimental: #8575ff !important;
+  --qs-dimension-experimental-foreground: #8575ff !important;
+  --qs-dimension-foreground: #06080b !important;
+  --qs-disabled: #8c8c94 !important;
+  --qs-disabled-border: #333843 !important;
+  --qs-disabled-foreground: #656871 !important;
+  --qs-divider-light: #1b232d !important;
+  --qs-error-active-border: #ff7a7a !important;
+  --qs-error-border: #370000 !important;
+  --qs-error-foreground: #ff7a7a !important;
+  --qs-error-inverse: #06080b !important;
+  --qs-error-light: #370000 !important;
+  --qs-error-medium: #ff9e9e !important;
+  --qs-error-soft: #700000 !important;
+  --qs-focus-offset: 1px !important;
+  --qs-font-base-letter-spacing: .15px !important;
+  --qs-font-display: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-family: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-gradient-automation-light-stop: #1a0015 !important;
+  --qs-gradient-automation-medium-stop: #d600ba !important;
+  --qs-gradient-automation-stop: #ff57e9 !important;
+  --qs-gradient-connection-light-stop: #2b0a00 !important;
+  --qs-gradient-connection-stop: #ff6a3d !important;
+  --qs-gradient-insight-light-stop: #19001d !important;
+  --qs-gradient-insight-stop: #ec70ff !important;
+  --qs-gradient-visualization-light-stop: #180030 !important;
+  --qs-gradient-visualization-stop: #bf80ff !important;
+  --qs-green-100: #ccffd8 !important;
+  --qs-green-1000: #001409 !important;
+  --qs-green-200: #a9efba !important;
+  --qs-green-300: #84d39a !important;
+  --qs-green-400: #71c68c !important;
+  --qs-green-50: #f0fff3 !important;
+  --qs-green-500: #5bbe7a !important;
+  --qs-green-600: #3c955a !important;
+  --qs-green-700: #227340 !important;
+  --qs-green-800: #00441f !important;
+  --qs-green-900: #003317 !important;
+  --qs-green-950: #002410 !important;
+  --qs-grid-gap: 16px !important;
+  --qs-grid-gap-xl: 24px !important;
+  --qs-hero-banner-button-hover: color-mix(in srgb, #06080b, transparent 60%) !important;
+  --qs-hover-border: #dedee3 !important;
+  --qs-info-inverse: #06080b !important;
+  --qs-info-light: #000e23 !important;
+  --qs-info-medium: #75cfff !important;
+  --qs-info-soft: #002a66 !important;
+  --qs-insight-dark: #f8c7ff !important;
+  --qs-insight-default: #ec70ff !important;
+  --qs-insight-light: #19001d !important;
+  --qs-insight-soft: #590066 !important;
+  --qs-main-foreground: #f9f9fb !important;
+  --qs-main-secondary-foreground: #b4b4bb !important;
+  --qs-measure: #2bb534 !important;
+  --qs-measure-experimental: #ffe347 !important;
+  --qs-measure-experimental-foreground: #ffe347 !important;
+  --qs-measure-foreground: #06080b !important;
+  --qs-neutral-0: #fff !important;
+  --qs-neutral-100: #f5f3ef !important;
+  --qs-neutral-1000: #0b0a0a !important;
+  --qs-neutral-200: #ece9e4 !important;
+  --qs-neutral-300: #e2dfda !important;
+  --qs-neutral-400: #cdc9c1 !important;
+  --qs-neutral-50: #faf9f7 !important;
+  --qs-neutral-500: #adaaa3 !important;
+  --qs-neutral-600: #94918b !important;
+  --qs-neutral-700: #7d7a73 !important;
+  --qs-neutral-800: #5e5b56 !important;
+  --qs-neutral-900: #302f2c !important;
+  --qs-neutral-950: #151310 !important;
+  --qs-neutral-black: #fff !important;
+  --qs-neutral-dark: #dedee3 !important;
+  --qs-neutral-deep: #b4b4bb !important;
+  --qs-neutral-default: #333843 !important;
+  --qs-neutral-light: #1b232d !important;
+  --qs-neutral-lightest: #131920 !important;
+  --qs-neutral-medium: #8c8c94 !important;
+  --qs-neutral-strong: #f9f9fb !important;
+  --qs-neutral-white: #06080b !important;
+  --qs-overlay: color-mix(in srgb, #131920, transparent 50%) !important;
+  --qs-popover-border: #1b232d !important;
+  --qs-primary-inverse-foreground: #06080b !important;
+  --qs-primary-soft: #35009e !important;
+  --qs-progress-active: #8575ff !important;
+  --qs-red-100: #ffe4e1 !important;
+  --qs-red-1000: #240004 !important;
+  --qs-red-200: #ffc7c2 !important;
+  --qs-red-300: #ffa099 !important;
+  --qs-red-400: #eb6560 !important;
+  --qs-red-50: #fff6f5 !important;
+  --qs-red-500: #c33c38 !important;
+  --qs-red-600: #aa2b2b !important;
+  --qs-red-700: #8a0f0f !important;
+  --qs-red-800: #6e000d !important;
+  --qs-red-900: #57000a !important;
+  --qs-red-950: #3d0007 !important;
+  --qs-secondary: #333843 !important;
+  --qs-secondary-dark: #656871 !important;
+  --qs-secondary-light: #1b232d !important;
+  --qs-shadow: #00000029 !important;
+  --qs-shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --qs-shadow-md: 0 0 2px 0 #00000029, 0 2px 8px 1px #00000029 !important;
+  --qs-shadow-pin-left: inset -4px 0 4px -4px #00000029 !important;
+  --qs-shadow-pin-right: inset 4px 0 4px -4px #00000029 !important;
+  --qs-shadow-sm: 0 0 2px 0 #00000029, 0 0 4px 0 #00000029 !important;
+  --qs-shadow-xl: 0 4px 8px 2px #00000029, 0 6px 20px 4px #00000029 !important;
+  --qs-spice: #ff9800 !important;
+  --qs-success-inverse: #06080b !important;
+  --qs-success-medium: #62ff57 !important;
+  --qs-success-soft: #00471e !important;
+  --qs-tag-default: #333843 !important;
+  --qs-tag-soft-border: #656871 !important;
+  --qs-toggle-tile-lg: calc(.25rem * 15) !important;
+  --qs-toggle-tile-md: calc(.25rem * 12) !important;
+  --qs-toggle-tile-sm: calc(.25rem * 8) !important;
+  --qs-transparent: transparent !important;
+  --qs-visualization-dark: #e8d1ff !important;
+  --qs-visualization-default: #bf80ff !important;
+  --qs-visualization-light: #180030 !important;
+  --qs-visualization-soft: #45008a !important;
+  --qs-warning-experimental: #ffe347 !important;
+  --qs-warning-experimental-light: #271a00 !important;
+  --qs-warning-experimental-light-foreground: #271a00 !important;
+  --qs-warning-inverse: #fffbbd !important;
+  --qs-warning-medium: #fef571 !important;
+  --qs-warning-soft: #855900 !important;
+  --qs-width-modal-lg: 1136px !important;
+  --qs-width-modal-md: 600px !important;
+  --qs-width-modal-sm: 384px !important;
+  --qs-yellow-100: #fff5cf !important;
+  --qs-yellow-1000: #1f1100 !important;
+  --qs-yellow-200: #ffe79e !important;
+  --qs-yellow-300: #fbd86f !important;
+  --qs-yellow-400: #facb3d !important;
+  --qs-yellow-50: #fffcf0 !important;
+  --qs-yellow-500: #e2ac36 !important;
+  --qs-yellow-600: #ca8d2b !important;
+  --qs-yellow-700: #9d672f !important;
+  --qs-yellow-800: #7a4c19 !important;
+  --qs-yellow-900: #522e00 !important;
+  --qs-yellow-950: #381f00 !important;
+  --qs-duration-reorder: .125s !important;
+  --qs-ease-reorder: ease-in-out !important;
+  --z-subtask-modal: 10000 !important;
+  --z-above-subtask-modal: 10001 !important;
+  --flow-size-overview-canvas-min-height: 480px !important;
+}</style>
+<title>四則計算と単位（改稿モックアップ） - SfQC</title>
+<style>
+  :root {
+    --bg: #faf9fc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f3f1f8;
+    --text: #1a1a1a;
+    --text-secondary: #5e5e5e;
+    --text-muted: #9ca3af;
+    --border: rgba(0,0,0,0.12);
+    --border-light: rgba(0,0,0,0.06);
+    --primary: #6d28d9;
+    --primary-bg: #f3e8ff;
+    --success: #16a34a;
+    --success-bg: rgba(34,197,94,0.1);
+    --error: #dc2626;
+    --error-bg: rgba(239,68,68,0.08);
+    --warning-text: #92400e;
+    --warning-bg: rgba(245,158,11,0.12);
+    --font-sans: 'Hiragino Sans', 'Yu Gothic', 'Segoe UI', sans-serif;
+    --font-mono: 'SF Mono', Consolas, monospace;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+  }
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+  .mock-banner {
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid rgba(245,158,11,0.35);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-bottom: 24px;
+  }
+  .lesson-header {
+    margin-bottom: 8px;
+  }
+  .lesson-kicker {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: .02em;
+  }
+  h1.lesson-title {
+    font-size: 24px;
+    margin: 4px 0 6px;
+  }
+  .lesson-objective {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .toc a {
+    font-size: 12.5px;
+    color: var(--primary);
+    text-decoration: none;
+    background: var(--primary-bg);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  section.lesson-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 24px 24px 28px;
+    margin-bottom: 24px;
+  }
+  .section-id {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+  h2.section-title {
+    font-size: 18px;
+    margin: 4px 0 16px;
+    border-left: 4px solid var(--primary);
+    padding-left: 10px;
+  }
+  p.block-text { margin: 0 0 14px; font-size: 15px; }
+  .formula {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    margin: 0 0 14px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 0 0 16px;
+  }
+  table.data-table caption {
+    text-align: left;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  table.data-table th, table.data-table td {
+    border-bottom: 1px solid var(--border-light);
+    padding: 7px 10px;
+    text-align: left;
+  }
+  table.data-table td.num, table.data-table th.num { text-align: right; font-family: var(--font-mono); }
+  table.data-table th { color: var(--text-secondary); font-weight: 600; background: var(--bg-tertiary); }
+
+  details.more-precisely {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin: 0 0 16px;
+    background: var(--bg-tertiary);
+  }
+  details.more-precisely summary {
+    cursor: pointer;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  details.more-precisely .inner { padding: 0 14px 14px; font-size: 13.5px; color: var(--text-secondary); }
+  details.more-precisely .inner p { margin: 0 0 10px; }
+
+  .figure-ref {
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .exercise-slot {
+    border: 1px solid var(--primary-bg);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    background: linear-gradient(180deg, var(--primary-bg), var(--bg-secondary) 70%);
+  }
+  .exercise-slot .exercise-kicker {
+    font-size: 11px;
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+  }
+  .exercise-slot .exercise-prompt {
+    font-size: 14.5px;
+    margin-bottom: 12px;
+  }
+  .exercise-slot table.data-table { background: var(--bg-secondary); }
+  .choice-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .choice {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 13.5px;
+    background: var(--bg-secondary);
+    display: flex;
+    gap: 8px;
+  }
+  .choice .mark {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .choice.correct { border-color: var(--success); }
+  .choice.correct .mark { color: var(--success); }
+  .numeric-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    margin-bottom: 10px;
+  }
+  .numeric-input input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    width: 110px;
+    font-family: var(--font-mono);
+    background: var(--bg-secondary);
+    color: var(--text);
+  }
+  .feedback-note {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    border-top: 1px dashed var(--border-light);
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .review-tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--primary);
+    background: var(--primary-bg);
+    border-radius: 999px;
+    padding: 2px 9px;
+    margin-top: 6px;
+  }
+  .annot {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    border-top: 1px dashed var(--border-light);
+    margin-top: 14px;
+    padding-top: 8px;
+  }
+  .annot b { color: var(--text-secondary); }
+
+  .references {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .references li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="mock-banner">
+    モックアップ（HTML静稿） — Issue #115「四則計算と単位」改稿案。ガイドライン v1（<code>docs/LESSON_AUTHORING_GUIDELINES.md</code>）2〜5章の構成・演習基準に沿って作成。実装（<code>lesson-registry.mjs</code>）への反映前のレビュー用です。
+  </div>
+
+  <div class="lesson-header">
+    <div class="lesson-kicker">math-foundations ／ lessonId: math-arithmetic</div>
+    <h1 class="lesson-title">四則計算と単位</h1>
+    <p class="lesson-objective">整数・小数・負数の四則計算、単位、計算順序を使う。</p>
+  </div>
+
+  <div class="toc">
+    <a href="#operations">1. 計算の順序と符号</a>
+    <a href="#units-additive">2. 単位をそろえた加減算</a>
+    <a href="#units-multiplicative">3. 積・商に残る単位</a>
+  </div>
+
+  <!-- ============ 節1 ============ -->
+  <section class="lesson-section" id="operations">
+    <div class="section-id">sectionId: operations</div>
+    <h2 class="section-title">1. 計算の順序と符号</h2>
+
+    <p class="block-text">次の式を、先頭から順に計算するとどうなるでしょうか。</p>
+    <div class="formula">2 − 3<sup>2</sup></div>
+    <p class="block-text">先頭から順に 2 − 3 = −1、−1<sup>2</sup> = 1 としたくなりますが、答えは −7 です。累乗は引き算より先に計算するため、3<sup>2</sup> = 9 を先に求め、2 − 9 = −7 となります。</p>
+
+    <p class="block-text">計算の順序は、括弧の内側・累乗・掛け算と割り算・足し算と引き算の順に決まっています。同じ優先順位の演算（掛け算と割り算、足し算と引き算）は左から計算します。この順序を守らないと、同じ式から違う答えが出てしまいます。</p>
+
+    <div class="formula">−3 + 4 × (2 − 5) ÷ 3
+= −3 + 4 × (−3) ÷ 3
+= −3 + (−12) ÷ 3
+= −3 + (−4)
+= −7</div>
+    <p class="block-text">括弧の中の 2 − 5 = −3 を先に計算し、残りは左から掛け算・割り算を済ませてから、最後に足し算をします。負の数を掛けたり割ったりしても、計算の順序そのものは変わりません。</p>
+
+    <details class="more-precisely">
+      <summary>もっと正確に：負の数の足し算・引き算・掛け算・割り算</summary>
+      <div class="inner">
+        <p>足し算・引き算は、数直線上の位置を動かす操作として考えられます。+4 は右へ4、−5 は左へ5動くという意味です。7 − (−3) は「−3 を引く」ので、左へ3動く操作を打ち消して右へ3動き、7 + 3 = 10 になります。</p>
+        <p>掛け算・割り算では、符号が異なる数どうしの積・商は負、符号が同じ数どうしの積・商は正になります。負の数が奇数個かければ結果は負、偶数個かければ結果は正です。</p>
+      </div>
+    </details>
+
+    <p class="block-text">出典（確認日：2026-11-20）：OpenStax, <i>Prealgebra 2e</i>, §1.6 “Add and Subtract Integers”、§1.7 “Multiply and Divide Integers”。直接URLは https://openstax.org/books/prealgebra-2e/pages/1-6-add-and-subtract-integers 、https://openstax.org/books/prealgebra-2e/pages/1-7-multiply-and-divide-integers 。計算順序・負数の四則の確認に使用。</p>
+
+    <div class="exercise-slot">
+      <div class="exercise-kicker">EXERCISE SLOT — operations</div>
+      <div class="exercise-prompt">次の式を、計算の順序に従って計算した結果を答えてください。<br><span style="font-family:var(--font-mono)">−5 − (−8) + 2 × (−3)</span></div>
+      <div class="numeric-input">答え：<input type="text" placeholder="例: -3" disabled=""> <span style="color:var(--text-muted)">（数値入力）</span></div>
+      <div class="feedback-note">
+        採点：数値入力。許容する境界値は本文と同じ有理数の範囲（小数第1位まで）。<br>
+        誤答診断の例：先頭から左右に計算して −13 - 2×(-3) の順を誤る／括弧を無視して −5-8+2×(-3) として −19 とする／掛け算を後回しにして (−5+8+2)×(−3) = −15 とする、のいずれかの手順の誤りに対応する。
+        <div class="review-tag">復習先: operations（本節）</div>
+      </div>
+    </div>
+
+    <div class="annot">
+      <b>v1対応メモ：</b> 旧稿は本節のみで演習なし。v1 2.1節・5.1節に従い、演習1問（exerciseSlot）を追加。演習の表示用データ（問題文・数値入力）は本文の例（P-01〜）と別に用意し、本文の答え（−7）がそのまま演習の正答にならないようにする（5.1節）。
+    </div>
+  </section>
+
+  <!-- ============ 節2 ============ -->
+  <section class="lesson-section" id="units-additive">
+    <div class="section-id">sectionId: units-additive</div>
+    <h2 class="section-title">2. 単位をそろえた加減算</h2>
+
+    <p class="block-text">板の厚さを測ったところ、1.2 mm の板と 0.8 mm の板がありました。重ねた厚さと、厚さの差はそれぞれいくつでしょうか。</p>
+    <div class="formula">1.2 mm + 0.8 mm = 2.0 mm
+0.8 mm − 1.2 mm = −0.4 mm</div>
+    <p class="block-text">同じ単位（この場合は mm）の量どうしは、数値部分をそのまま足し引きできます。差が負になるのは、2番目の板が1番目より薄いことを表しているだけで、計算の誤りではありません。</p>
+
+    <p class="block-text">単位が異なる量を足し引きするときは、先にどちらかの単位へそろえてから計算します。たとえば 0.12 cm の板に 0.8 mm の板を重ねる場合、0.12 cm を mm に直すと 1.2 mm になるので、1.2 mm + 0.8 mm = 2.0 mm です。単位をそろえずに 0.12 + 0.8 = 0.92 と計算すると、意味のない数になります。</p>
+
+    <table class="data-table">
+      <caption>単位をそろえてから計算する例</caption>
+      <thead><tr><th>手順</th><th>式</th><th class="num">値</th></tr></thead>
+      <tbody>
+        <tr><td>① 単位をそろえる</td><td>0.12 cm = 1.2 mm</td><td class="num">1.2 mm</td></tr>
+        <tr><td>② そろえた単位で足す</td><td>1.2 mm + 0.8 mm</td><td class="num">2.0 mm</td></tr>
+      </tbody>
+    </table>
+
+    <details class="more-precisely">
+      <summary>もっと正確に：単位をそろえる前に足し引きしてはいけない理由</summary>
+      <div class="inner">
+        <p>0.12 と 0.8 は、それぞれ別の単位（cm と mm）がついた数です。単位は「1目盛りの大きさ」を表すので、目盛りの大きさが違う数値をそのまま足すと、どちらの目盛りでの量なのかが決まらず、意味を持ちません。先に単位をそろえることで、同じ目盛りでの数値どうしの足し算になります。</p>
+        <p>どちらの単位にそろえても、そろえたあとの計算結果は同じ量を表します（例: 2.0 mm = 0.20 cm）。そろえる単位は、問題で答えに求められている単位、または数値が扱いやすい単位を選びます。</p>
+      </div>
+    </details>
+
+    <div class="exercise-slot">
+      <div class="exercise-kicker">EXERCISE SLOT — units-additive</div>
+      <div class="exercise-prompt">板A（3.4 cm）に板B（12 mm）を重ねました。重ねた厚さを mm で答えてください。</div>
+      <div class="numeric-input">答え：<input type="text" placeholder="例: 46" disabled=""> <span style="color:var(--text-muted)">（単位: mm）</span></div>
+      <div class="feedback-note">
+        採点：数値入力（単位は mm に固定して出題。単位の判断自体は選択式の別問題型で問う想定）。<br>
+        誤答診断の例：単位をそろえずに 3.4 + 12 = 15.4 とする（cm と mm を混在させたまま足した誤り）／mm 側を cm に直した上でさらに mm 変換を忘れる、など換算の手順のどこを誤ったかに対応する。
+        <div class="review-tag">復習先: units-additive（本節）</div>
+      </div>
+    </div>
+
+    <div class="annot">
+      <b>v1対応メモ：</b> v1 2.5節「計算中心の教材」の方針に従い、途中式を省かず、単位換算を独立した手順として明示。演習の問題文に「答えの単位（mm）」を明示し、本文の例とは異なる数値（3.4 cm / 12 mm）を使用（5.1節：本文の例と演習データを別にする）。
+    </div>
+  </section>
+
+  <!-- ============ 節3 ============ -->
+  <section class="lesson-section" id="units-multiplicative">
+    <div class="section-id">sectionId: units-multiplicative</div>
+    <h2 class="section-title">3. 積・商に残る単位</h2>
+
+    <p class="block-text">長さ 0.5 mm の板を2枚重ねたときの合計の厚さと、2枚の板（1.2 mm、0.8 mm）の平均の厚さを考えます。</p>
+    <div class="formula">0.5 mm × 2 = 1.0 mm
+(1.2 mm + 0.8 mm) ÷ 2 = 1.0 mm</div>
+    <p class="block-text">2枚という枚数は、測定の個数を表す単位のない数です。単位のない数を掛けたり、単位のない個数で割ったりしても、単位は変わりません。どちらの式でも、答えの単位は mm のままです。</p>
+
+    <p class="block-text">一方、単位のついた量どうしを掛けたり割ったりすると、単位も一緒に計算され、新しい単位になります。次の式は、5 mm を 2 秒で動いたときの速さです。</p>
+    <div class="formula">5 mm ÷ 2 s = 2.5 mm/s</div>
+    <p class="block-text">この式では、秒（s）が分母に残り、速度の単位 mm/s（1秒あたりに進む mm）になります。「くり返して平均する」という場合の回数や、面積を求めるときの辺の長さどうしの積も、同じしくみで単位が決まります。</p>
+
+    <table class="data-table">
+      <caption>何を掛けた・割ったかで、残る単位が変わる</caption>
+      <thead><tr><th>式</th><th>単位のない数</th><th>単位のある量</th><th class="num">結果の単位</th></tr></thead>
+      <tbody>
+        <tr><td>0.5 mm × 2</td><td>2（枚数）</td><td>0.5 mm</td><td class="num">mm</td></tr>
+        <tr><td>(1.2+0.8) mm ÷ 2</td><td>2（枚数）</td><td>2.0 mm</td><td class="num">mm</td></tr>
+        <tr><td>5 mm ÷ 2 s</td><td>—</td><td>5 mm と 2 s</td><td class="num">mm/s</td></tr>
+        <tr><td>12 mm × 5 mm</td><td>—</td><td>12 mm と 5 mm</td><td class="num">mm²</td></tr>
+      </tbody>
+    </table>
+
+    <details class="more-precisely">
+      <summary>もっと正確に：二乗した量の単位</summary>
+      <div class="inner">
+        <p>長さ 12 mm と 5 mm の辺を持つ長方形の面積は、12 mm × 5 mm = 60 mm² です。mm どうしを掛けると mm²（平方ミリメートル）になり、元の単位 mm とは区別します。60 mm とだけ書くと、長さと面積を取り違えた誤りになります。</p>
+      </div>
+    </details>
+
+    <div class="exercise-slot">
+      <div class="exercise-kicker">EXERCISE SLOT — units-multiplicative</div>
+      <div class="exercise-prompt">縦 12 mm、横 5 mm の長方形の板の面積を、適切な単位をつけて答えてください。</div>
+      <div class="choice-list">
+        <div class="choice correct"><span class="mark">A</span><span>60 mm²</span></div>
+        <div class="choice"><span class="mark">B</span><span>60 mm（単位を mm のままにしている）</span></div>
+        <div class="choice"><span class="mark">C</span><span>17 mm²（辺の長さを足してから単位だけ二乗にした）</span></div>
+        <div class="choice"><span class="mark">D</span><span>60 mm/mm（単位を比の形のまま残した）</span></div>
+      </div>
+      <div class="feedback-note">
+        採点：選択式。正答以外のすべての選択肢に誤答説明を用意（5.1節）。<br>
+        B: 長さどうしの積なのに、単位を mm のまま変えずに答えている（単位を掛け忘れている）。<br>
+        C: 面積は辺の長さを掛けて求める。足し算（12+5）と掛け算を取り違えている。<br>
+        D: 掛け算の結果に、割り算の単位の形（mm/mm）を当てはめている。単位も数値と同じ演算（掛け算）をする。
+        <div class="review-tag">復習先: units-multiplicative（本節）</div>
+      </div>
+    </div>
+
+    <div class="annot">
+      <b>v1対応メモ：</b> v1 5.3節の選択肢品質チェックリストに合わせ、正答が常に先頭にならない前提で配置順を設計し、誤答選択肢には「何を取り違えたか」を明記（5.4節）。出典は本文末尾ではなく `references` に分離予定（v1 7章）。
+    </div>
+  </section>
+
+  <section class="lesson-section" style="background:var(--bg-tertiary); border-style:dashed;">
+    <h2 class="section-title" style="border-left-color: var(--text-muted);">付記：このモックアップのガイドライン準拠状況（Issue記録用の下書き）</h2>
+    <ul class="references">
+      <li><b>2.1節（必須の要素と推奨の並び）：</b> 各節は 問いかけ→式・表→説明→もっと正確に→演習 の順で統一。</li>
+      <li><b>2.3節（節の分け方）：</b> 旧稿の1節（operations）を、計算順序／加減算の単位換算／乗除に残る単位の3節に分割し、推奨範囲（2〜4節）に収めた。</li>
+      <li><b>5.1節（演習のデータ）：</b> 各節の exerciseSlot は、本文の例（板1.2 mm/0.8 mmなど）と異なる数値・文脈を使用。</li>
+      <li><b>5.3節／5.4節（選択肢の品質・誤答説明）：</b> 節3の選択式に誤答説明を用意。数値入力の節1・2は、誤りの手順を診断できる前提で出題文を設計（実装時は生成器の誤り分岐が必要）。</li>
+      <li><b>未確定・要判断：</b> 演習の自動採点ロジック（誤答診断の生成器対応）は未実装。本モックアップは解説原稿と演習の見せ方のみを示し、`src/lesson-registry.mjs` への実装、`ExerciseGenerator` の追加はPRで別途行う。図（FIG）は本単元では使用しない方針のため、4章の図ガイドラインは対象外。</li>
+    </ul>
+  </section>
+
+</div>
+
+
+</body></html>
