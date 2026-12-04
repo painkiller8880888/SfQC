@@ -187,7 +187,7 @@ const screens: Record<ScreenKind, {
   },
   practice: {
     title: '演習',
-    description: '基本統計量の理解を確かめるコース演習です。',
+    description: '各単元の理解を確かめるコース演習です。',
     placeholder: '学習マップから単元の演習を開いてください。',
     links: [],
   },

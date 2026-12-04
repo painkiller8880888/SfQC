@@ -2972,6 +2972,8 @@ test('registered ratio and statistics questions save first grades to progress an
   try {
     Math.random = () => draws[randomIndex++] ?? 0
     await app.remountAt('#/course/math-ratios-percentages/practice')
+    assert.equal(app.host.querySelector('.description')?.textContent, '各単元の理解を確かめるコース演習です。',
+      'the shared practice description stays accurate for the ratio lesson')
 
     const ratioCard = card(0)
     assert.equal(ratioCard.dataset.exerciseId, 'ratio-calculation')
