@@ -30,7 +30,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 5)
+  assert.equal(lessonRegistry.curriculumRevision, 6)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -38,7 +38,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(lesson(lessonRegistry, 'descriptive-statistics').revision, 7)
   const expectedSections = new Map([
     ['data-types', ['observation-unit', 'counting', 'types']],
-    ['math-arithmetic', ['operations']],
+    ['math-arithmetic', ['operations', 'units-additive', 'units-multiplicative']],
     ['math-ratios-percentages', ['ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
     ['math-powers-roots', ['powers-roots']],
     ['math-algebra-sigma', ['sigma']],
@@ -53,7 +53,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.equal(item.revision, 1)
       continue
     }
-    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : item.lessonId === 'math-ratios-percentages' ? 3 : 2)
+    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : item.lessonId === 'math-ratios-percentages' ? 3 : item.lessonId === 'math-arithmetic' ? 3 : 2)
     assert.deepEqual(item.declaredSectionIds, sectionIds)
     assert.equal(item.sections.length, sectionIds.length)
     const paragraphs = item.sections.flatMap((section) => section.blocks
@@ -62,6 +62,11 @@ test('fixture and the six included lessons satisfy the contract and keep other l
     if (item.lessonId === 'data-types') {
       assert.ok(item.overview.some((block) => block.kind === 'table'))
       assert.ok(item.sections[0].blocks.some((block) => block.kind === 'table'))
+    } else if (item.lessonId === 'math-arithmetic') {
+      assert.ok(item.overview.some((block) => block.kind === 'table'))
+      assert.equal(item.references.length, 7)
+      assert.match(item.credit, /独自に作成/u)
+      assert.ok(item.sections.every((section) => section.blocks.some((block) => block.kind === 'exerciseSlot')))
     } else if (item.lessonId === 'math-ratios-percentages') {
       assert.ok(item.overview.some((block) => block.kind === 'table'))
       assert.equal(item.references.length, 3)
@@ -80,8 +85,8 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 37)
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 40)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
