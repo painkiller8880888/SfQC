@@ -4,6 +4,92 @@
 /** @typedef {ChoiceQuestionSource | NumericQuestionSource} QuestionSource */
 /** @typedef {{ typeId: string, build: (variant: number) => QuestionSource }} ExerciseType */
 
+/** @param {string | number} value @returns {{numerator: number, denominator: number}} */
+function decimalParts(value) {
+  const text = String(value).replace('−', '-')
+  const negative = text.startsWith('-')
+  const [whole, digits = ''] = text.replace('-', '').split('.')
+  return { numerator: (negative ? -1 : 1) * Number(`${whole}${digits}`), denominator: 10 ** digits.length }
+}
+
+/** @param {number} a @param {number} b */
+function greatestCommonDivisor(a, b) {
+  while (b !== 0) [a, b] = [b, a % b]
+  return Math.abs(a)
+}
+
+/** Format a rational exactly, using a fraction when its decimal expansion repeats. */
+/** @param {number} numerator @param {number} denominator */
+function exactRational(numerator, denominator) {
+  if (denominator === 0) throw new RangeError('Cannot divide by zero')
+  if (denominator < 0) { numerator = -numerator; denominator = -denominator }
+  const divisor = greatestCommonDivisor(Math.abs(numerator), denominator)
+  numerator /= divisor
+  denominator /= divisor
+  const sign = numerator < 0 ? '−' : ''
+  const absolute = Math.abs(numerator)
+  const whole = Math.floor(absolute / denominator)
+  let remainder = absolute % denominator
+  if (remainder === 0) return `${sign}${whole}`
+  let digits = ''
+  while (remainder !== 0 && digits.length < 6) {
+    remainder *= 10
+    digits += String(Math.floor(remainder / denominator))
+    remainder %= denominator
+  }
+  if (remainder === 0) return `${sign}${whole}.${digits}`
+  return `${sign}${absolute}/${denominator}`
+}
+
+/** @param {string | number} value */
+function decimalPlaces(value) {
+  const text = String(value).replace('−', '-')
+  return text.includes('.') ? text.length - text.indexOf('.') - 1 : 0
+}
+
+/** @param {string | number} value @param {number} [places] */
+function decimalUnits(value, places = decimalPlaces(value)) {
+  const { numerator, denominator } = decimalParts(value)
+  const scale = 10 ** places
+  if (scale % denominator !== 0) throw new RangeError(`Cannot scale ${value} to ${places} decimal places`)
+  return numerator * (scale / denominator)
+}
+
+/** @param {number} units @param {number} places */
+function fixedDecimal(units, places) {
+  const scale = 10 ** places
+  const sign = units < 0 ? '−' : ''
+  const absolute = Math.abs(units)
+  if (places === 0) return `${sign}${absolute}`
+  return `${sign}${Math.floor(absolute / scale)}.${String(absolute % scale).padStart(places, '0')}`
+}
+
+/** @param {string | number} a @param {string | number} b */
+function decimalSum(a, b) {
+  const left = decimalParts(a)
+  const right = decimalParts(b)
+  return exactRational(left.numerator * right.denominator + right.numerator * left.denominator, left.denominator * right.denominator)
+}
+
+/** @param {string | number} a @param {string | number} b */
+function decimalProduct(a, b) {
+  const left = decimalParts(a)
+  const right = decimalParts(b)
+  return exactRational(left.numerator * right.numerator, left.denominator * right.denominator)
+}
+
+/** @param {string | number} a @param {string | number} b */
+function decimalQuotient(a, b) {
+  const left = decimalParts(a)
+  const right = decimalParts(b)
+  return exactRational(left.numerator * right.denominator, left.denominator * right.numerator)
+}
+
+/** @param {number} numerator @param {number} denominator */
+function roundPositiveRatio(numerator, denominator) {
+  return Math.floor((2 * numerator + denominator) / (2 * denominator))
+}
+
 /** @type {ExerciseType[]} */
 const operationTypes = [
   {
@@ -11,7 +97,7 @@ const operationTypes = [
     build(variant) {
       const cases = [
         { a: 8, b: 3, c: 2, d: 5 }, { a: 12, b: 4, c: 3, d: 2 },
-        { a: 15, b: 7, c: 2, d: 6 }, { a: 18, b: 9, c: 4, d: 3 },
+        { a: 15, b: 7, c: 2, d: 5 }, { a: 18, b: 9, c: 4, d: 3 },
       ]
       const { a, b, c, d } = cases[variant]
       return choiceQuestion('operations', variant,
@@ -49,8 +135,8 @@ const operationTypes = [
     typeId: 'multiplication-division-left-to-right',
     build(variant) {
       const cases = [
-        { a: 24, b: 3, c: 4 }, { a: 32, b: 4, c: 2 },
-        { a: 45, b: 5, c: 3 }, { a: 18, b: 3, c: 2 },
+        { a: 24, b: 3, c: 4 }, { a: 32, b: 4, c: 3 },
+        { a: 45, b: 5, c: 3 }, { a: 18, b: 3, c: 4 },
       ]
       const { a, b, c } = cases[variant]
       return choiceQuestion('operations', variant,
@@ -116,23 +202,24 @@ const operationTypes = [
     typeId: 'decimal-addition',
     build(variant) {
       const cases = [
-        { a: '1.3', b: '0.9', answer: '2.2', wrong: ['0.4', '1.3', '22.0'] },
-        { a: '2.3', b: '0.7', answer: '3.0', wrong: ['1.6', '2.3', '30.0'] },
-        { a: '0.9', b: '0.6', answer: '1.5', wrong: ['0.3', '0.9', '15.0'] },
-        { a: '3.4', b: '0.8', answer: '4.2', wrong: ['2.6', '3.4', '42.0'] },
+        { a: '1.3', b: '0.9', answer: '2.2' },
+        { a: '2.3', b: '0.7', answer: '3.0' },
+        { a: '0.9', b: '0.6', answer: '1.5' },
+        { a: '3.4', b: '0.8', answer: '4.2' },
       ]
-      const { a, b, answer, wrong } = cases[variant]
+      const { a, b, answer } = cases[variant]
+      const places = Math.max(decimalPlaces(a), decimalPlaces(b))
+      const aUnits = decimalUnits(a, places)
+      const bUnits = decimalUnits(b, places)
+      const wrong = [
+        { text: fixedDecimal(aUnits - bUnits, places), misconception: '加算ではなく、2つの数の差を求めています。' },
+        { text: a, misconception: '一方の数だけを答えにしています。' },
+        { text: `${aUnits + bUnits}.0`, misconception: '小数点を戻さず、整数として足した値を答えています。' },
+      ]
       return choiceQuestion('operations', variant,
         `小数の足し算 ${a} + ${b} の正確な答えを選んでください。`,
         answer,
-        wrong.map((text, index) => ({
-          text,
-          misconception: [
-            '加算ではなく、2つの数の差を求めています。',
-            '一方の数だけを答えにしています。',
-            '小数点の位置をそろえず、桁をずらしています。',
-          ][index],
-        })),
+        wrong,
         [`小数点の位置をそろえて足します。`, `${a} + ${b} = ${answer} です。`],
         '小数点の位置をそろえて加算し、指定された桁を保ちます。',
       )
@@ -142,23 +229,27 @@ const operationTypes = [
     typeId: 'decimal-subtraction',
     build(variant) {
       const cases = [
-        { a: '1.4', b: '0.6', answer: '0.8', wrong: ['−0.8', '2.0', '8.0'] },
-        { a: '0.9', b: '1.2', answer: '−0.3', wrong: ['0.3', '2.1', '−3.0'] },
-        { a: '2.5', b: '2.5', answer: '0.0', wrong: ['5.0', '2.5', '−2.5'] },
-        { a: '3.1', b: '0.4', answer: '2.7', wrong: ['−2.7', '3.5', '27.0'] },
+        { a: '1.4', b: '0.6', answer: '0.8' },
+        { a: '0.9', b: '1.2', answer: '−0.3' },
+        { a: '2.5', b: '2.5', answer: '0.0' },
+        { a: '3.1', b: '0.4', answer: '2.7' },
       ]
-      const { a, b, answer, wrong } = cases[variant]
+      const { a, b, answer } = cases[variant]
+      const places = Math.max(decimalPlaces(a), decimalPlaces(b))
+      const aUnits = decimalUnits(a, places)
+      const bUnits = decimalUnits(b, places)
+      const reversed = aUnits === bUnits
+        ? { text: fixedDecimal(-aUnits - bUnits, places), misconception: '2つの数にどちらも負号を付けてから加えています。' }
+        : { text: fixedDecimal(bUnits - aUnits, places), misconception: '引く順序を逆にしています。' }
+      const wrong = [
+        reversed,
+        { text: fixedDecimal(aUnits + bUnits, places), misconception: '引き算を足し算として計算しています。' },
+        { text: a, misconception: '一方の数だけを答えにしています。' },
+      ]
       return choiceQuestion('operations', variant,
         `小数の引き算 ${a} − ${b} の正確な答えを選んでください。`,
         answer,
-        wrong.map((text, index) => ({
-          text,
-          misconception: [
-            '引く順序を逆にしています。',
-            '引き算を足し算として計算しています。',
-            '小数点の位置をそろえず、桁をずらしています。',
-          ][index],
-        })),
+        wrong,
         [`小数点の位置をそろえて ${a} − ${b} を計算します。`, `正確な差は ${answer} です。`],
         '引く順序を保ち、小数点の位置をそろえて減算します。',
       )
@@ -168,24 +259,25 @@ const operationTypes = [
     typeId: 'decimal-multiplication',
     build(variant) {
       const cases = [
-        { a: '1.2', b: '0.3', answer: '0.36', wrong: ['3.6', '0.036', '1.5'] },
-        { a: '0.4', b: '0.5', answer: '0.20', wrong: ['2.0', '0.02', '0.9'] },
-        { a: '2.5', b: '0.2', answer: '0.50', wrong: ['5.0', '0.05', '2.7'] },
-        { a: '0.6', b: '1.5', answer: '0.90', wrong: ['9.0', '0.09', '2.1'] },
+        { a: '1.2', b: '0.3', answer: '0.36' },
+        { a: '0.4', b: '0.5', answer: '0.20' },
+        { a: '2.5', b: '0.2', answer: '0.50' },
+        { a: '0.6', b: '1.5', answer: '0.90' },
       ]
-      const { a, b, answer, wrong } = cases[variant]
+      const { a, b, answer } = cases[variant]
+      const product = decimalProduct(a, b)
+      const wrong = [
+        { text: decimalProduct(product, '10'), misconception: '積の小数点を1桁分だけ右へ移しています。' },
+        { text: decimalProduct(product, '0.1'), misconception: '積の小数点を必要以上に左へ移しています。' },
+        { text: decimalSum(a, b), misconception: '掛け算を足し算として計算しています。' },
+      ]
+      const aInteger = decimalUnits(a)
+      const bInteger = decimalUnits(b)
       return choiceQuestion('operations', variant,
         `小数の掛け算 ${a} × ${b} の正確な答えを選んでください。`,
         answer,
-        wrong.map((text, index) => ({
-          text,
-          misconception: [
-            '積の小数点を1桁分だけ左へ戻しています。',
-            '積の小数点を必要以上に左へ移しています。',
-            '掛け算を足し算として計算しています。',
-          ][index],
-        })),
-        [`整数として掛けると ${Number(a) * 10} × ${Number(b) * 10} = ${Number(a) * Number(b) * 100} です。`, `元の数の小数桁数に合わせると ${answer} になります。`],
+        wrong,
+        [`整数として掛けると ${aInteger} × ${bInteger} = ${aInteger * bInteger} です。`, `元の数の小数桁数に合わせると ${answer} になります。`],
         '整数どうしで掛けてから、元の2つの数の小数桁数を合わせて小数点を戻します。',
       )
     },
@@ -194,23 +286,21 @@ const operationTypes = [
     typeId: 'decimal-division',
     build(variant) {
       const cases = [
-        { a: '1.2', b: '0.4', answer: '3', wrong: ['0.3', '30', '0.48'] },
-        { a: '0.8', b: '0.2', answer: '4', wrong: ['0.4', '40', '0.16'] },
-        { a: '1.5', b: '0.3', answer: '5', wrong: ['0.5', '50', '0.45'] },
-        { a: '0.6', b: '0.4', answer: '1.5', wrong: ['0.15', '15', '0.24'] },
+        { a: '1.2', b: '0.3', answer: '4' },
+        { a: '0.8', b: '0.2', answer: '4' },
+        { a: '1.5', b: '0.3', answer: '5' },
+        { a: '0.6', b: '0.3', answer: '2' },
       ]
-      const { a, b, answer, wrong } = cases[variant]
+      const { a, b, answer } = cases[variant]
+      const wrong = [
+        { text: decimalQuotient(b, a), misconception: '割る数と割られる数の順序を逆にしています。' },
+        { text: decimalProduct(answer, '10'), misconception: '小数点を必要以上に移動しています。' },
+        { text: decimalProduct(a, b), misconception: '割り算を掛け算として計算しています。' },
+      ]
       return choiceQuestion('operations', variant,
         `小数の割り算 ${a} ÷ ${b} の正確な答えを選んでください。`,
         answer,
-        wrong.map((text, index) => ({
-          text,
-          misconception: [
-            '割る数と割られる数の順序を逆にしています。',
-            '小数点を必要以上に移動しています。',
-            '割り算を掛け算として計算しています。',
-          ][index],
-        })),
+        wrong,
         [`割る数 ${b} と割られる数 ${a} の小数点を同じ桁数だけ右へ移します。`, `${a} ÷ ${b} = ${answer} です。`],
         '割る数を整数にするときは、割られる数の小数点も同じ桁数だけ動かします。',
       )
@@ -223,11 +313,11 @@ const operationTypes = [
       const signedA = a < 0 ? `−${Math.abs(a)}` : String(a)
       return choiceQuestion('operations', variant,
         `3つの式 0 ÷ ${signedA}、${signedA} ÷ 0、0 ÷ 0 の成立条件をすべて正しく説明しているものを選んでください。`,
-        `0 ÷ ${signedA} = 0 です。${signedA} ÷ 0 と 0 ÷ 0 は計算できません。`,
+        `0 ÷ ${signedA} は0、${signedA} ÷ 0 は計算できず、0 ÷ 0 も計算できません。`,
         [
-          { text: `3つとも計算できず、答えはありません。`, misconception: '0を0でない数で割る場合も、0で割る場合と同じだとしています。' },
-          { text: `0 ÷ ${signedA} = 0、${signedA} ÷ 0 = 0、0 ÷ 0 は計算できません。`, misconception: '0で割る式にも0を答えています。' },
-          { text: `0 ÷ ${signedA} = 0、${signedA} ÷ 0 は計算できず、0 ÷ 0 = 1 です。`, misconception: '0 ÷ 0 を1と定めていますが、0で割る計算は定義されません。' },
+          { text: `0 ÷ ${signedA} は計算できず、${signedA} ÷ 0 も計算できず、0 ÷ 0 も計算できません。`, misconception: '0を0でない数で割る場合も、0で割る場合と同じだとしています。' },
+          { text: `0 ÷ ${signedA} は0、${signedA} ÷ 0 は0、0 ÷ 0 は計算できません。`, misconception: '分母が0の式にも0を答えています。' },
+          { text: `0 ÷ ${signedA} は0、${signedA} ÷ 0 は計算できず、0 ÷ 0 は1です。`, misconception: '0 ÷ 0 を1と定めていますが、0で割る計算は定義されません。' },
         ],
         [`0 ÷ ${signedA} は分母が0でないため0です。`, '残りの2つは分母が0なので計算できません。'],
         '0 を 0 以外の数で割る場合と、分母が0の場合を分けて考えます。',
@@ -242,19 +332,22 @@ const additiveTypes = [
     typeId: 'same-unit-addition',
     build(variant) {
       const cases = [
-        { a: '1.5', b: '0.7', answer: '2.2', wrong: ['0.8', '1.5', '22'] },
-        { a: '2.4', b: '0.9', answer: '3.3', wrong: ['1.5', '2.4', '33'] },
-        { a: '0.6', b: '1.1', answer: '1.7', wrong: ['0.5', '0.6', '17'] },
-        { a: '3.8', b: '0.4', answer: '4.2', wrong: ['3.4', '3.8', '42'] },
+        { a: '1.5', b: '0.7', answer: '2.2' },
+        { a: '2.4', b: '0.9', answer: '3.3' },
+        { a: '0.6', b: '1.1', answer: '1.7' },
+        { a: '3.8', b: '0.4', answer: '4.2' },
       ]
-      const { a, b, answer, wrong } = cases[variant]
+      const { a, b, answer } = cases[variant]
+      const aUnits = decimalUnits(a, 1)
+      const bUnits = decimalUnits(b, 1)
       return choiceQuestion('units-additive', variant,
         `厚さ ${a} mm と ${b} mm を合わせます。正しい合計を選んでください。`,
-        `${a} mm + ${b} mm = ${answer} mm`,
-        wrong.map((value, index) => ({
-          text: [`差を答えにする ${value} mm`, `一方の厚さだけを答える ${value} mm`, `小数点の位置をずらす ${value} mm`][index],
-          misconception: ['足し算ではなく2つの値の差を求めています。', '一方の測定値だけを答えています。', '小数点の位置をそろえずに計算しています。'][index],
-        })),
+        `${answer} mm`,
+        [
+          { text: `${fixedDecimal(aUnits - bUnits, 1)} mm`, misconception: '足し算ではなく2つの値の差を求めています。' },
+          { text: `${a} mm`, misconception: '一方の測定値だけを答えています。' },
+          { text: `${aUnits + bUnits}.0 mm`, misconception: '小数点を戻さず、整数として足した値を答えています。' },
+        ],
         [`同じ種類の量で単位も mm なので、そのまま加算できます。`, `${a} + ${b} = ${answer} です。`],
         '同じ単位の長さを足し、答えにも mm を付けます。',
       )
@@ -269,16 +362,20 @@ const additiveTypes = [
         { first: '1.1', second: '1.1', answer: '0.0' },
         { first: '1.5', second: '0.7', answer: '−0.8' },
       ]
-      const { first, second, answer } = cases[variant]
-      const reversed = (Number(first) - Number(second)).toFixed(1)
-      const total = (Number(first) + Number(second)).toFixed(1)
+      const { first, second } = cases[variant]
+      const firstUnits = decimalUnits(first, 1)
+      const secondUnits = decimalUnits(second, 1)
+      const answer = fixedDecimal(secondUnits - firstUnits, 1)
+      const reversed = firstUnits === secondUnits
+        ? { text: `${fixedDecimal(-firstUnits - secondUnits, 1)} mm`, misconception: '2つの厚さにどちらも負号を付けてから足しています。' }
+        : { text: `${fixedDecimal(firstUnits - secondUnits, 1)} mm`, misconception: '引く順序を逆にしています。2枚目から1枚目を引く指定を保ちます。' }
       return choiceQuestion('units-additive', variant,
         `1枚目が ${first} mm、2枚目が ${second} mm です。「2枚目 − 1枚目」の差を選んでください。`,
-        `${second} mm − ${first} mm = ${answer} mm`,
+        `${answer} mm`,
         [
-          { text: `逆の順なら ${first} mm − ${second} mm = ${reversed} mm`, misconception: '引く順序を逆にしています。問題では2枚目から1枚目を引きます。' },
-          { text: `合計なら ${first} mm + ${second} mm = ${total} mm`, misconception: '差ではなく2枚の厚さの合計を求めています。' },
-          { text: `1枚目だけなら ${first} mm`, misconception: '1枚目の厚さだけを答えており、2枚目との差を計算していません。' },
+          reversed,
+          { text: `${fixedDecimal(firstUnits + secondUnits, 1)} mm`, misconception: '差ではなく2枚の厚さの合計を求めています。' },
+          { text: `${first} mm`, misconception: '1枚目の厚さだけを答えており、2枚目との差を計算していません。' },
         ],
         [`指定された順序で ${second} − ${first} を計算します。`, `差は ${answer} mm です。負なら2枚目の方が薄く、0なら厚さは同じです。`],
         '引く順序が変わると符号も変わるため、問題に書かれた順序を保ちます。',
@@ -295,14 +392,24 @@ const additiveTypes = [
         { cm: '0.18', mm: '2.2', asMm: '1.8', answer: '4.0' },
       ]
       const { cm, mm, asMm, answer } = cases[variant]
+      const overConverted = decimalProduct(cm, '100')
       const wrong = [
-        { text: `換算せず ${cm} + ${mm} = ${(Number(cm) + Number(mm)).toFixed(2)} mm`, misconception: 'cm と mm を換算せず、数値だけを足しています。' },
-        { text: `10倍して ${cm} cm = ${Number(cm) * 100} mm、合計 ${Number(mm) + Number(cm) * 100} mm`, misconception: 'cm から mm へは10倍します。100倍すると値が変わります。' },
-        { text: `換算後の和 ${asMm} + ${mm} = ${answer} cm`, misconception: '計算後の単位を cm としています。mm にそろえた値の和は mm です。' },
+        {
+          text: `${cm} cm = ${cm} mm; ${cm} mm + ${mm} mm = ${decimalSum(cm, mm)} mm`,
+          misconception: 'cmとmmの数値を足す前に、同じ長さの単位へそろえる必要があります。',
+        },
+        {
+          text: `${cm} cm = ${overConverted} mm; ${overConverted} mm + ${mm} mm = ${decimalSum(overConverted, mm)} mm`,
+          misconception: '1 cmは10 mmです。cmからmmへは10倍して換算します。',
+        },
+        {
+          text: `${cm} cm = ${asMm} mm; ${asMm} mm + ${mm} mm = ${answer} cm`,
+          misconception: 'mmにそろえて求めた和の単位もmmです。cmで答えるなら、もう一度換算します。',
+        },
       ]
       return choiceQuestion('units-additive', variant,
         `${cm} cm と ${mm} mm の長さを、先に mm にそろえて合計します。正しい式を選んでください。`,
-        `${cm} cm = ${asMm} mm、${asMm} + ${mm} = ${answer} mm`,
+        `${cm} cm = ${asMm} mm; ${asMm} mm + ${mm} mm = ${answer} mm`,
         wrong,
         [`1 cm = 10 mm なので、${cm} cm = ${asMm} mm です。`, `${asMm} mm と ${mm} mm を足すと ${answer} mm です。`],
         '同じ種類の量でも単位が異なるため、指定された mm に換算してから加えます。',
@@ -313,20 +420,37 @@ const additiveTypes = [
     typeId: 'millimeter-to-centimeter-difference',
     build(variant) {
       const cases = [
-        { first: '2.2', second: '3.7', differenceMm: '−1.5', answer: '−0.15' },
-        { first: '5.0', second: '4.6', differenceMm: '0.4', answer: '0.04' },
-        { first: '7.4', second: '2.4', differenceMm: '5.0', answer: '0.50' },
-        { first: '8.4', second: '2.1', differenceMm: '6.3', answer: '0.63' },
+        { first: '2.2', second: '3.7' },
+        { first: '5.0', second: '4.6' },
+        { first: '7.4', second: '2.4' },
+        { first: '8.4', second: '2.1' },
       ]
-      const { first, second, differenceMm, answer } = cases[variant]
+      const { first, second } = cases[variant]
+      const firstUnits = decimalUnits(first, 1)
+      const secondUnits = decimalUnits(second, 1)
+      const differenceUnits = firstUnits - secondUnits
+      const differenceMm = fixedDecimal(differenceUnits, 1)
+      const answer = fixedDecimal(differenceUnits, 2)
+      const reversedUnits = secondUnits - firstUnits
+      const reversedMm = fixedDecimal(reversedUnits, 1)
+      const reversedCm = fixedDecimal(reversedUnits, 2)
       const wrong = [
-        { text: `逆の順にすると ${second} − ${first} = ${differenceMm.startsWith('−') ? differenceMm.slice(1) : `−${differenceMm}`} cm`, misconception: '引く順序を逆にして差の符号を変えています。' },
-        { text: `${first} − ${second} = ${differenceMm} cm`, misconception: 'mm で求めた差を cm に換算せず、そのまま cm としています。' },
-        { text: `${first} − ${second} = ${(Number(first) - Number(second)) * 10} cm`, misconception: 'mm から cm への換算で10倍しています。10で割ります。' },
+        {
+          text: `${second} mm − ${first} mm = ${reversedMm} mm = ${reversedCm} cm`,
+          misconception: '引く順序を逆にしています。1枚目から2枚目を引く指定を保ちます。',
+        },
+        {
+          text: `${first} mm − ${second} mm = ${differenceMm} mm = ${differenceMm} cm`,
+          misconception: 'mmで求めた差をcmで表すには、10で割る必要があります。',
+        },
+        {
+          text: `${first} mm − ${second} mm = ${differenceMm} mm = ${fixedDecimal(differenceUnits * 10, 1)} cm`,
+          misconception: 'mmからcmへは10倍ではなく、10で割って換算します。',
+        },
       ]
       return choiceQuestion('units-additive', variant,
         `「1枚目 − 2枚目」を cm で答えます。1枚目は ${first} mm、2枚目は ${second} mm です。正しい式を選んでください。`,
-        `${first} − ${second} = ${differenceMm} mm = ${answer} cm`,
+        `${first} mm − ${second} mm = ${differenceMm} mm = ${answer} cm`,
         wrong,
         [`指定された順で ${first} − ${second} = ${differenceMm} mm です。`, `${10} mm = 1 cm なので、${differenceMm} mm = ${answer} cm です。`],
         '差の順序を保って mm で計算し、求める単位の cm に換算します。',
@@ -345,9 +469,9 @@ const additiveTypes = [
         `長さ ${mm} mm と ${cm} cm を加えるとき、計算前に確認することを選んでください。`,
         `${cm} cm = ${asMm} mm と換算するか、両方を cm にそろえてから加えます。`,
         [
-          { text: `単位は同じなので、${mm} と ${cm} をそのまま加えます。`, misconception: 'mm と cm は同じ長さの単位でも、数値のままでは単位がそろっていません。' },
-          { text: 'mm は長さ、cm は別の種類の量なので、換算も加算もできません。', misconception: 'mm と cm はどちらも長さなので、換算できます。' },
-          { text: `${mm} mm ÷ ${cm} cm の商を求めてから、2つの長さを足します。`, misconception: '加算の問題で商を求める必要はありません。先に長さの単位をそろえます。' },
+          { text: `${cm} cm = ${cm} mm と置き、${mm} mm と加えます。`, misconception: 'cmとmmは同じ長さですが、単位の異なる数値をそのまま足せません。' },
+          { text: `${cm} cm と ${mm} mm は異なる種類の量として扱い、加えません。`, misconception: 'cmとmmはどちらも長さなので、互いに換算できます。' },
+          { text: `${cm} cm を ${mm} mm で割り、その商を長さとして答えます。`, misconception: '問題は長さの和を求めています。先に単位をそろえてから加えます。' },
         ],
         [`mm と cm はどちらも長さですが、数値の前に付く単位が異なります。`, '片方を換算して共通単位にしてから加算します。'],
         '同じ種類の量なら換算できますが、加減算の前には単位をそろえます。',
@@ -364,11 +488,11 @@ const additiveTypes = [
       const { mm, seconds } = cases[variant]
       return choiceQuestion('units-additive', variant,
         `長さ ${mm} mm と時間 ${seconds} s を足す式 ${mm} mm + ${seconds} s について、正しい判断を選んでください。`,
-        '長さと時間は異なる種類の量なので、互いに換算できず、加えることもできません。',
+        'mmで表す長さとsで表す時間は異なる種類の量なので、互いに換算して加えることはできません。',
         [
-          { text: `秒を mm に換算し、合計 ${mm + seconds} mm とします。`, misconception: '秒を長さへ換算することはできません。' },
-          { text: `数値だけを足して ${mm + seconds} mm とし、s は省きます。`, misconception: '単位の異なる量を数値だけで足し、時間の単位を消しています。' },
-          { text: `長さを時間で割る計算なので、答えは ${mm / seconds} mm/s です。`, misconception: 'mm/s は長さを時間で割る率です。ここで示された演算は足し算です。' },
+          { text: 'mmで表す長さとsで表す時間は同じ種類の量なので、換算して加えられます。', misconception: 'mmは長さ、sは時間を表すため、同じ種類の量ではありません。' },
+          { text: 'mmで表す長さとsで表す時間は、数値を足してmmで答えられます。', misconception: '異なる種類の量の数値だけを足しても、長さの合計にはなりません。' },
+          { text: `${mm} mm を ${seconds} s で割り、${quotientDecimal(mm, seconds)} mm/s の速度を求めます。`, misconception: 'mm/sは長さを時間で割る率です。ここで示された演算は足し算です。' },
         ],
         ['mm は長さ、s は時間を表します。', 'この2つの量を同じ単位にそろえる換算はできません。'],
         '加減できるのは同じ種類の量です。mm と s は換算できないため、加えられません。',
@@ -387,7 +511,7 @@ const multiplicativeTypes = [
         { thickness: '1.2', count: 2, answer: '2.4' }, { thickness: '0.7', count: 4, answer: '2.8' },
       ]
       const { thickness, count, answer } = cases[variant]
-      const wrongNumber = (Number(thickness) + count).toFixed(1)
+      const wrongNumber = decimalSum(thickness, String(count))
       return choiceQuestion('units-multiplicative', variant,
         `厚さ ${thickness} mm の板を ${count} 枚重ねます。合計の厚さと単位を選んでください。`,
         `${answer} mm`,
@@ -405,17 +529,17 @@ const multiplicativeTypes = [
     typeId: 'mean-report',
     build(variant) {
       const cases = [
-        { values: [30, 40, 40], answer: '3.7' },
-        { values: [14, 18, 22], answer: '1.8' },
-        { values: [24, 27, 33], answer: '2.8' },
-        { values: [52, 55, 58], answer: '5.5' },
+        { values: [30, 40, 40] },
+        { values: [14, 18, 22] },
+        { values: [24, 27, 33] },
+        { values: [52, 55, 58] },
       ]
-      const { values, answer } = cases[variant]
+      const { values } = cases[variant]
       const mm = values.map(formatTenths)
       const sumTenths = values.reduce((sum, value) => sum + value, 0)
-      const exact = quotientTenths(sumTenths, values.length)
-      const numericAnswer = Number(answer.replace('−', '-'))
-      const roundedTenths = Math.round(numericAnswer * 10)
+      const exact = exactRational(sumTenths, values.length * 10)
+      const roundedTenths = roundPositiveRatio(sumTenths, values.length)
+      const answer = formatTenths(roundedTenths)
       return {
         type: 'numeric',
         prompt: `測定した厚さは ${mm.join(' mm、')} mm です。平均を小数第2位を四捨五入して小数第1位まで報告してください。判定も小数第1位までの値で行います。`,
@@ -439,7 +563,7 @@ const multiplicativeTypes = [
         { values: ['1.6', '2.1', '2.4'] }, { values: ['6.2', '6.4', '6.9'] },
       ]
       const { values } = cases[variant]
-      const total = values.reduce((sum, value) => sum + Number(value), 0).toFixed(1)
+      const total = decimalSum(decimalSum(values[0], values[1]), values[2])
       const joined = values.join(' + ')
       return choiceQuestion('units-multiplicative', variant,
         `測定値 ${values.join(' mm、')} mm の平均の式と単位を選んでください。`,
@@ -458,11 +582,11 @@ const multiplicativeTypes = [
     typeId: 'speed-report',
     build(variant) {
       const cases = [
-        { length: 7, seconds: 3, answerTenths: 23 }, { length: 8, seconds: 3, answerTenths: 27 },
-        { length: 3, seconds: 8, answerTenths: 4 }, { length: 5, seconds: 3, answerTenths: 17 },
+        { length: 7, seconds: 3 }, { length: 8, seconds: 3 },
+        { length: 3, seconds: 8 }, { length: 5, seconds: 3 },
       ]
-      const { length, seconds, answerTenths } = cases[variant]
-      const answer = formatTenths(answerTenths)
+      const { length, seconds } = cases[variant]
+      const answer = formatTenths(roundPositiveRatio(length * 10, seconds))
       const exact = quotientDecimal(length, seconds)
       return {
         type: 'numeric',
@@ -482,8 +606,8 @@ const multiplicativeTypes = [
     typeId: 'speed-equation-unit',
     build(variant) {
       const cases = [
-        { length: 4, seconds: 2 }, { length: 6, seconds: 5 },
-        { length: 7, seconds: 2 }, { length: 9, seconds: 4 },
+        { length: 4, seconds: 2 }, { length: 8, seconds: 5 },
+        { length: 10, seconds: 4 }, { length: 16, seconds: 5 },
       ]
       const { length, seconds } = cases[variant]
       const speed = quotientDecimal(length, seconds)
@@ -509,7 +633,7 @@ const multiplicativeTypes = [
         { a: '4.5', b: '2', answer: '9' }, { a: '2.4', b: '3', answer: '7.2' },
       ]
       const { a, b, answer } = cases[variant]
-      const sum = (Number(a) + Number(b)).toFixed(Number.isInteger(Number(a)) && Number.isInteger(Number(b)) ? 0 : 1)
+      const sum = decimalSum(a, b)
       return choiceQuestion('units-multiplicative', variant,
         `縦 ${a} mm、横 ${b} mm の長方形の面積を求めます。正しい計算と単位を選んでください。`,
         `${a} mm × ${b} mm = ${answer} mm²`,
@@ -527,10 +651,11 @@ const multiplicativeTypes = [
     typeId: 'same-unit-ratio',
     build(variant) {
       const cases = [
-        { a: 8, b: 4, answer: '2' }, { a: 15, b: 5, answer: '3' },
-        { a: 9, b: 6, answer: '1.5' }, { a: 14, b: 4, answer: '3.5' },
+        { a: 8, b: 4 }, { a: 15, b: 6 },
+        { a: 16, b: 10 }, { a: 16, b: 5 },
       ]
-      const { a, b, answer } = cases[variant]
+      const { a, b } = cases[variant]
+      const answer = quotientDecimal(a, b)
       const reverse = quotientDecimal(b, a)
       return choiceQuestion('units-multiplicative', variant,
         `同じ単位の長さ ${a} mm と ${b} mm の比を、${a} mm ÷ ${b} mm で求めます。正しい値と単位を選んでください。`,
@@ -578,22 +703,7 @@ function formatTenths(value) {
 
 /** @param {number} numerator @param {number} denominator */
 function quotientDecimal(numerator, denominator) {
-  const integer = Math.floor(numerator / denominator)
-  let remainder = numerator % denominator
-  if (remainder === 0) return String(integer)
-  let decimal = ''
-  while (remainder !== 0 && decimal.length < 6) {
-    remainder *= 10
-    decimal += String(Math.floor(remainder / denominator))
-    remainder %= denominator
-  }
-  return `${integer}.${decimal}${remainder === 0 ? '' : '…'}`
-}
-
-/** @param {number} sumTenths @param {number} count */
-function quotientTenths(sumTenths, count) {
-  if (sumTenths % count === 0) return formatTenths(sumTenths / count)
-  return `${(sumTenths / (count * 10)).toFixed(4).replace(/0+$/u, '')}…`
+  return exactRational(numerator, denominator)
 }
 
 /** @type {Record<string, ExerciseType[]>} */
