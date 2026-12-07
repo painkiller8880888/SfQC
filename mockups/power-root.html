@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8"><style id="qw-theme">:root {
+  --color-bg: #121218 !important;
+  --color-text: #e4e4ed !important;
+  --chat-column-base: 720px !important;
+  --chat-column-max: 720px !important;
+  --color-navbar-bg: #1a1a24 !important;
+  --color-navbar-fg: #e4e4ed !important;
+  --color-navbar-divider: #ffffff1f !important;
+  --color-leftnav-bg: #1a1a24 !important;
+  --color-bg-chat-view: #121218 !important;
+  --color-bg-secondary: #1a1a24 !important;
+  --color-bg-tertiary: #1e1e2a !important;
+  --color-bg-hover: #2a2a38 !important;
+  --color-surface: #1e1e2a !important;
+  --color-surface-hover: #2a2a38 !important;
+  --color-surface-active: #353546 !important;
+  --color-border: #ffffff1f !important;
+  --color-border-light: #ffffff0f !important;
+  --color-border-strong: #3a3a4e !important;
+  --background-toggle-off-default: #fff0 !important;
+  --color-primary: #8575ff !important;
+  --color-primary-dark: #4200db !important;
+  --color-primary-light: #8575ff !important;
+  --color-primary-bg: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-hover-border: #4200db !important;
+  --color-nav-icon-active: #8575ff !important;
+  --color-nav-hover-border: #8575ff !important;
+  --color-primary-alpha-3: color-mix(in srgb, #8575ff 3%, transparent) !important;
+  --color-primary-alpha-5: color-mix(in srgb, #8575ff 5%, transparent) !important;
+  --color-primary-alpha-8: color-mix(in srgb, #8575ff 8%, transparent) !important;
+  --color-primary-alpha-12: color-mix(in srgb, #8575ff 12%, transparent) !important;
+  --color-primary-alpha-15: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-primary-alpha-20: color-mix(in srgb, #8575ff 20%, transparent) !important;
+  --color-primary-alpha-25: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-alpha-30: color-mix(in srgb, #8575ff 30%, transparent) !important;
+  --color-primary-alpha-40: color-mix(in srgb, #8575ff 40%, transparent) !important;
+  --color-primary-alpha-50: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-primary-alpha-60: color-mix(in srgb, #8575ff 60%, transparent) !important;
+  --color-primary-subtle: color-mix(in srgb, #8575ff 25%, transparent) !important;
+  --color-primary-border: color-mix(in srgb, #8575ff 50%, transparent) !important;
+  --color-focus-ring: #8575ff !important;
+  --color-sidebar-hover: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-sidebar-hover-solid: color-mix(in srgb, #8575ff 12%, #121218) !important;
+  --block-selection-outline-offset: 2px !important;
+  --color-accent: #8575ff !important;
+  --color-accent-foreground: #8575ff !important;
+  --color-accent-dark: #4200db !important;
+  --color-accent-light: color-mix(in srgb, #8575ff 15%, transparent) !important;
+  --color-accent-inverse: #fff !important;
+  --color-link: #8575ff !important;
+  --color-brand-ai-gradient-start: #6842ff !important;
+  --color-brand-ai-gradient-mid: #d600ba !important;
+  --color-brand-ai-gradient-end: #ff4b14 !important;
+  --color-brand-kiro: #9147ff !important;
+  --color-primary-gradient-end: color-mix(in srgb, #8575ff 35%, transparent) !important;
+  --color-primary-bg-solid: #1a1530 !important;
+  --color-user-bubble: #333843 !important;
+  --color-user-bubble-text: #e4e4ed !important;
+  --color-text-secondary: #a0a0b4 !important;
+  --color-text-tertiary: #8a8a9a !important;
+  --color-text-muted: #8a8a9a !important;
+  --color-text-on-primary: #fff !important;
+  --color-success: #4ade80 !important;
+  --color-success-dark: #00802f !important;
+  --color-success-light: #d9ffd6 !important;
+  --color-success-hover: #005c26 !important;
+  --color-success-bg: #1c2c22 !important;
+  --color-success-border: #0e3d1c !important;
+  --color-success-foreground: #4ade80 !important;
+  --color-success-dark-foreground: #00802f !important;
+  --color-success-text: #4ade80 !important;
+  --color-error: #ff6b6b !important;
+  --color-error-dark: #db0000 !important;
+  --color-error-light: #ffe0e0 !important;
+  --color-error-hover: #3b1a24 !important;
+  --color-error-bg: #3b1a24 !important;
+  --color-error-border: #5e1a24 !important;
+  --color-error-active-border: #db0000 !important;
+  --color-error-foreground: #ff6b6b !important;
+  --color-error-dark-foreground: #db0000 !important;
+  --color-error-inverse: #fff !important;
+  --color-error-text: #ff6b6b !important;
+  --color-warning: #fbbf24 !important;
+  --color-warning-dark: #573a00 !important;
+  --color-warning-light: #fffbbd !important;
+  --color-warning-hover: #db9200 !important;
+  --color-warning-bg: #3d3520 !important;
+  --color-warning-border: #5e4a1a !important;
+  --color-warning-foreground: #fbbf24 !important;
+  --color-warning-dark-foreground: #573a00 !important;
+  --color-warning-inverse: #573a00 !important;
+  --color-surface-warning: #fffbbd !important;
+  --color-text-warning: #573a00 !important;
+  --color-info: #60a5fa !important;
+  --color-info-dark: #006ce0 !important;
+  --color-info-light: #d1f1ff !important;
+  --color-info-hover: #003b8f !important;
+  --color-info-bg: #1a2a42 !important;
+  --color-info-border: #0f3d6e !important;
+  --color-info-foreground: #60a5fa !important;
+  --color-info-dark-foreground: #002a66 !important;
+  --color-info-inverse: #fff !important;
+  --color-overlay: #000000b3 !important;
+  --color-shadow: #0000004d !important;
+  --color-hover: #ffffff0d !important;
+  --color-tooltip-bg: #1e1e2af2 !important;
+  --color-tooltip-text: #e4e4ed !important;
+  --color-voice-purple: #8575ff !important;
+  --color-voice-purple-dark: #4200db !important;
+  --color-voice-purple-light: #8575ff !important;
+  --color-voice-red: #ff6b6b !important;
+  --color-voice-red-dark: #db0000 !important;
+  --color-voice-amber: #fbbf24 !important;
+  --color-voice-purple-glow: #8575ff66 !important;
+  --color-voice-red-glow: #db000066 !important;
+  --font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace !important;
+  --text-2xs: .5625rem !important;
+  --text-xs: .625rem !important;
+  --text-sm: .6875rem !important;
+  --text-base: .75rem !important;
+  --text-md: .8125rem !important;
+  --text-lg: .875rem !important;
+  --text-xl: 1rem !important;
+  --text-2xl: 1.125rem !important;
+  --text-3xl: 1.25rem !important;
+  --text-4xl: 1.5rem !important;
+  --text-5xl: 2rem !important;
+  --spacing-1: calc(.25rem * 1) !important;
+  --spacing-1-5: calc(.25rem * 1.5) !important;
+  --spacing-2: calc(.25rem * 2) !important;
+  --spacing-3: calc(.25rem * 3) !important;
+  --spacing-4: calc(.25rem * 4) !important;
+  --spacing-5: calc(.25rem * 5) !important;
+  --spacing-6: calc(.25rem * 6) !important;
+  --spacing-7: calc(.25rem * 7) !important;
+  --spacing-8: calc(.25rem * 8) !important;
+  --spacing-9: calc(.25rem * 9) !important;
+  --spacing-10: calc(.25rem * 10) !important;
+  --border-radius-rounded-lg: 8px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-card: 12px !important;
+  --radius-lg: 16px !important;
+  --radius-pill: 8px !important;
+  --shadow-sm: 0 1px 2px #0003 !important;
+  --shadow-md: 0 4px 12px #0000004d !important;
+  --shadow-lg: 0 4px 16px 4px #0006, 0 2px 6px 1px #0006 !important;
+  --color-success-bg-solid: #1a3d28 !important;
+  --color-error-bg-solid: #4a2028 !important;
+  --color-error-border-solid: #5e1a24 !important;
+  --color-warning-bg-solid: #4a3a1e !important;
+  --color-warning-text: #fbbf24 !important;
+  --color-info-bg-solid: #1a3050 !important;
+  --color-info-bg-solid-alt: #222240 !important;
+  --color-info-text: #60a5fa !important;
+  --color-info-text-alt: #818cf8 !important;
+  --color-emerald: #34d399 !important;
+  --color-teal: #5eead4 !important;
+  --color-code-bg: #1e1e2a !important;
+  --color-code-header-bg: #252535 !important;
+  --color-code-text: #e4e4ed !important;
+  --color-code-border: #2e2e3e !important;
+  --color-code-muted: #6e6e82 !important;
+  --color-inline-code-bg: #1e1e2a !important;
+  --color-inline-code-text: #e4e4ed !important;
+  --color-inline-code-border: #2e2e3e !important;
+  --color-scrollbar-thumb: #3a3a4e !important;
+  --color-scrollbar-track: transparent !important;
+  --qs-data-cat-01: #6366f1 !important;
+  --qs-data-cat-02: #f59e0b !important;
+  --qs-data-cat-03: #06b6d4 !important;
+  --qs-data-cat-04: #a78bfa !important;
+  --qs-data-cat-05: #22c55e !important;
+  --qs-data-cat-06: #0284c7 !important;
+  --qs-data-cat-07: #e879f9 !important;
+  --qs-data-cat-08: #a3e635 !important;
+  --qs-data-cat-09: #60a5fa !important;
+  --qs-data-cat-10: #f9a8d4 !important;
+  --qs-data-cat-11: #f97316 !important;
+  --qs-data-cat-12: #5eead4 !important;
+  --qs-data-cat-other: #a3a3a3 !important;
+  --qs-content: #06080b !important;
+  --qs-main: #131920 !important;
+  --qs-primary-foreground: #f9f9fb !important;
+  --qs-secondary-foreground: #b4b4bb !important;
+  --qs-tertiary-foreground: #8a8a9a !important;
+  --qs-placeholder-foreground: #b4b4bb !important;
+  --qs-divider: #333843 !important;
+  --qs-default-border: #8c8c94 !important;
+  --qs-neutral-soft: #656871 !important;
+  --qs-neutral-gray-50: #1e1e2a !important;
+  --qs-tertiary-background: #1e1e2a !important;
+  --qs-action-hover: #1b232d !important;
+  --qs-primary-default: #8575ff !important;
+  --qs-primary-dark: #d2ccff !important;
+  --qs-primary-medium: #b2a8ff !important;
+  --qs-primary-light: #1b0051 !important;
+  --qs-primary-inverse: #06080b !important;
+  --qs-success-default: #2bb534 !important;
+  --qs-success-dark: #aeffa8 !important;
+  --qs-success-light: #001708 !important;
+  --qs-error-default: #ff7a7a !important;
+  --qs-error-dark: #ffe0e0 !important;
+  --qs-warning-default: #ffe347 !important;
+  --qs-warning-dark: #fffbbd !important;
+  --qs-warning-light: #271a00 !important;
+  --qs-info-default: #42b4ff !important;
+  --qs-info-dark: #b8e7ff !important;
+  --qs-font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --safe-top: 0px !important;
+  --safe-bottom: 0px !important;
+  --safe-left: 0px !important;
+  --safe-right: 0px !important;
+  --qs-action-active: #1b0051 !important;
+  --qs-action-active-hover: #35009e !important;
+  --qs-action-disabled: #1b232d !important;
+  --qs-active-border: #8575ff !important;
+  --qs-application-navbar: #8575ff !important;
+  --qs-application-navbar-dark: #d2ccff !important;
+  --qs-application-navbar-foreground: #06080b !important;
+  --qs-application-navbar-light: #1b0051 !important;
+  --qs-automation-dark: #ffccf8 !important;
+  --qs-automation-default: #ff57e9 !important;
+  --qs-automation-light: #1a0015 !important;
+  --qs-automation-medium: #d600ba !important;
+  --qs-automation-soft: #660052 !important;
+  --qs-avatar-blue-bg: #000e23 !important;
+  --qs-avatar-blue-fg: #b8e7ff !important;
+  --qs-avatar-fuchsia-bg: #19001d !important;
+  --qs-avatar-fuchsia-fg: #f8c7ff !important;
+  --qs-avatar-green-bg: #001708 !important;
+  --qs-avatar-green-fg: #aeffa8 !important;
+  --qs-avatar-neutral-bg: #333843 !important;
+  --qs-avatar-neutral-fg: #f9f9fb !important;
+  --qs-avatar-orange-bg: #2b0a00 !important;
+  --qs-avatar-orange-fg: #ffc0ad !important;
+  --qs-avatar-pink-bg: #1a0015 !important;
+  --qs-avatar-pink-fg: #ffccf8 !important;
+  --qs-avatar-primary-bg: #1b0051 !important;
+  --qs-avatar-primary-fg: #d2ccff !important;
+  --qs-avatar-red-bg: #370000 !important;
+  --qs-avatar-red-fg: #ffe0e0 !important;
+  --qs-avatar-violet-bg: #180030 !important;
+  --qs-avatar-violet-fg: #e8d1ff !important;
+  --qs-avatar-yellow-bg: #271a00 !important;
+  --qs-avatar-yellow-fg: #fffbbd !important;
+  --qs-blue-100: #e2ebff !important;
+  --qs-blue-1000: #060d27 !important;
+  --qs-blue-200: #c2d5ff !important;
+  --qs-blue-300: #9fbdff !important;
+  --qs-blue-400: #7ea0fc !important;
+  --qs-blue-50: #fafbff !important;
+  --qs-blue-500: #517df6 !important;
+  --qs-blue-600: #2d5fe8 !important;
+  --qs-blue-700: #1d3cb9 !important;
+  --qs-blue-800: #162c85 !important;
+  --qs-blue-900: #102165 !important;
+  --qs-blue-950: #0b1746 !important;
+  --qs-brand: #06080b !important;
+  --qs-brand-foreground: #f9f9fb !important;
+  --qs-brand-navbar: #f9f9fb !important;
+  --qs-brand-navbar-dark: #fff !important;
+  --qs-brand-navbar-foreground: #06080b !important;
+  --qs-brand-navbar-light: #333843 !important;
+  --qs-coachmark: #42b4ff !important;
+  --qs-connection-dark: #ffc0ad !important;
+  --qs-connection-default: #ff6a3d !important;
+  --qs-connection-light: #2b0a00 !important;
+  --qs-connection-soft: #661800 !important;
+  --qs-content-inverse: #dedee3 !important;
+  --qs-content-inverse-active: #f9f9fb !important;
+  --qs-contrast-foreground: #f9f9fb !important;
+  --qs-control-selected-bg: #8575ff !important;
+  --qs-control-selected-hover-bg: #d2ccff !important;
+  --qs-darkpurple1-100: #eee1ef !important;
+  --qs-darkpurple1-1000: #130b14 !important;
+  --qs-darkpurple1-200: #dcc0dd !important;
+  --qs-darkpurple1-300: #c99ecc !important;
+  --qs-darkpurple1-400: #b57ab8 !important;
+  --qs-darkpurple1-50: #f8f2f8 !important;
+  --qs-darkpurple1-500: #97529b !important;
+  --qs-darkpurple1-600: #754078 !important;
+  --qs-darkpurple1-700: #542e57 !important;
+  --qs-darkpurple1-800: #472749 !important;
+  --qs-darkpurple1-900: #341c35 !important;
+  --qs-darkpurple1-950: #241325 !important;
+  --qs-darkpurple2-100: #f1e3fc !important;
+  --qs-darkpurple2-1000: #1b042f !important;
+  --qs-darkpurple2-200: #e7d0fb !important;
+  --qs-darkpurple2-300: #d6b0f8 !important;
+  --qs-darkpurple2-400: #be81f3 !important;
+  --qs-darkpurple2-50: #f8f1fe !important;
+  --qs-darkpurple2-500: #a652ef !important;
+  --qs-darkpurple2-600: #8e24eb !important;
+  --qs-darkpurple2-700: #7413c9 !important;
+  --qs-darkpurple2-800: #580e98 !important;
+  --qs-darkpurple2-900: #36095d !important;
+  --qs-darkpurple2-950: #260642 !important;
+  --qs-data-categorical-01: #6366f1 !important;
+  --qs-data-categorical-02: #f59e0b !important;
+  --qs-data-categorical-03: #06b6d4 !important;
+  --qs-data-categorical-04: #a78bfa !important;
+  --qs-data-categorical-05: #22c55e !important;
+  --qs-data-categorical-06: #0284c7 !important;
+  --qs-data-categorical-07: #e879f9 !important;
+  --qs-data-categorical-08: #a3e635 !important;
+  --qs-data-categorical-09: #60a5fa !important;
+  --qs-data-categorical-10: #f9a8d4 !important;
+  --qs-data-categorical-11: #f97316 !important;
+  --qs-data-categorical-12: #5eead4 !important;
+  --qs-data-categorical-other: #a3a3a3 !important;
+  --qs-data-divergent-negative: #fb923c !important;
+  --qs-data-divergent-positive: #818cf8 !important;
+  --qs-data-divergent-red-green-negative: #f87171 !important;
+  --qs-data-divergent-red-green-positive: #4ade80 !important;
+  --qs-data-missing: #404040 !important;
+  --qs-data-sentiment-neutral: #a3a3a3 !important;
+  --qs-data-sentiment-warning: #ffe347 !important;
+  --qs-data-sequential-duochromatic-high: #6366f1 !important;
+  --qs-data-sequential-duochromatic-low: #ddd6fe !important;
+  --qs-data-sequential-monochromatic-high: #818cf8 !important;
+  --qs-default-badge: #656871 !important;
+  --qs-default-badge-dot: #b4b4bb !important;
+  --qs-dimension: #8575ff !important;
+  --qs-dimension-experimental: #8575ff !important;
+  --qs-dimension-experimental-foreground: #8575ff !important;
+  --qs-dimension-foreground: #06080b !important;
+  --qs-disabled: #8c8c94 !important;
+  --qs-disabled-border: #333843 !important;
+  --qs-disabled-foreground: #656871 !important;
+  --qs-divider-light: #1b232d !important;
+  --qs-error-active-border: #ff7a7a !important;
+  --qs-error-border: #370000 !important;
+  --qs-error-foreground: #ff7a7a !important;
+  --qs-error-inverse: #06080b !important;
+  --qs-error-light: #370000 !important;
+  --qs-error-medium: #ff9e9e !important;
+  --qs-error-soft: #700000 !important;
+  --qs-focus-offset: 1px !important;
+  --qs-font-base-letter-spacing: .15px !important;
+  --qs-font-display: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-family: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-gradient-automation-light-stop: #1a0015 !important;
+  --qs-gradient-automation-medium-stop: #d600ba !important;
+  --qs-gradient-automation-stop: #ff57e9 !important;
+  --qs-gradient-connection-light-stop: #2b0a00 !important;
+  --qs-gradient-connection-stop: #ff6a3d !important;
+  --qs-gradient-insight-light-stop: #19001d !important;
+  --qs-gradient-insight-stop: #ec70ff !important;
+  --qs-gradient-visualization-light-stop: #180030 !important;
+  --qs-gradient-visualization-stop: #bf80ff !important;
+  --qs-green-100: #ccffd8 !important;
+  --qs-green-1000: #001409 !important;
+  --qs-green-200: #a9efba !important;
+  --qs-green-300: #84d39a !important;
+  --qs-green-400: #71c68c !important;
+  --qs-green-50: #f0fff3 !important;
+  --qs-green-500: #5bbe7a !important;
+  --qs-green-600: #3c955a !important;
+  --qs-green-700: #227340 !important;
+  --qs-green-800: #00441f !important;
+  --qs-green-900: #003317 !important;
+  --qs-green-950: #002410 !important;
+  --qs-grid-gap: 16px !important;
+  --qs-grid-gap-xl: 24px !important;
+  --qs-hero-banner-button-hover: color-mix(in srgb, #06080b, transparent 60%) !important;
+  --qs-hover-border: #dedee3 !important;
+  --qs-info-inverse: #06080b !important;
+  --qs-info-light: #000e23 !important;
+  --qs-info-medium: #75cfff !important;
+  --qs-info-soft: #002a66 !important;
+  --qs-insight-dark: #f8c7ff !important;
+  --qs-insight-default: #ec70ff !important;
+  --qs-insight-light: #19001d !important;
+  --qs-insight-soft: #590066 !important;
+  --qs-main-foreground: #f9f9fb !important;
+  --qs-main-secondary-foreground: #b4b4bb !important;
+  --qs-measure: #2bb534 !important;
+  --qs-measure-experimental: #ffe347 !important;
+  --qs-measure-experimental-foreground: #ffe347 !important;
+  --qs-measure-foreground: #06080b !important;
+  --qs-neutral-0: #fff !important;
+  --qs-neutral-100: #f5f3ef !important;
+  --qs-neutral-1000: #0b0a0a !important;
+  --qs-neutral-200: #ece9e4 !important;
+  --qs-neutral-300: #e2dfda !important;
+  --qs-neutral-400: #cdc9c1 !important;
+  --qs-neutral-50: #faf9f7 !important;
+  --qs-neutral-500: #adaaa3 !important;
+  --qs-neutral-600: #94918b !important;
+  --qs-neutral-700: #7d7a73 !important;
+  --qs-neutral-800: #5e5b56 !important;
+  --qs-neutral-900: #302f2c !important;
+  --qs-neutral-950: #151310 !important;
+  --qs-neutral-black: #fff !important;
+  --qs-neutral-dark: #dedee3 !important;
+  --qs-neutral-deep: #b4b4bb !important;
+  --qs-neutral-default: #333843 !important;
+  --qs-neutral-light: #1b232d !important;
+  --qs-neutral-lightest: #131920 !important;
+  --qs-neutral-medium: #8c8c94 !important;
+  --qs-neutral-strong: #f9f9fb !important;
+  --qs-neutral-white: #06080b !important;
+  --qs-overlay: color-mix(in srgb, #131920, transparent 50%) !important;
+  --qs-popover-border: #1b232d !important;
+  --qs-primary-inverse-foreground: #06080b !important;
+  --qs-primary-soft: #35009e !important;
+  --qs-progress-active: #8575ff !important;
+  --qs-red-100: #ffe4e1 !important;
+  --qs-red-1000: #240004 !important;
+  --qs-red-200: #ffc7c2 !important;
+  --qs-red-300: #ffa099 !important;
+  --qs-red-400: #eb6560 !important;
+  --qs-red-50: #fff6f5 !important;
+  --qs-red-500: #c33c38 !important;
+  --qs-red-600: #aa2b2b !important;
+  --qs-red-700: #8a0f0f !important;
+  --qs-red-800: #6e000d !important;
+  --qs-red-900: #57000a !important;
+  --qs-red-950: #3d0007 !important;
+  --qs-secondary: #333843 !important;
+  --qs-secondary-dark: #656871 !important;
+  --qs-secondary-light: #1b232d !important;
+  --qs-shadow: #00000029 !important;
+  --qs-shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --qs-shadow-md: 0 0 2px 0 #00000029, 0 2px 8px 1px #00000029 !important;
+  --qs-shadow-pin-left: inset -4px 0 4px -4px #00000029 !important;
+  --qs-shadow-pin-right: inset 4px 0 4px -4px #00000029 !important;
+  --qs-shadow-sm: 0 0 2px 0 #00000029, 0 0 4px 0 #00000029 !important;
+  --qs-shadow-xl: 0 4px 8px 2px #00000029, 0 6px 20px 4px #00000029 !important;
+  --qs-spice: #ff9800 !important;
+  --qs-success-inverse: #06080b !important;
+  --qs-success-medium: #62ff57 !important;
+  --qs-success-soft: #00471e !important;
+  --qs-tag-default: #333843 !important;
+  --qs-tag-soft-border: #656871 !important;
+  --qs-toggle-tile-lg: calc(.25rem * 15) !important;
+  --qs-toggle-tile-md: calc(.25rem * 12) !important;
+  --qs-toggle-tile-sm: calc(.25rem * 8) !important;
+  --qs-transparent: transparent !important;
+  --qs-visualization-dark: #e8d1ff !important;
+  --qs-visualization-default: #bf80ff !important;
+  --qs-visualization-light: #180030 !important;
+  --qs-visualization-soft: #45008a !important;
+  --qs-warning-experimental: #ffe347 !important;
+  --qs-warning-experimental-light: #271a00 !important;
+  --qs-warning-experimental-light-foreground: #271a00 !important;
+  --qs-warning-inverse: #fffbbd !important;
+  --qs-warning-medium: #fef571 !important;
+  --qs-warning-soft: #855900 !important;
+  --qs-width-modal-lg: 1136px !important;
+  --qs-width-modal-md: 600px !important;
+  --qs-width-modal-sm: 384px !important;
+  --qs-yellow-100: #fff5cf !important;
+  --qs-yellow-1000: #1f1100 !important;
+  --qs-yellow-200: #ffe79e !important;
+  --qs-yellow-300: #fbd86f !important;
+  --qs-yellow-400: #facb3d !important;
+  --qs-yellow-50: #fffcf0 !important;
+  --qs-yellow-500: #e2ac36 !important;
+  --qs-yellow-600: #ca8d2b !important;
+  --qs-yellow-700: #9d672f !important;
+  --qs-yellow-800: #7a4c19 !important;
+  --qs-yellow-900: #522e00 !important;
+  --qs-yellow-950: #381f00 !important;
+  --qs-duration-reorder: .125s !important;
+  --qs-ease-reorder: ease-in-out !important;
+  --z-subtask-modal: 10000 !important;
+  --z-above-subtask-modal: 10001 !important;
+  --flow-size-overview-canvas-min-height: 480px !important;
+}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教材モックアップ v3｜指数と平方根（Issue #116）</title>
+<style>
+:root {
+  --page-bg: #f7f7f5;
+  --page-surface: #ffffff;
+  --page-border: #ddd9d0;
+  --page-border-strong: #b9b3a4;
+  --page-text: #1f1b16;
+  --page-text-secondary: #5a5247;
+  --page-text-muted: #8c8575;
+  --page-accent: #0f5c4a;
+  --page-accent-bg: #e4f0ec;
+  --page-accent-dark: #0a3d31;
+  --page-warn: #8a4b08;
+  --page-warn-bg: #faf0df;
+  --page-err: #9b2c2c;
+  --page-err-bg: #fbeaea;
+  --page-ok: #157a4a;
+  --page-ok-bg: #e9f6ee;
+  --page-note-bg: #fff8e8;
+  --page-note-border: #e4cf8e;
+  --font-serif-jp: "Shippori Mincho", "Noto Serif JP", serif;
+  --font-sans-jp: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--page-bg);
+  color: var(--page-text);
+  font-family: var(--font-sans-jp);
+  line-height: 1.75;
+  font-size: 16px;
+}
+
+.review-banner {
+  background: var(--page-accent-dark);
+  color: #f3f3ef;
+  padding: 14px 24px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: baseline;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.review-banner b { font-weight: 700; }
+.review-banner .tag {
+  background: rgba(255,255,255,0.14);
+  padding: 2px 10px;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.review-banner .tag.v2 { background: #c0442c; }
+
+.changelog-box {
+  max-width: 920px; margin: 18px auto 0; padding: 16px 24px;
+  background: var(--page-surface); border: 1.5px solid var(--page-text);
+  border-radius: 10px; font-size: 13.5px;
+}
+.changelog-box summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
+.changelog-box ul { margin: 12px 0 0; padding-left: 20px; }
+.changelog-box li { margin-bottom: 6px; }
+.changelog-box .cl-tag {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  padding: 1px 6px; border-radius: 4px; margin-right: 6px;
+}
+.changelog-box .cl-tag.must { background: var(--page-err-bg); color: var(--page-err); }
+.changelog-box .cl-tag.should { background: var(--page-warn-bg); color: var(--page-warn); }
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 24px 120px;
+}
+
+.lesson-head {
+  padding: 40px 0 28px;
+  border-bottom: 3px solid var(--page-text);
+}
+.lesson-head .domain-tag {
+  display: inline-block;
+  font-size: 12.5px;
+  letter-spacing: .04em;
+  color: var(--page-accent);
+  background: var(--page-accent-bg);
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+h1.lesson-title {
+  font-family: var(--font-serif-jp);
+  font-size: clamp(28px, 5vw, 38px);
+  margin: 0 0 10px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+.lesson-meta {
+  color: var(--page-text-secondary);
+  font-size: 14px;
+}
+.lesson-meta code {
+  font-family: var(--font-mono);
+  background: var(--page-surface);
+  border: 1px solid var(--page-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+.obj-box {
+  margin-top: 18px;
+  background: var(--page-surface);
+  border: 1px solid var(--page-border);
+  border-left: 4px solid var(--page-accent);
+  padding: 14px 18px;
+  border-radius: 6px;
+}
+.obj-box .obj-label { font-size: 12px; color: var(--page-text-muted); font-weight: 600; letter-spacing: .05em; margin-bottom: 4px; }
+
+.overview { padding: 26px 0 8px; font-size: 16.5px; color: var(--page-text); }
+.overview p { margin: 0 0 14px; }
+
+.motivation-figure {
+  display: flex; gap: 18px; flex-wrap: wrap; margin: 18px 0; padding: 18px;
+  background: var(--page-surface); border: 1px solid var(--page-border); border-radius: 10px;
+}
+.motivation-col { flex: 1; min-width: 220px; text-align: center; }
+.motivation-col .mc-label { font-size: 13px; color: var(--page-text-secondary); margin-bottom: 8px; font-weight: 600; }
+.motivation-col .mc-formula { font-size: 17px; margin: 8px 0; }
+.motivation-col .mc-result { font-size: 13.5px; padding: 8px 10px; border-radius: 6px; margin-top: 6px; }
+.motivation-col.cancel .mc-result { background: var(--page-err-bg); color: var(--page-err); }
+.motivation-col.keep .mc-result { background: var(--page-ok-bg); color: var(--page-accent-dark); }
+.motivation-note { width: 100%; font-size: 13.5px; color: var(--page-text-secondary); margin-top: 6px; }
+
+.overview .plan-list { margin: 16px 0 0; padding-left: 0; list-style: none; }
+.overview .plan-list li {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 6px 0; border-bottom: 1px dashed var(--page-border);
+  font-size: 15px;
+}
+.overview .plan-list .num {
+  font-family: var(--font-mono); color: var(--page-accent); font-weight: 700; font-size: 13px;
+  min-width: 20px;
+}
+
+.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 30px; }
+.toc a {
+  font-size: 13.5px; text-decoration: none; color: var(--page-text);
+  background: var(--page-surface); border: 1px solid var(--page-border);
+  padding: 6px 14px; border-radius: 100px;
+  transition: all .15s ease;
+}
+.toc a:hover { border-color: var(--page-accent); color: var(--page-accent); background: var(--page-accent-bg); }
+
+section.lesson-section { padding: 36px 0; border-top: 1px solid var(--page-border); }
+section.lesson-section:first-of-type { border-top: none; }
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+.sec-index {
+  font-family: var(--font-mono); font-size: 13px; color: var(--page-text-muted);
+}
+h2.sec-title {
+  font-family: var(--font-serif-jp);
+  font-size: 23px; margin: 0; font-weight: 700;
+}
+.sec-id { font-family: var(--font-mono); font-size: 11.5px; color: var(--page-text-muted); margin-bottom: 20px; }
+
+.prompt-line {
+  font-size: 18px; font-weight: 600; color: var(--page-accent-dark);
+  background: var(--page-accent-bg);
+  padding: 14px 18px; border-radius: 8px; margin: 14px 0 20px;
+  border-left: 4px solid var(--page-accent);
+}
+
+.lead-note { font-size: 13.5px; color: var(--page-text-secondary); margin: -6px 0 18px; }
+
+p.body-text { margin: 0 0 16px; font-size: 16px; }
+p.body-text .ital { color: var(--page-text-secondary); }
+
+.formula-block {
+  background: #1f1b16; color: #f3f1ea;
+  font-family: var(--font-mono); font-size: 16px;
+  padding: 16px 20px; border-radius: 8px; margin: 18px 0;
+  overflow-x: auto; white-space: pre;
+}
+.formula-block .katex { color: #f3f1ea; }
+
+.more-precisely {
+  background: var(--page-note-bg); border: 1px solid var(--page-note-border);
+  border-radius: 8px; padding: 16px 20px; margin: 20px 0;
+}
+.more-precisely .mp-label {
+  font-size: 12.5px; font-weight: 700; color: var(--page-warn); letter-spacing: .04em;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.more-precisely p { margin: 0 0 10px; font-size: 15px; }
+.more-precisely p:last-child { margin-bottom: 0; }
+
+.compare-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14.5px; }
+.compare-table th {
+  text-align: left; background: var(--page-surface); border-bottom: 2px solid var(--page-text);
+  padding: 8px 12px; font-weight: 600; color: var(--page-text-secondary);
+}
+.compare-table td { padding: 10px 12px; border-bottom: 1px solid var(--page-border); vertical-align: top; }
+.compare-table td.num, .compare-table th.num { text-align: right; font-family: var(--font-mono); }
+.compare-table tr:last-child td { border-bottom: none; }
+
+figure.lesson-figure {
+  margin: 20px 0; padding: 18px; background: var(--page-surface);
+  border: 1px solid var(--page-border); border-radius: 10px;
+}
+figure.lesson-figure figcaption {
+  font-size: 12.5px; color: var(--page-text-muted); margin-top: 10px; text-align: center;
+}
+.figure-canvas-wrap { display: flex; justify-content: center; }
+.figure-controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+.figure-controls label { font-size: 13px; color: var(--page-text-secondary); display: flex; align-items: center; gap: 8px; }
+.figure-controls input[type="range"] { width: 160px; accent-color: var(--page-accent); }
+.figure-controls .reset-btn {
+  font-size: 12.5px; border: 1px solid var(--page-border-strong); background: var(--page-surface);
+  padding: 5px 12px; border-radius: 100px; cursor: pointer; color: var(--page-text);
+}
+.figure-controls .reset-btn:hover { background: var(--page-accent-bg); border-color: var(--page-accent); color: var(--page-accent-dark); }
+.figure-readout { text-align: center; font-family: var(--font-mono); font-size: 13.5px; color: var(--page-accent-dark); margin-top: 8px; }
+.figure-static-note { text-align: center; font-size: 12px; color: var(--page-text-muted); margin-top: 4px; }
+
+/* sign-cube figure: number line w/ -3/0/5 triple */
+.triple-figure { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.triple-card { flex: 1; min-width: 150px; text-align: center; background: var(--page-bg); border: 1px solid var(--page-border); border-radius: 8px; padding: 12px; }
+.triple-card .tc-x { font-family: var(--font-mono); font-size: 15px; color: var(--page-text-secondary); margin-bottom: 6px; }
+.triple-card .tc-square { font-family: var(--font-mono); font-size: 13px; color: var(--page-text-muted); }
+.triple-card .tc-sqrt { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--page-accent-dark); margin-top: 6px; }
+
+.refs-note { margin: 10px 0 18px; font-size: 13.5px; color: var(--page-text-secondary); }
+.refs-note .ref-id { font-family: var(--font-mono); background: var(--page-surface); border: 1px solid var(--page-border); padding: 1px 6px; border-radius: 4px; }
+
+.exercise-card {
+  margin-top: 26px; background: var(--page-surface);
+  border: 1.5px solid var(--page-text); border-radius: 12px; overflow: hidden;
+}
+.exercise-head {
+  background: var(--page-text); color: #f5f3ee;
+  padding: 10px 18px; font-size: 12.5px; letter-spacing: .04em; font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.exercise-head .ex-id { font-family: var(--font-mono); opacity: .75; font-weight: 400; }
+.exercise-body { padding: 20px 22px 22px; }
+
+.variant-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.variant-tabs button {
+  font-size: 12.5px; padding: 6px 13px; border-radius: 100px; border: 1.5px solid var(--page-border-strong);
+  background: var(--page-surface); color: var(--page-text-secondary); cursor: pointer; font-family: inherit;
+}
+.variant-tabs button.active { background: var(--page-text); color: #f5f3ee; border-color: var(--page-text); }
+.variant-tabs button:hover:not(.active) { border-color: var(--page-accent); color: var(--page-accent-dark); }
+
+.ex-prompt { font-size: 16px; font-weight: 600; margin: 0 0 14px; }
+.ex-table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 14px; }
+.ex-table caption { text-align: left; font-size: 13px; color: var(--page-text-muted); margin-bottom: 6px; caption-side: top; }
+.ex-table th { background: var(--page-bg); border: 1px solid var(--page-border); padding: 7px 10px; font-weight: 600; }
+.ex-table td { border: 1px solid var(--page-border); padding: 7px 10px; font-family: var(--font-mono); text-align: right; }
+.ex-table td:first-child { text-align: left; font-family: var(--font-sans-jp); }
+
+.ex-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.ex-choice {
+  display: flex; gap: 10px; align-items: flex-start; text-align: left;
+  border: 1.5px solid var(--page-border-strong); border-radius: 8px;
+  padding: 11px 14px; cursor: pointer; background: var(--page-surface);
+  font-size: 14.5px; transition: all .15s ease; width: 100%;
+  font-family: inherit; color: var(--page-text);
+}
+.ex-choice:hover:not(:disabled) { border-color: var(--page-accent); background: var(--page-accent-bg); }
+.ex-choice .choice-letter {
+  font-family: var(--font-mono); font-weight: 700; font-size: 13px;
+  width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--page-border-strong);
+  display: flex; align-items: center; justify-content: center; flex: none; margin-top: 1px;
+}
+.ex-choice .choice-body { display: flex; flex-direction: column; gap: 2px; }
+.ex-choice .choice-row { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 13.5px; }
+.ex-choice .choice-row .cr-label { font-family: var(--font-sans-jp); color: var(--page-text-muted); min-width: 56px; }
+.ex-choice.correct { border-color: var(--page-ok); background: var(--page-ok-bg); }
+.ex-choice.correct .choice-letter { border-color: var(--page-ok); color: var(--page-ok); background: #fff; }
+.ex-choice.incorrect { border-color: var(--page-err); background: var(--page-err-bg); }
+.ex-choice.incorrect .choice-letter { border-color: var(--page-err); color: var(--page-err); background: #fff; }
+.ex-choice:disabled { cursor: default; }
+.ex-choice:disabled:not(.correct):not(.incorrect) { opacity: .55; }
+
+.ex-numeric-fields { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+.ex-field { display: flex; flex-direction: column; gap: 6px; }
+.ex-field label { font-size: 12.5px; color: var(--page-text-secondary); }
+.ex-field .input-row { display: flex; align-items: center; gap: 8px; }
+.ex-field input {
+  font-family: var(--font-mono); font-size: 15px; padding: 8px 10px; width: 120px;
+  border: 1.5px solid var(--page-border-strong); border-radius: 6px; background: #fff; color: var(--page-text);
+}
+.ex-field input:focus { outline: none; border-color: var(--page-accent); }
+.ex-field .unit-tag { font-size: 13px; color: var(--page-text-muted); }
+.ex-field input.correct { border-color: var(--page-ok); background: var(--page-ok-bg); }
+.ex-field input.incorrect { border-color: var(--page-err); background: var(--page-err-bg); }
+.ex-hint { font-size: 12px; color: var(--page-text-muted); margin-bottom: 12px; }
+
+.ex-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.ex-btn {
+  font-size: 14px; font-weight: 600; padding: 9px 20px; border-radius: 100px; border: none;
+  cursor: pointer; background: var(--page-accent); color: #fff; transition: all .15s ease;
+}
+.ex-btn:hover:not(:disabled) { background: var(--page-accent-dark); }
+.ex-btn:disabled { background: var(--page-border-strong); cursor: not-allowed; }
+.ex-btn.secondary { background: transparent; color: var(--page-text-secondary); border: 1.5px solid var(--page-border-strong); }
+.ex-btn.secondary:hover { border-color: var(--page-text); color: var(--page-text); }
+
+.ex-feedback {
+  margin-top: 14px; padding: 13px 16px; border-radius: 8px; font-size: 14.5px; display: none;
+}
+.ex-feedback.show { display: block; }
+.ex-feedback.ok { background: var(--page-ok-bg); border: 1px solid var(--page-ok); color: var(--page-accent-dark); }
+.ex-feedback.ng { background: var(--page-err-bg); border: 1px solid var(--page-err); color: #6b1f1f; }
+.ex-feedback .fb-title { font-weight: 700; margin-bottom: 6px; }
+.ex-feedback .review-link {
+  display: inline-block; margin-top: 8px; font-size: 13px; color: var(--page-accent-dark);
+  background: rgba(255,255,255,.6); border: 1px solid var(--page-border); padding: 3px 10px; border-radius: 100px;
+}
+.ex-solution {
+  margin-top: 14px; padding: 13px 16px; border-radius: 8px; font-size: 14px;
+  background: var(--page-bg); border: 1px solid var(--page-border); display: none;
+}
+.ex-solution.show { display: block; }
+.ex-solution ol { margin: 8px 0 0; padding-left: 20px; }
+.ex-solution li { margin-bottom: 4px; }
+
+.lead-caption { font-size: 12.5px; color: var(--page-text-muted); margin-top: -8px; margin-bottom: 18px; }
+
+.section-nav {
+  display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px;
+}
+.section-nav a { color: var(--page-accent-dark); text-decoration: none; }
+.section-nav a:hover { text-decoration: underline; }
+
+.guideline-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--page-accent-dark);
+  background: var(--page-accent-bg); border: 1px solid var(--page-accent);
+  padding: 1px 8px; border-radius: 100px; margin-left: 8px; vertical-align: middle;
+  cursor: help;
+}
+.fix-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  padding: 1px 8px; border-radius: 100px; margin-left: 6px; vertical-align: middle;
+  cursor: help;
+}
+.fix-tag.must { background: var(--page-err-bg); color: var(--page-err); border: 1px solid var(--page-err); }
+.fix-tag.should { background: var(--page-warn-bg); color: var(--page-warn); border: 1px solid var(--page-warn); }
+
+.review-appendix {
+  margin-top: 60px; padding-top: 30px; border-top: 3px double var(--page-text);
+}
+.review-appendix h2 { font-family: var(--font-serif-jp); font-size: 22px; }
+.review-appendix table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0 28px; }
+.review-appendix th { background: var(--page-surface); border: 1px solid var(--page-border); padding: 8px 10px; text-align: left; }
+.review-appendix td { border: 1px solid var(--page-border); padding: 8px 10px; vertical-align: top; }
+.review-appendix td.rule { font-family: var(--font-mono); font-size: 12px; color: var(--page-accent-dark); white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .wrap { padding: 0 14px 100px; }
+  .ex-numeric-fields { flex-direction: column; }
+  .compare-table { font-size: 13px; }
+  .motivation-figure { flex-direction: column; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link id="katex-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+<body>
+
+<div class="review-banner">
+  <span><b>教材モックアップ（レビュー用・独立HTML）</b></span>
+  <span class="tag v2">v3（再レビュー反映版）</span>
+  <span class="tag">Issue #116</span>
+  <span class="tag">lessonId: math-powers-roots</span>
+  <span>この画面はコードに実装するものではなく、内容・構成・演習の確認用です。v1からの変更点は下の折りたたみ（v2→v3、v1→v2）と文末の表にまとめています。</span>
+</div>
+
+<div class="changelog-box">
+<details open="">
+<summary>v2 → v3 での変更点（再レビュー R2-01〜R2-11 への対応）</summary>
+<ul>
+  <li><span class="cl-tag must">must-fix</span><b>R2-01</b> 2節「負の数の平方根」の記述で、二乗する数と結果が逆になっていた文を修正。比較表の列見出しも「平方根を求める数」「その数の平方根」に修正し、9が二乗した結果であることを明確化</li>
+  <li><span class="cl-tag must">must-fix</span><b>R2-02</b> 1節の指数の説明を「底を何個掛け合わせるかを表す」に統一。0乗・負の指数には触れず範囲を限定</li>
+  <li><span class="cl-tag should">should-fix</span><b>R2-03</b> 導入の予告文を「結果が変わる場合があること」に修正し、3節にa=0で一致する例外の対照表を追加</li>
+  <li><span class="cl-tag should">should-fix</span><b>R2-04</b> 導入に平均10 mm・測定値9/11 mmの具体的な状況と数直線図（図0）を追加。単位を式に明記。「統計では」を「分散や標準偏差では」に限定</li>
+  <li><span class="cl-tag must">must-fix</span><b>R2-05</b> 「一般化の誤り」演習を、(−a)² = a² の等式自体を正答としていた誤りを修正し、「−aの値」と「(−a)²の値」の組み合わせを問う形式に変更</li>
+  <li><span class="cl-tag must">must-fix</span><b>R2-06</b> 「単位付きの符号」演習の、絶対値を先に取る有効な計算法を誤答としていた選択肢を削除し、数値×符号の2軸に統一</li>
+  <li><span class="cl-tag must">must-fix</span><b>R2-07</b> 「絶対値との関係」演習を、数値と単位の組み合わせを問う形式に変更。手順の説明と自己言及的な文言を削除</li>
+  <li><span class="cl-tag should">should-fix</span><b>R2-08</b> 「負号の位置」演習を、(−5)² と −5² を同時に問う組み合わせ形式に変更</li>
+  <li>3節の設計方針を見直し、「値・単位・手順」の固定フォーマットを廃止。事例ごとに、その事例で確認したい観点だけを比較する選択肢にした</li>
+  <li><span class="cl-tag must">must-fix</span><b>R2-09</b> 誤答時に正答・解説を自動表示する動作をすべて廃止。選択式では誤答時に正解をハイライトしない。解説は「解説を見る」で任意に開く。両形式で再回答を可能にした</li>
+  <li><span class="cl-tag must">must-fix</span><b>R2-10</b> 入力例の数値（4.41、1.41等）が実際の正答と一致していたため、具体的な数値例を削除</li>
+  <li><span class="cl-tag should">should-fix</span><b>R2-11</b> √2の丸め演習で、数値として正確だが丸めを実行していない入力（1.41421356等）を、誤答とは別の専用フィードバックで区別するよう修正</li>
+</ul>
+</details>
+</div>
+
+<div class="changelog-box">
+<details open="">
+<summary>v1 → v2 での変更点（レビュー指摘への対応）</summary>
+<ul>
+  <li><span class="cl-tag must">must-fix</span><b>M-01</b> 2節の補足に、9 / 0 / −9 の3パターンの平方根の表を追加し、0の平方根が1つだけであることを明記</li>
+  <li><span class="cl-tag must">must-fix</span><b>M-02</b> 3節の比較表の表現を修正し、a が負の場合の例（a=−3）を追加。演習の解説文も「絶対値が等しい」条件を明示</li>
+  <li><span class="cl-tag must">must-fix</span><b>M-03</b> 分散の説明を指摘どおりの文言に修正し、分母（n, n−1）には触れない</li>
+  <li><span class="cl-tag should">should-fix</span><b>S-01</b> 1節に指数の説明（3², 3³の例、底×指数と3×2との違い）を追加</li>
+  <li><span class="cl-tag should">should-fix</span><b>S-02</b> 3節に絶対値の定義（数直線上の原点からの距離）と、正・負・0の対照図を追加</li>
+  <li><span class="cl-tag should">should-fix</span><b>S-03</b> 導入を「偏差をそのまま足すと相殺される」事例に変更。絶対値も解決策の一つであることに言及</li>
+  <li><span class="cl-tag must">must-fix</span><b>M-04</b> 本文の例・操作図の初期値・演習の出題データの重複を解消（値域を分離）</li>
+  <li><span class="cl-tag must">must-fix</span><b>M-05</b> 3節の演習を2カードから1つの exerciseSlot（事例切替式）にまとめ、全選択肢の観点（数値・単位・符号）を統一</li>
+  <li><span class="cl-tag must">must-fix</span><b>M-06</b> 4節の演習に正・負・0の偏差と、割り切れない平方根（丸め）の事例を追加</li>
+  <li><span class="cl-tag must">must-fix</span><b>M-07</b> 数値入力の誤答説明を、実際に採点している計算手順の誤りに限定（単位の判断は選択式に分担）</li>
+  <li>数値入力の検証を強化（不正な文字列を拒否、未入力後の再回答を可能に）。操作図のCanvas描画を節の値域に収まるよう修正</li>
+  <li>sectionId・revision の扱いと curriculumRevision の記述を、断定せず「実装時に判断が必要な論点」として整理</li>
+</ul>
+</details>
+</div>
+
+<div class="wrap">
+
+  <header class="lesson-head">
+    <span class="domain-tag">数学の基礎</span>
+    <h1 class="lesson-title">指数と平方根</h1>
+    <div class="lesson-meta">
+      <code>lessonId: math-powers-roots</code>
+      <code>revision: 3（現行2 → 改稿で3、要検証）</code>
+      <code>commonPrerequisites: math-arithmetic</code>
+    </div>
+    <div class="obj-box">
+      <div class="obj-label">学習目標</div>
+      指数・平方根を計算し、式中の意味（符号・括弧・単位を含む）を説明する。
+    </div>
+  </header>
+
+  <div class="overview">
+    <p>ある製品の厚さを2回測ったところ、9 mm と 11 mm でした。平均は 10 mm なので、それぞれの測定値は平均から −1 mm、+1 mm だけずれています。このずれを<b>偏差</b>といいます。このばらつきの大きさを数値で表したいとき、まず考えつくのは「偏差を全部足す」ことです。しかし、これではうまくいきません。</p>
+
+    <figure class="lesson-figure" style="margin:18px 0;">
+      <div class="figure-canvas-wrap">
+        <canvas id="fig-motivation-numberline" width="420" height="150"></canvas>
+      </div>
+      <figcaption>図0：平均10 mmに対する測定値9 mm・11 mmと、それぞれの偏差（−1 mm・+1 mm）。本文の導入のみで使う例で、演習には使用しません。</figcaption>
+    </figure>
+
+    <div class="motivation-figure">
+      <div class="motivation-col cancel">
+        <div class="mc-label">偏差をそのまま足す</div>
+        <div class="mc-formula" data-katex="">-1\ \text{mm} + 1\ \text{mm} = 0\ \text{mm}</div>
+        <div class="mc-result">正と負が打ち消し合い、ばらつきの情報が消える</div>
+      </div>
+      <div class="motivation-col keep">
+        <div class="mc-label">偏差を二乗して足す</div>
+        <div class="mc-formula" data-katex="">(-1\ \text{mm})^2 + (1\ \text{mm})^2 = 2\ \text{mm}^2</div>
+        <div class="mc-result">打ち消し合わず、ばらつきの情報が残る</div>
+      </div>
+      <div class="motivation-note">二乗はこの問題を解決する方法の一つです（絶対値を使う方法もあります）。分散や標準偏差では二乗を使うため、この単元で計算と意味を確認します。単位がmm²になることにも注目してください（4節で扱います）。</div>
+    </div>
+
+    <p>ここでは、二乗と平方根の計算そのものに加えて、<b>符号・括弧・単位が結果にどう影響するか</b>を順に確認します。<span class="ital">(−3)² と −3² はどちらも「3の2乗」に見えますが、値は異なります。</span>この違いを区別できないと、後の分散の式を正しく読めません。</p>
+    <p>この教材では、次の順に確かめます。</p>
+    <ul class="plan-list">
+      <li><span class="num">1</span> 指数・二乗が何を表すか（累乗と単位）</li>
+      <li><span class="num">2</span> 平方根の記号 √ が指す値（非負の主平方根）</li>
+      <li><span class="num">3</span> 符号・括弧の位置で結果が変わる場合があること（(−a)² と −a²、√(x²) = |x|）</li>
+      <li><span class="num">4</span> 二乗した量の単位と、平方根で元の単位に戻ること（分散・標準偏差への橋渡し）</li>
+    </ul>
+  </div>
+
+  <nav class="toc">
+    <a href="#sec-squares">1. 指数と二乗</a>
+    <a href="#sec-square-roots">2. 平方根と主平方根</a>
+    <a href="#sec-sign-parens">3. 符号・括弧・絶対値の判断</a>
+    <a href="#sec-units-review">4. 二乗の単位と次の単元へ</a>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1: squares (now includes exponent explanation, S-01) -->
+  <!-- ============================================================ -->
+  <section class="lesson-section" id="sec-squares">
+    <div class="sec-head">
+      <span class="sec-index">1 / 4</span>
+      <h2 class="sec-title">指数と二乗</h2>
+      <span class="guideline-tag" title="2.3節: 1節1概念">§2.3</span>
+      <span class="fix-tag should" title="S-01: 指数の説明が薄い">S-01</span>
+    </div>
+    <div class="sec-id">sectionId: squares</div>
+
+    <div class="prompt-line">3 を 3 回掛けた数と、3 × 3 の答えに 3 を足した数は、同じですか。</div>
+
+    <p class="body-text">同じ数を繰り返し掛けることを、指数を使って短く書けます。3 を 2 個掛け合わせるなら、次のように書きます。</p>
+
+    <div class="formula-block" data-katex="">3^2 = 3 \times 3 = 9</div>
+
+    <p class="body-text">3 を 3 個掛け合わせるなら、次のように書きます。</p>
+
+    <div class="formula-block" data-katex="">3^3 = 3 \times 3 \times 3 = 27</div>
+
+    <p class="body-text">右上の小さい数を<b>指数</b>、その左側にある数を<b>底</b>といいます。指数が正の整数の場合、指数は底を何個掛け合わせるかを表します（0乗や負の指数は、この単元では扱いません）。そのため、<span data-katex="">3^2</span> と <span data-katex="">3 \times 2</span> は見た目が似ていますが、まったく別の計算です。<span data-katex="">3^2</span> は底の 3 を 2 個掛け合わせた数、<span data-katex="">3 \times 2</span> は 3 と 2 を1回だけ掛けた数です。</p>
+
+    <div class="formula-block" data-katex="">3^2 = 3 \times 3 = 9 \qquad 3 \times 2 = 6</div>
+
+    <p class="body-text">指数が 2 の場合を、特に<b>二乗</b>（または2乗）といいます。この単元で中心的に扱うのは、この二乗と、その逆の操作である平方根です。たとえば、辺の長さが 0.5 mm の正方形の面積は、辺を2回掛けて求めます。</p>
+
+    <div class="formula-block" data-katex="">(0.5\ \text{mm})^2 = 0.5\ \text{mm} \times 0.5\ \text{mm} = 0.25\ \text{mm}^2</div>
+
+    <figure class="lesson-figure">
+      <div class="figure-canvas-wrap">
+        <canvas id="fig-square-area" width="320" height="220"></canvas>
+      </div>
+      <div class="figure-controls">
+        <label>辺の長さ <input type="range" id="fig-square-slider" min="2" max="9" value="5" step="1"><span id="fig-square-value">0.5 mm</span></label>
+        <button class="reset-btn" id="fig-square-reset" type="button">初期値に戻す</button>
+      </div>
+      <div class="figure-readout" id="fig-square-readout">面積 = 0.5 mm × 0.5 mm = 0.25 mm²</div>
+      <figcaption>図1：辺の長さを変えると、面積（辺の二乗）がどう変わるかを確認する図（P-01の例、0.2〜0.9 mmの範囲）。スライダーまたは矢印キーで操作できます。<span class="guideline-tag" title="4章: 図はコードで描く／4.1節: キーボード操作・初期化・数値確認">§4, §4.1</span></figcaption>
+    </figure>
+
+    <div class="more-precisely">
+      <div class="mp-label">もっと正確に：単位も2回掛けられる <span class="guideline-tag" title="3.3節: 二乗した量の単位は元の単位と区別する">§3.3</span></div>
+      <p>二乗するとき、数値だけでなく単位も2回掛け合わされます。長さの単位 mm を2回掛けると、面積の単位 mm²（平方ミリメートル）になります。mm と mm² は別の単位なので、答えに単位を書くときは区別してください。</p>
+      <p>同じことは、統計で使う「偏差」（平均との差）でも起こります。偏差の単位が mm なら、偏差を2乗した量の単位は mm² になります。この量は4節で分散の話につながります。</p>
+    </div>
+
+    <div class="exercise-card">
+      <div class="exercise-head"><span>節内確認演習</span><span class="ex-id">exerciseId: squares-check</span></div>
+      <div class="exercise-body">
+        <p class="ex-prompt" id="squares-numeric-prompt"></p>
+        <div class="ex-numeric-fields" id="squares-numeric-fields"></div>
+        <p class="ex-hint">数値のみを半角で入力してください。単位は mm² 固定です。</p>
+        <div class="ex-actions">
+          <button class="ex-btn" id="squares-numeric-check" type="button">採点する</button>
+          <button class="ex-btn secondary" id="squares-numeric-next" type="button">別の数値で出題</button>
+          <button class="ex-btn secondary" id="squares-numeric-solution-toggle" type="button" style="display:none;">解説を見る</button>
+        </div>
+        <div class="ex-feedback" id="squares-numeric-feedback"></div>
+        <div class="ex-solution" id="squares-numeric-solution"></div>
+      </div>
+    </div>
+    <p class="lead-caption">出題データ（1.3, 2.1, 1.7 mm 等）は図1の値域（0.2〜0.9 mm）および本文の例（0.5 mm）と重複しません（M-04）。フィードバックは計算手順の誤りのみを説明します（M-07）。<span class="guideline-tag" title="2.5節：計算中心の教材は数値入力を原則とする">§2.5</span></p>
+
+    <div class="section-nav"><span></span><a href="#sec-square-roots">次の節：平方根と主平方根 →</a></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2: square-roots (M-01 fix: 3-case table incl. negative/zero) -->
+  <!-- ============================================================ -->
+  <section class="lesson-section" id="sec-square-roots">
+    <div class="sec-head">
+      <span class="sec-index">2 / 4</span>
+      <h2 class="sec-title">平方根と主平方根</h2>
+      <span class="guideline-tag" title="2.3節: 前の節の結果を次の節で使う">§2.3</span>
+      <span class="fix-tag must" title="M-01: 平方根の適用条件が不足">M-01</span>
+    </div>
+    <div class="sec-id">sectionId: square-roots</div>
+
+    <div class="prompt-line">面積が 1.44 mm² の正方形があります。辺の長さは何 mm ですか。</div>
+
+    <p class="body-text">1節では、辺の長さから面積を求めました。ここでは逆に、面積から辺の長さを求めます。この「面積から辺の長さを求める」操作が平方根です。平方根の記号 √ を使うと、次のように書けます。</p>
+
+    <div class="formula-block" data-katex="">\sqrt{1.44\ \text{mm}^2} = 1.2\ \text{mm}</div>
+
+    <p class="body-text">一般に、2乗すると <span data-katex="">a</span> になる数を <span data-katex="">a</span> の平方根といいます。ある正の数には、符号が逆の2つの平方根がありますが、<b>記号 √ はそのうち 0 以上の方（非負の主平方根）だけを指します。</b>0や負の数については、次の表のように場合が分かれます。</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>平方根を求める数</th><th>その数の平方根</th><th>√で表される値</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span data-katex="">9</span></td>
+          <td><span data-katex="">3</span> と <span data-katex="">-3</span> の2つ（<span data-katex="">3^2 = 9</span>、<span data-katex="">(-3)^2 = 9</span>）</td>
+          <td class="num"><span data-katex="">\sqrt{9} = 3</span>（非負の方）</td>
+        </tr>
+        <tr>
+          <td><span data-katex="">0</span></td>
+          <td><span data-katex="">0</span> の1つだけ（<span data-katex="">0^2 = 0</span>）</td>
+          <td class="num"><span data-katex="">\sqrt{0} = 0</span></td>
+        </tr>
+        <tr>
+          <td><span data-katex="">-9</span></td>
+          <td>実数の範囲には存在しない（どの実数を2乗しても −9 にはならない）</td>
+          <td class="num">実数の範囲では定義されない</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="more-precisely">
+      <div class="mp-label">もっと正確に：0と負の数の場合 <span class="guideline-tag" title="2.5節：判断の順序を示す">§2.5</span></div>
+      <p>0 を2乗すると 0 になり、0 の平方根は 0 だけです（正負2つに分かれません）。0 は偏差が「平均とちょうど一致する」場合に現れる値で、後の分散の計算でも特別な扱いを要さずそのまま使えます。</p>
+      <p>どのような実数を二乗しても、−9のような負の数にはなりません。二乗した結果は常に0以上になるためです。したがって、負の数の平方根は実数の範囲には存在しません。この単元では、複素数まで扱う必要はなく、「実数の範囲では平方根が定義されない数がある」と理解すれば十分です。</p>
+      <p>「0.25の平方根は0.5と−0.5の2つある」ことと、「√0.25は0.5である」ことは矛盾しません。√という記号を使った時点で、答えを0以上の1つに決めている、と理解してください。</p>
+    </div>
+
+    <div class="exercise-card">
+      <div class="exercise-head"><span>節内確認演習</span><span class="ex-id">exerciseId: square-roots-check</span></div>
+      <div class="exercise-body">
+        <p class="ex-prompt" id="roots-choice-prompt"></p>
+        <div class="ex-choices" id="roots-choice-list"></div>
+        <div class="ex-feedback" id="roots-choice-feedback"></div>
+        <div class="ex-actions">
+          <button class="ex-btn secondary" id="roots-choice-next" type="button">別の問題を出題</button>
+          <button class="ex-btn secondary" id="roots-choice-solution-toggle" type="button" style="display:none;">解説を見る</button>
+        </div>
+        <div class="ex-solution" id="roots-choice-solution"></div>
+      </div>
+    </div>
+    <p class="lead-caption">出題は正の数・0・負の数の3パターンを巡回します（M-06の分担：単位の判断と主平方根の区別はここで確認）。誤答選択肢は「平方根は正負2つの値を持つ」「平方根は2で割ること」など、実際に起こりやすい誤りに変更しました（M-05）。誤答時は正解をハイライトせず、解説は任意で開けます（R2-09）。</p>
+
+    <div class="section-nav"><a href="#sec-squares">← 指数と二乗</a><a href="#sec-sign-parens">次の節：符号・括弧・絶対値の判断 →</a></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 3: sign-and-parentheses (M-02, S-02 fixes; merged exercise M-05) -->
+  <!-- ============================================================ -->
+  <section class="lesson-section" id="sec-sign-parens">
+    <div class="sec-head">
+      <span class="sec-index">3 / 4</span>
+      <h2 class="sec-title">符号・括弧・絶対値の判断</h2>
+      <span class="guideline-tag" title="issue #116 作業範囲の中心節">§1-5 作業範囲</span>
+      <span class="fix-tag must" title="M-02: 符号についての一般化に誤り">M-02</span>
+      <span class="fix-tag should" title="S-02: 絶対値を既知の概念として扱っている">S-02</span>
+    </div>
+    <div class="sec-id">sectionId: sign-and-parentheses</div>
+
+    <div class="prompt-line">(−3)² と −3² は、同じ値ですか。</div>
+
+    <p class="body-text">結論は「同じではありません」。括弧の位置で、どこまでを2乗するかが変わります。</p>
+
+    <div class="formula-block" data-katex="">(-3)^2 = (-3) \times (-3) = 9</div>
+    <div class="formula-block" data-katex="">-3^2 = -(3^2) = -(3 \times 3) = -9</div>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>式</th><th>読み方</th><th class="num">値</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span data-katex="">(-a)^2</span></td>
+          <td>括弧の中の数全体（<span data-katex="">-a</span>）を先に確定させ、それを2乗する</td>
+          <td class="num">常に 0 以上</td>
+        </tr>
+        <tr>
+          <td><span data-katex="">-a^2</span></td>
+          <td><span data-katex="">a</span> を2乗してから、その結果の符号を反転する（<span data-katex="">-(a^2)</span> と同じ）</td>
+          <td class="num">常に 0 以下</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="more-precisely">
+      <div class="mp-label">もっと正確に：−a は負の数とは限らない <span class="guideline-tag" title="3.2節: 条件と言い切り">§3.2</span></div>
+      <p>上の表で <span data-katex="">-a</span> と書いていますが、これは「a の符号を反転した数」を表す記号であり、<span data-katex="">a</span> が正の数のときに初めて <span data-katex="">-a</span> は負の数になります。<span data-katex="">a</span> 自身が負の数の場合は、<span data-katex="">-a</span> は正の数です。</p>
+      <div class="formula-block" data-katex="">a = -3 \text{ のとき}\quad -a = -(-3) = 3</div>
+      <p>この場合でも、<span data-katex="">(-a)^2 = 3^2 = 9</span> であり、「括弧の中の数全体を先に2乗する」という手順自体は変わりません。表の「常に0以上／常に0以下」という結果も、<span data-katex="">a</span> の符号にかかわらず成り立ちます。</p>
+    </div>
+
+    <div class="more-precisely">
+      <div class="mp-label">もっと正確に：a = 0 のときは結果が一致する <span class="guideline-tag" title="3.1節: 例外を含めて示す">§3.1</span></div>
+      <p><span data-katex="">(-a)^2</span> は常に0以上、<span data-katex="">-a^2</span> は常に0以下ですが、両方が0になる <span data-katex="">a = 0</span> の場合には、2つの式の値が一致します。括弧の位置が違っても結果が同じになる、唯一の例外です。</p>
+      <table class="compare-table">
+        <thead>
+          <tr><th class="num">a</th><th class="num">(−a)²</th><th class="num">−a²</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num"><span data-katex="">3</span></td><td class="num"><span data-katex="">9</span></td><td class="num"><span data-katex="">-9</span></td></tr>
+          <tr><td class="num"><span data-katex="">0</span></td><td class="num"><span data-katex="">0</span></td><td class="num"><span data-katex="">0</span></td></tr>
+          <tr><td class="num"><span data-katex="">-3</span></td><td class="num"><span data-katex="">9</span></td><td class="num"><span data-katex="">-9</span></td></tr>
+        </tbody>
+      </table>
+      <p>このため、本文の冒頭では「結果が変わる場合があること」と述べています。偏差が0（測定値が平均と一致する場合）になる事例を扱うときは、この一致を手がかりにしてください。</p>
+    </div>
+
+    <p class="body-text">平方根にも同じ注意が必要です。実数 <span data-katex="">x</span> について、次の関係が成り立ちます。</p>
+
+    <div class="formula-block" data-katex="">\sqrt{x^2} = |x|</div>
+
+    <p class="body-text">縦棒 <span data-katex="">|\ \ |</span> は<b>絶対値</b>を表す記号です。絶対値とは、数直線上でその数が原点（0）からどれだけ離れているかを表す、0以上の値です。符号を取り除いた大きさだけを考える、と言い換えることもできます。</p>
+
+    <div class="triple-figure">
+      <div class="triple-card">
+        <div class="tc-x" data-katex="">x = -3</div>
+        <div class="tc-square" data-katex="">x^2 = 9</div>
+        <div class="tc-sqrt" data-katex="">\sqrt{x^2} = 3</div>
+      </div>
+      <div class="triple-card">
+        <div class="tc-x" data-katex="">x = 0</div>
+        <div class="tc-square" data-katex="">x^2 = 0</div>
+        <div class="tc-sqrt" data-katex="">\sqrt{x^2} = 0</div>
+      </div>
+      <div class="triple-card">
+        <div class="tc-x" data-katex="">x = 5</div>
+        <div class="tc-square" data-katex="">x^2 = 25</div>
+        <div class="tc-sqrt" data-katex="">\sqrt{x^2} = 5</div>
+      </div>
+    </div>
+    <p class="figure-static-note">正・負・0の3つの場合を並べた図（コードで描画する表を想定。本文の例であり、演習には使用しません）</p>
+
+    <p class="body-text">この3つの場合からわかるように、<b>二乗という操作によって、元の数の符号の情報は失われます。</b>2乗した時点で −3 だったという情報はなくなり、9という0以上の値だけが残ります。平方根はこの9から出発するため、元が −3 だったのか 3 だったのかを区別できず、常に0以上の答え（この場合は3）を返します。これが、平方根を取った結果を2乗する前の数と同じ符号だと考えてはいけない理由です。</p>
+
+    <div class="more-precisely">
+      <div class="mp-label">もっと正確に：単位がついた量でも同じ判断をする <span class="guideline-tag" title="3.3節: 単位の付け方／統計で使う偏差の例">§3.3</span></div>
+      <p>統計でよく出てくる「偏差」（測定値と平均の差）は、平均より小さい値だと負になります。偏差 −0.4 mm を2乗すると、<span data-katex="">(-0.4\ \text{mm})^2 = 0.16\ \text{mm}^2</span> のように、括弧の中の単位も2乗されて mm² になり、値も0以上になります。偏差そのものと、偏差の2乗を混同しないようにしてください。</p>
+    </div>
+
+    <div class="exercise-card">
+      <div class="exercise-head"><span>節内確認演習</span><span class="ex-id">exerciseId: sign-parens-check</span></div>
+      <div class="exercise-body">
+        <p class="ex-prompt" style="font-size:13.5px;color:var(--page-text-secondary);font-weight:400;margin-bottom:10px;">4つの事例を切り替えて確認できます。事例ごとに、比較する観点（負号の位置／−aの値と(−a)²の値／製品ごとの偏差平方／数値と単位）が異なります。</p>
+        <div class="variant-tabs" id="signparens-tabs"></div>
+        <p class="ex-prompt" id="signparens-prompt"></p>
+        <div class="formula-block" id="signparens-formula" data-katex="" style="display:none;"></div>
+        <table class="ex-table" id="signparens-table" style="display:none;"></table>
+        <div class="ex-choices" id="signparens-choice-list"></div>
+        <div class="ex-feedback" id="signparens-choice-feedback"></div>
+        <div class="ex-actions">
+          <button class="ex-btn secondary" id="signparens-solution-toggle" type="button" style="display:none;">解説を見る</button>
+        </div>
+        <div class="ex-solution" id="signparens-solution"></div>
+      </div>
+    </div>
+    <p class="lead-caption">1つの exerciseSlot の中で、4つの事例を切り替える形式にまとめました（M-05）。各事例は、その事例で確認したい観点どうしだけを比較する選択肢にしています（すべての事例で同じ表示項目を強制しません）。誤答時は誤答説明のみを示し、解説は「解説を見る」で任意に開けます（R2-09）。</p>
+
+    <div class="section-nav"><a href="#sec-square-roots">← 平方根と主平方根</a><a href="#sec-units-review">次の節：二乗の単位と次の単元へ →</a></div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 4: units-and-review (M-03 fix: variance wording) -->
+  <!-- ============================================================ -->
+  <section class="lesson-section" id="sec-units-review">
+    <div class="sec-head">
+      <span class="sec-index">4 / 4</span>
+      <h2 class="sec-title">二乗の単位と次の単元へ</h2>
+      <span class="guideline-tag" title="2.4節: 短い前提単元として先取りしすぎない導線">§2.4</span>
+      <span class="fix-tag must" title="M-03: 分散の説明が不偏分散を包含していない">M-03</span>
+    </div>
+    <div class="sec-id">sectionId: units-and-review</div>
+
+    <div class="prompt-line">偏差 0.9 mm を2乗した量の単位は何ですか。そこから元の mm に戻すには、どの操作が必要ですか。</div>
+
+    <p class="body-text">1〜3節の内容を整理すると、次のようになります。</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>操作</th><th>単位の変化</th><th class="num">例</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>二乗する</td>
+          <td>元の単位を2回掛け合わせる（mm → mm²）</td>
+          <td class="num"><span data-katex="">(0.9\ \text{mm})^2 = 0.81\ \text{mm}^2</span></td>
+        </tr>
+        <tr>
+          <td>平方根を取る</td>
+          <td>2乗した単位から元の単位に戻る（mm² → mm）</td>
+          <td class="num"><span data-katex="">\sqrt{0.81\ \text{mm}^2} = 0.9\ \text{mm}</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="body-text">分散を求める計算では、各データの偏差を二乗します。そのため、分散の単位は元のデータの単位を二乗したものになります。標準偏差は分散の平方根なので、元のデータと同じ単位になります。</p>
+
+    <div class="more-precisely">
+      <div class="mp-label">もっと正確に：ここで学ぶ範囲 <span class="guideline-tag" title="2.4節: 前提の単元に収録済みの節がない場合は単元で指定してよい">§2.4</span></div>
+      <p>分散を実際にどう計算するか（何個のデータで割るか、サンプルと母集団で扱いが変わるかなど）は、<b>基本統計量</b>の単元で扱います。この節で確認するのは、「偏差を2乗すると単位が変わること」と「平方根を取ると単位が戻ること」の2点だけです。</p>
+    </div>
+
+    <div class="exercise-card">
+      <div class="exercise-head"><span>節内確認演習</span><span class="ex-id">exerciseId: units-review-check</span></div>
+      <div class="exercise-body">
+        <p class="ex-prompt" id="unitsreview-prompt"></p>
+        <div class="ex-numeric-fields" id="unitsreview-fields"></div>
+        <p class="ex-hint" id="unitsreview-hint"></p>
+        <div class="ex-actions">
+          <button class="ex-btn" id="unitsreview-check" type="button">採点する</button>
+          <button class="ex-btn secondary" id="unitsreview-next" type="button">別の数値で出題</button>
+          <button class="ex-btn secondary" id="unitsreview-solution-toggle" type="button" style="display:none;">解説を見る</button>
+        </div>
+        <div class="ex-feedback" id="unitsreview-feedback"></div>
+        <div class="ex-solution" id="unitsreview-solution"></div>
+      </div>
+    </div>
+    <p class="lead-caption">
+      出題は正・負・0の偏差を巡回し（M-06）、最後の事例では√2相当の割り切れない値を電卓で丸める計算も扱います。
+      フィードバックは計算手順（二乗・平方根の実行）に限定し、単位の判断は2・3節の選択式演習で確認済みという分担にしています（M-07）。
+    </p>
+
+    <div class="refs-note">出典（確認日：2026-12-07）：OpenStax, <i>Prealgebra 2e</i>, §5.7 “Simplify and Use Square Roots”、§10.2 “Use Multiplication Properties of Exponents”。<span class="ref-id">references[0]</span> 二乗・平方根の定義と主値の確認に使用。例と設問は独自に作成。<p></p>
+
+    <div class="section-nav"><a href="#sec-sign-parens">← 符号・括弧・絶対値の判断</a><span></span></div>
+  </div></section>
+
+</div>
+
+<div class="wrap">
+  <div class="review-appendix">
+    <h2>改稿方針の要約（レビュー用・v3）</h2>
+    <p style="font-size:14px;color:var(--page-text-secondary);max-width:760px;">
+      v1・v2レビューでの指摘事項への対応を一覧にしています。各行の「対応」列は、このv3モックアップで実際に変更した箇所です。
+    </p>
+
+    <h2 style="font-size:18px;">v2→v3（再レビュー R2-01〜R2-11）</h2>
+    <table>
+      <thead><tr><th>指摘</th><th>内容</th><th>対応（v3）</th></tr></thead>
+      <tbody>
+        <tr><td class="rule">R2-01</td><td>平方根の方向が逆（−9を2乗して実数が得られないという意味になっていた）</td><td>文を修正し、比較表の列見出しも「平方根を求める数」「その数の平方根」に変更</td></tr>
+        <tr><td class="rule">R2-02</td><td>指数の説明が「回数ではない」と言った直後に「繰り返し」と説明しており矛盾</td><td>「底を何個掛け合わせるかを表す」に統一し、0乗・負の指数には触れず範囲を限定</td></tr>
+        <tr><td class="rule">R2-03</td><td>「結果が変わる」という一般化がa=0の場合に成り立たない</td><td>導入を「変わる場合があること」に修正し、3節にa=0の対照表を追加</td></tr>
+        <tr><td class="rule">R2-04</td><td>導入の図が抽象的な±1の数値のみで、単位・具体的状況がない</td><td>平均10 mm・測定値9/11 mmの状況と数直線図を追加。「統計では」を「分散や標準偏差では」に限定</td></tr>
+        <tr><td class="rule">R2-05</td><td>「一般化の誤り」演習で、(−a)²=a² という正しい等式を不正解としていた</td><td>−aの値と(−a)²の値の組み合わせを問う形式に変更し、正答を1つに</td></tr>
+        <tr><td class="rule">R2-06</td><td>「単位付きの符号」演習で、絶対値を先に取る有効な方法を不正解としていた</td><td>手順の説明を削除し、数値×符号の組み合わせのみを問う形式に変更</td></tr>
+        <tr><td class="rule">R2-07</td><td>「絶対値との関係」演習で、数値が同じで単位だけ異なる2つを両方不正解扱いできない構造だった</td><td>問題文で数値と単位の両方を問うことを明示し、手順説明と自己言及的な文言を削除</td></tr>
+        <tr><td class="rule">R2-08</td><td>(−5)²しか問わず、−5²を正しく計算できるかは確認していなかった</td><td>2式を同時に問う組み合わせ形式に変更</td></tr>
+        <tr><td class="rule">R2-09</td><td>誤答時にも正答・解説・正解ハイライトを自動表示していた</td><td>誤答時は誤答説明＋復習先のみを表示し、解説は「解説を見る」で任意に開く形式に変更。両形式で再回答可能に</td></tr>
+        <tr><td class="rule">R2-10</td><td>入力例の数値が実際の正答と一致するケースがあった</td><td>具体的な数値例を削除</td></tr>
+        <tr><td class="rule">R2-11</td><td>丸めを実行していない高精度の入力も正解としていた</td><td>数値の正確さと丸めの実行を区別し、専用のフィードバックを用意</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--page-text-muted);">
+      3節の設計方針も見直しました。「値・単位・手順」をすべての事例に強制する固定フォーマットをやめ、事例ごとに確認したい観点だけを比較する選択肢にしています（負号の位置：括弧あり/なしの結果、一般化の誤り：−aの値/(−a)²の値、単位付きの符号：製品A/Bの偏差平方、絶対値との関係：数値/単位）。
+    </p>
+
+    <h2 style="font-size:18px;">v1→v2</h2>
+    <table>
+      <thead><tr><th>指摘</th><th>内容</th><th>対応（v2）</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="rule">M-01</td>
+          <td>平方根の適用条件が不足（負の数・0に触れていない）</td>
+          <td>2節の補足に9/0/−9の3パターン表を追加。0の平方根が1つだけであることを明記</td>
+        </tr>
+        <tr>
+          <td class="rule">M-02</td>
+          <td>−a を常に負の数として扱っている</td>
+          <td>3節の比較表を符号中立な表現に修正し、a=−3の例と「−aは負の数とは限らない」補足を追加</td>
+        </tr>
+        <tr>
+          <td class="rule">M-03</td>
+          <td>分散の説明が不偏分散を包含していない</td>
+          <td>4節の分散の説明を、分母に触れない指摘どおりの文言に修正</td>
+        </tr>
+        <tr>
+          <td class="rule">S-01</td>
+          <td>「指数と平方根」に対して指数の説明が薄い</td>
+          <td>1節冒頭に指数の定義（3², 3³、底×指数と3×2の違い）を追加</td>
+        </tr>
+        <tr>
+          <td class="rule">S-02</td>
+          <td>絶対値を既知の概念として扱っている</td>
+          <td>3節に絶対値の定義と、正・負・0を並べた対照の図（本文の例、演習には使用しない）を追加</td>
+        </tr>
+        <tr>
+          <td class="rule">S-03</td>
+          <td>統計で二乗を使う理由の補強</td>
+          <td>導入をばらつきの相殺・保持の対比に変更。絶対値も解決策の一つであると明記</td>
+        </tr>
+        <tr>
+          <td class="rule">M-04</td>
+          <td>本文・操作図・演習の出題データが重複</td>
+          <td>1節の演習データ（1.3, 2.1, 1.7 mm等）を本文の例（0.5 mm）・図1の値域（0.2〜0.9 mm）から分離</td>
+        </tr>
+        <tr>
+          <td class="rule">M-05</td>
+          <td>選択肢が同じ観点を扱っていない（3節演習2、2節の不自然な誤答）</td>
+          <td>3節の演習を1つのexerciseSlotに統合し、全選択肢で数値・単位・符号の処理を同じ順序に統一。2節の誤答を実際に起こりやすい誤りに変更</td>
+        </tr>
+        <tr>
+          <td class="rule">M-06</td>
+          <td>0・負の偏差、割り切れない平方根の確認が不足</td>
+          <td>4節の演習に正・負・0の偏差と、丸めが必要な事例を追加</td>
+        </tr>
+        <tr>
+          <td class="rule">M-07</td>
+          <td>数値演習のフィードバックが採点内容と不一致</td>
+          <td>数値入力の誤答説明を計算手順のみに限定。単位の判断は選択式演習（2・3節）に分担</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>実装前に判断が必要な論点</h2>
+    <table>
+      <tbody>
+        <tr>
+          <td class="rule">構造変更の許可範囲</td>
+          <td>
+            本モックアップは既存の1節 <code>powers-roots</code> を4節に分割する設計です。Issue #116 の共通条件には既存の <code>sectionId</code>・route・参照の維持が明記されていますが、ガイドラインv1は正式リリース前の構造変更を認めています（§8.1）。
+            この矛盾はIssue側の許可範囲に関する設計判断であり、本モックアップでは断定せず、実装Issueで明示的に記録してから進めるべき論点として残します。
+          </td>
+        </tr>
+        <tr>
+          <td class="rule">curriculumRevisionの扱い</td>
+          <td>
+            <code>math-algebra-sigma</code> と <code>descriptive-statistics</code> は現行で <code>math-powers-roots</code> を単元単位で参照しています。参照元の出力や前提の指定が変わらない場合、これらの <code>revision</code> / <code>curriculumRevision</code> を機械的に上げる必要はありません（ガイドライン§8.2：revisionは変わった出力で決める）。
+            実装時に、節分割によって参照先の出力が実際に変わるかどうかを確認してから判断してください。
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>モックアップのJavaScriptに関する既知の制約（v1レビュー指摘への対応）</h2>
+    <p style="font-size:13.5px;color:var(--page-text-secondary);max-width:760px;">
+      このv2では、数値入力の検証（不正な文字列の拒否、未入力後の再回答）と、操作図（図1）のCanvas描画範囲の修正を行っています。
+      いずれもモックアップの表示確認のための実装であり、実装Issueでは既存の共通描画・採点基盤（<code>question-grading.mjs</code> 等）を使用してください。
+    </p>
+  </div>
+</div>
+
+<script>
+
+// ============================================================
+// KaTeX rendering
+// ============================================================
+window.addEventListener('load', function () {
+  function renderAll() {
+    document.querySelectorAll('[data-katex]').forEach(function (el) {
+      if (el.dataset.rendered === '1') return;
+      try {
+        katex.render(el.textContent.trim(), el, { throwOnError: false, displayMode: el.classList.contains('formula-block') });
+        el.dataset.rendered = '1';
+      } catch (e) { /* leave as text */ }
+    });
+  }
+  if (window.katex) renderAll();
+  else setTimeout(renderAll, 400);
+  // re-render after dynamic content injects new [data-katex] nodes
+  window.renderKatexIn = function (root) {
+    if (!window.katex) return;
+    root.querySelectorAll('[data-katex]').forEach(function (el) {
+      try {
+        katex.render(el.textContent.trim(), el, { throwOnError: false, displayMode: el.classList.contains('formula-block') });
+      } catch (e) { }
+    });
+  };
+});
+
+// ============================================================
+// Numeric input validation helper (fixes parseFloat('0.49abc') bug)
+// ============================================================
+var NUMERIC_PATTERN = /^-?\d+(\.\d+)?$/;
+function parseStrictNumber(raw) {
+  if (raw === undefined || raw === null) return null;
+  var text = String(raw).trim().replace(/\u2212/g, '-'); // normalize full-width minus
+  if (text === '' || !NUMERIC_PATTERN.test(text)) return null;
+  return parseFloat(text);
+}
+function approxEqual(a, b, tol) { return Math.abs(a - b) <= (tol === undefined ? 1e-9 : tol); }
+function shuffleCopy(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+// clear stale correct/incorrect state and re-enable the check button when the learner edits input after a wrong/empty submission
+function attachLiveReset(inputEls, checkBtn) {
+  inputEls.forEach(function (input) {
+    input.addEventListener('input', function () {
+      input.classList.remove('correct', 'incorrect');
+      checkBtn.disabled = false;
+    });
+  });
+}
+
+// ============================================================
+// Figure 0: static number line for the introduction (R2-04)
+// Shows mean 10mm with measurements 9mm/11mm and their deviations.
+// Body-text example only; not used by any exercise.
+// ============================================================
+(function () {
+  var canvas = document.getElementById('fig-motivation-numberline');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  var axisY = 95, left = 60, right = w - 60;
+  var min = 8, max = 12;
+  function xOf(v) { return left + (v - min) / (max - min) * (right - left); }
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#8c8575';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(left, axisY); ctx.lineTo(right, axisY); ctx.stroke();
+  ctx.fillStyle = '#1f1b16';
+  ctx.font = '13px "Zen Kaku Gothic New", sans-serif';
+  ctx.textAlign = 'center';
+  [8, 9, 10, 11, 12].forEach(function (v) {
+    var x = xOf(v);
+    ctx.beginPath(); ctx.moveTo(x, axisY - 6); ctx.lineTo(x, axisY + 6); ctx.stroke();
+    ctx.fillText(String(v), x, axisY + 24);
+  });
+  ctx.fillText('厚さ（mm）', (left + right) / 2, axisY + 44);
+
+  // mean marker (dashed)
+  var xMean = xOf(10);
+  ctx.save();
+  ctx.strokeStyle = '#5a5247';
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(xMean, 20); ctx.lineTo(xMean, axisY); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#1f1b16';
+  ctx.font = 'bold 13px "Zen Kaku Gothic New", sans-serif';
+  ctx.fillText('平均 10 mm', xMean, 14);
+
+  // -1mm arrow (to 9mm, blue)
+  var x9 = xOf(9);
+  ctx.strokeStyle = '#2563eb';
+  ctx.fillStyle = '#2563eb';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xMean - 4, 38); ctx.lineTo(x9 + 6, 38); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x9 + 6, 38); ctx.lineTo(x9 + 14, 33); ctx.lineTo(x9 + 14, 43); ctx.closePath(); ctx.fill();
+  ctx.font = '13px "Zen Kaku Gothic New", sans-serif';
+  ctx.fillText('− 1 mm', (xMean + x9) / 2 - 6, 28);
+
+  // +1mm arrow (to 11mm, orange)
+  var x11 = xOf(11);
+  ctx.strokeStyle = '#c2590a';
+  ctx.fillStyle = '#c2590a';
+  ctx.beginPath(); ctx.moveTo(xMean + 4, 38); ctx.lineTo(x11 - 6, 38); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x11 - 6, 38); ctx.lineTo(x11 - 14, 33); ctx.lineTo(x11 - 14, 43); ctx.closePath(); ctx.fill();
+  ctx.fillText('+ 1 mm', (xMean + x11) / 2 + 6, 28);
+
+  // data point markers
+  ctx.fillStyle = '#2563eb';
+  ctx.beginPath(); ctx.arc(x9, axisY, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#c2590a';
+  ctx.beginPath(); ctx.arc(x11, axisY, 7, 0, Math.PI * 2); ctx.fill();
+})();
+
+// ============================================================
+// Figure 1: operable square-area figure (section "squares")
+// Fixed: canvas sizing now scales to f
+// at every slider value (bug noted in review: 1.5/1.6mm overflowed).
+// ============================================================
+(function () {
+  var slider = document.getElementById('fig-square-slider');
+  var valueLabel = document.getElementById('fig-square-value');
+  var readout = document.getElementById('fig-square-readout');
+  var canvas = document.getElementById('fig-square-area');
+  var resetBtn = document.getElementById('fig-square-reset');
+  var ctx = canvas.getContext('2d');
+  var DEFAULT_VAL = 5; // 0.5 mm, matches the body text example (P-01)
+  var MAX_PX_SIDE = 150; // fits within 220px canvas height with label margins
+
+  function draw(tenths) {
+    var side = tenths / 10; // mm, range 0.2 - 0.9 mm
+    var area = side * side;
+    valueLabel.textContent = side.toFixed(1) + ' mm';
+    readout.textContent = '面積 = ' + side.toFixed(1) + ' mm × ' + side.toFixed(1) + ' mm = ' + area.toFixed(2) + ' mm²';
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // scale so the largest slider value (0.9mm) still fits comfortably; always re-derived from current max, never a fixed px-per-unit
+    var sliderMax = parseInt(slider.max, 10);
+    var scale = MAX_PX_SIDE / sliderMax;
+    var pxSide = tenths * scale;
+    var ox = (canvas.width - pxSide) / 2;
+    var oy = (canvas.height - pxSide) / 2 + 6;
+
+    ctx.fillStyle = '#e4f0ec';
+    ctx.fillRect(ox, oy, pxSide, pxSide);
+    ctx.strokeStyle = '#0f5c4a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ox, oy, pxSide, pxSide);
+
+    ctx.fillStyle = '#1f1b16';
+    ctx.font = '13px "Zen Kaku Gothic New", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(side.toFixed(1) + ' mm', ox + pxSide / 2, oy - 8);
+    ctx.save();
+    ctx.translate(ox - 12, oy + pxSide / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(side.toFixed(1) + ' mm', 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#0a3d31';
+    ctx.font = 'bold 14px "Zen Kaku Gothic New", sans-serif';
+    ctx.fillText(area.toFixed(2) + ' mm²', ox + pxSide / 2, oy + pxSide / 2 + 5);
+  }
+
+  slider.addEventListener('input', function () { draw(parseInt(slider.value, 10)); });
+  resetBtn.addEventListener('click', function () { slider.value = DEFAULT_VAL; draw(DEFAULT_VAL); slider.focus(); });
+  draw(DEFAULT_VAL);
+})();
+
+// ============================================================
+// Exercise: squares-numeric (section "squares")
+// Data range separated from body text example (0.5mm) and figure range (0.2-0.9mm): M-04
+// R2-09: solution no longer auto-shows on a wrong answer; a "解説を見る" toggle reveals it on demand.
+// R2-10: placeholder/example text no longer shows a literal number that could coincide with an answer.
+// ============================================================
+(function () {
+  var CASES = [
+    { side: 1.3, label: '1.3 mm' },
+    { side: 2.1, label: '2.1 mm' },
+    { side: 1.7, label: '1.7 mm' },
+    { side: 2.4, label: '2.4 mm' },
+  ];
+  var idx = 0;
+
+  var promptEl = document.getElementById('squares-numeric-prompt');
+  var fieldsEl = document.getElementById('squares-numeric-fields');
+  var checkBtn = document.getElementById('squares-numeric-check');
+  var nextBtn = document.getElementById('squares-numeric-next');
+  var feedbackEl = document.getElementById('squares-numeric-feedback');
+  var solutionEl = document.getElementById('squares-numeric-solution');
+  var solutionToggle = document.getElementById('squares-numeric-solution-toggle');
+
+  function render() {
+    var c = CASES[idx];
+    promptEl.textContent = '辺の長さが ' + c.label + ' の正方形の面積を求めてください。小数第2位まで答えてください。';
+    fieldsEl.innerHTML =
+      '<div class="ex-field"><label for="sq-area-input">面積</label>' +
+      '<div class="input-row"><input type="text" id="sq-area-input" inputmode="decimal" placeholder="0.00"><span class="unit-tag">mm²</span></div></div>';
+    feedbackEl.className = 'ex-feedback';
+    feedbackEl.innerHTML = '';
+    solutionEl.className = 'ex-solution';
+    solutionEl.innerHTML = '';
+    solutionToggle.style.display = 'none';
+    solutionToggle.textContent = '解説を見る';
+    checkBtn.disabled = false;
+    var input = document.getElementById('sq-area-input');
+    input.classList.remove('correct', 'incorrect');
+    attachLiveReset([input], checkBtn);
+  }
+
+  function buildSolution(c, expected) {
+    solutionEl.innerHTML =
+      '<b>解説</b><ol>' +
+      '<li>' + c.label + ' × ' + c.label + ' を計算します。</li>' +
+      '<li>' + c.side.toFixed(1) + ' × ' + c.side.toFixed(1) + ' = ' + expected.toFixed(2) + '</li>' +
+      '<li>単位は mm × mm = mm² になるので、答えは ' + expected.toFixed(2) + ' mm² です（単位の判断は2・3節の演習で確認済み）。</li>' +
+      '</ol>';
+  }
+
+  checkBtn.addEventListener('click', function () {
+    var c = CASES[idx];
+    var input = document.getElementById('sq-area-input');
+    var val = parseStrictNumber(input.value);
+    var expected = Math.round(c.side * c.side * 100) / 100;
+
+    if (val === null) {
+      // M-07 fix: unanswered / malformed input must stay re-answerable, not silently graded wrong forever
+      input.classList.remove('correct');
+      input.classList.add('incorrect');
+      feedbackEl.className = 'ex-feedback show ng';
+      feedbackEl.innerHTML = '<div class="fb-title">数値を入力してください。</div>半角数字で入力してください。入力欄を修正すると、もう一度採点できます。';
+      solutionToggle.style.display = 'none';
+      solutionEl.className = 'ex-solution';
+      solutionEl.innerHTML = '';
+      return; // keep checkBtn enabled implicitly via attachLiveReset on edit
+    }
+
+    var ok = approxEqual(val, expected, 0.005);
+    input.classList.toggle('correct', ok);
+    input.classList.toggle('incorrect', !ok);
+    checkBtn.disabled = true;
+
+    feedbackEl.className = 'ex-feedback show ' + (ok ? 'ok' : 'ng');
+    feedbackEl.innerHTML = ok
+      ? '<div class="fb-title">正解です。</div>' + c.label + ' × ' + c.label + ' を計算できています。'
+      : '<div class="fb-title">計算をもう一度確認してください。</div>' + c.label + ' を2回掛ける計算（' + c.side.toFixed(1) + ' × ' + c.side.toFixed(1) + '）を、途中式を書いて確認してみてください。';
+
+    // R2-09: explanation is opt-in, not auto-shown, on both correct and incorrect attempts
+    solutionToggle.style.display = 'inline-block';
+    buildSolution(c, expected);
+  });
+
+  solutionToggle.addEventListener('click', function () {
+    var isShown = solutionEl.classList.contains('show');
+    solutionEl.classList.toggle('show', !isShown);
+    solutionToggle.textContent = isShown ? '解説を見る' : '解説を閉じる';
+  });
+
+  nextBtn.addEventListener('click', function () {
+    idx = (idx + 1) % CASES.length;
+    render();
+  });
+
+  render();
+})();
+
+// ============================================================
+// Exercise: square-roots choice (section "square-roots")
+// Now cycles positive / zero / negative cases (M-01, M-06), and
+// uses realistic misconceptions instead of "side length can't be negative" (M-05)
+// R2-09: correct choice is no longer auto-highlighted on a wrong pick; only the
+// chosen button is marked, and a "解説を見る" toggle reveals the worked explanation.
+// Re-answering is allowed by re-enabling the unclicked choices.
+// ============================================================
+(function () {
+  var CASES = [
+    {
+      kind: 'positive', area: '1.69 mm²', side: '1.3 mm',
+      prompt: '面積 1.69 mm² の正方形の辺の長さについて、次のうち正しいものを選んでください。',
+      choices: [
+        { text: '√1.69 mm² = 1.3 mm である（−1.3 mm は √ では表さない）', correct: true },
+        { text: '√1.69 mm² = 1.3 mm と −1.3 mm の 2 つである', correct: false, misconception: '√ の記号は非負の主平方根だけを指します。2つの平方根があることと、√ の値が1つに決まることは別の話です。' },
+        { text: '√1.69 mm² は 1.69 mm² を 2 で割った値である', correct: false, misconception: '平方根は「2乗すると元の数になる数」を求める操作で、割る操作ではありません。' },
+        { text: '√1.69 mm² は、1.69 の整数部分だけを取った 1 mm である', correct: false, misconception: '平方根は整数部分だけを取り出す操作ではありません。小数のまま2乗して元の数に戻るかを確認してください。' },
+      ],
+      explanation: ['1.3 × 1.3 = 1.69 なので、1.3 は 1.69 の平方根の一つです。', '−1.3 も2乗すると1.69になりますが、√ の記号は0以上の方（1.3）だけを指します。'],
+    },
+    {
+      kind: 'zero', area: '0 mm²', side: '0 mm',
+      prompt: 'ある製品の厚さの偏差が 0 mm（平均とちょうど一致）でした。この偏差を2乗した値の平方根について、次のうち正しいものを選んでください。',
+      choices: [
+        { text: '√0 mm² = 0 mm である（平方根は 0 の 1 つだけ）', correct: true },
+        { text: '√0 mm² は、0 と定義できないので計算できない', correct: false, misconception: '0 の平方根は 0 の1つだけで、きちんと定義されています。計算できないのは「負の数の平方根」の場合です。' },
+        { text: '√0 mm² = 0 mm と −0 mm の 2 つである', correct: false, misconception: '0 には正負の区別がなく、平方根は 0 の1つだけです。他の正の数のように2つに分かれることはありません。' },
+        { text: '√0 mm² は、他の数の平方根と同様に未定義である', correct: false, misconception: '未定義になるのは負の数を根号に入れた場合です。0の平方根は0であり、実数の範囲で定義されています。' },
+      ],
+      explanation: ['0 × 0 = 0 なので、0 の平方根は 0 です。', '0には正負の区別がないため、他の正の数のように2つに分かれることはありません。'],
+    },
+    {
+      kind: 'negative', area: '−4 mm²（二乗した値としてはあり得ない例）', side: '―',
+      prompt: '「ある数を2乗したら −4 になった」という主張について、次のうち正しいものを選んでください。',
+      choices: [
+        { text: 'そのような実数は存在しない（実数を2乗した値は常に0以上）', correct: true },
+        { text: 'その数は √(−4) = −2 である', correct: false, misconception: '√ の中に負の数を入れることは、実数の範囲では定義されていません。−2 を2乗しても 4 になり、−4 にはなりません。' },
+        { text: 'その数は −2 であり、2乗すると符号はそのまま残る', correct: false, misconception: '2乗すると符号は常に打ち消されて0以上になります。符号がそのまま残ることはありません。' },
+        { text: 'その数は 2 であり、負の符号は無視してよい', correct: false, misconception: '符号を無視してよいという考え方ではなく、実数の2乗が0以上になるという性質から、−4になる実数が存在しないと判断します。' },
+      ],
+      explanation: ['どのような実数を2乗しても、結果は0以上になります。', 'したがって、「2乗すると −4 になる実数」は存在しません。負の数の平方根は実数の範囲では定義されません。'],
+    },
+  ];
+  var idx = 0; // start from the positive case, then cycle through zero/negative on "next"
+
+  var promptEl = document.getElementById('roots-choice-prompt');
+  var listEl = document.getElementById('roots-choice-list');
+  var feedbackEl = document.getElementById('roots-choice-feedback');
+  var nextBtn = document.getElementById('roots-choice-next');
+  var solutionEl = document.getElementById('roots-choice-solution');
+  var solutionToggle = document.getElementById('roots-choice-solution-toggle');
+
+  function render() {
+    var c = CASES[idx];
+    promptEl.textContent = c.prompt;
+    var order = shuffleCopy(c.choices.map(function (ch, i) { return i; }));
+    listEl.innerHTML = '';
+    feedbackEl.className = 'ex-feedback';
+    feedbackEl.innerHTML = '';
+    solutionEl.className = 'ex-solution';
+    solutionEl.innerHTML = '';
+    solutionToggle.style.display = 'none';
+    solutionToggle.textContent = '解説を見る';
+
+    order.forEach(function (origIndex, pos) {
+      var ch = c.choices[origIndex];
+      var btn = document.createElement('button');
+      btn.className = 'ex-choice';
+      btn.type = 'button';
+      btn.innerHTML = '<span class="choice-letter">' + String.fromCharCode(65 + pos) + '</span><span>' + ch.text + '</span>';
+      btn.addEventListener('click', function () {
+        var allBtns = listEl.querySelectorAll('.ex-choice');
+        allBtns.forEach(function (b) { b.disabled = true; });
+        btn.classList.add(ch.correct ? 'correct' : 'incorrect');
+
+        feedbackEl.className = 'ex-feedback show ' + (ch.correct ? 'ok' : 'ng');
+        feedbackEl.innerHTML = ch.correct
+          ? '<div class="fb-title">正解です。</div>'
+          : '<div class="fb-title">この選択肢は誤りです。</div>' + ch.misconception + '<span class="review-link">復習先：2節 平方根と主平方根</span>';
+
+        solutionToggle.style.display = 'inline-block';
+        solutionEl.innerHTML = '<b>解説</b><ol>' + c.explanation.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+
+        allBtns.forEach(function (b) { if (b !== btn) b.disabled = false; });
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  solutionToggle.addEventListener('click', function () {
+    var isShown = solutionEl.classList.contains('show');
+    solutionEl.classList.toggle('show', !isShown);
+    solutionToggle.textContent = isShown ? '解説を見る' : '解説を閉じる';
+  });
+
+  nextBtn.addEventListener('click', function () {
+    idx = (idx + 1) % CASES.length;
+    render();
+  });
+
+  render();
+})();
+
+// ============================================================
+// Exercise: sign-and-parentheses (section "sign-and-parentheses")
+// R2 redesign: each variant now compares its OWN relevant axes
+// (not a forced value/unit/procedure template), and every variant
+// has exactly one mathematically correct choice (R2-05/06/07/08).
+// Choice highlighting on wrong answers removed (R2-09): only the
+// misconception + review link show; a "解説を見る" button reveals
+// the worked explanation on demand, for both correct and incorrect attempts.
+// ============================================================
+(function () {
+  var VARIANTS = [
+    {
+      key: 'sign-position', tabLabel: '負号の位置',
+      prompt: '次の2つの式の計算結果として、正しい組み合わせを選んでください。',
+      formula: '(-5)^2 = ? \\quad -5^2 = ?',
+      choices: [
+        { label: '(−5)² = 25、 −5² = 25', correct: false, misconception: '−5² は括弧がないため、5² を先に計算してから符号を反転します。−5² = −25 であり、25 にはなりません。' },
+        { label: '(−5)² = −25、 −5² = −25', correct: false, misconception: '(−5)² は括弧の中の −5 を先に確定させ、それを2乗します。負の数を2乗した結果は0以上になるため、−25 にはなりません。' },
+        { label: '(−5)² = 25、 −5² = −25', correct: true },
+        { label: '(−5)² = −25、 −5² = 25', correct: false, misconception: '2つの式の結果が、それぞれ逆になっています。括弧の中を先に2乗する (−5)² は0以上、2乗してから符号を反転する −5² は0以下になります。' },
+      ],
+      explanation: {
+        steps: ['(−5)² = (−5) × (−5) = 25（括弧の中の −5 を先に確定し、2乗する）', '−5² = −(5²) = −(5 × 5) = −25（5 を2乗してから、符号を反転する）'],
+        summary: '同じ数字でも、括弧の有無でどこまでを2乗するかが変わり、結果の符号も変わります。',
+      },
+      reviewRef: '3節 符号・括弧・絶対値の判断',
+    },
+    {
+      key: 'general-sign', tabLabel: '一般化の誤り',
+      prompt: 'a = −4 のとき、−a の値と (−a)² の値の組み合わせとして正しいものを選んでください。',
+      formula: 'a = -4 \\quad -a = ? \\quad (-a)^2 = ?',
+      choices: [
+        { label: '−a = −4、 (−a)² = −16', correct: false, misconception: 'a = −4 のとき、−a は a の符号を反転した数なので 4（正の数）になります。−4 のままにしてしまっています。' },
+        { label: '−a = 4、 (−a)² = 16', correct: true },
+        { label: '−a = −4、 (−a)² = 16', correct: false, misconception: '(−a)² = 16 は正しいですが、−a の値が −4 のままになっています。a = −4 のとき、−a は符号を反転した 4 です。' },
+        { label: '−a = 4、 (−a)² = −16', correct: false, misconception: '−a = 4 は正しいですが、その2乗が −16 になっています。4² = 16 であり、負の数の2乗ではないので −16 にはなりません。' },
+      ],
+      explanation: {
+        steps: ['a = −4 のとき、−a = −(−4) = 4（符号を反転する）', '(−a)² = 4² = 16'],
+        summary: '−a は「a の符号を反転した数」であり、a が負の数のときは −a は正の数になります。(−a)² は a² と同じ値（16）になりますが、これは −a = 4 を先に求めた上での結果です。',
+      },
+      reviewRef: '3節 符号・括弧・絶対値の判断',
+    },
+    {
+      key: 'unit-sign', tabLabel: '単位付きの符号',
+      prompt: '製品Aと製品Bの厚さの偏差は、それぞれ +0.7 mm と −0.7 mm でした。両製品の偏差を二乗した結果として、正しいものを選んでください。',
+      table: { caption: '製品ごとの厚さの偏差', cols: ['製品', '偏差'], rows: [['製品A', '+0.7 mm'], ['製品B', '−0.7 mm']] },
+      choices: [
+        { label: '製品A：0.49 mm　製品B：−0.49 mm', correct: false, misconception: '単位が mm のままになっています。2乗する操作は単位にも及ぶため、mm² になります。' },
+        { label: '製品A：0.49 mm²　製品B：−0.49 mm²', correct: false, misconception: '偏差が負でも、2乗すれば符号は打ち消され0以上になります。製品Bの値に元の偏差の符号を残してしまっています。' },
+        { label: '製品A：0.49 mm²　製品B：0.49 mm²', correct: true },
+        { label: '製品A：0.49 mm　製品B：0.49 mm', correct: false, misconception: '符号の打ち消しは正しく判断できていますが、単位が mm のままになっています。2乗した単位は mm² です。' },
+      ],
+      explanation: {
+        steps: ['製品A：(+0.7 mm)² = 0.49 mm²', '製品B：(−0.7 mm)² = 0.49 mm²'],
+        summary: '絶対値が等しく符号だけが異なる2つの数は、2乗すると同じ値になります。単位も mm² にそろいます。',
+      },
+      reviewRef: '3節 符号・括弧・絶対値の判断',
+    },
+    {
+      key: 'abs-value', tabLabel: '絶対値との関係',
+      prompt: '厚さの偏差が −1.8 mm の製品について、次の式の結果として、数値と単位の両方が正しいものを選んでください。',
+      formula: '\\sqrt{(-1.8\\ \\text{mm})^2}',
+      choices: [
+        { label: '−1.8 mm', correct: false, misconception: '二乗する時点で符号の情報は失われています。平方根はそこから出発するため、元の符号（−）を復元することはできません。' },
+        { label: '1.8 mm²', correct: false, misconception: '数値は正しいですが、単位が mm² のままになっています。平方根を取る操作で、単位は mm² から mm に戻ります。' },
+        { label: '−1.8 mm²', correct: false, misconception: '符号・単位のどちらも、2乗する前の状態から変化していません。括弧の中を2乗してから平方根を取る、という2段階の操作を行ってください。' },
+        { label: '1.8 mm', correct: true },
+      ],
+      explanation: {
+        steps: ['(−1.8 mm)² = 3.24 mm²（符号は打ち消され、単位は mm² になる）', '√(3.24 mm²) = 1.8 mm（√ は非負の主平方根を返し、単位は mm に戻る）'],
+        summary: '二乗という操作によって、元の数の符号の情報は失われます。平方根はそこから出発するため、常に0以上の値（絶対値）を返します。',
+      },
+      reviewRef: '3節 符号・括弧・絶対値の判断',
+    },
+  ];
+
+  var tabsEl = document.getElementById('signparens-tabs');
+  var promptEl = document.getElementById('signparens-prompt');
+  var formulaEl = document.getElementById('signparens-formula');
+  var tableEl = document.getElementById('signparens-table');
+  var listEl = document.getElementById('signparens-choice-list');
+  var feedbackEl = document.getElementById('signparens-choice-feedback');
+  var solutionEl = document.getElementById('signparens-solution');
+  var solutionToggle = document.getElementById('signparens-solution-toggle');
+  var currentKey = VARIANTS[0].key;
+
+  function renderTabs() {
+    tabsEl.innerHTML = '';
+    VARIANTS.forEach(function (v) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = v.tabLabel;
+      btn.className = v.key === currentKey ? 'active' : '';
+      btn.addEventListener('click', function () { currentKey = v.key; renderTabs(); renderVariant(); });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderVariant() {
+    var v = VARIANTS.filter(function (x) { return x.key === currentKey; })[0];
+    promptEl.textContent = v.prompt;
+
+    if (v.formula) {
+      formulaEl.style.display = '';
+      formulaEl.textContent = v.formula;
+      formulaEl.dataset.rendered = '';
+      if (window.renderKatexIn) window.renderKatexIn(formulaEl.parentElement);
+    } else {
+      formulaEl.style.display = 'none';
+    }
+
+    if (v.table) {
+      tableEl.style.display = '';
+      var html = '<caption>' + v.table.caption + '</caption><thead><tr>';
+      v.table.cols.forEach(function (c) { html += '<th>' + c + '</th>'; });
+      html += '</tr></thead><tbody>';
+      v.table.rows.forEach(function (row) {
+        html += '<tr>' + row.map(function (cell, i) { return '<td' + (i === 0 ? ' style="text-align:left;font-family:var(--font-sans-jp);"' : '') + '>' + cell + '</td>'; }).join('') + '</tr>';
+      });
+      html += '</tbody>';
+      tableEl.innerHTML = html;
+    } else {
+      tableEl.style.display = 'none';
+      tableEl.innerHTML = '';
+    }
+
+    var order = shuffleCopy(v.choices.map(function (ch, i) { return i; }));
+    listEl.innerHTML = '';
+    feedbackEl.className = 'ex-feedback';
+    feedbackEl.innerHTML = '';
+    solutionEl.className = 'ex-solution';
+    solutionEl.innerHTML = '';
+    solutionToggle.style.display = 'none';
+    solutionToggle.textContent = '解説を見る';
+
+    order.forEach(function (origIndex, pos) {
+      var ch = v.choices[origIndex];
+      var btn = document.createElement('button');
+      btn.className = 'ex-choice';
+      btn.type = 'button';
+      btn.innerHTML = '<span class="choice-letter">' + String.fromCharCode(65 + pos) + '</span><span>' + ch.label + '</span>';
+      btn.addEventListener('click', function () {
+        var allBtns = listEl.querySelectorAll('.ex-choice');
+        allBtns.forEach(function (b) { b.disabled = true; });
+        // R2-09: no longer auto-highlights the correct choice on a wrong answer.
+        // Only the chosen button is marked; the worked explanation is opt-in via "解説を見る".
+        btn.classList.add(ch.correct ? 'correct' : 'incorrect');
+
+        feedbackEl.className = 'ex-feedback show ' + (ch.correct ? 'ok' : 'ng');
+        feedbackEl.innerHTML = ch.correct
+          ? '<div class="fb-title">正解です。</div>'
+          : '<div class="fb-title">この選択肢は誤りです。</div>' + ch.misconception + '<span class="review-link">復習先：' + v.reviewRef + '</span>';
+
+        solutionToggle.style.display = 'inline-block';
+        buildSolutionHtml(v);
+
+        // allow re-answering: re-enable the other, unclicked choices
+        allBtns.forEach(function (b) { if (b !== btn) b.disabled = false; });
+      });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function buildSolutionHtml(v) {
+    var html = '<b>解説</b><ol>';
+    v.explanation.steps.forEach(function (s) { html += '<li>' + s + '</li>'; });
+    html += '</ol><p style="margin-top:8px;">' + v.explanation.summary + '</p>';
+    solutionEl.innerHTML = html;
+  }
+
+  solutionToggle.addEventListener('click', function () {
+    var isShown = solutionEl.classList.contains('show');
+    solutionEl.classList.toggle('show', !isShown);
+    solutionToggle.textContent = isShown ? '解説を見る' : '解説を閉じる';
+  });
+
+  renderTabs();
+  renderVariant();
+})();
+
+// ============================================================
+// Exercise: units-and-review numeric (section "units-and-review")
+// M-06 fix: now cycles positive / negative / zero deviations, plus
+// one case requiring a calculator + rounding for a non-terminating root.
+// M-07 fix: feedback limited to the arithmetic steps actually graded.
+// R2-09: solution is opt-in via "解説を見る", not auto-shown on a wrong/partial attempt.
+// R2-10: placeholder/example text no longer shows a literal number coinciding with an answer.
+// R2-11: for the irrational case, rounding itself is graded separately from numeric accuracy —
+// a value that is accurate but not rounded to the asked digit count (e.g. 1.41421356) is flagged
+// distinctly from a value that is simply wrong.
+// ============================================================
+(function () {
+  var CASES = [
+    { kind: 'positive', deviation: 2.3, roundNote: '' },
+    { kind: 'negative', deviation: -2.3, roundNote: '' },
+    { kind: 'zero', deviation: 0, roundNote: '' },
+    { kind: 'irrational', squareValue: 2, roundDigits: 2, roundNote: '小数第3位を四捨五入して小数第2位まで。電卓を使用してください。' },
+  ];
+  var idx = 0;
+
+  var promptEl = document.getElementById('unitsreview-prompt');
+  var fieldsEl = document.getElementById('unitsreview-fields');
+  var hintEl = document.getElementById('unitsreview-hint');
+  var checkBtn = document.getElementById('unitsreview-check');
+  var nextBtn = document.getElementById('unitsreview-next');
+  var feedbackEl = document.getElementById('unitsreview-feedback');
+  var solutionEl = document.getElementById('unitsreview-solution');
+  var solutionToggle = document.getElementById('unitsreview-solution-toggle');
+
+  // Counts the digits after the decimal point in the raw input string (not the parsed number),
+  // so "1.4" is detected as 1 decimal digit even though parseFloat would treat it as rounded already.
+  function decimalDigitsInRawInput(raw) {
+    var text = String(raw).trim();
+    var dot = text.indexOf('.');
+    return dot === -1 ? 0 : text.length - dot - 1;
+  }
+
+  function resetSolutionUi() {
+    solutionEl.className = 'ex-solution';
+    solutionEl.innerHTML = '';
+    solutionToggle.style.display = 'none';
+    solutionToggle.textContent = '解説を見る';
+  }
+
+  function render() {
+    var c = CASES[idx];
+    feedbackEl.className = 'ex-feedback';
+    feedbackEl.innerHTML = '';
+    resetSolutionUi();
+    checkBtn.disabled = false;
+
+    if (c.kind === 'irrational') {
+      // Only the root is asked here; the square (2 mm²) is given, matching real variance-like data that isn't a perfect square.
+      promptEl.textContent = 'あるデータの分散に相当する値が 2 mm² でした。標準偏差に相当する値（2 mm² の平方根）を、小数第2位まで答えてください。';
+      hintEl.textContent = c.roundNote;
+      fieldsEl.innerHTML =
+        '<div class="ex-field"><label for="ur-root-only-input">平方根</label>' +
+        '<div class="input-row"><input type="text" id="ur-root-only-input" inputmode="decimal" placeholder="0.00"><span class="unit-tag">mm</span></div></div>';
+      var rootOnlyInput = document.getElementById('ur-root-only-input');
+      rootOnlyInput.classList.remove('correct', 'incorrect');
+      attachLiveReset([rootOnlyInput], checkBtn);
+      return;
+    }
+
+    var absDev = Math.abs(c.deviation);
+    var sign = c.deviation < 0 ? '−' : (c.deviation > 0 ? '+' : '');
+    promptEl.textContent = '偏差が ' + sign + absDev.toFixed(1) + ' mm のとき、(1) 偏差を2乗した値と、(2) その2乗した値の平方根を、それぞれ小数第2位まで答えてください。';
+    hintEl.textContent = '';
+    fieldsEl.innerHTML =
+      '<div class="ex-field"><label for="ur-square-input">(1) 偏差の2乗</label>' +
+      '<div class="input-row"><input type="text" id="ur-square-input" inputmode="decimal" placeholder="0.00"><span class="unit-tag">mm²</span></div></div>' +
+      '<div class="ex-field"><label for="ur-root-input">(2) (1)の平方根</label>' +
+      '<div class="input-row"><input type="text" id="ur-root-input" inputmode="decimal" placeholder="0.00"><span class="unit-tag">mm</span></div></div>';
+    var squareInput = document.getElementById('ur-square-input');
+    var rootInput = document.getElementById('ur-root-input');
+    squareInput.classList.remove('correct', 'incorrect');
+    rootInput.classList.remove('correct', 'incorrect');
+    attachLiveReset([squareInput, rootInput], checkBtn);
+  }
+
+  checkBtn.addEventListener('click', function () {
+    var c = CASES[idx];
+
+    if (c.kind === 'irrational') {
+      var input = document.getElementById('ur-root-only-input');
+      var raw = input.value;
+      var val = parseStrictNumber(raw);
+      var trueValue = Math.sqrt(c.squareValue); // 1.41421356...
+      var expectedRounded = Math.round(trueValue * Math.pow(10, c.roundDigits)) / Math.pow(10, c.roundDigits); // 1.41
+
+      if (val === null) {
+        input.classList.add('incorrect');
+        feedbackEl.className = 'ex-feedback show ng';
+        feedbackEl.innerHTML = '<div class="fb-title">数値を入力してください。</div>半角数字で入力してください。入力欄を修正すると、もう一度採点できます。';
+        return;
+      }
+
+      var decimalsGiven = decimalDigitsInRawInput(raw);
+      var isAccurate = approxEqual(val, trueValue, 5e-4); // numerically close to the true value
+      var isRoundedCorrectly = approxEqual(val, expectedRounded, 0.0001) && decimalsGiven <= c.roundDigits;
+
+      checkBtn.disabled = true;
+
+      if (isRoundedCorrectly) {
+        input.classList.add('correct');
+        input.classList.remove('incorrect');
+        feedbackEl.className = 'ex-feedback show ok';
+        feedbackEl.innerHTML = '<div class="fb-title">正解です。</div>√2 ≈ 1.41（小数第2位まで）という、きれいに割り切れない平方根を、指定の桁数に丸めて答えられています。';
+      } else if (isAccurate && decimalsGiven > c.roundDigits) {
+        // R2-11: numerically correct but the rounding step itself was skipped — distinct feedback from "just wrong"
+        input.classList.add('incorrect');
+        feedbackEl.className = 'ex-feedback show ng';
+        feedbackEl.innerHTML = '<div class="fb-title">平方根の値は合っていますが、丸めが実行されていません。</div>電卓に表示された値をそのまま入力せず、小数第2位までに丸めてから答えてください（小数第3位を四捨五入します）。';
+      } else {
+        input.classList.add('incorrect');
+        feedbackEl.className = 'ex-feedback show ng';
+        feedbackEl.innerHTML = '<div class="fb-title">電卓で √2 を計算し、指定の桁数に丸めてください。</div>平方根は必ず有限小数になるとは限りません。統計では √2 のような値を頻繁に扱います。';
+      }
+
+      solutionToggle.style.display = 'inline-block';
+      solutionEl.innerHTML = '<b>解説</b><ol><li>√2 を電卓で計算すると、1.41421356… という無限に続く小数になります。</li><li>小数第2位までに丸めると 1.41 です（小数第3位の4を四捨五入）。</li></ol>';
+      return;
+    }
+
+    var squareInput = document.getElementById('ur-square-input');
+    var rootInput = document.getElementById('ur-root-input');
+    var squareVal = parseStrictNumber(squareInput.value);
+    var rootVal = parseStrictNumber(rootInput.value);
+
+    var absDev = Math.abs(c.deviation);
+    var expectedSquare = Math.round(absDev * absDev * 100) / 100;
+    var expectedRoot = absDev; // sqrt always returns the non-negative value, regardless of the original sign
+
+    var squareMissing = squareVal === null;
+    var rootMissing = rootVal === null;
+    var squareOk = !squareMissing && approxEqual(squareVal, expectedSquare, 0.005);
+    var rootOk = !rootMissing && approxEqual(rootVal, expectedRoot, 0.005);
+
+    squareInput.classList.toggle('correct', squareOk);
+    squareInput.classList.toggle('incorrect', !squareOk);
+    rootInput.classList.toggle('correct', rootOk);
+    rootInput.classList.toggle('incorrect', !rootOk);
+
+    if (squareMissing || rootMissing) {
+      feedbackEl.className = 'ex-feedback show ng';
+      feedbackEl.innerHTML = '<div class="fb-title">両方の欄に数値を入力してください。</div>半角数字で入力してください。入力欄を修正すると、もう一度採点できます。';
+      return; // keep button enabled so an incomplete attempt can be retried immediately
+    }
+
+    checkBtn.disabled = true;
+    var bothOk = squareOk && rootOk;
+    feedbackEl.className = 'ex-feedback show ' + (bothOk ? 'ok' : 'ng');
+    // Feedback restricted to the arithmetic step each field actually grades (M-07) — no unit commentary here,
+    // since neither field asks the learner to supply a unit.
+    if (bothOk) {
+      feedbackEl.innerHTML = '<div class="fb-title">正解です。</div>(1) は偏差を2回掛ける計算、(2) はその結果の平方根を求める計算です。両方とも手順どおり計算できています。';
+    } else {
+      var msg = '<div class="fb-title">計算の手順をもう一度確認してください。</div>';
+      if (!squareOk) msg += '(1) は ' + sign_display(c.deviation) + absDev.toFixed(1) + ' を2回掛ける計算です。符号を含めたまま2回掛けているか確認してください。';
+      if (!rootOk) msg += ' (2) は (1) の答えの平方根を求める計算です。2乗する前の値に戻そうとしていないか確認してください。';
+      msg += '<span class="review-link">復習先：3節 符号・括弧・絶対値の判断</span>';
+      feedbackEl.innerHTML = msg;
+    }
+
+    solutionToggle.style.display = 'inline-block';
+    solutionEl.innerHTML =
+      '<b>解説</b><ol>' +
+      '<li>(1) ' + sign_display(c.deviation) + absDev.toFixed(1) + ' mm を2回掛けます： (' + sign_display(c.deviation) + absDev.toFixed(1) + ' mm) × (' + sign_display(c.deviation) + absDev.toFixed(1) + ' mm) = ' + expectedSquare.toFixed(2) + ' mm²</li>' +
+      '<li>(2) √(' + expectedSquare.toFixed(2) + ' mm²) = ' + expectedRoot.toFixed(2) + ' mm（√ は非負の主平方根を返すため、元の偏差の符号にかかわらず (2) の答えは0以上になります）</li>' +
+      '</ol>';
+  });
+
+  solutionToggle.addEventListener('click', function () {
+    var isShown = solutionEl.classList.contains('show');
+    solutionEl.classList.toggle('show', !isShown);
+    solutionToggle.textContent = isShown ? '解説を見る' : '解説を閉じる';
+  });
+
+  function sign_display(v) { return v < 0 ? '−' : (v > 0 ? '+' : ''); }
+
+  nextBtn.addEventListener('click', function () {
+    idx = (idx + 1) % CASES.length;
+    render();
+  });
+
+  render();
+})();
+</script>
+
+</body></html>
