@@ -20,7 +20,7 @@ const reviewedChoiceCandidates = [
   { exerciseId: 'square-roots-check', index: 2, answer: '√(−4) は定義されず、z² = −4 にも実数解はない', review: '平方根の実数範囲と負の平方の符号を確かめる。' },
   { exerciseId: 'sign-parens-check', index: 0, answer: '(−5)² = 25、−5² = −25', review: '括弧が負号を二乗の範囲に含むか確かめる。' },
   { exerciseId: 'sign-parens-check', index: 1, answer: '−a = 4、(−a)² = 16', review: '負の代入値に対する符号反転と二乗を確かめる。' },
-  { exerciseId: 'sign-parens-check', index: 2, answer: 'どちらも 0.49 mm²', review: '正負の偏差の二乗と面積単位を確かめる。' },
+  { exerciseId: 'sign-parens-check', index: 2, answer: '0.49 mm² と 0.49 mm²', review: '正負の偏差の二乗と面積単位を確かめる。' },
   { exerciseId: 'sign-parens-check', index: 3, answer: '1.8 mm', review: '平方根の非負性と単位の復元を確かめる。' },
 ]
 const expectedChoiceAnswers = reviewedChoiceCandidates.reduce((answers, { exerciseId, index, answer }) => {

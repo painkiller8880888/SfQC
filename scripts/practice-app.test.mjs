@@ -1840,6 +1840,78 @@ test('section checks stay local while independent judgments and manual completio
   }
 })
 
+test('math-powers-roots section checks preserve existing completion and independent practice history', async () => {
+  const completedAt = '2026-11-14T00:00:00.000Z'
+  const learningRaw = serializeLearningState({ schemaVersion: 2, lessons: {
+    'math-powers-roots': { completedAt },
+  } })
+  const practiceRaw = serializePracticeResults(practiceResults([
+    {
+      lessonId: 'math-ratios-percentages',
+      categoryId: 'ratio',
+      isCorrect: true,
+      attemptedAt: '2026-11-14T01:00:00.000Z',
+    },
+  ]))
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/lesson/math-powers-roots/square-roots',
+    localStorageEntries: { [LEARNING_STATE_KEY]: learningRaw, [PRACTICE_RESULTS_KEY]: practiceRaw },
+  })
+  const { window } = app.dom
+  const { host } = app
+  try {
+    const exercise = host.querySelector('.course-section [data-exercise-id="square-roots-check"]')
+    assert.ok(exercise)
+
+    const grade = async () => act(async () => exercise.querySelector('form').dispatchEvent(
+      new window.Event('submit', { bubbles: true, cancelable: true }),
+    ))
+    const initialQuestion = generateLessonExercise('math-powers-roots', 'square-roots-check', 0)
+    const initialGrading = getExerciseGradingData(initialQuestion)
+    const wrongOption = [...exercise.querySelectorAll('input[type="radio"]')]
+      .find((input) => input.value !== initialGrading.evaluation.correctChoiceId)
+    assert.ok(wrongOption)
+    await click(wrongOption)
+    await grade()
+    assert.match(exercise.querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(window.localStorage.getItem(LEARNING_STATE_KEY), learningRaw)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), practiceRaw)
+
+    await click(buttonFor(exercise, '別の問題'))
+    const nextQuestion = generateLessonExercise('math-powers-roots', 'square-roots-check', 1)
+    const nextGrading = getExerciseGradingData(nextQuestion)
+    const correctOption = [...exercise.querySelectorAll('input[type="radio"]')]
+      .find((input) => input.value === nextGrading.evaluation.correctChoiceId)
+    assert.ok(correctOption)
+    await click(correctOption)
+    await grade()
+    assert.match(exercise.querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.equal(window.localStorage.getItem(LEARNING_STATE_KEY), learningRaw)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), practiceRaw)
+
+    const savedLearning = readLearningState(undefined, () => window.localStorage)
+    assert.equal(savedLearning.status, 'ok')
+    assert.equal(savedLearning.state.lessons['math-powers-roots'].completedAt, completedAt)
+    assert.deepEqual(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts, [
+      {
+        judgementId: '00000000-0000-4000-8000-000000000001',
+        lessonId: 'math-ratios-percentages',
+        categoryId: 'ratio',
+        isCorrect: true,
+        attemptedAt: '2026-11-14T01:00:00.000Z',
+      },
+    ])
+
+    await click(linkFor(host, '学習マップ'))
+    const lessonTile = host.querySelector('[data-lesson-id="math-powers-roots"]')
+    assert.ok(lessonTile.classList.contains('is-completed'))
+    assert.match(lessonTile.querySelector('.map-progress-summary').textContent, /演習成績：演習なし/u)
+    assert.equal(host.querySelector('[data-lesson-id="math-ratios-percentages"] .map-lesson-rate strong').textContent, '100')
+  } finally {
+    await app.close()
+  }
+})
+
 test('general lesson slots share numeric grading and keep each question isolated when generation fails', async () => {
   const app = await createHarness()
   const { window } = app.dom

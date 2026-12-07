@@ -549,7 +549,7 @@ const lessons = [
         sectionId: 'square-roots',
         title: '平方根と主平方根',
         blocks: [
-          { kind: 'paragraph', parts: [{ kind: 'text', text: '面積が 4 mm² の正方形の辺の長さは何でしょう。また、数値の方程式 y² = 4 を満たす実数 y はいくつあるでしょう。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '面積が 4 mm² の正方形では、辺の長さは √(4 mm²) = 2 mm です。辺の長さは負になりません。ここで単位を外した数値の方程式 y² = 4 を考えると、その実数解はいくつあるでしょう。' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'y² = 4 の実数解は −2 と 2; √4 = 2' }] },
           { kind: 'paragraph', parts: [{ kind: 'text', text: '√4 は二乗して4になる非負の値で、2です。方程式 y² = 4 は、二乗して4になるすべての実数を求めるため、解は −2 と 2 の2つです。' }] },
           { kind: 'table', caption: '実数の平方根と平方根記号', columns: ['中に入る数 a', 'a の実数の平方根', '√a'], rows: [

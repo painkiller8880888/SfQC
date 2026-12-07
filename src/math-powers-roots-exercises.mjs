@@ -127,7 +127,7 @@ function signQuestion(index) {
       ['sign-parens'],
       '偏差 −0.7 mm と +0.7 mm をそれぞれ二乗した値の組を選んでください。',
       [
-        { text: 'どちらも 0.49 mm²' },
+        { text: '0.49 mm² と 0.49 mm²' },
         { text: '−0.49 mm² と +0.49 mm²', misconception: '負号が二乗の範囲に入るかを式で示し、符号がどう変わるか確かめてください。' },
         { text: '0.49 mm と 0.49 mm', misconception: '長さの値と単位を一緒に二乗し、面積の単位を確認してください。' },
         { text: '0.49 mm² と −0.49 mm²', misconception: 'それぞれを積にして二乗した値の符号を比べてください。' },
