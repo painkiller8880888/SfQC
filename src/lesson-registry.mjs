@@ -6,6 +6,7 @@ import {
   ratiosPercentagesIndependentGeneratorTypes,
 } from './math-ratios-percentages-exercises.mjs'
 import { mathArithmeticExerciseDefinitions } from './math-arithmetic-exercises.mjs'
+import { mathPowersRootsExerciseDefinitions } from './math-powers-roots-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -513,25 +514,124 @@ const lessons = [
     lessonId: 'math-powers-roots',
     title: '指数と平方根',
     domain: 'math-foundations',
-    learningObjectives: ['指数・平方根を計算し、式中の意味を説明する。'],
-    declaredSectionIds: ['powers-roots'],
+    learningObjectives: ['二乗・平方根の値と意味、符号、単位を説明する。'],
+    declaredSectionIds: ['powers-roots', 'square-roots', 'sign-parens', 'units'],
     commonPrerequisites: ['math-arithmetic'],
     conditionalPrerequisites: [],
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 2,
-    sections: [{
-      sectionId: 'powers-roots',
-      title: '累乗と平方根',
-      blocks: [
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗は同じ量を 2 回掛けることです。単位も掛け合わせるので、長さを二乗した量の単位は平方ミリメートル（mm²）になります。平方根の記号 √ は、二乗すると元の数になる非負の主平方根を表します。' }] },
-        { kind: 'formula', parts: [{ kind: 'mathText', text: '(0.5 mm)² = 0.25 mm²; √(0.25 mm²) = 0.5 mm' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '例：−0.5 mm も二乗すると 0.25 mm² ですが、その平方根は −0.5 mm ではなく 0.5 mm です。実数 x について √(x²) = |x| なので、平方根を取った結果を常に x と同じ符号だとは考えません。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '出典（確認日：2026-10-23）：OpenStax, Prealgebra 2e, §10.2 “Use Multiplication Properties of Exponents”、§5.7 “Simplify and Use Square Roots”。各節の直接URLは https://openstax.org/books/prealgebra-2e/pages/10-2-use-multiplication-properties-of-exponents 、https://openstax.org/books/prealgebra-2e/pages/5-7-simplify-and-use-square-roots 。累乗の意味、平方根の主値、負数を含む平方の確認に使用。' }] },
-      ],
-    }],
-    figures: [],
+    revision: 3,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値が 9 mm と 11 mm なら、平均は 10 mm です。平均からの差（偏差）は −1 mm と +1 mm で、足すと 0 mm になります。正と負が打ち消し合うと、値のばらつきが見えません。' }] },
+      { kind: 'figureRef', figureId: 'FIG-POWER-ROOTS-NUMBER-LINE' },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '打ち消しを避ける方法の一つは偏差の絶対値を見ることです。分散と標準偏差の計算では偏差を二乗するので、ここでは二乗の意味から学びます。' }] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '第1節では指数と二乗、第2節では平方根の記号と実数の平方根、第3節では符号・括弧・絶対値、第4節では単位と基本統計量とのつながりを確認します。' }] },
+    ],
+    sections: [
+      {
+        sectionId: 'powers-roots',
+        title: '指数と二乗',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '一辺が分かる正方形の面積を、どのように求められるでしょう。' }] },
+          { kind: 'figureRef', figureId: 'FIG-POWER-ROOTS-SQUARE-AREA' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '正の整数 n に対する aⁿ は、底 a を n 個掛け合わせたものです。二乗 a² は、底を2個掛けることを表します。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '1.5 mm × 1.5 mm = 2.25 mm²; a² = a × a' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '長さどうしを掛けると単位も mm × mm となり、面積の単位 mm² になります。辺から面積を求めるときは、辺の長さを二乗します。' }] },
+          { kind: 'details', summary: 'もっと正確に：指数の意味', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'この節では指数が正の整数の場合を扱います。指数は掛け合わせる底の個数を表します。たとえば a³ = a × a × a です。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'squares-check' },
+        ],
+      },
+      {
+        sectionId: 'square-roots',
+        title: '平方根と主平方根',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '面積が 4 の正方形の辺の長さは何でしょう。また、方程式 y² = 4 を満たす実数 y はいくつあるでしょう。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'y² = 4 の実数解は −2 と 2; √4 = 2' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '√4 は二乗して4になる非負の値で、2です。方程式 y² = 4 は、二乗して4になるすべての実数を求めるため、解は −2 と 2 の2つです。' }] },
+          { kind: 'table', caption: '実数の平方根と平方根記号', columns: ['中に入る数 a', 'a の平方根をもつ実数', '√a'], rows: [
+            ['a > 0', '2つ（−√a と √a）', '非負の平方根を1つ表す'],
+            ['a = 0', '0 だけ', '0'],
+            ['a < 0', 'なし', '実数の範囲では定義されない'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '実数 a ≥ 0 に対し、√a は二乗すると a になる非負の値（主平方根）です。正の数の平方根には正負の2つの値がありますが、√a はそのうち非負の値だけを表します。' }] },
+          { kind: 'details', summary: 'もっと正確に：平方根と方程式の解', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'a > 0 なら x² = a の解は −√a と √a の2つです。a = 0 なら解は0だけです。a < 0 では、実数を二乗して負の値にならないため、実数解はありません。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'square-roots-check' },
+        ],
+      },
+      {
+        sectionId: 'sign-parens',
+        title: '符号・括弧・絶対値の判断',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '−3 を二乗するとき、どこまでを二乗しますか。括弧の有無で式の値が変わります。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '(−3)² = (−3) × (−3) = 9; −3² = −(3 × 3) = −9' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '−a は a の符号を反転した値です。したがって (−a)² = a² ですが、−a² = −(a²) です。これらの値が等しくなるのは a = 0 のときだけです。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '絶対値 |x| は、数直線上で x が原点からどれだけ離れているかを表す距離です。距離は負になりません。' }] },
+          { kind: 'table', caption: '数直線上の距離と二乗・平方根', columns: ['x', '原点からの距離 |x|', 'x²', '√(x²)'], rows: [
+            ['−3', '3', '9', '3'],
+            ['0', '0', '0', '0'],
+            ['5', '5', '25', '5'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '負・0・正のどの場合も、二乗してから主平方根を取ると、原点からの距離になります。すべての実数 x について √(x²) = |x| です。' }] },
+          { kind: 'details', summary: 'もっと正確に：負号と括弧', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'a が0でないとき a² は正なので、a² と −a² は異なる値です。等しくなる条件は a² = −a²、つまり 2a² = 0 から a = 0 です。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'sign-parens-check' },
+        ],
+      },
+      {
+        sectionId: 'units',
+        title: '二乗の単位と次の単元へ',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗では値だけでなく単位も掛け合わせます。正負の偏差を二乗すると、どちらも非負の面積の単位になります。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '(−2 mm)² = 4 mm²; √(4 mm²) = 2 mm' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗前が −2 mm でも、平方根で分かるのは非負の大きさ 2 mm です。平方根を取っても、二乗前の符号は決まりません。二乗すると単位は mm² になり、その平方根を取ると mm に戻ります。' }] },
+          { kind: 'paragraph', parts: [
+            { kind: 'text', text: '分散は測定値の単位の平方、標準偏差は分散の平方根なので測定値と同じ単位です。計算の説明は ' },
+            { kind: 'lessonRef', label: '基本統計量の分散', targetRef: 'descriptive-statistics#variance' },
+            { kind: 'text', text: ' と ' },
+            { kind: 'lessonRef', label: '標準偏差', targetRef: 'descriptive-statistics#standard-deviation' },
+            { kind: 'text', text: ' で確認できます。ここでは分散の計算手順には進まず、二乗と平方根の意味をつなぎます。' },
+          ] },
+          { kind: 'details', summary: 'もっと正確に：単位と平方根', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'ここで mm は正の長さの単位です。√(4 mm²) は非負の長さ 2 mm を表します。負の偏差を二乗した情報だけから、元の偏差が負だったか正だったかは復元できません。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'units-review-check' },
+        ],
+      },
+    ],
+    figures: /** @type {import('./lesson-contract.mjs').FigureDefinition[]} */ ([
+      {
+        kind: 'diagram',
+        figureId: 'FIG-POWER-ROOTS-NUMBER-LINE',
+        rendererRef: 'code:power-roots-number-line',
+        educationalPurpose: '平均と測定値の偏差が正負で相殺されることを数直線上で確かめる。',
+        legend: [
+          { label: '測定値', meaning: '数直線上の 9 mm と 11 mm。平均からの偏差は −1 mm と +1 mm。' },
+          { label: '平均', meaning: '9 mm と 11 mm の平均 10 mm。' },
+        ],
+        altText: '数直線に測定値9 mmと11 mm、平均10 mmを示す。平均との差はそれぞれ−1 mmと+1 mmで、偏差を足すと0 mmになる。',
+      },
+      {
+        kind: 'diagram',
+        figureId: 'FIG-POWER-ROOTS-SQUARE-AREA',
+        rendererRef: 'code:power-roots-square-area',
+        educationalPurpose: '正方形の辺の長さと、辺どうしの積で求める面積を比べる。',
+        legend: [
+          { label: '正方形の辺', meaning: '各正方形の横と縦の辺の長さ。' },
+          { label: '面積', meaning: '一辺を二乗して得られる正方形の面積。' },
+        ],
+        altText: '辺が1 mmの正方形の面積は1 mm²、辺が1.5 mmの正方形の面積は1.5 mm×1.5 mm=2.25 mm²。長さの辺を掛けると平方ミリメートルになる。',
+      },
+    ]),
+    references: [
+      { title: 'OpenStax, Prealgebra 2e, §10.2 “Use Multiplication Properties of Exponents”', url: 'https://openstax.org/books/prealgebra-2e/pages/10-2-use-multiplication-properties-of-exponents', details: '正の整数の指数と同じ底を掛け合わせる意味を照合。確認日：2026-12-07。' },
+      { title: 'OpenStax, Prealgebra 2e, §5.7 “Simplify and Use Square Roots”', url: 'https://openstax.org/books/prealgebra-2e/pages/5-7-simplify-and-use-square-roots', details: '実数の平方根と非負の主平方根、負の数の平方根の範囲を照合。確認日：2026-12-07。' },
+    ],
   },
   {
     availability: 'included',
@@ -948,6 +1048,15 @@ const exerciseCatalog = {
       })),
     },
     {
+      generatorId: 'math-powers-roots-inline',
+      types: Object.entries(mathPowersRootsExerciseDefinitions).map(([typeId, definition]) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: definition.count - 1,
+      })),
+    },
+    {
       generatorId: 'math-ratios-percentages-independent',
       types: ratiosPercentagesIndependentGeneratorTypes.map((type) => ({ ...type })),
     },
@@ -1096,6 +1205,21 @@ const exerciseCatalog = {
         maximum: definition.count - 1,
       },
     })),
+    ...Object.entries(mathPowersRootsExerciseDefinitions).map(([exerciseId, definition]) => ({
+      lessonId: 'math-powers-roots',
+      exerciseId,
+      revision: 1,
+      placement: { kind: /** @type {'section'} */ ('section'), sectionId: exerciseId === 'squares-check'
+        ? 'powers-roots' : exerciseId === 'square-roots-check' ? 'square-roots'
+          : exerciseId === 'sign-parens-check' ? 'sign-parens' : 'units' },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'math-powers-roots-inline',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: definition.count - 1,
+      },
+    })),
     ...Object.entries(ratiosPercentagesExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-ratios-percentages',
       exerciseId,
@@ -1168,7 +1292,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 6,
+  curriculumRevision: 7,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

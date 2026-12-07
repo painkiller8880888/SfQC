@@ -631,6 +631,7 @@ export function LessonCourse({ lesson, activeSectionId, sectionHeadingRef, secti
     <h2 id="course-title" tabIndex={-1}>{lesson.title}</h2>
     <p>{lesson.learningObjectives.join(' ')}</p>
     {lesson.overview?.map((block, index) => <LessonBlock key={index} block={block} {...blockProps} />)}
+    <ReferenceGroups lesson={lesson} currentRef={activeSectionId ? `${lesson.lessonId}#${activeSectionId}` : undefined} registry={registry} />
     <nav className="course-section-nav" aria-label={`${lesson.title}の目次`}>
       <h3>この単元の節</h3>
       <ol>{lesson.sections.map((section) => <li key={section.sectionId}>
@@ -643,11 +644,11 @@ export function LessonCourse({ lesson, activeSectionId, sectionHeadingRef, secti
       {section.sectionId === activeSectionId && sectionReturn}
       {section.blocks.map((block, index) => <LessonBlock key={index} block={block} {...blockProps} />)}
     </section>)}</div>
-    {hasCoursePractice(lesson.lessonId, registry) && <p className="lesson-actions">
-      <a href={routeToHash({ kind: 'course-practice', courseId: lesson.lessonId })}>
+    <p className="lesson-actions">{hasCoursePractice(lesson.lessonId, registry)
+      ? <a href={routeToHash({ kind: 'course-practice', courseId: lesson.lessonId })}>
         {lesson.lessonId === 'descriptive-statistics' ? '5分野の演習へ' : '単元全体の演習へ'}
       </a>
-    </p>}
+      : 'この単元の独立演習は準備中です。'}</p>
     {!!lesson.references?.length && <details className="course-references"><summary>{lesson.credit ? '参考資料・クレジット' : '出典'}</summary>
       <ul>{lesson.references.map((reference) => <li key={reference.url + reference.title}>
         <a href={reference.url} target="_blank" rel="noreferrer">{reference.title}</a><p>{reference.details}</p>

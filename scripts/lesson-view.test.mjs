@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { createServer } from 'vite'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
+import { generateExerciseInstance, getExerciseCatalogErrors, validateLessonRegistry } from '../src/lesson-contract.mjs'
 import { deriveCourseProgress } from '../src/course-progress.mjs'
 import { deriveLessonGraph } from '../src/lesson-graph.mjs'
 
@@ -68,21 +69,41 @@ test('registry-driven map, references, lesson blocks, and app routes render only
     })
     assert.equal(resolveLessonRef('math-algebra-sigma').sectionId, null)
 
-    const reviewRegistry = structuredClone(lessonRegistry)
-    const otherLesson = reviewRegistry.lessons.find((lesson) => lesson.lessonId === 'math-powers-roots')
-    otherLesson.sections[0].sectionId = 'variance'
-    otherLesson.declaredSectionIds = ['variance']
-    const reviewDefinition = reviewRegistry.exerciseCatalog.definitions.find((definition) => definition.exerciseId === 'mean')
-    reviewDefinition.generation = {
-      kind: 'fixed',
-      question: {
-        display: {
-          prompt: '式を確認してください。',
-          response: { type: 'numeric', fields: [{ id: 'answer', label: '答え', unit: '', roundingDigits: 0 }] },
-          reviewSectionRefs: ['math-powers-roots#variance'],
-        },
-        evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: '2', roundingDigits: 0 }] },
-        solution: { explanation: '式を確認します。' },
+    const otherLesson = {
+      availability: 'included', lessonId: 'math-powers-roots', title: '指数と平方根', domain: 'math-foundations',
+      learningObjectives: ['平方根を確認する。'], declaredSectionIds: ['variance'], commonPrerequisites: [],
+      conditionalPrerequisites: [], optionalReviews: [], sourceItemIds: [], sourceRefs: [], revision: 1,
+      sections: [{ sectionId: 'variance', title: '範囲と分散', blocks: [{ kind: 'paragraph', parts: [{ kind: 'text', text: '平方根' }] }] }],
+      figures: [],
+    }
+    const sourceLesson = {
+      availability: 'included', lessonId: 'descriptive-statistics', title: '基本統計量', domain: 'data-description',
+      learningObjectives: ['回答の復習先を確認する。'], declaredSectionIds: ['mean'], commonPrerequisites: [],
+      conditionalPrerequisites: [], optionalReviews: [], sourceItemIds: [], sourceRefs: [], revision: 1,
+      sections: [{ sectionId: 'mean', title: '平均', blocks: [{ kind: 'exerciseSlot', exerciseId: 'mean' }] }],
+      figures: [],
+    }
+    const reviewRegistry = {
+      curriculumRevision: 1, officialSourceItemIds: [], sources: [], lessons: [sourceLesson, otherLesson],
+      exerciseCatalog: {
+        categories: [], generators: [], definitions: [{
+          lessonId: sourceLesson.lessonId,
+          exerciseId: 'mean',
+          revision: 1,
+          placement: { kind: 'section', sectionId: 'mean' },
+          generation: {
+            kind: 'fixed',
+            question: {
+              display: {
+                prompt: '式を確認してください。',
+                response: { type: 'numeric', fields: [{ id: 'answer', label: '答え', unit: '', roundingDigits: 0 }] },
+                reviewSectionRefs: ['math-powers-roots#variance'],
+              },
+              evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: '2', roundingDigits: 0 }] },
+              solution: { explanation: '式を確認します。' },
+            },
+          },
+        }],
       },
     }
     const { generateExerciseInstance } = await server.ssrLoadModule('/src/lesson-contract.mjs')
@@ -210,6 +231,11 @@ test('registry-driven map, references, lesson blocks, and app routes render only
       sectionHeadingRef: { current: null },
     })
     assert.match(mathBridgeRoute, /この単元の独立演習は準備中です。/u)
+    assert.match(mathBridgeRoute, /course-section-square-roots/u)
+    assert.match(mathBridgeRoute, /course-section-sign-parens/u)
+    assert.match(mathBridgeRoute, /course-section-units/u)
+    assert.match(mathBridgeRoute, /power-roots-number-line/u)
+    assert.match(mathBridgeRoute, /power-roots-square-area/u)
     assert.doesNotMatch(mathBridgeRoute, /href="#\/practice"/u)
 
     const formulaLesson = {
@@ -272,6 +298,18 @@ test('registry-driven map, references, lesson blocks, and app routes render only
     assert.match(actualVarianceRoute, /class="course-sections"/u)
     assert.match(actualVarianceRoute, /class="ds-practice-question course-inline-exercise"/u)
     assert.doesNotMatch(actualVarianceRoute, /<h1[^>]*>範囲と分散 \| 基本統計量/u)
+
+    for (const hash of [
+      '#/lesson/math-powers-roots',
+      '#/lesson/math-powers-roots/powers-roots',
+      '#/course/math-powers-roots/lesson/powers-roots',
+    ]) {
+      globalThis.window.location.hash = hash
+      const powersRootsRoute = render(App)
+      assert.match(powersRootsRoute, /この単元の独立演習は準備中です。/u, hash)
+      assert.match(powersRootsRoute, /href="#\/lesson\/math-arithmetic"/u, hash)
+      assert.match(powersRootsRoute, /power-roots-number-line/u, hash)
+    }
 
     globalThis.window.location.hash = '#/practice'
     const retiredPracticeRoute = render(App)
@@ -368,33 +406,71 @@ test('lesson exercise slots advance past a failed input and reset after regenera
   try {
     const { LessonRouteContent } = await server.ssrLoadModule('/src/lesson-view.tsx')
     const { createRoot } = await import('react-dom/client')
-    const registry = structuredClone(lessonRegistry)
-    const lesson = registry.lessons.find((item) => item.lessonId === 'math-powers-roots')
+    const lesson = {
+      availability: 'included',
+      lessonId: 'fixture-generating-lesson',
+      title: '生成失敗を確認する教材',
+      domain: 'math-foundations',
+      learningObjectives: ['生成と再試行を確認する。'],
+      declaredSectionIds: ['fixture-section'],
+      commonPrerequisites: [],
+      conditionalPrerequisites: [],
+      optionalReviews: [],
+      sourceItemIds: [],
+      sourceRefs: [],
+      revision: 1,
+      sections: [{ sectionId: 'fixture-section', title: '生成確認', blocks: [
+        { kind: 'paragraph', parts: [{ kind: 'text', text: 'ここでは問題生成の再試行を確認します。' }] },
+        { kind: 'exerciseSlot', exerciseId: 'fixture-exercise' },
+      ] }],
+      figures: [],
+    }
     const section = lesson.sections[0]
-    section.blocks = [{ kind: 'exerciseSlot', exerciseId: 'variance' }]
-    const definition = registry.exerciseCatalog.definitions.find((item) => item.lessonId === 'descriptive-statistics'
-      && item.exerciseId === 'variance')
-    definition.lessonId = lesson.lessonId
-    definition.placement = { kind: 'section', sectionId: section.sectionId }
-    definition.generation.maximum = 2
-    const generator = registry.exerciseCatalog.generators.find((item) => item.generatorId === definition.generation.generatorId)
-    generator.types.find((item) => item.typeId === definition.generation.typeId).maximum = 2
+    const registry = {
+      curriculumRevision: 1,
+      officialSourceItemIds: ['SRC-0001'],
+      sources: [],
+      lessons: [lesson],
+      exerciseCatalog: {
+        categories: [],
+        generators: [{
+          generatorId: 'fixture-generator',
+          types: [{ typeId: 'fixture-type', mode: 'index', minimum: 0, maximum: 2 }],
+        }],
+        definitions: [{
+          lessonId: lesson.lessonId,
+          exerciseId: 'fixture-exercise',
+          revision: 1,
+          placement: { kind: 'section', sectionId: 'fixture-section' },
+          generation: {
+            kind: 'index',
+            generatorId: 'fixture-generator',
+            typeId: 'fixture-type',
+            minimum: 0,
+            maximum: 2,
+          },
+        }],
+      },
+    }
     const attemptedInputs = []
     const exerciseGenerators = {
-      [definition.generation.generatorId]: (_exerciseDefinition, input) => {
+      'fixture-generator': (_exerciseDefinition, input) => {
         attemptedInputs.push(input)
         if (input === 1) throw new Error('permanent generation failure at 1')
         return {
           display: {
             prompt: `入力 ${input} の問題`,
             response: { type: 'numeric', fields: [{ id: 'answer', label: '答え', unit: '', roundingDigits: 0 }] },
-            reviewSectionRefs: ['descriptive-statistics#variance'],
+            reviewSectionRefs: ['fixture-generating-lesson#fixture-section'],
           },
           evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: String(input), roundingDigits: 0 }] },
           solution: { explanation: `入力 ${input} の解説` },
         }
       },
     }
+    assert.equal(validateLessonRegistry(registry), true, JSON.stringify(getExerciseCatalogErrors(registry.exerciseCatalog, registry.lessons)))
+    generateExerciseInstance(registry, lesson.lessonId, 'fixture-exercise', 0, exerciseGenerators)
+    attemptedInputs.length = 0
     const host = dom.window.document.getElementById('root')
     root = createRoot(host)
     await act(async () => root.render(createElement(LessonRouteContent, {
@@ -405,8 +481,9 @@ test('lesson exercise slots advance past a failed input and reset after regenera
       exerciseGenerators,
     })))
 
-    const card = host.querySelector('[data-exercise-id="variance"]')
+    const card = host.querySelector('[data-exercise-id="fixture-exercise"]')
     const regenerate = [...card.querySelectorAll('button')].find((button) => button.textContent.includes('別の問題'))
+    assert.ok(card.querySelector('.ds-practice-prompt'), card.querySelector('.ds-exercise-error')?.textContent)
     assert.match(card.querySelector('.ds-practice-prompt').textContent, /入力 0/u)
     await act(async () => {
       const input = card.querySelector('input[type="text"]')
