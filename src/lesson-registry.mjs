@@ -5,6 +5,7 @@ import {
   ratiosPercentagesIndependentCategories,
   ratiosPercentagesIndependentGeneratorTypes,
 } from './math-ratios-percentages-exercises.mjs'
+import { mathArithmeticExerciseDefinitions } from './math-arithmetic-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -205,26 +206,110 @@ const lessons = [
     lessonId: 'math-arithmetic',
     title: '四則計算と単位',
     domain: 'math-foundations',
-    learningObjectives: ['整数・小数・負数の四則計算、単位、計算順序を使う。'],
-    declaredSectionIds: ['operations'],
+    learningObjectives: ['整数・小数・負数の四則計算で順序と符号を使い、測定場面に合う計算、換算の要否、答えの単位を判断する。'],
+    declaredSectionIds: ['operations', 'units-additive', 'units-multiplicative'],
     commonPrerequisites: [],
     conditionalPrerequisites: [],
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 2,
-    sections: [{
-      sectionId: 'operations',
-      title: '四則計算と単位',
-      blocks: [
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '括弧の内側、累乗、掛け算・割り算、足し算・引き算の順に計算し、同じ優先順位の演算は左から進めます。同じ単位の量を足し引きし、異なる単位なら先に換算します。積と商では数値と一緒に単位も計算します。単位のない数を掛けても単位は変わりません。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '例：0.12 cm を mm に直すと 1.2 mm です。そこで 1.2 mm + 0.8 mm = 2.0 mm、0.8 mm − 1.2 mm = −0.4 mm となります。長さに 2 を掛ける例では 0.5 mm × 2 = 1.0 mm です。' }] },
-        { kind: 'formula', parts: [{ kind: 'mathText', text: '(1.2 mm + 0.8 mm) / 2 = 1.0 mm; 5 mm / (2 s) = 2.5 mm/s' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '前の式では 2 は測定個数で単位を持たないため、平均の単位は mm のままです。後の式では秒が分母に残り、速度のように mm/s という単位付きの率になります。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '出典（確認日：2026-10-23）：OpenStax, Prealgebra 2e, §2.1 “Use the Language of Algebra”、§5.2 “Decimal Operations”、§7.5 “Systems of Measurement”。各節の直接URLは https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra 、https://openstax.org/books/prealgebra-2e/pages/5-2-decimal-operations 、https://openstax.org/books/prealgebra-2e/pages/7-5-systems-of-measurement 。演算順序、小数の四則、単位換算の確認に使用。' }] },
-      ],
-    }],
+    revision: 3,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '測定した部品の厚さを比べたり、複数個の平均を求めたりするとき、どの順に計算し、単位をどう扱えばよいでしょうか。たとえば厚さ 1.2 mm と 0.8 mm の合計は 2.0 mm、平均は 1.0 mm です。測定値が cm と mm で書かれていたら、計算前にそろえる必要があります。' }] },
+      { kind: 'table', caption: '部品の厚さの記録例', columns: ['部品', '厚さ'], rows: [['A', '1.2 mm'], ['B', '0.8 mm']] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: 'この単元では、まず計算順序と符号を確かめます。次に、同じ量の加減算で単位をそろえる理由を見て、最後に積・商や平均で答えにどの単位が残るかを判断します。' }] },
+    ],
+    sections: [
+      {
+        sectionId: 'operations',
+        title: '計算の順序と符号',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '部品の測定値を式にしたとき、どこから計算すればよいでしょうか。演算の種類には優先順位があり、同じ優先順位の計算が続く場合は左から進めます。' }] },
+          { kind: 'table', caption: '式を計算する順序', columns: ['順', '計算する部分', '確認点'], rows: [
+            ['1', '括弧などの内側', '内側にさらに括弧があれば、内側から計算する'],
+            ['2', '累乗', '指数がかかる数を先に計算する'],
+            ['3', '掛け算・割り算', '同じ優先順位なので左から進める'],
+            ['4', '足し算・引き算', '同じ優先順位なので左から進める'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'たとえば 2 − 3² では、累乗を先に計算してから引きます。式 −3 + 4 × (2 − 5) ÷ 3 では、括弧の中を先に計算し、その後の掛け算と割り算は左から進めます。各項を計算できる式では、どの項から計算してもかまいません。左から進める規則は、同じ項の中で乗除や加減が連なるときに使います。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '2 − 3² = 2 − 9 = −7\n−3 + 4 × (2 − 5) ÷ 3 = −3 + 4 × (−3) ÷ 3 = −3 + (−12) ÷ 3 = −3 − 4 = −7' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '括弧が計算の順序を変える場合と、負の数を表すために数を囲む場合を区別します。(−3)² は負の数全体を二乗します。−3² は 3 を二乗してから、その前の負号を付けます。負の数を引くときは、その数の符号も確かめます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '(−3)² = 9\n−3² = −(3²) = −9\n−5 − (−8) + 2 × (−3) = −5 + 8 − 6 = 3 − 6 = −3' }] },
+          { kind: 'details', summary: '計算の途中で符号を取り違えていないか確かめる', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'この式では、先に掛け算を行い、引く数が負数であることを確認します。' }] },
+            { kind: 'formula', parts: [{ kind: 'mathText', text: '−5 − (−8) + 2 × (−3) = −5 + 8 − 6 = 3 − 6 = −3' }] },
+            { kind: 'table', caption: '途中式で確認する符号の誤り', columns: ['誤った途中式', '取り違えた規則', '確認する式'], rows: [
+              ['−5 − (−8) を −5 − 8 とする', '負数を引くときの符号', '−5 − (−8) = −5 + 8'],
+              ['2 × (−3) を 6 とする', '異なる符号の積', '2 × (−3) = −6'],
+            ] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '0 を含む積は 0 です。0 を 0 以外の数で割ると 0 になりますが、0 で割る計算は定義されません。したがって 0 ÷ a = 0 は a ≠ 0 のときに成り立ち、a ÷ 0 と 0 ÷ 0 は計算できません。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'operations' },
+        ],
+      },
+      {
+        sectionId: 'units-additive',
+        title: '単位をそろえた加減算',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '2枚の部品の厚さを足したり、一方から他方を引いたりするとき、どの単位で答えればよいでしょうか。同じ種類の量は単位をそろえると加減できます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '1.2 mm + 0.8 mm = 2.0 mm\n2枚目 − 1枚目 = 0.8 mm − 1.2 mm = −0.4 mm' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '差が −0.4 mm ということは、2枚目の厚さが1枚目より 0.4 mm 小さいという意味です。負の答えでも、差を引く順序が指定されていれば、その順序を保ちます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '0.12 cm = 1.2 mm\n0.12 cm + 0.8 mm = 1.2 mm + 0.8 mm = 2.0 mm' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'cm と mm はどちらも長さなので換算できます。1 cm = 10 mm です。どちらを共通単位にしても同じ長さを表します。計算の前に単位をそろえ、答えにも選んだ単位を付けます。' }] },
+          { kind: 'table', caption: '加減算の前に確かめる量と単位', columns: ['量の組み合わせ', '計算前にすること', '判断'], rows: [
+            ['1.2 mm と 0.8 mm', '単位は同じ', 'そのまま加減できる'],
+            ['0.12 cm と 0.8 mm', '長さの共通単位に換算', '換算後に加減できる'],
+            ['1 mm と 1 s', '長さと時間', '互いに換算できず、加減できない'],
+          ] },
+          { kind: 'details', summary: '単位が異なるときの換算例', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ長さを別の単位で表している場合は、どちらの単位にそろえてもかまいません。たとえば 1.2 mm + 0.08 cm は、0.08 cm = 0.8 mm として 2.0 mm にできます。cm にそろえる場合も同じ量を得ます。長さと時間のような異なる種類の量は、単位をそろえる換算ができません。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'units-additive' },
+        ],
+      },
+      {
+        sectionId: 'units-multiplicative',
+        title: '積・商に残る単位',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '厚さを何枚分かにしたり、測定値の平均や速度を求めたりすると、答えの単位はどうなるでしょうか。計算する数だけでなく、単位にも同じ演算を行います。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '0.5 mm × 2 = 1.0 mm\n平均 = (1.2 mm + 0.8 mm) ÷ 2 = 1.0 mm\n速度 = 5 mm ÷ 2 s = 2.5 mm/s\n面積 = 12 mm × 5 mm = 60 mm²\n同じ単位の比 = 6 mm ÷ 3 mm = 2' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '個数倍では 2 は単位のない個数なので、厚さの mm が残ります。平均は測定値を合計し、1件以上の測定件数で割ります。分母は単位のない個数なので、平均の単位は元の測定値と同じ mm です。' }] },
+          { kind: 'table', caption: '積・商の計算と答えの単位', columns: ['求めるもの', '計算', '答えの単位', '単位の意味'], rows: [
+            ['個数倍', '0.5 mm × 2', 'mm', '単位のない個数を掛ける'],
+            ['平均', '(1.2 mm + 0.8 mm) ÷ 2', 'mm', '測定値を件数で割る'],
+            ['速度', '5 mm ÷ 2 s', 'mm/s', '長さを時間で割る'],
+            ['面積', '12 mm × 5 mm', 'mm²', '長さどうしを掛ける'],
+            ['同種の量の比', '6 mm ÷ 3 mm', '単位なし', '同じ単位が分子・分母で消える'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '速度では、分母の時間が非0なので、答えに mm/s が残ります。同じ種類の量を同じ単位で割ると、単位が約分されて単位のない数になります。比の分母も0にはできません。' }] },
+          { kind: 'details', summary: '統計計算では単位の意味を後の学習につなげる', blocks: [
+            { kind: 'paragraph', parts: [
+              { kind: 'text', text: '平均の分母が何を数えているかは ' },
+              { kind: 'lessonRef', label: '平均の計算', targetRef: 'descriptive-statistics#mean' },
+              { kind: 'text', text: ' で使います。平均との差を二乗すると単位も二乗されることは ' },
+              { kind: 'lessonRef', label: '分散', targetRef: 'descriptive-statistics#variance' },
+              { kind: 'text', text: ' につながります。分散の単位と標準偏差の単位の関係は ' },
+              { kind: 'lessonRef', label: '標準偏差', targetRef: 'descriptive-statistics#standard-deviation' },
+              { kind: 'text', text: ' で確認できます。割合を計算するときの単位のそろえ方は ' },
+              { kind: 'lessonRef', label: '比・割合', targetRef: 'math-ratios-percentages#ratio' },
+              { kind: 'text', text: ' に続きます。' },
+            ] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'units-multiplicative' },
+        ],
+      },
+    ],
     figures: [],
+    references: [
+      { title: 'OpenStax, Prealgebra 2e, §2.1 “Use the Language of Algebra”', url: 'https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra', details: '演算の優先順位、累乗、乗除・加減を左から処理する規則と確認。確認日：2026-12-04。' },
+      { title: 'OpenStax, Prealgebra 2e, §3.2 “Add Integers”', url: 'https://openstax.org/books/prealgebra-2e/pages/3-2-add-integers', details: '正負の整数の加算と符号の説明を照合。確認日：2026-12-04。' },
+      { title: 'OpenStax, Prealgebra 2e, §3.3 “Subtract Integers”', url: 'https://openstax.org/books/prealgebra-2e/pages/3-3-subtract-integers', details: '負の整数を引く場合を含む減算と応用例を照合。確認日：2026-12-04。' },
+      { title: 'OpenStax, Prealgebra 2e, §3.4 “Multiply and Divide Integers”', url: 'https://openstax.org/books/prealgebra-2e/pages/3-4-multiply-and-divide-integers', details: '正負の整数の積・商と符号の説明を照合。確認日：2026-12-04。' },
+      { title: 'OpenStax, Prealgebra 2e, §5.2 “Decimal Operations”', url: 'https://openstax.org/books/prealgebra-2e/pages/5-2-decimal-operations', details: '小数の加減乗除の計算手順を照合。確認日：2026-12-04。' },
+      { title: 'OpenStax, Prealgebra 2e, §5.5 “Averages and Probability”', url: 'https://openstax.org/books/prealgebra-2e/pages/5-5-averages-and-probability', details: '平均を値の合計をデータの個数で割って求める説明を照合。確認日：2026-12-04。' },
+      { title: 'OpenStax, Prealgebra 2e, §7.5 “Systems of Measurement”', url: 'https://openstax.org/books/prealgebra-2e/pages/7-5-systems-of-measurement', details: 'メートル法の単位換算と単位をそろえて測定量を加減する説明を照合。確認日：2026-12-04。' },
+    ],
+    credit: '本文の例と演習は独自に作成しています。OpenStax の例題・演習文は転載していません。',
   },
   {
     availability: 'included',
@@ -843,6 +928,15 @@ const exerciseCatalog = {
       })),
     },
     {
+      generatorId: 'math-arithmetic-inline',
+      types: Object.entries(mathArithmeticExerciseDefinitions).map(([typeId, definition]) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: definition.count - 1,
+      })),
+    },
+    {
       generatorId: 'math-ratios-percentages-independent',
       types: ratiosPercentagesIndependentGeneratorTypes.map((type) => ({ ...type })),
     },
@@ -978,6 +1072,19 @@ const exerciseCatalog = {
         },
       },
     },
+    ...Object.entries(mathArithmeticExerciseDefinitions).map(([exerciseId, definition]) => ({
+      lessonId: 'math-arithmetic',
+      exerciseId,
+      revision: 1,
+      placement: { kind: /** @type {'section'} */ ('section'), sectionId: exerciseId },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'math-arithmetic-inline',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: definition.count - 1,
+      },
+    })),
     ...Object.entries(ratiosPercentagesExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-ratios-percentages',
       exerciseId,
@@ -1050,7 +1157,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 5,
+  curriculumRevision: 6,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

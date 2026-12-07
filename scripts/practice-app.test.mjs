@@ -2880,6 +2880,47 @@ test('course practice presents five categories, records one valid judgment, and 
   }
 })
 
+test('registered arithmetic section checks stay local and manual completion remains separate', async () => {
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/course/math-arithmetic/lesson/operations',
+    viewportWidth: 1280, viewportHeight: 900,
+  })
+  const { window } = app.dom
+  try {
+    assert.equal(app.host.querySelectorAll('.course-section').length, 3)
+    const exercise = app.host.querySelector('.course-section [data-exercise-id="operations"]')
+    assert.ok(exercise)
+    const instance = generateLessonExercise('math-arithmetic', 'operations', 0)
+    const grading = getExerciseGradingData(instance)
+    const incorrect = [...exercise.querySelectorAll('input[type="radio"]')]
+      .find((input) => input.value !== grading.evaluation.correctChoiceId)
+    assert.ok(incorrect)
+    await click(incorrect)
+    await act(async () => exercise.querySelector('form').dispatchEvent(
+      new window.Event('submit', { bubbles: true, cancelable: true }),
+    ))
+    assert.match(exercise.querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.ok(exercise.querySelector('.ds-exercise-misconception')?.textContent)
+    assert.ok(exercise.querySelector('.ds-exercise-review-links a[data-nav-intent="review"]'))
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null,
+      'arithmetic section checks do not create independent practice judgments')
+
+    await click(linkFor(app.host, '学習マップ'))
+    const tile = app.host.querySelector('[data-lesson-id="math-arithmetic"]')
+    assert.ok(tile)
+    assert.ok(!tile.classList.contains('is-completed'))
+    assert.match(tile.querySelector('.map-progress-summary').textContent, /演習成績：演習なし/u)
+    assert.equal(tile.querySelector('.map-lesson-rate'), null)
+    await click(tile)
+    assert.match(app.host.querySelector('.lesson-detail-card .manual-progress-status').textContent, /未完了/u)
+    await click(buttonFor(app.host.querySelector('.lesson-detail-card'), '完了にする'))
+    assert.match(app.host.querySelector('.lesson-detail-card .manual-progress-status').textContent, /完了/u)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null)
+  } finally {
+    await app.close()
+  }
+})
+
 test('registered ratio practice presents five categories and switches between seed and index exercises', async () => {
   const app = await createHarness({ viewportWidth: 1280, viewportHeight: 900 })
   const originalRandom = Math.random

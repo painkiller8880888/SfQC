@@ -1318,14 +1318,24 @@ function App() {
     if (view.resolved.status === 'unknown-id') return <RouteProblem message="指定した節は教材レジストリにありません。目次から利用できる節を選んでください。" />
     if (view.resolved.status === 'unavailable-lesson') return <RouteProblem message="この教材はまだ収録されていません。" />
     if (view.resolved.status !== 'lesson') return null
-    return <DescriptiveStatisticsCourse
-      lesson={view.resolved.lesson}
-      activeSectionId={view.route.sectionId}
-      sectionHeadingRef={sectionHeadingRef}
-      sectionReturn={sectionReturn}
-      exerciseResetKeys={exerciseResetKeys}
-      inlineExerciseHistory={inlineExerciseHistory}
-    />
+    const lesson = view.resolved.lesson
+    return lesson.lessonId === 'descriptive-statistics'
+      ? <DescriptiveStatisticsCourse
+        lesson={lesson}
+        activeSectionId={view.route.sectionId}
+        sectionHeadingRef={sectionHeadingRef}
+        sectionReturn={sectionReturn}
+        exerciseResetKeys={exerciseResetKeys}
+        inlineExerciseHistory={inlineExerciseHistory}
+      />
+      : <LessonRouteContent
+        lesson={lesson}
+        sectionId={view.route.sectionId}
+        sectionHeadingRef={sectionHeadingRef}
+        sectionReturn={sectionReturn}
+        exerciseResetKeys={exerciseResetKeys}
+        inlineExerciseHistory={inlineExerciseHistory}
+      />
   }
 
   const renderCoursePracticeRoute = () => {

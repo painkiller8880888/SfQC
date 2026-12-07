@@ -10,6 +10,7 @@ import {
   generateRatiosPercentagesExercise,
   generateRatiosPercentagesIndependentExercise,
 } from './math-ratios-percentages-exercises.mjs'
+import { generateMathArithmeticExercise } from './math-arithmetic-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -184,6 +185,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'math-ratios-percentages-inline': (definition, index) => adaptQuestion(
     definition,
     generateRatiosPercentagesExercise(definition.generation.typeId, index),
+  ),
+  'math-arithmetic-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateMathArithmeticExercise(definition.generation.typeId, index),
   ),
   'math-ratios-percentages-independent': (definition, input) => adaptQuestion(
     definition,

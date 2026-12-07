@@ -23,7 +23,7 @@
 
 | lessonId | 学習目標・到達深度 | 対応sourceItemId | 必須前提lessonId | 各辺が必須である理由 | 推奨段階 |
 |---|---|---|---|---|---|
-| math-arithmetic | 整数・小数・負数の四則計算、単位、計算順序を使う。 | なし（数学の橋渡し） | — | — | 0 数学 |
+| math-arithmetic | 整数・小数・負数の四則計算で順序と符号を使い、測定場面に合う計算、換算の要否、答えの単位を判断する。 | なし（数学の橋渡し） | — | — | 0 数学 |
 | math-ratios-percentages | 比較量÷基準量で割合を求め、部分／全体、比、百分率、単位率、逆算と丸めを説明する。 | なし（数学の橋渡し） | math-arithmetic | 比や割合を計算するため。 | 0 数学 |
 | math-powers-roots | 指数・平方根を計算し、式中の意味を説明する。 | なし（数学の橋渡し） | math-arithmetic | 指数・根の計算を四則計算とつなぐため。 | 0 数学 |
 | math-algebra-sigma | 文字式・一次式・式変形・総和記号を使って統計式を読む。 | なし（数学の橋渡し） | math-ratios-percentages; math-powers-roots | 分母・比率を含む式と二乗・平方根を正しく変形するため。 | 0 数学 |
@@ -84,7 +84,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 
 - math-algebra-sigma: sigma
 - data-types: observation-unit, counting, types
-- math-arithmetic: operations
+- math-arithmetic: operations, units-additive, units-multiplicative
 - math-ratios-percentages: ratio, reverse, comparing, rate-units, rounding-zero
 - math-powers-roots: powers-roots
 - descriptive-statistics: mean, deviation, variance, standard-deviation
