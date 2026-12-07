@@ -378,7 +378,7 @@ const additiveTypes = [
           { text: `${first} mm`, misconception: '1枚目の厚さだけを答えており、2枚目との差を計算していません。' },
         ],
         [`指定された順序で ${second} − ${first} を計算します。`, `差は ${answer} mm です。負なら2枚目の方が薄く、0なら厚さは同じです。`],
-        '引く順序が変わると符号も変わるため、問題に書かれた順序を保ちます。',
+        '差が0でない場合、引く順序を逆にすると符号が反転します。差が0なら変わりません。問題に書かれた順序を保ちます。',
       )
     },
   },
@@ -473,7 +473,7 @@ const additiveTypes = [
           { text: `${cm} cm と ${mm} mm は異なる種類の量として扱い、加えません。`, misconception: 'cmとmmはどちらも長さなので、互いに換算できます。' },
           { text: `${cm} cm を ${mm} mm で割り、その商を長さとして答えます。`, misconception: '問題は長さの和を求めています。先に単位をそろえてから加えます。' },
         ],
-        [`mm と cm はどちらも長さですが、数値の前に付く単位が異なります。`, '片方を換算して共通単位にしてから加算します。'],
+        [`mm と cm はどちらも長さですが、数値に付く単位が異なります。`, '片方を換算して共通単位にしてから加算します。'],
         '同じ種類の量なら換算できますが、加減算の前には単位をそろえます。',
       )
     },
@@ -482,7 +482,7 @@ const additiveTypes = [
     typeId: 'different-quantity-addition',
     build(variant) {
       const cases = [
-        { mm: 1, seconds: 1 }, { mm: 2, seconds: 3 },
+        { mm: 3, seconds: 1 }, { mm: 2, seconds: 3 },
         { mm: 4, seconds: 2 }, { mm: 5, seconds: 6 },
       ]
       const { mm, seconds } = cases[variant]

@@ -7,6 +7,40 @@ import { gradeDecimalAnswer } from '../src/question-grading.mjs'
 import { mathArithmeticExerciseDefinitions } from '../src/math-arithmetic-exercises.mjs'
 
 const LESSON = 'math-arithmetic'
+function collectLessonBodyFragments(lesson) {
+  const fragments = []
+  const visit = (blocks) => {
+    for (const block of blocks) {
+      if (block.kind === 'paragraph' || block.kind === 'formula') {
+        fragments.push(block.parts.map(({ text }) => text).join(' '))
+      }
+      if (block.kind === 'table') fragments.push(...block.rows.map((row) => row.join(' ')))
+      if (block.blocks) visit(block.blocks)
+    }
+  }
+  visit(lesson.overview)
+  lesson.sections.forEach(({ blocks }) => visit(blocks))
+  return fragments
+}
+
+function unlikeQuantityAdditionSignature(text) {
+  const normalized = text.normalize('NFKC')
+  if (!/(?:\+|足|加減|加え|加算)/u.test(normalized)) return null
+  const quantities = Array.from(normalized.matchAll(/([−-]?\d+(?:\.\d+)?)\s*(mm|cm|s)/gu),
+    ([, value, unit]) => ({ value: Number(value.replace('−', '-')), unit }))
+  const length = quantities.find(({ unit }) => unit === 'mm' || unit === 'cm')
+  const seconds = quantities.find(({ unit }) => unit === 's')
+  if (!length || !seconds) return null
+  const lengthMm = length.value * (length.unit === 'cm' ? 10 : 1)
+  const normalizeNumber = (value) => String(Object.is(value, -0) ? 0 : value)
+  return 'unlike-quantity-addition|' + normalizeNumber(lengthMm) + ' mm|' + normalizeNumber(seconds.value) + ' s'
+}
+
+const arithmeticLesson = lessonRegistry.lessons.find(({ lessonId }) => lessonId === LESSON)
+const bodyUnlikeQuantityAdditionSignatures = new Set(
+  collectLessonBodyFragments(arithmeticLesson).map(unlikeQuantityAdditionSignature).filter(Boolean),
+)
+
 const sectionOracles = {
   operations: [
     { typeId: 'parentheses-first', answers: ['8 − 3', '12 − 4', '15 − 7', '18 − 9'] },
@@ -303,7 +337,7 @@ function expectedChoiceTexts(typeId, variant) {
     ]
   }
   if (typeId === 'different-quantity-addition') {
-    const cases = [[1, 1, '1'], [2, 3, '2/3'], [4, 2, '2'], [5, 6, '5/6']]
+    const cases = [[3, 1, '3'], [2, 3, '2/3'], [4, 2, '2'], [5, 6, '5/6']]
     const [mm, seconds, quotient] = cases[variant]
     return [
       'mmで表す長さとsで表す時間は異なる種類の量なので、互いに換算して加えることはできません。',
@@ -426,7 +460,7 @@ function expectedQuestionSteps(typeId, variant, answer) {
     const [first, second, difference, converted] = [['2.2', '3.7', '−1.5', '−0.15'], ['5.0', '4.6', '0.4', '0.04'], ['7.4', '2.4', '5.0', '0.50'], ['8.4', '2.1', '6.3', '0.63']][variant]
     return ['指定された順で ' + first + ' − ' + second + ' = ' + difference + ' mm です。', '10 mm = 1 cm なので、' + difference + ' mm = ' + converted + ' cm です。']
   }
-  if (typeId === 'mixed-units-conversion-needed') return ['mm と cm はどちらも長さですが、数値の前に付く単位が異なります。', '片方を換算して共通単位にしてから加算します。']
+  if (typeId === 'mixed-units-conversion-needed') return ['mm と cm はどちらも長さですが、数値に付く単位が異なります。', '片方を換算して共通単位にしてから加算します。']
   if (typeId === 'different-quantity-addition') return ['mm は長さ、s は時間を表します。', 'この2つの量を同じ単位にそろえる換算はできません。']
   if (typeId === 'count-multiple') {
     const [thickness, count] = [['0.6', 3], ['0.4', 3], ['1.2', 2], ['0.7', 4]][variant]
@@ -533,6 +567,12 @@ test('all 92 section questions are deterministic, unique, bounded, and independe
       assert.ok(!signatures.has(signature), `${sectionId} repeats a displayed question at index ${index}`)
       signatures.add(signature)
       generated.push(JSON.stringify({ prompt: display.prompt, response: display.response }))
+      if (typeCases[typeIndex].typeId === 'different-quantity-addition') {
+        const dataSignature = unlikeQuantityAdditionSignature(display.prompt)
+        assert.ok(dataSignature, sectionId + ' different-quantity-addition index ' + index + ' has a semantic data signature')
+        assert.equal(bodyUnlikeQuantityAdditionSignatures.has(dataSignature), false,
+          sectionId + ' different-quantity-addition index ' + index + ' repeats a body example')
+      }
 
       if (typeCases[typeIndex].numeric) {
         assert.equal(display.response.type, 'numeric')
@@ -578,6 +618,11 @@ test('all 92 section questions are deterministic, unique, bounded, and independe
         expectedQuestionSteps(typeCases[typeIndex].typeId, variant, typeCases[typeIndex].answers[variant]),
         sectionId + ' ' + typeCases[typeIndex].typeId + ' case ' + variant + ': worked steps')
       assert.ok(grading.solution.explanation.length > 0)
+      if (typeCases[typeIndex].typeId === 'ordered-difference') {
+        assert.equal(grading.solution.explanation,
+          '差が0でない場合、引く順序を逆にすると符号が反転します。差が0なら変わりません。問題に書かれた順序を保ちます。',
+          sectionId + ' ordered-difference case ' + variant + ': zero and non-zero explanation')
+      }
       assert.doesNotMatch(JSON.stringify({ prompt: display.prompt, response: display.response, solution: grading.solution }),
         /\d+\.\d{8,}|Infinity|NaN|undefined/u, sectionId + ' index ' + index + ': finite exact content')
       totalCount += 1
@@ -602,6 +647,22 @@ test('all 92 section questions are deterministic, unique, bounded, and independe
     const expression = normalizeOperand(left) + operator + normalizeOperand(right)
     assert.equal(normalizedQuestions.includes(expression), false, 'exercise repeats ordered body expression ' + expression)
   }
+})
+
+test('different-quantity addition does not repeat a semantically equivalent body example', () => {
+  const bodySignature = unlikeQuantityAdditionSignature(
+    '1 mm と 1 s は長さと時間なので、互いに換算できず、加減できない。',
+  )
+  assert.equal(bodySignature, 'unlike-quantity-addition|1 mm|1 s')
+  assert.ok(bodyUnlikeQuantityAdditionSignatures.has(bodySignature))
+  assert.equal(unlikeQuantityAdditionSignature('0.1 cm + 1.0 s を足す'), bodySignature)
+
+  const display = getExerciseQuestionDisplay(
+    generateLessonExercise(LESSON, 'units-additive', 5),
+  )
+  const exerciseSignature = unlikeQuantityAdditionSignature(display.prompt)
+  assert.equal(exerciseSignature, 'unlike-quantity-addition|3 mm|1 s')
+  assert.equal(bodyUnlikeQuantityAdditionSignatures.has(exerciseSignature), false)
 })
 
 test('review findings retain distinct results and aligned explanations', () => {
