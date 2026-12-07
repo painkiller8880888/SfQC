@@ -239,10 +239,19 @@ test('registry-driven map, references, lesson blocks, and app routes render only
     assert.doesNotMatch(mathBridgeRoute, /href="#\/practice"/u)
 
     const formulaLesson = {
-      ...mathBridge,
+      availability: 'included',
+      lessonId: 'formula-rendering-fixture',
+      title: '式の表示',
+      domain: 'math-foundations',
+      learningObjectives: ['数式を表示する。'],
+      declaredSectionIds: ['variance'],
       commonPrerequisites: [],
       conditionalPrerequisites: [],
       optionalReviews: [],
+      sourceItemIds: [],
+      sourceRefs: [],
+      revision: 1,
+      overview: [],
       sections: [{
         sectionId: 'variance',
         title: '式の表示',
@@ -254,6 +263,8 @@ test('registry-driven map, references, lesson blocks, and app routes render only
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_{a_{i}}' }] },
         ],
       }],
+      figures: [],
+      references: [],
     }
     const formulas = render(LessonRouteContent, {
       lesson: formulaLesson,

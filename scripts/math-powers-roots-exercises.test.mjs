@@ -14,19 +14,20 @@ import {
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 
 const LESSON = 'math-powers-roots'
-const expectedChoiceAnswers = {
-  'square-roots-check': [
-    '√3.61 = 1.9、x² = 3.61 の解は −1.9 と 1.9',
-    '√0 = 0、y² = 0 の実数解は 0 のみ',
-    '√(−4) は定義されず、z² = −4 にも実数解はない',
-  ],
-  'sign-parens-check': [
-    '(−5)² = 25、−5² = −25',
-    '−a = 4、(−a)² = 16',
-    'どちらも 0.49 mm²',
-    '1.8 mm',
-  ],
-}
+const reviewedChoiceCandidates = [
+  { exerciseId: 'square-roots-check', index: 0, answer: '√3.61 = 1.9、x² = 3.61 の解は −1.9 と 1.9', review: '平方根記号と二乗方程式の解を区別する。' },
+  { exerciseId: 'square-roots-check', index: 1, answer: '√0 = 0、y² = 0 の実数解は 0 のみ', review: '平方根と二乗方程式の零の場合を確かめる。' },
+  { exerciseId: 'square-roots-check', index: 2, answer: '√(−4) は定義されず、z² = −4 にも実数解はない', review: '平方根の実数範囲と負の平方の符号を確かめる。' },
+  { exerciseId: 'sign-parens-check', index: 0, answer: '(−5)² = 25、−5² = −25', review: '括弧が負号を二乗の範囲に含むか確かめる。' },
+  { exerciseId: 'sign-parens-check', index: 1, answer: '−a = 4、(−a)² = 16', review: '負の代入値に対する符号反転と二乗を確かめる。' },
+  { exerciseId: 'sign-parens-check', index: 2, answer: 'どちらも 0.49 mm²', review: '正負の偏差の二乗と面積単位を確かめる。' },
+  { exerciseId: 'sign-parens-check', index: 3, answer: '1.8 mm', review: '平方根の非負性と単位の復元を確かめる。' },
+]
+const expectedChoiceAnswers = reviewedChoiceCandidates.reduce((answers, { exerciseId, index, answer }) => {
+  if (!answers[exerciseId]) answers[exerciseId] = []
+  answers[exerciseId][index] = answer
+  return answers
+}, {})
 const expectedNumericAnswers = {
   'squares-check': [['1.69'], ['4.41'], ['2.89'], ['5.76']],
   'units-review-check': [['5.29', '2.3'], ['5.29', '2.3'], ['0', '0'], ['1.41']],
@@ -43,6 +44,7 @@ function generate(exerciseId, index) {
 }
 
 test('all fifteen section candidates have the planned placement, ranges, and independent expected answers', () => {
+  assert.equal(reviewedChoiceCandidates.length, 7)
   assert.deepEqual(Object.fromEntries(Object.entries(mathPowersRootsExerciseDefinitions)
     .map(([exerciseId, definition]) => [exerciseId, definition.count])), {
     'squares-check': 4,
@@ -81,12 +83,21 @@ test('all fifteen section candidates have the planned placement, ranges, and ind
       } else {
         assert.equal(display.response.type, 'choice')
         assert.equal(grading.evaluation.type, 'choice')
+        const candidateReview = reviewedChoiceCandidates.find((item) => item.exerciseId === exerciseId && item.index === index)
+        assert.ok(candidateReview?.review, `${exerciseId}:${index} has an explicit content review`)
         const answer = display.response.choices.find(({ id }) => id === grading.evaluation.correctChoiceId)
-        assert.equal(answer?.text, expectedChoiceAnswers[exerciseId][index])
+        assert.equal(answer?.text, candidateReview.answer)
         const feedback = grading.solution.choiceFeedback
+        const incorrectChoiceIds = display.response.choices
+          .filter(({ id }) => id !== grading.evaluation.correctChoiceId)
+          .map(({ id }) => id)
         assert.equal(feedback.length, display.response.choices.length - 1)
         assert.ok(feedback.every(({ reviewSectionRefs }) => reviewSectionRefs?.length > 0))
         assert.ok(feedback.every(({ choiceId }) => choiceId !== grading.evaluation.correctChoiceId))
+        assert.deepEqual(feedback.map(({ choiceId }) => choiceId).sort(), incorrectChoiceIds.sort())
+        assert.equal(new Set(feedback.map(({ choiceId }) => choiceId)).size, feedback.length)
+        assert.ok(feedback.every(({ misconception }) => !/[0-9０-９]/u.test(misconception)),
+          `${exerciseId}:${index} feedback gives a rule or check without numeric answers`)
       }
     }
   }
@@ -113,7 +124,7 @@ test('choice lengths and question focus stay consistent across generated candida
   }
 })
 
-test('two-field grading checks every answer and rejects blanks, units in the value, and sign errors', () => {
+test('two-field grading checks both directions, zero, blanks, units, and sign errors', () => {
   const instance = generate('units-review-check', 1)
   const display = getExerciseQuestionDisplay(instance)
   const expected = getExerciseGradingData(instance).evaluation.answers
@@ -128,6 +139,10 @@ test('two-field grading checks every answer and rejects blanks, units in the val
     [rootField.id]: '2.2',
   }), { status: 'graded', isCorrect: false })
   assert.deepEqual(gradeNumericExerciseAnswers(display.response.fields, expected, {
+    [areaField.id]: '5.28',
+    [rootField.id]: '2.3',
+  }), { status: 'graded', isCorrect: false })
+  assert.deepEqual(gradeNumericExerciseAnswers(display.response.fields, expected, {
     [areaField.id]: '5.29',
     [rootField.id]: '-2.3',
   }), { status: 'graded', isCorrect: false })
@@ -139,6 +154,17 @@ test('two-field grading checks every answer and rejects blanks, units in the val
     [areaField.id]: '5.29',
     [rootField.id]: '',
   }), { status: 'invalid', reason: 'invalid-answer-format' })
+
+  const zero = generate('units-review-check', 2)
+  const zeroFields = getExerciseQuestionDisplay(zero).response.fields
+  const zeroExpected = getExerciseGradingData(zero).evaluation.answers
+  const gradeZero = (area, root) => gradeNumericExerciseAnswers(zeroFields, zeroExpected, {
+    [zeroFields[0].id]: area,
+    [zeroFields[1].id]: root,
+  })
+  assert.deepEqual(gradeZero('0', '0'), { status: 'graded', isCorrect: true })
+  assert.deepEqual(gradeZero('0.01', '0'), { status: 'graded', isCorrect: false })
+  assert.deepEqual(gradeZero('0', '0.1'), { status: 'graded', isCorrect: false })
 })
 
 test('square-root approximation follows the shared two-digit grading boundary', () => {

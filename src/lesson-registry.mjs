@@ -524,8 +524,9 @@ const lessons = [
     revision: 3,
     overview: [
       { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値が 9 mm と 11 mm なら、平均は 10 mm です。平均からの差（偏差）は −1 mm と +1 mm で、足すと 0 mm になります。正と負が打ち消し合うと、値のばらつきが見えません。' }] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '偏差の合計が 0 でも、ばらつきがあることをどう表せばよいでしょうか。' }] },
       { kind: 'figureRef', figureId: 'FIG-POWER-ROOTS-NUMBER-LINE' },
-      { kind: 'paragraph', parts: [{ kind: 'text', text: '打ち消しを避ける方法の一つは偏差の絶対値を見ることです。分散と標準偏差の計算では偏差を二乗するので、ここでは二乗の意味から学びます。' }] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '打ち消しを避ける方法の一つは、偏差の符号を除いた大きさ（絶対値、第3節で説明）を見ることです。分散と標準偏差の計算では偏差を二乗するので、ここでは二乗の意味から学びます。' }] },
       { kind: 'paragraph', parts: [{ kind: 'text', text: '第1節では指数と二乗、第2節では平方根の記号と実数の平方根、第3節では符号・括弧・絶対値、第4節では単位と基本統計量とのつながりを確認します。' }] },
     ],
     sections: [
@@ -548,10 +549,10 @@ const lessons = [
         sectionId: 'square-roots',
         title: '平方根と主平方根',
         blocks: [
-          { kind: 'paragraph', parts: [{ kind: 'text', text: '面積が 4 の正方形の辺の長さは何でしょう。また、方程式 y² = 4 を満たす実数 y はいくつあるでしょう。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '面積が 4 mm² の正方形の辺の長さは何でしょう。また、数値の方程式 y² = 4 を満たす実数 y はいくつあるでしょう。' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'y² = 4 の実数解は −2 と 2; √4 = 2' }] },
           { kind: 'paragraph', parts: [{ kind: 'text', text: '√4 は二乗して4になる非負の値で、2です。方程式 y² = 4 は、二乗して4になるすべての実数を求めるため、解は −2 と 2 の2つです。' }] },
-          { kind: 'table', caption: '実数の平方根と平方根記号', columns: ['中に入る数 a', 'a の平方根をもつ実数', '√a'], rows: [
+          { kind: 'table', caption: '実数の平方根と平方根記号', columns: ['中に入る数 a', 'a の実数の平方根', '√a'], rows: [
             ['a > 0', '2つ（−√a と √a）', '非負の平方根を1つ表す'],
             ['a = 0', '0 だけ', '0'],
             ['a < 0', 'なし', '実数の範囲では定義されない'],
@@ -587,9 +588,10 @@ const lessons = [
         sectionId: 'units',
         title: '二乗の単位と次の単元へ',
         blocks: [
-          { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗では値だけでなく単位も掛け合わせます。正負の偏差を二乗すると、どちらも非負の面積の単位になります。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '偏差を二乗すると単位はどうなり、平方根を取ると何が戻るでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗では値だけでなく単位も掛け合わせます。偏差を二乗した値は 0 以上で、単位は mm² です。' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: '(−2 mm)² = 4 mm²; √(4 mm²) = 2 mm' }] },
-          { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗前が −2 mm でも、平方根で分かるのは非負の大きさ 2 mm です。平方根を取っても、二乗前の符号は決まりません。二乗すると単位は mm² になり、その平方根を取ると mm に戻ります。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'この例の数値だけを見ると、y² = 4 の実数解は −2 と 2 ですが、√4 は 2 です。二乗した値が正なら、平方根の値だけから元の偏差の符号は分かりません。一方、二乗した値が 0 なら元の偏差も 0 です。平方根を取ると単位は mm に戻ります。' }] },
           { kind: 'paragraph', parts: [
             { kind: 'text', text: '分散は測定値の単位の平方、標準偏差は分散の平方根なので測定値と同じ単位です。計算の説明は ' },
             { kind: 'lessonRef', label: '基本統計量の分散', targetRef: 'descriptive-statistics#variance' },
@@ -598,7 +600,7 @@ const lessons = [
             { kind: 'text', text: ' で確認できます。ここでは分散の計算手順には進まず、二乗と平方根の意味をつなぎます。' },
           ] },
           { kind: 'details', summary: 'もっと正確に：単位と平方根', blocks: [
-            { kind: 'paragraph', parts: [{ kind: 'text', text: 'ここで mm は正の長さの単位です。√(4 mm²) は非負の長さ 2 mm を表します。負の偏差を二乗した情報だけから、元の偏差が負だったか正だったかは復元できません。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'ここで mm は正の長さの単位です。√(4 mm²) は非負の長さ 2 mm を表します。二乗結果が正なら元の偏差の符号を判定できませんが、二乗結果が 0 の場合は元の偏差も 0 です。' }] },
           ] },
           { kind: 'exerciseSlot', exerciseId: 'units-review-check' },
         ],
@@ -629,8 +631,8 @@ const lessons = [
       },
     ]),
     references: [
-      { title: 'OpenStax, Prealgebra 2e, §10.2 “Use Multiplication Properties of Exponents”', url: 'https://openstax.org/books/prealgebra-2e/pages/10-2-use-multiplication-properties-of-exponents', details: '正の整数の指数と同じ底を掛け合わせる意味を照合。確認日：2026-12-07。' },
-      { title: 'OpenStax, Prealgebra 2e, §5.7 “Simplify and Use Square Roots”', url: 'https://openstax.org/books/prealgebra-2e/pages/5-7-simplify-and-use-square-roots', details: '実数の平方根と非負の主平方根、負の数の平方根の範囲を照合。確認日：2026-12-07。' },
+      { title: 'OpenStax, Prealgebra 2e, §10.2 “Use Multiplication Properties of Exponents”', url: 'https://openstax.org/books/prealgebra-2e/pages/10-2-use-multiplication-properties-of-exponents', details: '正の整数の指数と同じ底を掛け合わせる意味を照合。例と設問は独自に作成しました。確認日：2026-12-07。' },
+      { title: 'OpenStax, Prealgebra 2e, §5.7 “Simplify and Use Square Roots”', url: 'https://openstax.org/books/prealgebra-2e/pages/5-7-simplify-and-use-square-roots', details: '実数の平方根と非負の主平方根、負の数の平方根の範囲を照合。例と設問は独自に作成しました。確認日：2026-12-07。' },
     ],
   },
   {
