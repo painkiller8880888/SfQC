@@ -1,0 +1,86 @@
+.power-roots-figure {
+  min-width: 0;
+  margin: 1rem 0;
+}
+
+.power-roots-number-line,
+.power-roots-square-area {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.power-roots-axis,
+.power-roots-tick,
+.power-roots-deviation,
+.power-roots-deviation-end,
+.power-roots-dimension,
+.power-roots-dimension-end {
+  fill: none;
+  stroke: var(--control-border);
+  stroke-width: 1.5;
+}
+
+.power-roots-deviation {
+  stroke-dasharray: 4 3;
+}
+
+.power-roots-label,
+.power-roots-formula {
+  fill: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.power-roots-mean-label,
+.power-roots-formula {
+  font-weight: 700;
+}
+
+.power-roots-point,
+.power-roots-mean-point {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.power-roots-square {
+  fill: var(--surface-selected);
+  stroke: var(--control-border);
+  stroke-width: 1.5;
+}
+
+.power-roots-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.power-roots-legend-mark {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-inline-end: 0.4rem;
+  border: 1.5px solid var(--text);
+  vertical-align: -0.1rem;
+}
+
+.power-roots-observation-mark {
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.power-roots-mean-mark {
+  background: var(--text);
+}
+
+.power-roots-figure figcaption {
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  line-height: 1.6;
+}

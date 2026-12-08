@@ -4,6 +4,8 @@ import { RatioBars } from './ratio-bars'
 import { RatioMeter } from './ratio-meter'
 import { VarianceDeviationBars } from './variance-deviation-bars'
 import { InteractiveVarianceComparison, VarianceSimulation } from './interactive-variance-comparison'
+import { PowerRootsNumberLine } from './power-roots-number-line'
+import { PowerRootsSquareArea } from './power-roots-square-area'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -25,5 +27,7 @@ export function FigureRef({ lesson, figureId }: Props) {
   if (figure.rendererRef === 'code:variance-deviation-bars') {
     return <VarianceDeviationBars description={figure.altText} />
   }
+  if (figure.rendererRef === 'code:power-roots-number-line') return <PowerRootsNumberLine description={figure.altText} />
+  if (figure.rendererRef === 'code:power-roots-square-area') return <PowerRootsSquareArea description={figure.altText} />
   return <p>この図はまだ表示できません。</p>
 }

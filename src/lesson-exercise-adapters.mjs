@@ -11,6 +11,7 @@ import {
   generateRatiosPercentagesIndependentExercise,
 } from './math-ratios-percentages-exercises.mjs'
 import { generateMathArithmeticExercise } from './math-arithmetic-exercises.mjs'
+import { generateMathPowersRootsExercise } from './math-powers-roots-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -29,7 +30,10 @@ function adaptQuestion(definition, source) {
   if (source.type === 'choice') {
     display.response = {
       type: 'choice',
-      choices: source.choices.map((text, index) => ({ id: `choice-${index}`, text })),
+      choices: source.choices.map((choice, index) => ({
+        id: `choice-${index}`,
+        text: typeof choice === 'string' ? choice : choice.text,
+      })),
     }
     evaluation = { type: 'choice', correctChoiceId: `choice-${source.answer}` }
     return {
@@ -189,6 +193,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'math-arithmetic-inline': (definition, index) => adaptQuestion(
     definition,
     generateMathArithmeticExercise(definition.generation.typeId, index),
+  ),
+  'math-powers-roots-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateMathPowersRootsExercise(definition.generation.typeId, index),
   ),
   'math-ratios-percentages-independent': (definition, input) => adaptQuestion(
     definition,

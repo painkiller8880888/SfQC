@@ -51,6 +51,27 @@ test('data-types opens at the overview and deep links focus the requested sectio
   }
 })
 
+test('math-powers-roots keeps the old section routes and resolves each added section', () => {
+  for (const hash of [
+    '#/lesson/math-powers-roots/powers-roots',
+    '#/course/math-powers-roots/lesson/powers-roots',
+  ]) {
+    const view = resolveRouteView(hash, null, 'initial', 0)
+    assert.equal(view.resolved.status, 'lesson')
+    assert.equal(view.resolved.section?.sectionId, 'powers-roots')
+  }
+
+  const overview = resolveRouteView('#/lesson/math-powers-roots', null, 'initial', 0)
+  assert.equal(overview.resolved.status, 'lesson')
+  assert.equal(overview.resolved.section, null)
+  assert.ok(overview.resolved.lesson.overview.length > 0)
+
+  for (const sectionId of ['square-roots', 'sign-parens', 'units']) {
+    const view = resolveRouteView(`#/lesson/math-powers-roots/${sectionId}`, null, 'initial', 0)
+    assert.equal(view.resolved.section?.sectionId, sectionId)
+  }
+})
+
 test('a same-tab hash change without history focuses the requested data-types section', () => {
   const root = resolveRouteView('#/lesson/data-types', null, 'initial', 0)
   const hash = '#/lesson/data-types/counting'
