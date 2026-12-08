@@ -27,10 +27,13 @@ function isFrameArray(value) {
 }
 
 function isFocusTarget(value) {
-  return hasOnlyKeys(value, ['exerciseId', 'linkIndex'])
-    && Reflect.ownKeys(value).length === 2
-    && typeof value.exerciseId === 'string' && value.exerciseId.length > 0
-    && Number.isSafeInteger(value.linkIndex) && value.linkIndex >= 0
+  if (!hasOnlyKeys(value, ['exerciseId', 'sectionId', 'linkIndex']) || Reflect.ownKeys(value).length !== 2
+    || !Number.isSafeInteger(value.linkIndex) || value.linkIndex < 0) return false
+  const hasExerciseId = Object.hasOwn(value, 'exerciseId')
+  const hasSectionId = Object.hasOwn(value, 'sectionId')
+  return hasExerciseId !== hasSectionId
+    && (hasExerciseId ? typeof value.exerciseId === 'string' && value.exerciseId.length > 0
+      : typeof value.sectionId === 'string' && value.sectionId.length > 0)
 }
 
 function isFrame(value) {

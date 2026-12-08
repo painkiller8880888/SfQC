@@ -850,7 +850,8 @@ test('map, list, and detail keep manual completion independent from recent accur
 
     await click(buttonFor(host, '教材一覧'))
     const listCard = [...host.querySelectorAll('.lesson-card')]
-      .find((card) => card.textContent.includes('基本統計量'))
+      .find((card) => card.querySelector('h3')?.textContent.trim() === '基本統計量')
+    assert.ok(listCard)
     assert.equal(listCard.querySelector('.lesson-card-rate strong').textContent, '0')
     assert.match(listCard.querySelector('.lesson-observation').textContent, /手動進捗：完了/u)
     assert.doesNotMatch(host.querySelector('.map-list-content').textContent, /回答試行|試行数/u)
@@ -2947,6 +2948,139 @@ test('course practice presents five categories, records one valid judgment, and 
     assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 9)
     assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
       'answering a question must not mark the lesson manually complete')
+  } finally {
+    await app.close()
+  }
+})
+
+test('sigma course review restores its source link and falls back to the section heading after reload', async () => {
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/course/math-algebra-sigma/lesson/sigma', viewportWidth: 320, viewportHeight: 820,
+  })
+  const { window } = app.dom
+  const sourceSelector = '#section-descriptive-statistics-bridge a[href="#/course/descriptive-statistics/lesson/mean"]'
+  const originalRect = window.HTMLElement.prototype.getBoundingClientRect
+  const originalScrollIntoView = window.HTMLElement.prototype.scrollIntoView
+  let scrollY = 1450
+  let scrolledHeading = null
+  Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrollY })
+  window.scrollTo = (_x, y) => { scrollY = y }
+  window.scrollBy = ({ top }) => { scrollY += top }
+  window.HTMLElement.prototype.getBoundingClientRect = function () {
+    if (this.matches(sourceSelector)) return { x: 0, y: 120, top: 120, bottom: 140, left: 0, right: 320, width: 320, height: 20 }
+    if (this.id === 'course-section-descriptive-statistics-bridge') {
+      return { x: 0, y: 120, top: 120, bottom: 160, left: 0, right: 320, width: 320, height: 40 }
+    }
+    return originalRect.call(this)
+  }
+  window.HTMLElement.prototype.scrollIntoView = function () { scrolledHeading = this }
+
+  try {
+    const exercise = app.host.querySelector('[data-exercise-id="mean-deviation-sum"]')
+    const answer = exercise.querySelectorAll('input[type="radio"]')[0]
+    await click(answer)
+    await click(buttonFor(exercise, '答え合わせ'))
+    assert.match(exercise.querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    await click(exercise.querySelector('details > summary'))
+    assert.equal(exercise.querySelector('details').open, true)
+
+    const sourceLink = app.host.querySelector(sourceSelector)
+    assert.ok(sourceLink)
+    const sectionLinks = [...sourceLink.closest('.course-section').querySelectorAll('a[data-nav-intent="review"]')]
+    const sourceLinkIndex = sectionLinks.indexOf(sourceLink)
+    await click(sourceLink)
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/course/descriptive-statistics/lesson/mean')
+    assert.deepEqual(window.history.state.returnStack.at(-1).focusTarget, {
+      sectionId: 'descriptive-statistics-bridge', linkIndex: sourceLinkIndex,
+    })
+
+    await waitForHistory(window, 'back')
+    await settleEffects(window)
+    const restoredExercise = app.host.querySelector('[data-exercise-id="mean-deviation-sum"]')
+    const restoredLink = app.host.querySelector(sourceSelector)
+    assert.equal(window.location.hash, '#/course/math-algebra-sigma/lesson/sigma')
+    assert.equal(restoredExercise.querySelectorAll('input[type="radio"]')[0].checked, true)
+    assert.match(restoredExercise.querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(restoredExercise.querySelector('details').open, true)
+    assert.equal(window.document.activeElement, restoredLink)
+    assert.equal(scrollY, 1450)
+    const restoredLinkRect = restoredLink.getBoundingClientRect()
+    assert.ok(restoredLinkRect.top >= 0 && restoredLinkRect.bottom <= window.innerHeight)
+
+    await click(restoredLink)
+    await settleEffects(window)
+    await app.remount()
+    await settleEffects(window)
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    const sectionHeading = app.host.querySelector('#course-section-descriptive-statistics-bridge')
+    const restartedExercise = app.host.querySelector('[data-exercise-id="mean-deviation-sum"]')
+    assert.equal(window.location.hash, '#/course/math-algebra-sigma/lesson/sigma')
+    assert.equal(window.document.activeElement, sectionHeading)
+    assert.equal(scrolledHeading, sectionHeading)
+    assert.equal(restartedExercise.querySelector('input[type="radio"]:checked'), null)
+    assert.equal(restartedExercise.querySelector('.ds-exercise-feedback').textContent, '')
+    assert.equal(restartedExercise.querySelector('details').open, false)
+  } finally {
+    window.HTMLElement.prototype.getBoundingClientRect = originalRect
+    window.HTMLElement.prototype.scrollIntoView = originalScrollIntoView
+    await app.close()
+  }
+})
+
+test('review from the second sigma section exercise restores both exercise states', async () => {
+  const sourceRoute = '#/course/math-algebra-sigma/lesson/expressions'
+  const app = await createHarness({ url: testDocumentUrl(sourceRoute), viewportWidth: 320, viewportHeight: 820 })
+  const { window } = app.dom
+  const firstExercise = () => app.host.querySelector('#section-expressions [data-exercise-id="expression-reading"]')
+  const secondExercise = () => app.host.querySelector('#section-expressions [data-exercise-id="solve-for-measurement"]')
+  const submit = (exercise) => click(buttonFor(exercise, '答え合わせ'))
+
+  try {
+    await click(firstExercise().querySelectorAll('input[type="radio"]')[0])
+    await submit(firstExercise())
+    await click(firstExercise().querySelector('details > summary'))
+    assert.match(firstExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(firstExercise().querySelector('details').open, true)
+
+    await click(secondExercise().querySelectorAll('input[type="radio"]')[0])
+    await submit(secondExercise())
+    await click(secondExercise().querySelector('details > summary'))
+    assert.match(secondExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(secondExercise().querySelector('details').open, true)
+
+    const sourceLink = secondExercise().querySelector('.ds-exercise-review-links a[data-nav-intent="review"]')
+    assert.equal(sourceLink?.getAttribute('href'), '#/lesson/math-algebra-sigma/expressions')
+    await click(sourceLink)
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/lesson/math-algebra-sigma/expressions')
+
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, sourceRoute)
+    assert.equal(firstExercise().querySelectorAll('input[type="radio"]')[0].checked, true)
+    assert.equal(secondExercise().querySelectorAll('input[type="radio"]')[0].checked, true)
+    assert.match(firstExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.match(secondExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(firstExercise().querySelector('details').open, true)
+    assert.equal(secondExercise().querySelector('details').open, true)
+    assert.equal(window.document.activeElement,
+      secondExercise().querySelector('.ds-exercise-review-links a[data-nav-intent="review"]'))
+  } finally {
+    await app.close()
+  }
+})
+
+test('strict integer lesson answers use a text keyboard hint for negative values', async () => {
+  const app = await createHarness({
+    url: testDocumentUrl('#/course/math-algebra-sigma/lesson/sigma'), viewportWidth: 320, viewportHeight: 820,
+  })
+
+  try {
+    const input = app.host.querySelector('#section-sigma [data-exercise-id="summation-range"] input')
+    assert.ok(input)
+    assert.equal(input.getAttribute('inputmode'), 'text')
   } finally {
     await app.close()
   }

@@ -124,7 +124,7 @@ type ExerciseTable = {
 export type ExerciseQuestionDisplay = {
   prompt: string
   response:
-    | { type: 'numeric'; fields: Array<{ id: string; label: string; unit: string; roundingDigits: number; roundingInstruction?: string }> }
+    | { type: 'numeric'; fields: Array<{ id: string; label: string; unit: string; roundingDigits: number; roundingInstruction?: string; integer?: true }> }
     | { type: 'choice'; choices: Array<{ id: string; text: string }> }
   table?: ExerciseTable | ExerciseTable[]
   calculations?: string[]
@@ -134,7 +134,7 @@ export type ExerciseQuestionDisplay = {
 export type ExerciseQuestion = {
   display: ExerciseQuestionDisplay
   evaluation:
-    | { type: 'numeric'; answers: Array<{ fieldId: string; expected: string; roundingDigits: number }> }
+    | { type: 'numeric'; answers: Array<{ fieldId: string; expected: string; roundingDigits: number; integer?: true }> }
     | { type: 'choice'; correctChoiceId: string }
   solution: {
     explanation: string

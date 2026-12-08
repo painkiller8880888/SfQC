@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { gradeDecimalAnswer, gradeNumericExerciseAnswers, isValidDecimalAnswer } from '../src/question-grading.mjs'
+import { gradeDecimalAnswer, gradeIntegerAnswer, gradeNumericExerciseAnswers, isValidDecimalAnswer, isValidIntegerAnswer } from '../src/question-grading.mjs'
 
 test('decimal grading rounds half away from zero and compares exact values', () => {
   assert.deepEqual(gradeDecimalAnswer('1.234', '1.23', 2), { status: 'graded', isCorrect: true })
@@ -56,4 +56,39 @@ test('decimal contract validation shares grading syntax', () => {
 test('decimal grading handles excessive precision and very large rounding settings', { timeout: 1000 }, () => {
   assert.deepEqual(gradeDecimalAnswer('1.' + '0'.repeat(100_000) + '1', '1', 2), { status: 'graded', isCorrect: true })
   assert.deepEqual(gradeDecimalAnswer('1.2', '1.3', Number.MAX_SAFE_INTEGER), { status: 'graded', isCorrect: false })
+})
+
+test('strict integer grading accepts equivalent integer forms and compares without Number conversion', () => {
+  for (const answer of ['4', '4.0', '+4', '４', '＋４', ' 4 ', '−０']) {
+    const expected = answer.includes('０') || answer.includes('−') ? '0' : '4'
+    assert.deepEqual(gradeIntegerAnswer(answer, expected), { status: 'graded', isCorrect: true })
+    assert.equal(isValidIntegerAnswer(answer), true)
+  }
+  assert.deepEqual(gradeIntegerAnswer('90071992547409931234567890', '90071992547409931234567890'), {
+    status: 'graded', isCorrect: true,
+  })
+  for (const answer of ['3.6', 'Infinity', '1e3', '04', '', '.5']) {
+    assert.deepEqual(gradeIntegerAnswer(answer, '4'), { status: 'invalid', reason: 'invalid-answer-format' })
+    assert.equal(isValidIntegerAnswer(answer), false)
+  }
+})
+
+test('numeric exercise grading applies strict integers only when both field and answer specify them', () => {
+  const fields = [{ id: 'whole', integer: true, roundingDigits: 0 }, { id: 'rounded', roundingDigits: 1 }]
+  const expected = [
+    { fieldId: 'whole', expected: '4', roundingDigits: 0, integer: true },
+    { fieldId: 'rounded', expected: '1.2', roundingDigits: 1 },
+  ]
+  assert.deepEqual(gradeNumericExerciseAnswers(fields, expected, { whole: '4.0', rounded: '1.24' }), {
+    status: 'graded', isCorrect: true,
+  })
+  assert.deepEqual(gradeNumericExerciseAnswers(fields, expected, { whole: '3.6', rounded: '1.24' }), {
+    status: 'invalid', reason: 'invalid-answer-format',
+  })
+  assert.deepEqual(gradeNumericExerciseAnswers(fields, [{ ...expected[0], integer: undefined }, expected[1]], { whole: '4', rounded: '1.2' }), {
+    status: 'invalid', reason: 'invalid-grading-definition',
+  })
+  assert.deepEqual(gradeNumericExerciseAnswers(fields, [{ ...expected[0], roundingDigits: 1 }, expected[1]], { whole: '4', rounded: '1.2' }), {
+    status: 'invalid', reason: 'invalid-grading-definition',
+  })
 })

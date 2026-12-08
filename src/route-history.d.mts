@@ -5,6 +5,9 @@ export const ROUTE_HISTORY_VERSION: 2
 export type RouteHistoryFocusTarget = {
   exerciseId: string
   linkIndex: number
+} | {
+  sectionId: string
+  linkIndex: number
 }
 
 export type RouteHistoryFrame = {

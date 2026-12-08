@@ -12,6 +12,7 @@ import {
 } from './math-ratios-percentages-exercises.mjs'
 import { generateMathArithmeticExercise } from './math-arithmetic-exercises.mjs'
 import { generateMathPowersRootsExercise } from './math-powers-roots-exercises.mjs'
+import { generateMathAlgebraSigmaExercise } from './math-algebra-sigma-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -59,6 +60,7 @@ function adaptQuestion(definition, source) {
         label: field.label,
         unit: field.unit,
         roundingDigits: field.roundingDigits ?? 0,
+        ...(field.integer === true ? { integer: true } : {}),
       })) ?? [{ id: 'answer', label: '答え', unit: source.unit, roundingDigits: 0 }],
     }
     const expected = source.answers ?? [String(source.answer)]
@@ -68,6 +70,7 @@ function adaptQuestion(definition, source) {
         fieldId: display.response.fields[index].id,
         expected: String(value),
         roundingDigits: display.response.fields[index].roundingDigits,
+        ...(display.response.fields[index].integer === true ? { integer: true } : {}),
       })),
     }
   }
@@ -197,6 +200,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'math-powers-roots-inline': (definition, index) => adaptQuestion(
     definition,
     generateMathPowersRootsExercise(definition.generation.typeId, index),
+  ),
+  'math-algebra-sigma-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateMathAlgebraSigmaExercise(definition.generation.typeId, index),
   ),
   'math-ratios-percentages-independent': (definition, input) => adaptQuestion(
     definition,
