@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8"><style id="qw-theme">:root {
+  --color-bg: #faf9fc !important;
+  --color-text: #131920 !important;
+  --chat-column-base: 720px !important;
+  --chat-column-max: 720px !important;
+  --color-navbar-bg: #f9f9fb !important;
+  --color-navbar-fg: #131920 !important;
+  --color-navbar-divider: #0000001f !important;
+  --color-leftnav-bg: #fff !important;
+  --color-bg-chat-view: #f9f9fb !important;
+  --color-bg-secondary: #fff !important;
+  --color-bg-tertiary: #f9fafb !important;
+  --color-bg-hover: #f3f4f6 !important;
+  --color-surface: #f9fafb !important;
+  --color-surface-hover: #f3f4f6 !important;
+  --color-surface-active: #e5e7eb !important;
+  --color-border: #0000001f !important;
+  --color-border-light: #0000000f !important;
+  --color-border-strong: #d1d5db !important;
+  --background-toggle-off-default: #fff0 !important;
+  --color-primary: #4200db !important;
+  --color-primary-dark: #35009e !important;
+  --color-primary-light: #8575ff !important;
+  --color-primary-bg: #e8e6ff !important;
+  --color-primary-hover-border: #35009e !important;
+  --color-nav-icon-active: #4200db !important;
+  --color-nav-hover-border: #4200db !important;
+  --color-primary-alpha-3: color-mix(in srgb, #4200db 3%, transparent) !important;
+  --color-primary-alpha-5: color-mix(in srgb, #4200db 5%, transparent) !important;
+  --color-primary-alpha-8: color-mix(in srgb, #4200db 8%, transparent) !important;
+  --color-primary-alpha-12: color-mix(in srgb, #4200db 12%, transparent) !important;
+  --color-primary-alpha-15: color-mix(in srgb, #4200db 15%, transparent) !important;
+  --color-primary-alpha-20: color-mix(in srgb, #4200db 20%, transparent) !important;
+  --color-primary-alpha-25: color-mix(in srgb, #4200db 25%, transparent) !important;
+  --color-primary-alpha-30: color-mix(in srgb, #4200db 30%, transparent) !important;
+  --color-primary-alpha-40: color-mix(in srgb, #4200db 40%, transparent) !important;
+  --color-primary-alpha-50: color-mix(in srgb, #4200db 50%, transparent) !important;
+  --color-primary-alpha-60: color-mix(in srgb, #4200db 60%, transparent) !important;
+  --color-primary-subtle: color-mix(in srgb, #4200db 12%, transparent) !important;
+  --color-primary-border: color-mix(in srgb, #4200db 30%, transparent) !important;
+  --color-focus-ring: #4200db !important;
+  --color-sidebar-hover: color-mix(in srgb, #4200db 12%, transparent) !important;
+  --color-sidebar-hover-solid: color-mix(in srgb, #4200db 12%, #faf9fc) !important;
+  --block-selection-outline-offset: 2px !important;
+  --color-accent: #4200db !important;
+  --color-accent-foreground: #4200db !important;
+  --color-accent-dark: #35009e !important;
+  --color-accent-light: #e8e6ff !important;
+  --color-accent-inverse: #fff !important;
+  --color-link: #4200db !important;
+  --color-brand-ai-gradient-start: #6842ff !important;
+  --color-brand-ai-gradient-mid: #d600ba !important;
+  --color-brand-ai-gradient-end: #ff4b14 !important;
+  --color-brand-kiro: #9147ff !important;
+  --color-primary-gradient-end: #e8e6ff !important;
+  --color-primary-bg-solid: #e8e6ff !important;
+  --color-user-bubble: #f3f3f7 !important;
+  --color-user-bubble-text: #131920 !important;
+  --color-text-secondary: #5e5e5e !important;
+  --color-text-tertiary: #656871 !important;
+  --color-text-muted: #656871 !important;
+  --color-text-on-primary: #fff !important;
+  --color-success: #00802f !important;
+  --color-success-dark: #00471e !important;
+  --color-success-light: #d9ffd6 !important;
+  --color-success-hover: #005c26 !important;
+  --color-success-bg: #e6f5eb !important;
+  --color-success-border: #b3d9bf !important;
+  --color-success-foreground: #00802f !important;
+  --color-success-dark-foreground: #00471e !important;
+  --color-success-text: #00471e !important;
+  --color-error: #db0000 !important;
+  --color-error-dark: #700000 !important;
+  --color-error-light: #ffe0e0 !important;
+  --color-error-hover: #ffe0e0 !important;
+  --color-error-bg: #fceaea !important;
+  --color-error-border: #f2cccc !important;
+  --color-error-active-border: #db0000 !important;
+  --color-error-foreground: #db0000 !important;
+  --color-error-dark-foreground: #700000 !important;
+  --color-error-inverse: #fff !important;
+  --color-error-text: #700000 !important;
+  --color-warning: #f2b100 !important;
+  --color-warning-dark: #573a00 !important;
+  --color-warning-light: #fffbbd !important;
+  --color-warning-hover: #db9200 !important;
+  --color-warning-bg: #fef7e6 !important;
+  --color-warning-border: #f9dfa3 !important;
+  --color-warning-foreground: #f2b100 !important;
+  --color-warning-dark-foreground: #573a00 !important;
+  --color-warning-inverse: #573a00 !important;
+  --color-surface-warning: #fffbbd !important;
+  --color-text-warning: #573a00 !important;
+  --color-info: #006ce0 !important;
+  --color-info-dark: #002a66 !important;
+  --color-info-light: #d1f1ff !important;
+  --color-info-hover: #003b8f !important;
+  --color-info-bg: #ebf3fc !important;
+  --color-info-border: #b3d1f0 !important;
+  --color-info-foreground: #006ce0 !important;
+  --color-info-dark-foreground: #002a66 !important;
+  --color-info-inverse: #fff !important;
+  --color-overlay: #00000080 !important;
+  --color-shadow: #00000014 !important;
+  --color-hover: #0000000d !important;
+  --color-tooltip-bg: #000000d9 !important;
+  --color-tooltip-text: #fff !important;
+  --color-voice-purple: #8575ff !important;
+  --color-voice-purple-dark: #4200db !important;
+  --color-voice-purple-light: #8575ff !important;
+  --color-voice-red: #db0000 !important;
+  --color-voice-red-dark: #700000 !important;
+  --color-voice-amber: #f2b100 !important;
+  --color-voice-purple-glow: #4200db66 !important;
+  --color-voice-red-glow: #db000066 !important;
+  --font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  --font-mono: "SF Mono", "Monaco", "Menlo", "Consolas", monospace !important;
+  --text-2xs: .5625rem !important;
+  --text-xs: .625rem !important;
+  --text-sm: .6875rem !important;
+  --text-base: .75rem !important;
+  --text-md: .8125rem !important;
+  --text-lg: .875rem !important;
+  --text-xl: 1rem !important;
+  --text-2xl: 1.125rem !important;
+  --text-3xl: 1.25rem !important;
+  --text-4xl: 1.5rem !important;
+  --text-5xl: 2rem !important;
+  --spacing-1: calc(.25rem * 1) !important;
+  --spacing-1-5: calc(.25rem * 1.5) !important;
+  --spacing-2: calc(.25rem * 2) !important;
+  --spacing-3: calc(.25rem * 3) !important;
+  --spacing-4: calc(.25rem * 4) !important;
+  --spacing-5: calc(.25rem * 5) !important;
+  --spacing-6: calc(.25rem * 6) !important;
+  --spacing-7: calc(.25rem * 7) !important;
+  --spacing-8: calc(.25rem * 8) !important;
+  --spacing-9: calc(.25rem * 9) !important;
+  --spacing-10: calc(.25rem * 10) !important;
+  --border-radius-rounded-lg: 8px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 10px !important;
+  --radius-card: 12px !important;
+  --radius-lg: 16px !important;
+  --radius-pill: 8px !important;
+  --shadow-sm: 0 1px 2px #0000000d !important;
+  --shadow-md: 0 4px 12px #00000014 !important;
+  --shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --color-success-bg-solid: #d9ffd6 !important;
+  --color-error-bg-solid: #ffe0e0 !important;
+  --color-error-border-solid: #ffe0e0 !important;
+  --color-warning-bg-solid: #fffbbd !important;
+  --color-warning-text: #573a00 !important;
+  --color-info-bg-solid: #d1f1ff !important;
+  --color-info-bg-solid-alt: #d1f1ff !important;
+  --color-info-text: #002a66 !important;
+  --color-info-text-alt: #002a66 !important;
+  --color-emerald: #10b981 !important;
+  --color-teal: #4ecdc4 !important;
+  --color-code-bg: #f3f3f7 !important;
+  --color-code-header-bg: #f1f3f5 !important;
+  --color-code-text: #24292e !important;
+  --color-code-border: #e1e4e8 !important;
+  --color-code-muted: #6a737d !important;
+  --color-inline-code-bg: #f3f3f7 !important;
+  --color-inline-code-text: #24292e !important;
+  --color-inline-code-border: #e1e4e8 !important;
+  --color-scrollbar-thumb: #d1d5db !important;
+  --color-scrollbar-track: transparent !important;
+  --qs-data-cat-01: #4338ca !important;
+  --qs-data-cat-02: #d97706 !important;
+  --qs-data-cat-03: #0891b2 !important;
+  --qs-data-cat-04: #8b5cf6 !important;
+  --qs-data-cat-05: #15803d !important;
+  --qs-data-cat-06: #0c4a6e !important;
+  --qs-data-cat-07: #d946ef !important;
+  --qs-data-cat-08: #65a30d !important;
+  --qs-data-cat-09: #1d4ed8 !important;
+  --qs-data-cat-10: #831843 !important;
+  --qs-data-cat-11: #c2410c !important;
+  --qs-data-cat-12: #115e59 !important;
+  --qs-data-cat-other: #737373 !important;
+  --qs-content: #fff !important;
+  --qs-main: #f9f9fb !important;
+  --qs-primary-foreground: #131920 !important;
+  --qs-secondary-foreground: #656871 !important;
+  --qs-tertiary-foreground: #656871 !important;
+  --qs-placeholder-foreground: #656871 !important;
+  --qs-divider: #dedee3 !important;
+  --qs-default-border: #8c8c94 !important;
+  --qs-neutral-soft: #b4b4bb !important;
+  --qs-neutral-gray-50: #f9fafb !important;
+  --qs-tertiary-background: #f9fafb !important;
+  --qs-action-hover: #f3f3f7 !important;
+  --qs-primary-default: #4200db !important;
+  --qs-primary-dark: #35009e !important;
+  --qs-primary-medium: #8575ff !important;
+  --qs-primary-light: #e8e6ff !important;
+  --qs-primary-inverse: #fff !important;
+  --qs-success-default: #00802f !important;
+  --qs-success-dark: #00471e !important;
+  --qs-success-light: #d9ffd6 !important;
+  --qs-error-default: #db0000 !important;
+  --qs-error-dark: #700000 !important;
+  --qs-warning-default: #f2b100 !important;
+  --qs-warning-dark: #573a00 !important;
+  --qs-warning-light: #fffbbd !important;
+  --qs-info-default: #006ce0 !important;
+  --qs-info-dark: #002a66 !important;
+  --qs-font-sans: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --safe-top: 0px !important;
+  --safe-bottom: 0px !important;
+  --safe-left: 0px !important;
+  --safe-right: 0px !important;
+  --qs-action-active: #e8e6ff !important;
+  --qs-action-active-hover: #b2a8ff !important;
+  --qs-action-disabled: #f3f3f7 !important;
+  --qs-active-border: #4200db !important;
+  --qs-application-navbar: #4200db !important;
+  --qs-application-navbar-dark: #35009e !important;
+  --qs-application-navbar-foreground: #fff !important;
+  --qs-application-navbar-light: #e8e6ff !important;
+  --qs-automation-dark: #660052 !important;
+  --qs-automation-default: #d600ba !important;
+  --qs-automation-light: #ffe0fb !important;
+  --qs-automation-medium: #b3008f !important;
+  --qs-automation-soft: #ff94f1 !important;
+  --qs-avatar-blue-bg: #d1f1ff !important;
+  --qs-avatar-blue-fg: #002a66 !important;
+  --qs-avatar-fuchsia-bg: #fce6ff !important;
+  --qs-avatar-fuchsia-fg: #590066 !important;
+  --qs-avatar-green-bg: #d9ffd6 !important;
+  --qs-avatar-green-fg: #00471e !important;
+  --qs-avatar-neutral-bg: #dedee3 !important;
+  --qs-avatar-neutral-fg: #131920 !important;
+  --qs-avatar-orange-bg: #ffe0d6 !important;
+  --qs-avatar-orange-fg: #661800 !important;
+  --qs-avatar-pink-bg: #ffe0fb !important;
+  --qs-avatar-pink-fg: #660052 !important;
+  --qs-avatar-primary-bg: #e8e6ff !important;
+  --qs-avatar-primary-fg: #35009e !important;
+  --qs-avatar-red-bg: #ffe0e0 !important;
+  --qs-avatar-red-fg: #700000 !important;
+  --qs-avatar-violet-bg: #f2e5ff !important;
+  --qs-avatar-violet-fg: #45008a !important;
+  --qs-avatar-yellow-bg: #fffbbd !important;
+  --qs-avatar-yellow-fg: #573a00 !important;
+  --qs-blue-100: #e2ebff !important;
+  --qs-blue-1000: #060d27 !important;
+  --qs-blue-200: #c2d5ff !important;
+  --qs-blue-300: #9fbdff !important;
+  --qs-blue-400: #7ea0fc !important;
+  --qs-blue-50: #fafbff !important;
+  --qs-blue-500: #517df6 !important;
+  --qs-blue-600: #2d5fe8 !important;
+  --qs-blue-700: #1d3cb9 !important;
+  --qs-blue-800: #162c85 !important;
+  --qs-blue-900: #102165 !important;
+  --qs-blue-950: #0b1746 !important;
+  --qs-brand: #fff !important;
+  --qs-brand-foreground: #131920 !important;
+  --qs-brand-navbar: #131920 !important;
+  --qs-brand-navbar-dark: #000 !important;
+  --qs-brand-navbar-foreground: #fff !important;
+  --qs-brand-navbar-light: #dedee3 !important;
+  --qs-coachmark: #006ce0 !important;
+  --qs-connection-dark: #661800 !important;
+  --qs-connection-default: #db3300 !important;
+  --qs-connection-light: #ffe0d6 !important;
+  --qs-connection-soft: #ff997a !important;
+  --qs-content-inverse: #333843 !important;
+  --qs-content-inverse-active: #131920 !important;
+  --qs-contrast-foreground: #131920 !important;
+  --qs-control-selected-bg: #4200db !important;
+  --qs-control-selected-hover-bg: #35009e !important;
+  --qs-darkpurple1-100: #eee1ef !important;
+  --qs-darkpurple1-1000: #130b14 !important;
+  --qs-darkpurple1-200: #dcc0dd !important;
+  --qs-darkpurple1-300: #c99ecc !important;
+  --qs-darkpurple1-400: #b57ab8 !important;
+  --qs-darkpurple1-50: #f8f2f8 !important;
+  --qs-darkpurple1-500: #97529b !important;
+  --qs-darkpurple1-600: #754078 !important;
+  --qs-darkpurple1-700: #542e57 !important;
+  --qs-darkpurple1-800: #472749 !important;
+  --qs-darkpurple1-900: #341c35 !important;
+  --qs-darkpurple1-950: #241325 !important;
+  --qs-darkpurple2-100: #f1e3fc !important;
+  --qs-darkpurple2-1000: #1b042f !important;
+  --qs-darkpurple2-200: #e7d0fb !important;
+  --qs-darkpurple2-300: #d6b0f8 !important;
+  --qs-darkpurple2-400: #be81f3 !important;
+  --qs-darkpurple2-50: #f8f1fe !important;
+  --qs-darkpurple2-500: #a652ef !important;
+  --qs-darkpurple2-600: #8e24eb !important;
+  --qs-darkpurple2-700: #7413c9 !important;
+  --qs-darkpurple2-800: #580e98 !important;
+  --qs-darkpurple2-900: #36095d !important;
+  --qs-darkpurple2-950: #260642 !important;
+  --qs-data-categorical-01: #4338ca !important;
+  --qs-data-categorical-02: #d97706 !important;
+  --qs-data-categorical-03: #0891b2 !important;
+  --qs-data-categorical-04: #8b5cf6 !important;
+  --qs-data-categorical-05: #15803d !important;
+  --qs-data-categorical-06: #0c4a6e !important;
+  --qs-data-categorical-07: #d946ef !important;
+  --qs-data-categorical-08: #65a30d !important;
+  --qs-data-categorical-09: #1d4ed8 !important;
+  --qs-data-categorical-10: #831843 !important;
+  --qs-data-categorical-11: #c2410c !important;
+  --qs-data-categorical-12: #115e59 !important;
+  --qs-data-categorical-other: #737373 !important;
+  --qs-data-divergent-negative: #ea580c !important;
+  --qs-data-divergent-positive: #4f46e5 !important;
+  --qs-data-divergent-red-green-negative: #dc2626 !important;
+  --qs-data-divergent-red-green-positive: #16a34a !important;
+  --qs-data-missing: #d4d4d4 !important;
+  --qs-data-sentiment-neutral: #737373 !important;
+  --qs-data-sentiment-warning: #9e6900 !important;
+  --qs-data-sequential-duochromatic-high: #1e1b4b !important;
+  --qs-data-sequential-duochromatic-low: #8b5cf6 !important;
+  --qs-data-sequential-monochromatic-high: #4f46e5 !important;
+  --qs-default-badge: #b4b4bb !important;
+  --qs-default-badge-dot: #656871 !important;
+  --qs-dimension: #4200db !important;
+  --qs-dimension-experimental: #4200db !important;
+  --qs-dimension-experimental-foreground: #4200db !important;
+  --qs-dimension-foreground: #fff !important;
+  --qs-disabled: #8c8c94 !important;
+  --qs-disabled-border: #dedee3 !important;
+  --qs-disabled-foreground: #b4b4bb !important;
+  --qs-divider-light: #f3f3f7 !important;
+  --qs-error-active-border: #db0000 !important;
+  --qs-error-border: #ffe0e0 !important;
+  --qs-error-foreground: #db0000 !important;
+  --qs-error-inverse: #fff !important;
+  --qs-error-light: #ffe0e0 !important;
+  --qs-error-medium: #900 !important;
+  --qs-error-soft: #ff9e9e !important;
+  --qs-focus-offset: 1px !important;
+  --qs-font-base-letter-spacing: .15px !important;
+  --qs-font-display: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-font-family: "Amazon Ember", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif !important;
+  --qs-gradient-automation-light-stop: #ffe0fb !important;
+  --qs-gradient-automation-medium-stop: #b3008f !important;
+  --qs-gradient-automation-stop: #d600ba !important;
+  --qs-gradient-connection-light-stop: #ffe0d6 !important;
+  --qs-gradient-connection-stop: #db3300 !important;
+  --qs-gradient-insight-light-stop: #fce6ff !important;
+  --qs-gradient-insight-stop: #a000b8 !important;
+  --qs-gradient-visualization-light-stop: #f2e5ff !important;
+  --qs-gradient-visualization-stop: #7300e5 !important;
+  --qs-green-100: #ccffd8 !important;
+  --qs-green-1000: #001409 !important;
+  --qs-green-200: #a9efba !important;
+  --qs-green-300: #84d39a !important;
+  --qs-green-400: #71c68c !important;
+  --qs-green-50: #f0fff3 !important;
+  --qs-green-500: #5bbe7a !important;
+  --qs-green-600: #3c955a !important;
+  --qs-green-700: #227340 !important;
+  --qs-green-800: #00441f !important;
+  --qs-green-900: #003317 !important;
+  --qs-green-950: #002410 !important;
+  --qs-grid-gap: 16px !important;
+  --qs-grid-gap-xl: 24px !important;
+  --qs-hero-banner-button-hover: color-mix(in srgb, #fff, transparent 60%) !important;
+  --qs-hover-border: #333843 !important;
+  --qs-info-inverse: #fff !important;
+  --qs-info-light: #d1f1ff !important;
+  --qs-info-medium: #003b8f !important;
+  --qs-info-soft: #75cfff !important;
+  --qs-insight-dark: #590066 !important;
+  --qs-insight-default: #a000b8 !important;
+  --qs-insight-light: #fce6ff !important;
+  --qs-insight-soft: #f299ff !important;
+  --qs-main-foreground: #131920 !important;
+  --qs-main-secondary-foreground: #656871 !important;
+  --qs-measure: #00802f !important;
+  --qs-measure-experimental: #f2b100 !important;
+  --qs-measure-experimental-foreground: #f2b100 !important;
+  --qs-measure-foreground: #fff !important;
+  --qs-neutral-0: #fff !important;
+  --qs-neutral-100: #f5f3ef !important;
+  --qs-neutral-1000: #0b0a0a !important;
+  --qs-neutral-200: #ece9e4 !important;
+  --qs-neutral-300: #e2dfda !important;
+  --qs-neutral-400: #cdc9c1 !important;
+  --qs-neutral-50: #faf9f7 !important;
+  --qs-neutral-500: #adaaa3 !important;
+  --qs-neutral-600: #94918b !important;
+  --qs-neutral-700: #7d7a73 !important;
+  --qs-neutral-800: #5e5b56 !important;
+  --qs-neutral-900: #302f2c !important;
+  --qs-neutral-950: #151310 !important;
+  --qs-neutral-black: #000 !important;
+  --qs-neutral-dark: #333843 !important;
+  --qs-neutral-deep: #656871 !important;
+  --qs-neutral-default: #dedee3 !important;
+  --qs-neutral-light: #f3f3f7 !important;
+  --qs-neutral-lightest: #f9f9fb !important;
+  --qs-neutral-medium: #8c8c94 !important;
+  --qs-neutral-strong: #131920 !important;
+  --qs-neutral-white: #fff !important;
+  --qs-overlay: color-mix(in srgb, #131920, transparent 50%) !important;
+  --qs-popover-border: transparent !important;
+  --qs-primary-inverse-foreground: #fff !important;
+  --qs-primary-soft: #b2a8ff !important;
+  --qs-progress-active: #4200db !important;
+  --qs-red-100: #ffe4e1 !important;
+  --qs-red-1000: #240004 !important;
+  --qs-red-200: #ffc7c2 !important;
+  --qs-red-300: #ffa099 !important;
+  --qs-red-400: #eb6560 !important;
+  --qs-red-50: #fff6f5 !important;
+  --qs-red-500: #c33c38 !important;
+  --qs-red-600: #aa2b2b !important;
+  --qs-red-700: #8a0f0f !important;
+  --qs-red-800: #6e000d !important;
+  --qs-red-900: #57000a !important;
+  --qs-red-950: #3d0007 !important;
+  --qs-secondary: #dedee3 !important;
+  --qs-secondary-dark: #b4b4bb !important;
+  --qs-secondary-light: #f3f3f7 !important;
+  --qs-shadow: #00000029 !important;
+  --qs-shadow-lg: 0 4px 16px 4px #00000029, 0 2px 6px 1px #00000029 !important;
+  --qs-shadow-md: 0 0 2px 0 #00000029, 0 2px 8px 1px #00000029 !important;
+  --qs-shadow-pin-left: inset -4px 0 4px -4px #00000029 !important;
+  --qs-shadow-pin-right: inset 4px 0 4px -4px #00000029 !important;
+  --qs-shadow-sm: 0 0 2px 0 #00000029, 0 0 4px 0 #00000029 !important;
+  --qs-shadow-xl: 0 4px 8px 2px #00000029, 0 6px 20px 4px #00000029 !important;
+  --qs-spice: #ff9800 !important;
+  --qs-success-inverse: #fff !important;
+  --qs-success-medium: #005c26 !important;
+  --qs-success-soft: #aeffa8 !important;
+  --qs-tag-default: #dedee3 !important;
+  --qs-tag-soft-border: #b4b4bb !important;
+  --qs-toggle-tile-lg: calc(.25rem * 15) !important;
+  --qs-toggle-tile-md: calc(.25rem * 12) !important;
+  --qs-toggle-tile-sm: calc(.25rem * 8) !important;
+  --qs-transparent: transparent !important;
+  --qs-visualization-dark: #45008a !important;
+  --qs-visualization-default: #7300e5 !important;
+  --qs-visualization-light: #f2e5ff !important;
+  --qs-visualization-soft: #d4a8ff !important;
+  --qs-warning-experimental: #f2b100 !important;
+  --qs-warning-experimental-light: #fffbbd !important;
+  --qs-warning-experimental-light-foreground: #fffbbd !important;
+  --qs-warning-inverse: #573a00 !important;
+  --qs-warning-medium: #db9200 !important;
+  --qs-warning-soft: #ffed4d !important;
+  --qs-width-modal-lg: 1136px !important;
+  --qs-width-modal-md: 600px !important;
+  --qs-width-modal-sm: 384px !important;
+  --qs-yellow-100: #fff5cf !important;
+  --qs-yellow-1000: #1f1100 !important;
+  --qs-yellow-200: #ffe79e !important;
+  --qs-yellow-300: #fbd86f !important;
+  --qs-yellow-400: #facb3d !important;
+  --qs-yellow-50: #fffcf0 !important;
+  --qs-yellow-500: #e2ac36 !important;
+  --qs-yellow-600: #ca8d2b !important;
+  --qs-yellow-700: #9d672f !important;
+  --qs-yellow-800: #7a4c19 !important;
+  --qs-yellow-900: #522e00 !important;
+  --qs-yellow-950: #381f00 !important;
+  --qs-duration-reorder: .125s !important;
+  --qs-ease-reorder: ease-in-out !important;
+  --z-subtask-modal: 10000 !important;
+  --z-above-subtask-modal: 10001 !important;
+  --flow-size-overview-canvas-min-height: 480px !important;
+}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v3: 文字式と総和記号（math-algebra-sigma） #117</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 記号構造図の色（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-lower: #5b3bd6;  /* 白地 約6.9:1 */
+    --fig-upper: #16703d;  /* 白地 約6.2:1 */
+    --fig-term:  #b02e2e;  /* 白地 約6.3:1 */
+    --fig-sigma: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-lower: #b9a6ff;  /* 約7.6:1 */
+    --fig-upper: #6fdc9a;  /* 約10:1 */
+    --fig-term:  #ff9a9a;  /* 約7.9:1 */
+    --fig-sigma: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .katex { font-size: 1.05em; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; }
+  .formula-block .katex-display { margin: 4px 0; }
+  .formula-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .formula-pair > div { min-width: 0; }
+  .formula-pair .formula-block { margin: 0; }
+  .formula-pair .pair-label { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 4px; }
+  @media (max-width: 560px) { .formula-pair { grid-template-columns: 1fr; } }
+
+  .anatomy-card, .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .anatomy-figure { display: flex; justify-content: center; padding: 10px 0; }
+  .anatomy-figure svg { max-width: 100%; height: auto; }
+  .anatomy-legend { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+  .anatomy-legend li { display: flex; gap: 10px; align-items: baseline; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .sw.lower { background: var(--fig-lower); } .sw.upper { background: var(--fig-upper); } .sw.term { background: var(--fig-term); }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-formula { text-align: center; margin-bottom: 8px; }
+  .term-rail { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .term-chip { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; text-align: center; min-width: 92px; background: var(--color-bg-tertiary); }
+  .term-chip.added { background: var(--color-primary-bg); border-color: var(--color-primary); }
+  .chip-label { font-size: 13px; color: var(--color-text-secondary); }
+  .chip-value { font-family: var(--font-mono); font-weight: 700; font-size: 16px; }
+  .chip-status { font-size: 11.5px; color: var(--color-text-muted); }
+  .term-chip.added .chip-status { color: var(--color-primary-dark); font-weight: 700; }
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, .c-picker button:focus-visible, input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+
+  .c-picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .c-picker button { border: 1px solid var(--color-border); background: var(--color-bg-tertiary); color: var(--color-text); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-family: var(--font-mono); cursor: pointer; }
+  .c-picker button[aria-pressed="true"] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  [data-theme="dark"] .c-picker button[aria-pressed="true"] { color: #15131c; }
+  .c-note { text-align: center; font-size: 13.5px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .c-note strong { color: var(--color-primary-dark); }
+  .match-banner { text-align: center; font-size: 13.5px; padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 12px; background: var(--color-bg-tertiary); }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--color-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+</style>
+</head>
+<body>
+
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v3</span><span style="margin-left:8px;">Issue #117 教材標準化 P2-05：文字式と総和記号（第2回レビュー反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+
+<div class="shell">
+  <div class="breadcrumb"><a href="#">教材一覧</a> ・ 数学の基礎 ・ 文字式と総和記号</div>
+  <h1 class="lesson-title">文字式と総和記号</h1>
+  <div class="lesson-meta">lessonId: <code>math-algebra-sigma</code> ／ 前提: 比・割合、累乗・平方根 ／ v3：第2回レビュー（R2-01〜R2-08）を反映</div>
+
+  <nav class="toc">
+    <div class="toc-label">この教材の構成</div>
+    <ol>
+      <li><a href="#sec-sigma-basic" data-jump="sec-sigma-basic">総和記号：何を、どこからどこまで足すか</a></li>
+      <li><a href="#sec-linear-expr" data-jump="sec-linear-expr">文字式：すべての測定値から同じ基準値を引く</a></li>
+      <li><a href="#sec-square-sum" data-jump="sec-square-sum">二乗と総和の順序</a></li>
+      <li><a href="#sec-review" data-jump="sec-review">基本統計量への橋渡し：平均値を基準にした差の合計</a></li>
+    </ol>
+  </nav>
+
+  <section class="overview">
+    <p>ある工程で3個の部品を検査し、基準からのずれ（mm）を記録しました。部品1は +1 mm、部品2は +2 mm、部品3は +3 mm です。まず、この3個の測定値を合計する操作を考えます。</p>
+    <p>3個なら <span class="m">x_1+x_2+x_3</span> と書き並べられますが、測定値が300個になったら、300項の足し算を書き並べるのでしょうか。総和記号 <span class="m">\Sigma</span> を使うと、「どの値から」「どの値まで」を足すかを、短く正確に書けます。</p>
+    <p>この教材では、総和記号の読み方を確認したあと、すべての測定値から同じ基準値を引く式、差を二乗してから合計する式へと進みます。最後に、正負の差をそのまま合計すると打ち消し合うことがある理由を、ここで学んだ記号を使って確かめます。</p>
+    <div class="overview-plan">各節で、次を確かめます。
+      <ol>
+        <li><span class="m">\sum_{i=1}^{3}x_i</span> のような式を、添字に値を順に代入して展開できるか</li>
+        <li><span class="m">x_i-c</span> のような式で、式の中でどの文字が測定値を表し、どの文字が共通の基準値を表すかを読み取れるか</li>
+        <li><span class="m">\sum(x_i-c)^2</span> と <span class="m">\left(\sum(x_i-c)\right)^2</span> が同じ計算操作かどうかを判断できるか</li>
+        <li>基準値を平均値にすると、なぜ差の合計が0になるのかを、総和記号の展開で説明できるか</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 1 ===================== -->
+  <section class="lesson-section" id="sec-sigma-basic">
+    <h2 class="section-title" tabindex="-1">1. 総和記号：何を、どこからどこまで足すか</h2>
+    <p class="section-question">データが300個になったとき、すべての足し算を書き並べる必要があるでしょうか？</p>
+    <div class="section-body">
+      <p>書き並べる必要はありません。総和記号 <span class="m">\Sigma</span>（シグマ）を使えば、足し合わせる範囲と足す項を1つの式で表せます。次の式は、3つの部分でできています。</p>
+      <div class="formula-block"><span class="m d">\sum_{i=1}^{3} x_i</span></div>
+
+      <div class="anatomy-card">
+        <div class="figure-caption">図1：総和記号の各部分（色は下の凡例と対応）</div>
+        <div class="anatomy-figure">
+          <svg width="340" height="130" viewBox="0 0 340 130" role="img" aria-labelledby="anat-title">
+            <title id="anat-title">総和記号の構造。Σの上に終了位置の3、下に開始位置の i = 1、右に足す項 x_i がある。</title>
+            <defs>
+              <marker id="ah-lower" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--fig-lower)"></path></marker>
+              <marker id="ah-upper" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--fig-upper)"></path></marker>
+              <marker id="ah-term" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" style="fill:var(--fig-term)"></path></marker>
+            </defs>
+            <text x="120" y="78" font-size="46" text-anchor="middle" style="fill:var(--fig-sigma)">∑</text>
+            <text x="120" y="26" font-size="17" font-weight="700" text-anchor="middle" style="fill:var(--fig-upper)">3</text>
+            <text x="120" y="118" font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--fig-lower)" font-style="italic">i = 1</text>
+            <text x="170" y="72" font-size="24" font-weight="700" style="fill:var(--fig-term)" font-style="italic">x<tspan font-size="15" dy="6">i</tspan></text>
+            <text x="300" y="26" font-size="13" text-anchor="end" style="fill:var(--fig-upper)">終了位置</text>
+            <line x1="250" y1="22" x2="134" y2="22" style="stroke:var(--fig-upper)" stroke-width="2" marker-end="url(#ah-upper)"></line>
+            <text x="300" y="118" font-size="13" text-anchor="end" style="fill:var(--fig-lower)">開始位置</text>
+            <line x1="250" y1="114" x2="152" y2="114" style="stroke:var(--fig-lower)" stroke-width="2" marker-end="url(#ah-lower)"></line>
+            <text x="300" y="72" font-size="13" text-anchor="end" style="fill:var(--fig-term)">足す項</text>
+            <line x1="252" y1="66" x2="200" y2="66" style="stroke:var(--fig-term)" stroke-width="2" marker-end="url(#ah-term)"></line>
+          </svg>
+        </div>
+        <ul class="anatomy-legend">
+          <li><span class="sw lower"></span><span><strong>下の <span class="m">i=1</span></strong>：添字 <span class="m">i</span> を 1 から数え始める（開始位置）</span></li>
+          <li><span class="sw upper"></span><span><strong>上の <span class="m">3</span></strong>：添字 <span class="m">i</span> を 3 まで動かす（終了位置）</span></li>
+          <li><span class="sw term"></span><span><strong>右側の <span class="m">x_i</span></strong>：各位置 <span class="m">i</span> で足す項</span></li>
+        </ul>
+      </div>
+
+      <p>読むときは、<span class="m">i</span> に 1、2、3 を順番に代入して、出てきた項をすべて + でつなげます。</p>
+      <div class="formula-block"><span class="m d">\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3</span></div>
+
+      <table class="data-table">
+        <caption>検査した3個の部品のずれ</caption>
+        <thead><tr><th>部品</th><th>添字 <span class="m">i</span></th><th>ずれ <span class="m">x_i</span> (mm)</th></tr></thead>
+        <tbody>
+          <tr><td>部品1</td><td class="num">1</td><td class="num">+1</td></tr>
+          <tr><td>部品2</td><td class="num">2</td><td class="num">+2</td></tr>
+          <tr><td>部品3</td><td class="num">3</td><td class="num">+3</td></tr>
+        </tbody>
+      </table>
+      <div class="formula-block"><span class="m d">\begin{aligned}\sum_{i=1}^{3} x_i &amp;= x_1+x_2+x_3\\ &amp;= 1\ \mathrm{mm}+2\ \mathrm{mm}+3\ \mathrm{mm}\\ &amp;= 6\ \mathrm{mm}\end{aligned}</span></div>
+
+      <div class="figure-card">
+        <div class="figure-caption">図2（操作できる図）：開始位置 <span class="m">i=1</span> と終了位置 <span class="m">i=3</span> は固定したまま、「次の項を足す」で添字を1つずつ進め、途中式がどう伸びるかを確かめます。キーボード（Tab・Enter・Space）でも操作できます。</div>
+        <div class="stepper-formula"><span class="m d">\sum_{i=1}^{3} x_i</span></div>
+        <div class="term-rail" id="term-rail"></div>
+        <div class="stepper-display" id="sigma-display" aria-live="polite"></div>
+        <div class="ctl-row">
+          <button class="btn" type="button" id="step-prev" onclick="sigmaStep(-1)">◀ 戻る</button>
+          <button class="btn" type="button" id="step-next" onclick="sigmaStep(1)">次の項を足す ▶</button>
+          <button class="btn ghost" type="button" onclick="sigmaReset()">初期状態に戻す</button>
+        </div>
+        <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+      </div>
+
+      <details class="more-precise">
+        <summary>もっと正確に：開始位置は1とは限らない</summary>
+        <p>開始位置は常に1というわけではありません。たとえば <span class="m">\sum_{i=2}^{4}x_i</span> なら <span class="m">i=2,3,4</span> の3項 <span class="m">x_2+x_3+x_4</span> を足します。開始位置・終了位置・足す項の3つをそろって確認することが、展開を誤らないために必要です。</p>
+      </details>
+
+      <div class="exercise-card" id="ex1-card">
+        <span class="exercise-label">演習 1<span class="exercise-skill">計算：展開して合計する</span></span>
+        <div class="return-bar" data-return-for="ex1"></div>
+        <p class="exercise-prompt" id="ex1-heading" tabindex="-1">別の検査で、4個の部品のずれを測定しました。添字とずれは次の表のとおりです。<span class="m">\displaystyle\sum_{i=2}^{4}y_i</span> の値を求めてください。</p>
+        <table class="data-table">
+          <caption>検査した4個の部品のずれ</caption>
+          <thead><tr><th>添字 <span class="m">i</span></th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+          <tbody><tr><td>ずれ <span class="m">y_i</span> (mm)</td><td class="num">+4</td><td class="num">−1</td><td class="num">+2</td><td class="num">+3</td></tr></tbody>
+        </table>
+        <div class="numeric-row">
+          <label for="ex1-input"><span class="m">\displaystyle\sum_{i=2}^{4}y_i=</span></label>
+          <input type="text" id="ex1-input" inputmode="numeric" aria-describedby="ex1-unit">
+          <span class="unit-suffix" id="ex1-unit">mm（整数で入力）</span>
+        </div>
+        <div class="action-row">
+          <button class="btn" type="button" id="ex1-submit" onclick="checkEx1()">採点する</button>
+          <button class="btn ghost" type="button" onclick="toggleSolution('ex1')">解説を見る</button>
+          <button class="btn ghost" type="button" onclick="resetEx1()">やり直す</button>
+        </div>
+        <div class="feedback-box" id="ex1-feedback" aria-live="polite"></div>
+        <div class="solution-body" id="ex1-solution">
+          <ol>
+            <li>開始位置は <span class="m">i=2</span>、終了位置は <span class="m">i=4</span> なので、<span class="m">y_1</span> は含めません。</li>
+            <li><span class="m">\sum_{i=2}^{4}y_i = y_2+y_3+y_4 = (-1)+2+3</span></li>
+            <li><span class="m">(-1)+2+3 = 4</span> なので、答えは 4 mm です。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 2 ===================== -->
+  <section class="lesson-section" id="sec-linear-expr">
+    <h2 class="section-title" tabindex="-1">2. 文字式：すべての測定値から同じ基準値を引く</h2>
+    <p class="section-question">すべての測定値から同じ基準値を引く操作は、どのように書けるでしょうか？</p>
+    <div class="section-body">
+      <p>各測定値から基準値を引いた差は、<span class="m">x_i-c</span> と書けます。この式では、<span class="m">x_i</span> は <span class="m">i</span> 番目の測定値を表し、<span class="m">c</span> はすべての測定値に共通する基準値として定めています。<span class="m">i</span> を変えても <span class="m">c</span> の値は変わりません。</p>
+      <p>このような文字の役割は、式ごとに決められるものです。添字が付いていない文字が常に定数であるわけではなく、添字が付いた文字が必ず値を変えるわけでもありません。式を読むときは、それぞれの文字が何を表すと定められているかを確かめます。</p>
+      <p>差を <span class="m">y_i</span> と名付けると、次のように書けます。</p>
+      <div class="formula-block"><span class="m d">y_i = x_i - c = \underbrace{1}_{\text{係数}}\cdot x_i+\underbrace{(-c)}_{\text{定数項}}</span></div>
+      <p><span class="m">y_i</span> は <span class="m">x_i</span> の一次式で、<span class="m">x_i</span> の係数は単位のない 1、定数項は <span class="m">-c</span> です。<span class="m">c=2\ \mathrm{mm}</span> とすると、節1の測定値は次のようになります。</p>
+      <table class="data-table">
+        <caption>基準値 <span class="m">c=2\ \mathrm{mm}</span> からの差</caption>
+        <thead><tr><th>添字 <span class="m">i</span></th><th><span class="m">x_i</span> (mm)</th><th><span class="m">x_i-c</span></th><th><span class="m">y_i</span> (mm)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="num">1</td><td class="num">1 − 2</td><td class="num">−1</td></tr>
+          <tr><td>2</td><td class="num">2</td><td class="num">2 − 2</td><td class="num">0</td></tr>
+          <tr><td>3</td><td class="num">3</td><td class="num">3 − 2</td><td class="num">+1</td></tr>
+        </tbody>
+      </table>
+      <p><span class="m">x_i</span> も <span class="m">c</span> も mm なので、差 <span class="m">y_i</span> の単位も mm です。<span class="m">y_2=0\ \mathrm{mm}</span> は「値がない」ことではなく、「<span class="m">x_2</span> が基準値とちょうど一致した」ことを意味します。</p>
+
+      <details class="more-precise">
+        <summary>もっと正確に：移項しても、表している関係は変わらない</summary>
+        <p><span class="m">y_i=x_i-c</span> の両辺に <span class="m">c</span> を足すと <span class="m">x_i=y_i+c</span> になります。測定値を「基準値」と「基準値からの差」に分けて表した式で、どちらの形でも同じ関係を表しています。</p>
+      </details>
+
+      <div class="exercise-card">
+        <span class="exercise-label">演習 2A<span class="exercise-skill">読解：計算せずに式の意味を判断する</span></span>
+        <div class="return-bar" data-return-for="ex2a"></div>
+        <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">次の式が表す操作として、最も適切なものを選んでください。<span class="m">x_i</span> は <span class="m">i</span> 番目の測定値、<span class="m">c</span> はすべての測定値に共通する基準値です。</p>
+        <div class="formula-block"><span class="m d">\sum_{i=2}^{4}(x_i-c)</span></div>
+        <ul class="choice-list" id="ex2a-choices"></ul>
+        <div class="action-row">
+          <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+          <button class="btn ghost" type="button" onclick="resetChoice('ex2a')">やり直す</button>
+        </div>
+        <div class="feedback-box" id="ex2a-feedback" aria-live="polite"></div>
+        <div class="solution-body" id="ex2a-solution">
+          <ol>
+            <li>下の <span class="m">i=2</span> と上の 4 から、添字は 2, 3, 4 の3つです。</li>
+            <li>足す項は <span class="m">(x_i-c)</span> です。<span class="m">c</span> は括弧の中にあるので、各項で1回ずつ引かれます。</li>
+            <li>展開すると <span class="m">(x_2-c)+(x_3-c)+(x_4-c)</span> です。計算をしなくても、式の構造から操作を判断できます。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <span class="exercise-label">演習 2B<span class="exercise-skill">計算：移項して値を求める</span></span>
+        <div class="return-bar" data-return-for="ex2b"></div>
+        <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">基準値を <span class="m">c=10\ \mathrm{g}</span> と決めました。ある測定値 <span class="m">z_i</span> について、<span class="m">z_i-c=-3\ \mathrm{g}</span> です。<span class="m">z_i</span> の値として正しいものを選んでください。</p>
+        <ul class="choice-list" id="ex2b-choices"></ul>
+        <div class="action-row">
+          <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+          <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+        </div>
+        <div class="feedback-box" id="ex2b-feedback" aria-live="polite"></div>
+        <div class="solution-body" id="ex2b-solution">
+          <ol>
+            <li><span class="m">z_i-c=-3\ \mathrm{g}</span> の両辺に <span class="m">c</span> を足すと、<span class="m">z_i=-3\ \mathrm{g}+c</span>。</li>
+            <li><span class="m">c=10\ \mathrm{g}</span> を代入して、<span class="m">z_i=-3\ \mathrm{g}+10\ \mathrm{g}=7\ \mathrm{g}</span>。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 3 ===================== -->
+  <section class="lesson-section" id="sec-square-sum">
+    <h2 class="section-title" tabindex="-1">3. 二乗と総和の順序</h2>
+    <p class="section-question">正負の差が打ち消し合うとき、差の大きさを残すにはどうすればよいでしょうか？</p>
+    <div class="section-body">
+      <p>節2の差 <span class="m">-1,\ 0,\ +1\ (\mathrm{mm})</span> をそのまま合計すると、<span class="m">-1+0+1=0</span> となり、正と負の差が打ち消し合います。各差を二乗すると負の値がなくなるので、二乗してから合計すれば、差の大きさが残ります。</p>
+      <p>ここで、二乗する位置が異なる2つの式を比べます。どちらも最初に差 <span class="m">x_i-c</span> を求める点は同じですが、その後の順序が違います。</p>
+      <table class="data-table">
+        <caption>2つの式の計算順序</caption>
+        <thead><tr><th>式</th><th>手順1</th><th>手順2</th><th>手順3</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m">\sum(x_i-c)^2</span></td><td>差を求める</td><td>各差を二乗する</td><td>合計する</td></tr>
+          <tr><td><span class="m">\left(\sum(x_i-c)\right)^2</span></td><td>差を求める</td><td>差を合計する</td><td>合計を1回だけ二乗する</td></tr>
+        </tbody>
+      </table>
+      <p>節2の値（<span class="m">x_i=1,2,3\ \mathrm{mm}</span>、<span class="m">c=2\ \mathrm{mm}</span>）を代入すると、途中式は次のとおりです。</p>
+      <div class="formula-pair">
+        <div><div class="pair-label">二乗してから合計する</div>
+          <div class="formula-block"><span class="m d">\begin{aligned}&amp;\sum_{i=1}^{3}(x_i-c)^2\\&amp;=(-1)^2+0^2+1^2\\&amp;=1+0+1\\&amp;=2\ \mathrm{mm^2}\end{aligned}</span></div></div>
+        <div><div class="pair-label">合計してから二乗する</div>
+          <div class="formula-block"><span class="m d">\begin{aligned}&amp;\left(\sum_{i=1}^{3}(x_i-c)\right)^2\\&amp;=(-1+0+1)^2\\&amp;=0^2\\&amp;=0\ \mathrm{mm^2}\end{aligned}</span></div></div>
+      </div>
+      <p>差の単位は mm ですが、二乗した後の単位はどちらの式でも <span class="m">\mathrm{mm^2}</span> です。この例では、2つの式の値は一致しません。</p>
+
+      <div class="figure-card">
+        <div class="figure-caption">図3（操作できる図）：測定値 1・2・3 mm を固定し、基準値 <span class="m">c</span> を切り替えて、2つの式の途中式と結果を比べます。</div>
+        <div class="c-picker" id="c-picker" role="group" aria-label="基準値 c を選ぶ"></div>
+        <div class="c-note" id="c-note" aria-live="polite"></div>
+        <table class="data-table">
+          <caption>測定値・基準値との差・差の二乗</caption>
+          <thead><tr><th>計算対象</th><th><span class="m">x_1</span></th><th><span class="m">x_2</span></th><th><span class="m">x_3</span></th></tr></thead>
+          <tbody>
+            <tr><td>測定値 (mm)</td><td class="num">1</td><td class="num">2</td><td class="num">3</td></tr>
+            <tr id="c-diff-row"><td>差 (mm)</td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+            <tr id="c-sq-row"><td>差の二乗 (mm²)</td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+          </tbody>
+        </table>
+        <div class="formula-pair">
+          <div><div class="pair-label">二乗してから合計する</div><div class="formula-block" id="c-steps-sumsq"></div></div>
+          <div><div class="pair-label">合計してから二乗する</div><div class="formula-block" id="c-steps-sqsum"></div></div>
+        </div>
+        <div class="match-banner" id="c-match-banner" aria-live="polite"></div>
+        <div class="ctl-row"><button class="btn ghost" type="button" onclick="setReferenceValue(2)">初期状態に戻す</button></div>
+        <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+      </div>
+      <p>基準値を変えると、どちらの式の値が大きくなるかも変わります。<span class="m">c=2</span> では二乗してから合計した方が大きく、<span class="m">c=1,3</span> や <span class="m">c=0,4</span> では合計してから二乗した方が大きくなります。どちらか一方の式が常に大きいわけではありません。</p>
+
+      <details class="more-precise">
+        <summary>もっと正確に：2つの式の値は、一致することもある</summary>
+        <p>2つの式は計算操作が違いますが、値がいつも異なるとは限りません。次の2つの例では、値が一致します。</p>
+        <p>例A：測定値 2, 2, 3 mm、<span class="m">c=2\ \mathrm{mm}</span>（差は 0, 0, 1 mm）</p>
+        <div class="formula-pair">
+          <div class="formula-block"><span class="m d">\sum_{i=1}^{3}(x_i-2)^2=0^2+0^2+1^2=1\ \mathrm{mm^2}</span></div>
+          <div class="formula-block"><span class="m d">\left(\sum_{i=1}^{3}(x_i-2)\right)^2=(0+0+1)^2=1\ \mathrm{mm^2}</span></div>
+        </div>
+        <p>例B：測定値 2, 2, 2 mm、<span class="m">c=2\ \mathrm{mm}</span>（平均値も 2 mm。差はすべて 0 mm）</p>
+        <div class="formula-pair">
+          <div class="formula-block"><span class="m d">\sum_{i=1}^{3}(x_i-2)^2=0^2+0^2+0^2=0\ \mathrm{mm^2}</span></div>
+          <div class="formula-block"><span class="m d">\left(\sum_{i=1}^{3}(x_i-2)\right)^2=(0+0+0)^2=0\ \mathrm{mm^2}</span></div>
+        </div>
+        <p>例Bのように測定値がすべて同じなら、基準値を平均値にしても2つの式はどちらも0になります。二乗してから合計した値が0になるのは、すべての差が0のとき、つまり測定値にばらつきがないときです。値が一致するかどうかではなく、「二乗してから合計する」と「合計してから二乗する」が別の計算操作であることに注目してください。</p>
+      </details>
+
+      <div class="exercise-card">
+        <span class="exercise-label">演習 3A<span class="exercise-skill">計算：二乗と総和の順序を区別する</span></span>
+        <div class="return-bar" data-return-for="ex3a"></div>
+        <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">基準値を <span class="m">c=5</span> とします。3つの値 <span class="m">w_1=4,\ w_2=6,\ w_3=8</span>（単位なし）について、<span class="m">\displaystyle\sum_{i=1}^{3}(w_i-c)^2</span> と <span class="m">\displaystyle\left(\sum_{i=1}^{3}(w_i-c)\right)^2</span> をそれぞれ求めてください。</p>
+        <table class="data-table">
+          <caption>3つの値 <span class="m">w_i</span>（単位なし）</caption>
+          <thead><tr><th>添字 <span class="m">i</span></th><th>1</th><th>2</th><th>3</th></tr></thead>
+          <tbody><tr><td><span class="m">w_i</span></td><td class="num">4</td><td class="num">6</td><td class="num">8</td></tr></tbody>
+        </table>
+        <div class="numeric-row"><label for="ex3a-input-a"><span class="m">\displaystyle\sum_{i=1}^{3}(w_i-c)^2=</span></label><input type="text" id="ex3a-input-a" inputmode="numeric"><span class="unit-suffix">（整数）</span></div>
+        <div class="numeric-row"><label for="ex3a-input-b"><span class="m">\displaystyle\left(\sum_{i=1}^{3}(w_i-c)\right)^2=</span></label><input type="text" id="ex3a-input-b" inputmode="numeric"><span class="unit-suffix">（整数）</span></div>
+        <p class="unit-suffix">2つの欄の両方が正しいときに正解とします。</p>
+        <div class="action-row">
+          <button class="btn" type="button" id="ex3a-submit" onclick="checkEx3a()">採点する</button>
+          <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+          <button class="btn ghost" type="button" onclick="resetEx3a()">やり直す</button>
+        </div>
+        <div class="feedback-box" id="ex3a-feedback" aria-live="polite"></div>
+        <div class="solution-body" id="ex3a-solution">
+          <ol>
+            <li>差：<span class="m">w_1-c=-1,\ w_2-c=1,\ w_3-c=3</span></li>
+            <li>二乗してから合計：<span class="m">(-1)^2+1^2+3^2=1+1+9=11</span></li>
+            <li>合計してから二乗：<span class="m">(-1+1+3)^2=3^2=9</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="exercise-card">
+        <span class="exercise-label">演習 3B<span class="exercise-skill">誤り発見：途中式のどこで操作が変わったか</span></span>
+        <div class="return-bar" data-return-for="ex3b"></div>
+        <p class="exercise-prompt" id="ex3b-heading" tabindex="-1"><span class="m">x_1=2,\ x_2=4,\ x_3=6</span> とします。次の式を計算した途中式について、直前の式から変形するときに最初に誤った行を選んでください。直前の行の値を使って次の行を求めたものとして判断します。</p>
+        <div class="formula-block"><span class="m d">\sum_{i=1}^{3}(x_i-3)^2</span></div>
+        <ul class="choice-list" id="ex3b-choices"></ul>
+        <div class="action-row">
+          <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+          <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+        </div>
+        <div class="feedback-box" id="ex3b-feedback" aria-live="polite"></div>
+        <div class="solution-body" id="ex3b-solution">
+          <ol>
+            <li>① <span class="m">(2-3)^2+(4-3)^2+(6-3)^2</span> は、展開として正しい行です。</li>
+            <li>② <span class="m">(-1+1+3)^2</span> は、①の各項の二乗を、差の合計の二乗に置き換えています。これは <span class="m">\left(\sum(x_i-3)\right)^2</span> の手順で、ここで計算操作が変わっています。</li>
+            <li>③ <span class="m">3^2</span>、④ <span class="m">9</span> は、直前の行からの計算としては正しく行われています。</li>
+            <li>正しくは ① から <span class="m">(-1)^2+1^2+3^2=1+1+9=11</span> です。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 4 ===================== -->
+  <section class="lesson-section" id="sec-review">
+    <h2 class="section-title" tabindex="-1">4. 基本統計量への橋渡し：平均値を基準にした差の合計</h2>
+    <p class="section-question">基準値を平均値にすると、なぜ差の合計が0になるのでしょうか？</p>
+    <div class="section-body">
+      <p>節3では、測定値 1, 2, 3 mm に対して <span class="m">c=2\ \mathrm{mm}</span> を選ぶと、差の合計が0になりました。これは 1, 2, 3 が対称に並んでいたためではありません。節1の展開と、節2の「<span class="m">c</span> はどの項でも同じ値」という読み方を使うと、次のように説明できます。</p>
+      <div class="formula-block"><span class="m d">\begin{aligned}\sum_{i=1}^{3}(x_i-c)&amp;=(x_1-c)+(x_2-c)+(x_3-c)\\&amp;=x_1+x_2+x_3-3c\end{aligned}</span></div>
+      <p><span class="m">c</span> がどの項でも同じ値なので、3回引いた <span class="m">c</span> は <span class="m">3c</span> にまとめられます。ここで <span class="m">c</span> を3個の測定値の平均値</p>
+      <div class="formula-block"><span class="m d">c=\frac{x_1+x_2+x_3}{3}</span></div>
+      <p>とすると、<span class="m">3c=x_1+x_2+x_3</span> なので、</p>
+      <div class="formula-block"><span class="m d">\sum_{i=1}^{3}(x_i-c)=x_1+x_2+x_3-(x_1+x_2+x_3)=0</span></div>
+      <p>となります。測定値がどんな値でも、平均値を基準にした差の合計は0です。そのため、平均値からの差をそのまま合計しても、ばらつきの大きさは分かりません。各差を二乗してから合計すれば、測定値がすべて同じ場合を除いて0より大きな値が残ります。</p>
+      <p>基本統計量の教材では、平均値を <span class="m">\bar{x}</span> と書き、<span class="m">\sum(x_i-\bar{x})^2</span>（偏差平方和）を使ってばらつきを表します。この教材で確認した展開・文字の役割・二乗の順序の読み方は、その式をそのまま読むために使います。</p>
+
+      <div class="exercise-card">
+        <span class="exercise-label">演習 4<span class="exercise-skill">適用：平均値を基準にした差の合計</span></span>
+        <div class="return-bar" data-return-for="ex4"></div>
+        <p class="exercise-prompt" id="ex4-heading" tabindex="-1">4個の測定値 3, 5, 6, 10 mm があり、その平均値は 6 mm です。基準値を <span class="m">c=6\ \mathrm{mm}</span> としたとき、<span class="m">\displaystyle\sum_{i=1}^{4}(x_i-c)</span> の値と、その理由の組として正しいものを選んでください。</p>
+        <ul class="choice-list" id="ex4-choices"></ul>
+        <div class="action-row">
+          <button class="btn ghost" type="button" onclick="toggleSolution('ex4')">解説を見る</button>
+          <button class="btn ghost" type="button" onclick="resetChoice('ex4')">やり直す</button>
+        </div>
+        <div class="feedback-box" id="ex4-feedback" aria-live="polite"></div>
+        <div class="solution-body" id="ex4-solution">
+          <ol>
+            <li><span class="m">\sum_{i=1}^{4}(x_i-c)=(x_1+x_2+x_3+x_4)-4c</span></li>
+            <li>平均値が 6 mm なので <span class="m">x_1+x_2+x_3+x_4=4\times 6=24\ \mathrm{mm}</span>、<span class="m">4c=24\ \mathrm{mm}</span>。</li>
+            <li>したがって <span class="m">24-24=0\ \mathrm{mm}</span>。検算：<span class="m">(-3)+(-1)+0+4=0</span>。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="references">
+    <h3>出典</h3>
+    <ul>
+      <li>OpenStax, <em>Introductory Statistics 2e</em>, Appendix F, Table F2 “Symbols and their Meanings”<br>
+        <a href="https://openstax.org/books/introductory-statistics-2e/pages/f-mathematical-phrases-symbols-and-formulas" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/f-mathematical-phrases-symbols-and-formulas</a>
+        <span class="ref-details">Σ の記号と意味を照合。例と設問は独自に作成しました。確認日：2026-12-08。</span></li>
+      <li>OpenStax, <em>Intermediate Algebra 2e</em>, §12.1 “Sequences”, “Summation Notation”, Example 12.9<br>
+        <a href="https://openstax.org/books/intermediate-algebra-2e/pages/12-1-sequences" target="_blank" rel="noopener">openstax.org/books/intermediate-algebra-2e/pages/12-1-sequences</a>
+        <span class="ref-details">添字と上下限による展開を照合。例と設問は独自に作成しました。確認日：2026-12-08。</span></li>
+      <li>OpenStax, <em>Prealgebra 2e</em>, §2.1 “Use the Language of Algebra”, §2.2 “Evaluate, Simplify, and Translate Expressions”<br>
+        <a href="https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra" target="_blank" rel="noopener">openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra</a>
+        <span class="ref-details">変数・定数・係数・定数項と式変形を照合。例と設問は独自に作成しました。確認日：2026-12-08。</span></li>
+    </ul>
+  </footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v3）</h3>
+  <ul>
+    <li>第2回レビュー（R2-01〜R2-08、軽微指摘、UI検証結果）を反映した版です。実装コードではありません。</li>
+    <li>本文・見出し・問題文・入力欄ラベル・解説の数式は、すべて共通の KaTeX レンダリング（<code>.m</code> 要素）で表示しています。</li>
+    <li>選択肢の順序は「やり直す」のたびに入れ替わります（演習3Bは途中式の順序を保つため固定）。初回の正答位置は 2A=3番目、2B=4番目、3B=2番目、4=1番目です。</li>
+    <li>誤答時は復習リンクを表示し、リンク先の節見出しの近くに「演習に戻る」を出します。戻ると元の回答・採点結果を残したまま演習に移ります（本実装では共通の復習・復帰契約で置き換え）。</li>
+    <li>Dark テーマは本ファイル内に <code>!important</code> を含みません。プレビュー環境が <code>qw-theme</code> というスタイルを自動挿入する場合があるため、テーマ評価はダウンロードした本ファイル単体をブラウザで開いて行ってください。</li>
+    <li>図1の色は CSS 変数（<code>--fig-*</code>）でテーマごとに切り替え、Light・Dark とも背景に対して 3:1 以上（目安で 6:1 以上）になる値にしています。</li>
+    <li>設問単位の再生成（seed / index）、採点履歴の記録、revision・curriculumRevision・既存参照先（<code>math-algebra-sigma#sigma</code>）の更新は本実装で扱います。節を4つに分けるため、参照元の確認が必要です。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>v2 → v3 の主な変更（指摘対応表）</h3>
+  <table>
+    <thead><tr><th>指摘</th><th>対応</th></tr></thead>
+    <tbody>
+      <tr><td>R2-01 平均値基準でも一致する反例</td><td>「この例では一致しない」に限定し、測定値 2,2,2 の対照例（例B）を追加</td></tr>
+      <tr><td>R2-02 数式表記の修正漏れ</td><td>本文・見出し・問題文・ラベル・解説・フィードバックをすべて KaTeX 表示に統一</td></tr>
+      <tr><td>R2-03 第3節の途中式の退行</td><td>固定の計算例（2列の aligned 途中式）を復元し、図3でも基準値に合わせた途中式を表示</td></tr>
+      <tr><td>R2-04 正答位置がすべて2番目</td><td>初回の正答位置を分散させ、やり直し時に選択肢を並べ替え（3Bは固定）</td></tr>
+      <tr><td>R2-05 演習1Aのみ再挑戦不可・復習リンクなし</td><td>全選択式に「やり直す」と誤答時の復習リンク、復習先からの「演習に戻る」を統一</td></tr>
+      <tr><td>R2-06 差の合計が0になる理由</td><td>第4節に総和記号の展開による説明と、適用の演習4を追加</td></tr>
+      <tr><td>R2-07 基準値の対照事例</td><td>c = 1, 3 を追加（0〜4 の5条件）、大小関係の逆転を本文で説明、保存しない旨を明記</td></tr>
+      <tr><td>R2-08 問いかけと演習の順序</td><td>各節冒頭に問いかけを追加。旧演習1Aを第2節（演習2A）へ移動。第4節を「なぜ0になるか」の学習節に</td></tr>
+      <tr><td>軽微：演習3の表題</td><td>「3つの値 w_i（単位なし）」に修正</td></tr>
+      <tr><td>軽微：3Bの行番号の二重表示</td><td>行番号は HTML 側のみに統一</td></tr>
+      <tr><td>Dark：図1のコントラスト不足</td><td>SVG の色をテーマ別の CSS 変数に変更（Dark 下限 2.47:1 → 約7.6:1）</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // ---------- 共通：数式レンダリング ----------
+  function renderAllMath(root) {
+    (root || document).querySelectorAll('.m').forEach((el) => {
+      if (el.dataset.tex === undefined) el.dataset.tex = el.textContent;
+      try {
+        katex.render(el.dataset.tex, el, { throwOnError: false, displayMode: el.classList.contains('d') });
+      } catch (e) { el.textContent = el.dataset.tex; }
+    });
+  }
+  function tex(src, display) {
+    const span = document.createElement('span');
+    span.className = display ? 'm d' : 'm';
+    span.textContent = src;
+    return span.outerHTML;
+  }
+
+  // ---------- テーマ ----------
+  function toggleTheme() {
+    const root = document.documentElement;
+    const dark = root.getAttribute('data-theme') !== 'dark';
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.getElementById('theme-toggle').setAttribute('aria-pressed', String(dark));
+  }
+
+  // ---------- 復習 → 演習に戻る ----------
+  let pendingReturn = null; // { exId, sectionId }
+  function goReview(exId, sectionId) {
+    document.querySelectorAll('.return-bar').forEach((b) => b.classList.remove('show'));
+    pendingReturn = { exId, sectionId };
+    const section = document.getElementById(sectionId);
+    let bar = section.querySelector('.section-return');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'return-bar section-return';
+      section.querySelector('.section-title').insertAdjacentElement('afterend', bar);
+    }
+    bar.innerHTML = '演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+    bar.classList.add('show');
+    const heading = section.querySelector('.section-title');
+    heading.scrollIntoView({ behavior: 'auto', block: 'start' });
+    heading.focus({ preventScroll: true });
+  }
+  function returnToExercise() {
+    if (!pendingReturn) return;
+    const { exId } = pendingReturn;
+    document.querySelectorAll('.section-return').forEach((b) => b.classList.remove('show'));
+    const heading = document.getElementById(exId + '-heading');
+    heading.scrollIntoView({ behavior: 'auto', block: 'center' });
+    heading.focus({ preventScroll: true });
+    pendingReturn = null;
+  }
+  function reviewLink(exId, sectionId, label) {
+    return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${sectionId}')">${label}を復習する</button>`;
+  }
+  document.querySelectorAll('[data-jump]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const h = document.getElementById(a.dataset.jump).querySelector('.section-title');
+      h.scrollIntoView({ block: 'start' });
+      h.focus({ preventScroll: true });
+    });
+  });
+
+  function toggleSolution(exId) { document.getElementById(exId + '-solution').classList.toggle('show'); }
+  function showFeedback(exId, kind, html) {
+    const fb = document.getElementById(exId + '-feedback');
+    fb.className = 'feedback-box show ' + kind;
+    fb.innerHTML = html;
+    renderAllMath(fb);
+  }
+  function clearFeedback(exId) {
+    const fb = document.getElementById(exId + '-feedback');
+    fb.className = 'feedback-box';
+    fb.innerHTML = '';
+    document.getElementById(exId + '-solution').classList.remove('show');
+  }
+
+  // ---------- 数値入力の検証（整数のみ・厳密一致） ----------
+  function parseStrictInteger(raw) {
+    const t = (raw || '').trim().replace(/^[−–]/, '-');
+    if (!/^[-+]?\d+$/.test(t)) return null;
+    return Number(t);
+  }
+
+  // ---------- 図2：ステッパー（上下限固定） ----------
+  const sigmaData = [{ i: 1, x: 1 }, { i: 2, x: 2 }, { i: 3, x: 3 }];
+  let sigmaStepIndex = 0;
+  function renderSigmaStep() {
+    document.getElementById('term-rail').innerHTML = sigmaData.map((d, idx) => {
+      const added = idx < sigmaStepIndex;
+      return `<div class="term-chip ${added ? 'added' : ''}">
+        <div class="chip-label">${tex('i=' + d.i)}　${tex('x_' + d.i)}</div>
+        <div class="chip-value">${d.x} mm</div>
+        <div class="chip-status">${added ? '加算済み' : '未加算'}</div></div>`;
+    }).join('');
+    const display = document.getElementById('sigma-display');
+    if (sigmaStepIndex === 0) {
+      display.innerHTML = '現在の途中式：' + tex('0') + '<br><small>まだ項を加算していません。</small>';
+    } else {
+      const added = sigmaData.slice(0, sigmaStepIndex);
+      const symbolic = added.map((d) => 'x_' + d.i).join('+');
+      const numeric = added.map((d) => d.x).join('+');
+      const sum = added.reduce((a, d) => a + d.x, 0);
+      const rest = sigmaStepIndex < 3 ? `<br><small>残り：${sigmaData.slice(sigmaStepIndex).map((d) => tex('x_' + d.i)).join('、')}</small>` : '<br><small>終了位置 ' + tex('i=3') + ' まで加算しました。</small>';
+      display.innerHTML = '現在の途中式：' + tex(`${symbolic} = ${numeric} = ${sum}\\ \\mathrm{mm}`) + rest;
+    }
+    renderAllMath(document.getElementById('term-rail'));
+    renderAllMath(display);
+    document.getElementById('step-prev').disabled = sigmaStepIndex === 0;
+    document.getElementById('step-next').disabled = sigmaStepIndex === sigmaData.length;
+  }
+  function sigmaStep(dir) {
+    const n = sigmaStepIndex + dir;
+    if (n < 0 || n > sigmaData.length) return;
+    sigmaStepIndex = n; renderSigmaStep();
+  }
+  function sigmaReset() { sigmaStepIndex = 0; renderSigmaStep(); }
+
+  // ---------- 図3：基準値の切り替え ----------
+  const refXs = [1, 2, 3];
+  const refCs = [0, 1, 2, 3, 4];
+  let currentC = 2;
+  const sq = (d) => (d < 0 ? `(${d})^2` : `${d}^2`);
+  function joinSigned(arr) {
+    return arr.map((d, k) => (k === 0 ? String(d) : (d < 0 ? String(d) : '+' + d))).join('');
+  }
+  function renderReferenceFigure() {
+    const c = currentC;
+    const diffs = refXs.map((x) => x - c);
+    const sqs = diffs.map((d) => d * d);
+    const sumSq = sqs.reduce((a, b) => a + b, 0);
+    const sumDiff = diffs.reduce((a, b) => a + b, 0);
+    const sqSum = sumDiff * sumDiff;
+    const mean = refXs.reduce((a, b) => a + b, 0) / refXs.length;
+
+    document.getElementById('c-note').innerHTML = c === mean
+      ? `基準値 ${tex('c=' + c + '\\ \\mathrm{mm}')} は、3個の測定値の<strong>平均値</strong>と一致しています。差の合計は ${tex(joinSigned(diffs) + '=' + sumDiff + '\\ \\mathrm{mm}')} です。`
+      : `基準値 ${tex('c=' + c + '\\ \\mathrm{mm}')} は、平均値（2 mm）と一致していません。差の合計は ${tex(joinSigned(diffs) + '=' + sumDiff + '\\ \\mathrm{mm}')} です。`;
+
+    const diffCells = document.querySelectorAll('#c-diff-row td.num');
+    const sqCells = document.querySelectorAll('#c-sq-row td.num');
+    diffs.forEach((d, k) => { diffCells[k].textContent = d > 0 ? '+' + d : String(d).replace('-', '−'); });
+    sqs.forEach((s, k) => { sqCells[k].textContent = s; });
+
+    document.getElementById('c-steps-sumsq').innerHTML = tex(
+      `\\begin{aligned}&\\sum_{i=1}^{3}(x_i-${c})^2\\\\&=${diffs.map(sq).join('+')}\\\\&=${sqs.join('+')}\\\\&=${sumSq}\\ \\mathrm{mm^2}\\end{aligned}`, true);
+    document.getElementById('c-steps-sqsum').innerHTML = tex(
+      `\\begin{aligned}&\\left(\\sum_{i=1}^{3}(x_i-${c})\\right)^2\\\\&=(${joinSigned(diffs)})^2\\\\&=${sq(sumDiff)}\\\\&=${sqSum}\\ \\mathrm{mm^2}\\end{aligned}`, true);
+
+    const banner = document.getElementById('c-match-banner');
+    if (sumSq === sqSum) banner.textContent = 'この基準値では、2つの式の値は一致します。';
+    else if (sumSq > sqSum) banner.textContent = `この基準値では、二乗してから合計した方が ${sumSq - sqSum} mm² 大きくなります。`;
+    else banner.textContent = `この基準値では、合計してから二乗した方が ${sqSum - sumSq} mm² 大きくなります。`;
+
+    document.querySelectorAll('#c-picker button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.c) === c)));
+    renderAllMath(document.getElementById('c-note'));
+    renderAllMath(document.getElementById('c-steps-sumsq'));
+    renderAllMath(document.getElementById('c-steps-sqsum'));
+  }
+  function setReferenceValue(c) { currentC = c; renderReferenceFigure(); }
+  (function initPicker() {
+    const picker = document.getElementById('c-picker');
+    refCs.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.c = c;
+      b.textContent = 'c = ' + c + (c === 2 ? '（平均値）' : '');
+      b.onclick = () => setReferenceValue(c);
+      picker.appendChild(b);
+    });
+  })();
+
+  // ---------- 選択式演習の定義 ----------
+  // choices[].feedback：その選択肢の数え方・読み方のどこが誤りかを述べる（解答者の考えを断定しない）
+  const choiceExercises = {
+    ex2a: {
+      shuffle: true, review: ['sec-linear-expr', '節2「文字式」'],
+      correctMsg: '正解です。' + '<span class="m">c</span> は括弧の中にあるので、2番目から4番目までの各項で1回ずつ引かれます。',
+      choices: [
+        { html: '2番目から4番目までの測定値を足し、その合計から <span class="m">c</span> を1回引く。', feedback: 'この選択肢は、<span class="m">c</span> を合計の外で1回だけ引く操作です。式では <span class="m">c</span> が括弧の中にあり、各項から引かれます。<span class="m">\\sum_{i=2}^{4}x_i-c</span> と書かれた式との違いを確認してください。', review: ['sec-sigma-basic', '節1「総和記号」'] },
+        { html: '1番目から4番目までの測定値から、それぞれ <span class="m">c</span> を引いて足す。', feedback: 'この選択肢は、開始位置を <span class="m">i=1</span> としています。式の下に書かれた開始位置は <span class="m">i=2</span> です。', review: ['sec-sigma-basic', '節1「総和記号」'] },
+        { html: '2番目から4番目までの測定値から、それぞれ <span class="m">c</span> を引いて足す。', correct: true },
+        { html: '2番目と4番目の測定値から、それぞれ <span class="m">c</span> を引いて足す。', feedback: 'この選択肢は、3番目の項を含めていません。<span class="m">\\Sigma</span> は開始位置から終了位置までのすべての添字の項を足します。', review: ['sec-sigma-basic', '節1「総和記号」'] },
+      ],
+    },
+    ex2b: {
+      shuffle: true, review: ['sec-linear-expr', '節2「文字式」'],
+      correctMsg: '正解です。両辺に <span class="m">c=10\\ \\mathrm{g}</span> を足すと <span class="m">z_i=7\\ \\mathrm{g}</span> です。',
+      choices: [
+        { html: '<span class="m">z_i=-3\\ \\mathrm{g}</span>', feedback: 'この値は <span class="m">z_i-c</span> の値で、<span class="m">z_i</span> 自身の値ではありません。この式では、両辺に <span class="m">c=10\\ \\mathrm{g}</span> を足す必要があります。' },
+        { html: '<span class="m">z_i=13\\ \\mathrm{g}</span>', feedback: 'この値は <span class="m">c-(-3\\ \\mathrm{g})</span> を計算した値です。この式では、<span class="m">-3\\ \\mathrm{g}</span> に <span class="m">c=10\\ \\mathrm{g}</span> を足す必要があります。' },
+        { html: '<span class="m">z_i=-13\\ \\mathrm{g}</span>', feedback: 'この値は <span class="m">-3\\ \\mathrm{g}-c</span> を計算した値です。この式では、両辺から引くのではなく、両辺に <span class="m">c=10\\ \\mathrm{g}</span> を足す必要があります。' },
+        { html: '<span class="m">z_i=7\\ \\mathrm{g}</span>', correct: true },
+      ],
+    },
+    ex3b: {
+      shuffle: false, numbered: true, review: ['sec-square-sum', '節3「二乗と総和の順序」'],
+      correctMsg: '正解です。②で、各差の二乗の和が、差の合計の二乗に置き換わっています。',
+      choices: [
+        { html: '<span class="m">(2-3)^2+(4-3)^2+(6-3)^2</span>', feedback: '①は <span class="m">\\sum_{i=1}^{3}(x_i-3)^2</span> を <span class="m">i=1,2,3</span> で展開した行で、変形は正しく行われています。' },
+        { html: '<span class="m">(-1+1+3)^2</span>', correct: true },
+        { html: '<span class="m">3^2</span>', feedback: '③は、直前の②の括弧内 <span class="m">-1+1+3</span> を計算した行で、②からの変形としては正しく行われています。それより前の行を確認してください。' },
+        { html: '<span class="m">9</span>', feedback: '④は、直前の③ <span class="m">3^2</span> を計算した行で、③からの変形としては正しく行われています。それより前の行を確認してください。' },
+      ],
+    },
+    ex4: {
+      shuffle: true, review: ['sec-review', '節4「平均値を基準にした差の合計」'],
+      correctMsg: '正解です。<span class="m">\\sum(x_i-c)=(x_1+x_2+x_3+x_4)-4c</span> で、平均値を基準にすると <span class="m">4c</span> が測定値の合計と等しくなります。',
+      choices: [
+        { html: '0 mm。基準値を4回引いた <span class="m">4c</span> が、測定値の合計と等しいから。', correct: true },
+        { html: '0 mm。測定値が平均値の上下に対称に並んでいるから。', feedback: '値は合っていますが、この理由は成り立ちません。3, 5, 6, 10 は平均値 6 の上下に対称に並んでいません。差の合計が0になるのは、<span class="m">4c</span> が測定値の合計と等しいためです。' },
+        { html: '24 mm。測定値の合計をそのまま求めているから。', feedback: 'この値は <span class="m">\\sum x_i</span> の値で、各項から <span class="m">c</span> を引いていません。式の足す項は <span class="m">(x_i-c)</span> です。', review: ['sec-linear-expr', '節2「文字式」'] },
+        { html: '18 mm。測定値の合計から基準値を1回引いたから。', feedback: 'この値は <span class="m">\\sum x_i-c</span> の値です。<span class="m">c</span> は括弧の中にあるので、4個の項それぞれから引かれ、合計で <span class="m">4c</span> 引かれます。', review: ['sec-linear-expr', '節2「文字式」'] },
+      ],
+    },
+  };
+  const choiceState = {}; // exId -> { order, answered }
+
+  function shuffled(arr, avoidIndex) {
+    // 正答位置が前回と同じにならないよう並べ替える
+    for (let tries = 0; tries < 20; tries++) {
+      const a = arr.slice();
+      for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; }
+      if (avoidIndex === undefined || a.indexOf(avoidIndex) !== avoidIndex) return a;
+    }
+    return arr.slice().reverse();
+  }
+
+  function renderChoice(exId) {
+    const def = choiceExercises[exId];
+    const st = choiceState[exId];
+    const list = document.getElementById(exId + '-choices');
+    list.innerHTML = st.order.map((origIdx, pos) => {
+      const ch = def.choices[origIdx];
+      const num = def.numbered ? `<span class="step-num">${'①②③④'[pos]}</span>` : '';
+      return `<li>${num}<button type="button" class="choice-btn" data-idx="${origIdx}">${ch.html}</button></li>`;
+    }).join('');
+    renderAllMath(list);
+  }
+
+  function initChoice(exId) {
+    const def = choiceExercises[exId];
+    choiceState[exId] = { order: def.choices.map((_, k) => k), answered: false };
+    renderChoice(exId);
+    document.getElementById(exId + '-choices').addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice-btn');
+      if (!btn || choiceState[exId].answered) return;
+      choiceState[exId].answered = true;
+      const ch = def.choices[Number(btn.dataset.idx)];
+      document.querySelectorAll(`#${exId}-choices .choice-btn`).forEach((b) => { b.disabled = true; });
+      if (ch.correct) {
+        btn.classList.add('selected-correct');
+        showFeedback(exId, 'correct', def.correctMsg);
+        document.getElementById(exId + '-solution').classList.add('show'); // 正答時は解説を自動で開く
+      } else {
+        btn.classList.add('selected-wrong'); // 誤答時は正答を示さず、誤答説明と復習先のみ
+        const [sec, label] = ch.review || def.review;
+        showFeedback(exId, 'incorrect', '不正解です。' + ch.feedback + reviewLink(exId, sec, label));
+      }
+    });
+  }
+
+  function resetChoice(exId) {
+    const def = choiceExercises[exId];
+    const st = choiceState[exId];
+    const correctOrig = def.choices.findIndex((c) => c.correct);
+    if (def.shuffle) {
+      const prevPos = st.order.indexOf(correctOrig);
+      let order;
+      for (let t = 0; t < 30; t++) { order = shuffled(def.choices.map((_, k) => k)); if (order.indexOf(correctOrig) !== prevPos) break; }
+      st.order = order;
+    }
+    st.answered = false;
+    renderChoice(exId);
+    clearFeedback(exId);
+  }
+
+  // ---------- 演習1（数値） ----------
+  function checkEx1() {
+    const input = document.getElementById('ex1-input');
+    input.classList.remove('input-error');
+    const v = parseStrictInteger(input.value);
+    if (v === null) {
+      input.classList.add('input-error');
+      showFeedback('ex1', 'notice', '整数を半角数字で入力してください（例：4、-4）。この入力は採点していません。');
+      return;
+    }
+    input.disabled = true; document.getElementById('ex1-submit').disabled = true;
+    if (v === 4) {
+      showFeedback('ex1', 'correct', '正解です。' + tex('y_2+y_3+y_4=(-1)+2+3=4\\ \\mathrm{mm}'));
+      document.getElementById('ex1-solution').classList.add('show');
+    } else {
+      showFeedback('ex1', 'incorrect', '不正解です。開始位置 ' + tex('i=2') + ' から終了位置 ' + tex('i=4') + ' までの項を、表の符号どおりに足しているか確認してください。' + reviewLink('ex1', 'sec-sigma-basic', '節1「総和記号」'));
+    }
+  }
+  function resetEx1() {
+    const input = document.getElementById('ex1-input');
+    input.value = ''; input.disabled = false; input.classList.remove('input-error');
+    document.getElementById('ex1-submit').disabled = false;
+    clearFeedback('ex1');
+  }
+
+  // ---------- 演習3A（数値2欄） ----------
+  function checkEx3a() {
+    const ia = document.getElementById('ex3a-input-a');
+    const ib = document.getElementById('ex3a-input-b');
+    ia.classList.remove('input-error'); ib.classList.remove('input-error');
+    const a = parseStrictInteger(ia.value);
+    const b = parseStrictInteger(ib.value);
+    if (a === null || b === null) {
+      if (a === null) ia.classList.add('input-error');
+      if (b === null) ib.classList.add('input-error');
+      showFeedback('ex3a', 'notice', '両方の欄に整数を半角数字で入力してください。この入力は採点していません。');
+      return;
+    }
+    ia.disabled = true; ib.disabled = true; document.getElementById('ex3a-submit').disabled = true;
+    const okA = a === 11, okB = b === 9;
+    if (okA && okB) {
+      showFeedback('ex3a', 'correct', '正解です。この組では、2つの式の値は一致しません。');
+      document.getElementById('ex3a-solution').classList.add('show');
+    } else {
+      // 誤答の理由は断定せず、欄ごとに確認する計算操作だけを示す
+      let msg = '不正解です。';
+      msg += okA ? '1つ目の欄は正しいです。' : '1つ目の欄は、各差を<strong>二乗してから合計する</strong>手順で計算できているか確認してください。';
+      msg += okB ? '2つ目の欄は正しいです。' : '2つ目の欄は、差を<strong>合計してから1回だけ二乗する</strong>手順で計算できているか確認してください。';
+      showFeedback('ex3a', 'incorrect', msg + reviewLink('ex3a', 'sec-square-sum', '節3「二乗と総和の順序」'));
+    }
+  }
+  function resetEx3a() {
+    ['ex3a-input-a', 'ex3a-input-b'].forEach((id) => { const el = document.getElementById(id); el.value = ''; el.disabled = false; el.classList.remove('input-error'); });
+    document.getElementById('ex3a-submit').disabled = false;
+    clearFeedback('ex3a');
+  }
+
+  // ---------- 初期化 ----------
+  renderAllMath(document);
+  Object.keys(choiceExercises).forEach(initChoice);
+  renderSigmaStep();
+  setReferenceValue(2);
+</script>
+
+
+</body></html>
