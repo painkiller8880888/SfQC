@@ -162,8 +162,11 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
       }
       const result = gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers, answers)
       if (result.status === 'invalid') {
+        const formatMessage = display.response.fields.every((field) => field.integer === true)
+          ? '整数を入力してください。入力形式の誤りは採点していません。'
+          : '入力形式を確認し、未回答の欄を埋めてください（例：12、−2、0.5）。'
         setFeedback({ kind: result.reason === 'invalid-grading-definition' ? 'error' : 'ng', text: result.reason === 'invalid-grading-definition'
-          ? 'この問題を採点できません。' : '入力形式を確認し、未回答の欄を埋めてください（例：12、−2、0.5）。' })
+          ? 'この問題を採点できません。' : formatMessage })
         return
       }
       correct = result.isCorrect
@@ -185,20 +188,20 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
     ? '正解です。解説で考え方を確認できます。' : '違います。考え直すか、解説を確認してください。')
 
   return <>
-    <p className="ds-practice-prompt">{display.prompt}</p>
+    <p className="ds-practice-prompt"><MathText text={display.prompt} /></p>
     {tables.map((table, tableIndex) => <div className="ds-practice-table-wrap" tabIndex={0} key={tableIndex}>
       <table>
-        {table.caption && <caption>{table.caption}</caption>}
-        <thead><tr><th scope="col">{table.rowHeaderLabel ?? ''}</th>{table.rows[0].values.map((_, index) => <th scope="col" key={index}>
-          {table.columnLabels?.[index] ?? String(index + 1)}
+        {table.caption && <caption><MathText text={table.caption} /></caption>}
+        <thead><tr><th scope="col"><MathText text={table.rowHeaderLabel ?? ''} /></th>{table.rows[0].values.map((_, index) => <th scope="col" key={index}>
+          <MathText text={table.columnLabels?.[index] ?? String(index + 1)} />
         </th>)}</tr></thead>
         <tbody>{table.rows.map((row, rowIndex) => <tr key={rowIndex}>
-          <th scope="row">{row.label}</th>{row.values.map((value, index) => <td key={index} className={quantityCellClass(value, table.columnLabels?.[index])}>{value}</td>)}
+          <th scope="row"><MathText text={row.label} /></th>{row.values.map((value, index) => <td key={index} className={quantityCellClass(value, table.columnLabels?.[index])}><MathText text={String(value)} /></td>)}
         </tr>)}</tbody>
       </table>
     </div>)}
     {display.calculations && <div className="ds-practice-calculation" aria-label="計算過程">
-      {display.calculations.map((calculation, index) => <p key={index}>{calculation}</p>)}
+      {display.calculations.map((calculation, index) => <p key={index}><MathText text={calculation} /></p>)}
     </div>}
     <form id={formId} className="ds-practice-answer" onSubmit={checkAnswer}>
       {display.response.type === 'choice' ? <fieldset>
@@ -206,34 +209,35 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
         {display.response.choices.map((choice, index) => <label className="ds-practice-choice" htmlFor={`${id}-choice-${index}`} key={choice.id}>
           <input id={`${id}-choice-${index}`} type="radio" name={`${id}-answer`} value={choice.id}
             checked={selectedChoiceId === choice.id} onChange={() => setSelectedChoiceId(choice.id)} />
-          <span><b>{exerciseChoiceLabels[index] ?? String(index + 1)}：</b>{choice.text}</span>
+          <span><b>{exerciseChoiceLabels[index] ?? String(index + 1)}：</b><MathText text={choice.text} /></span>
         </label>)}
       </fieldset> : display.response.fields.map((field, index) => {
-        const roundingInstruction = field.roundingInstruction ?? (field.roundingDigits === 0
-          ? '整数に丸めて判定します' : `小数第${field.roundingDigits}位まで丸めて判定します`)
+        const roundingInstruction = field.integer === true ? '整数を入力'
+          : field.roundingInstruction ?? (field.roundingDigits === 0
+            ? '整数に丸めて判定します' : `小数第${field.roundingDigits}位まで丸めて判定します`)
         return <label className="ds-practice-number" htmlFor={`${id}-answer-${index}`} key={field.id}>
-          {field.label}
+          <MathText text={field.label} />
           <input id={`${id}-answer-${index}`} type="text" inputMode="decimal" autoComplete="off" value={answers[field.id] ?? ''}
             onChange={(changeEvent) => {
               const value = changeEvent.currentTarget.value
               setAnswers((current) => ({ ...current, [field.id]: value }))
             }} />
-          <span>{field.unit ? `${field.unit}、${roundingInstruction}` : roundingInstruction}</span>
+          <span>{field.unit ? <><MathText text={field.unit} />、{roundingInstruction}</> : roundingInstruction}</span>
         </label>
       })}
     </form>
     <p className={`ds-exercise-feedback ${feedback?.kind ?? (latestGrade === null ? '' : latestGrade ? 'ok' : 'ng')}`} role="status" aria-live="polite">{statusText}</p>
     {feedback && latestGrade !== null && <p className="ds-exercise-latest-grade">最新の有効判定：{latestGrade ? '正解' : '不正解'}</p>}
     {choiceFeedback && <>
-      <p className="ds-exercise-misconception">{choiceFeedback.misconception}</p>
+      <p className="ds-exercise-misconception"><MathText text={choiceFeedback.misconception} /></p>
       {choiceFeedback.reviewSectionRefs?.length ? <p className="ds-exercise-review-links">復習先：{choiceFeedback.reviewSectionRefs.map((targetRef, index) => <span key={`${targetRef}-${index}`}>
         {index > 0 && '・'}<LessonReference targetRef={targetRef} registry={registry} />
       </span>)}</p> : null}
     </>}
     <details ref={detailsRef} open={initialAttempt?.solutionOpen}>
       <summary>解説を見る</summary>
-      {grading.solution.steps?.length ? <ol className="ds-exercise-steps">{grading.solution.steps.map((step, index) => <li key={index}>{step}</li>)}</ol> : null}
-      <p className="ds-exercise-solution">{grading.solution.explanation}</p>
+      {grading.solution.steps?.length ? <ol className="ds-exercise-steps">{grading.solution.steps.map((step, index) => <li key={index}><MathText text={step} /></li>)}</ol> : null}
+      <p className="ds-exercise-solution"><MathText text={grading.solution.explanation} /></p>
     </details>
   </>
 }

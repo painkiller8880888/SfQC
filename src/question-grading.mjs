@@ -34,6 +34,20 @@ export function isValidDecimalAnswer(value) {
   return parseDecimal(value) !== null
 }
 
+/** @param {unknown} value @returns {Decimal | null} */
+function parseIntegerAnswer(value) {
+  if (typeof value !== 'string') return null
+  const parsed = parseDecimal(value.normalize('NFKC').replace(/−/gu, '-'))
+  if (parsed === null) return null
+  const normalized = normalizeDecimal(parsed)
+  return normalized.scale === 0 ? normalized : null
+}
+
+/** @param {unknown} value @returns {value is string} */
+export function isValidIntegerAnswer(value) {
+  return parseIntegerAnswer(value) !== null
+}
+
 /** @param {number} digits @returns {bigint} */
 function powerOfTen(digits) {
   return 10n ** BigInt(digits)
@@ -82,24 +96,44 @@ export function gradeDecimalAnswer(answer, expected, roundingDigits) {
   }
 }
 
-/** @param {Array<{ id: string }>} fields @param {Array<{ fieldId: string; expected: string; roundingDigits: number }>} expectedAnswers @param {Record<string, unknown>} answers @returns {import('./question-grading.d.mts').ExerciseNumericGradingResult} */
+/** @param {unknown} answer @param {unknown} expected @returns {import('./question-grading.d.mts').DecimalAnswerGradingResult} */
+export function gradeIntegerAnswer(answer, expected) {
+  const expectedValue = parseIntegerAnswer(expected)
+  if (expectedValue === null) return { status: 'invalid', reason: 'invalid-expected-value' }
+  const answerValue = parseIntegerAnswer(answer)
+  if (answerValue === null) return { status: 'invalid', reason: 'invalid-answer-format' }
+  return { status: 'graded', isCorrect: compareDecimal(answerValue, expectedValue) === 0 }
+}
+
+/** @param {Array<{ id: string; integer?: true; roundingDigits?: number; roundingInstruction?: string }>} fields @param {Array<{ fieldId: string; expected: string; roundingDigits: number; integer?: true }>} expectedAnswers @param {Record<string, unknown>} answers @returns {import('./question-grading.d.mts').ExerciseNumericGradingResult} */
 export function gradeNumericExerciseAnswers(fields, expectedAnswers, answers) {
   if (!Array.isArray(fields) || fields.length === 0 || !Array.isArray(expectedAnswers)
     || typeof answers !== 'object' || answers === null) {
     return { status: 'invalid', reason: 'invalid-grading-definition' }
   }
 
+  let invalidIntegerRule = false
   /** @type {import('./question-grading.d.mts').DecimalAnswerGradingResult[]} */
   const results = fields.map((field) => {
     if (!field || typeof field.id !== 'string') return gradeDecimalAnswer('', undefined, 0)
     const expected = expectedAnswers.find((answer) => answer?.fieldId === field.id)
+    if ((Object.hasOwn(field, 'integer') && field.integer !== true)
+      || (expected && Object.hasOwn(expected, 'integer') && expected.integer !== true)
+      || (field.integer === true) !== (expected?.integer === true)
+      || (field.integer === true && (field.roundingDigits !== 0 || expected?.roundingDigits !== 0
+        || Object.hasOwn(field, 'roundingInstruction')))) {
+      invalidIntegerRule = true
+    }
     const answer = answers[field.id]
     const normalized = typeof answer === 'string' ? answer.normalize('NFKC').replace(/−/gu, '-') : answer
-    return gradeDecimalAnswer(normalized, expected?.expected, expected?.roundingDigits)
+    return field.integer === true
+      ? gradeIntegerAnswer(normalized, expected?.expected)
+      : gradeDecimalAnswer(normalized, expected?.expected, expected?.roundingDigits)
   })
   const fieldIds = fields.map((field) => field?.id)
   const expectedIds = expectedAnswers.map((answer) => answer?.fieldId)
-  if (results.some((result) => result.status === 'invalid' && result.reason !== 'invalid-answer-format')
+  if (invalidIntegerRule
+    || results.some((result) => result.status === 'invalid' && result.reason !== 'invalid-answer-format')
     || fieldIds.some((id, index) => typeof id !== 'string' || fieldIds.indexOf(id) !== index)
     || expectedIds.length !== fieldIds.length
     || expectedIds.some((id, index) => !fieldIds.includes(id) || expectedIds.indexOf(id) !== index)) {

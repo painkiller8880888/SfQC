@@ -114,3 +114,22 @@ test('history frames keep focus targets tied to unique source entry IDs', () => 
     entryId: 'source-entry', focusTarget: { exerciseId: 'exercise-a', linkIndex: 0 },
   }), /unique/u)
 })
+
+test('course section focus targets preserve a non-exercise review source', () => {
+  const source = { kind: 'course-lesson', courseId: 'math-algebra-sigma', sectionId: 'sigma' }
+  const target = { kind: 'course-lesson', courseId: 'descriptive-statistics', sectionId: 'mean' }
+  const state = createRouteHistoryState(source, routeToHash(source), { entryId: 'section-source', scrollY: 1450 })
+  const focusTarget = { sectionId: 'descriptive-statistics-bridge', linkIndex: 2 }
+  const review = navigateRouteHistory(state, target, routeToHash(target), 'review', { focusTarget })
+
+  assert.deepEqual(review.returnStack[0].focusTarget, focusTarget)
+  assert.equal(validateRouteHistoryState(review, review.routeHash), review)
+  assert.equal(validateRouteHistoryState({
+    ...review,
+    returnStack: [{ ...review.returnStack[0], focusTarget: { sectionId: '', linkIndex: 2 } }],
+  }, review.routeHash), null)
+  assert.equal(validateRouteHistoryState({
+    ...review,
+    returnStack: [{ ...review.returnStack[0], focusTarget: { exerciseId: 'exercise-a', sectionId: 'section-a', linkIndex: 0 } }],
+  }, review.routeHash), null)
+})

@@ -1,0 +1,96 @@
+.sigma-figure {
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 2px solid var(--text);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sigma-figure figcaption,
+.sigma-figure-note {
+  margin: 0.35rem 0;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.sigma-structure {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+
+.sigma-structure text { fill: var(--text); }
+.sigma-structure line { stroke: var(--text); stroke-width: 2; }
+.sigma-structure .sigma-large { font-size: 76px; font-weight: 700; }
+.sigma-structure .sigma-label { font-size: 17px; font-weight: 700; }
+.sigma-structure .sigma-term { font-size: 27px; font-weight: 700; }
+.sigma-structure .sigma-caption { font-size: 14px; }
+.sigma-structure .sigma-note { font-size: 14px; }
+
+.sigma-term-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sigma-term-list li {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--text);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.sigma-term-list .is-added { background: var(--surface-selected); }
+.sigma-step-result,
+.sigma-square-result { overflow-wrap: anywhere; line-height: 1.6; }
+
+.sigma-figure-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.65rem 0;
+}
+
+.sigma-figure-controls button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--text);
+  border-radius: 0.3rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sigma-figure-controls button[aria-pressed="true"] {
+  background: var(--surface-selected);
+  font-weight: 700;
+}
+
+.sigma-figure-controls button:disabled { cursor: not-allowed; opacity: 0.55; }
+.sigma-figure-controls button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+.sigma-table-wrap { max-width: 100%; overflow-x: auto; }
+.sigma-value-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.sigma-value-table caption { padding: 0.4rem; text-align: left; overflow-wrap: anywhere; }
+.sigma-value-table th,
+.sigma-value-table td { padding: 0.3rem 0.2rem; border: 1px solid var(--text); overflow-wrap: anywhere; }
+.sigma-value-table th:first-child { width: 45%; text-align: left; }
+.sigma-value-table td { text-align: right; }
+
+@media (max-width: 380px) {
+  .sigma-figure { padding: 0.5rem; }
+  .sigma-term-list { gap: 0.25rem; }
+  .sigma-term-list li { padding: 0.3rem 0.15rem; font-size: 0.88rem; }
+  .sigma-value-table { font-size: 0.88rem; }
+}

@@ -30,7 +30,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 7)
+  assert.equal(lessonRegistry.curriculumRevision, 8)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -41,7 +41,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
     ['math-arithmetic', ['operations', 'units-additive', 'units-multiplicative']],
     ['math-ratios-percentages', ['ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
     ['math-powers-roots', ['powers-roots', 'square-roots', 'sign-parens', 'units']],
-    ['math-algebra-sigma', ['sigma']],
+    ['math-algebra-sigma', ['sigma', 'expressions', 'square-order', 'descriptive-statistics-bridge']],
     ['descriptive-statistics', ['mean', 'deviation', 'variance', 'standard-deviation']],
   ])
   const includedLessons = lessonRegistry.lessons.filter((item) => item.availability === 'included')
@@ -53,7 +53,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.equal(item.revision, 1)
       continue
     }
-    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : item.lessonId === 'math-ratios-percentages' ? 3 : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 3 : 2)
+    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : item.lessonId === 'math-ratios-percentages' ? 3 : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' || item.lessonId === 'math-algebra-sigma' ? 3 : 2)
     assert.deepEqual(item.declaredSectionIds, sectionIds)
     assert.equal(item.sections.length, sectionIds.length)
     const paragraphs = item.sections.flatMap((section) => section.blocks
@@ -75,6 +75,15 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.equal(item.references.length, 2)
       assert.equal(item.figures.length, 2)
       assert.ok(item.sections.every((section) => section.blocks.at(-1).kind === 'exerciseSlot'))
+    } else if (item.lessonId === 'math-algebra-sigma') {
+      assert.equal(item.references.length, 5)
+      assert.equal(item.figures.length, 3)
+      assert.deepEqual(item.sections.map((section) => section.blocks.filter((block) => block.kind === 'exerciseSlot').map((block) => block.exerciseId)), [
+        ['summation-range'], ['expression-reading', 'solve-for-measurement'], ['square-order', 'first-error'], ['mean-deviation-sum'],
+      ])
+      assert.deepEqual(item.sections[3].blocks.filter((block) => block.kind === 'lessonRef').map((block) => block.targetRef), [
+        'descriptive-statistics#mean', 'descriptive-statistics#variance',
+      ])
     } else if (item.lessonId !== 'descriptive-statistics') {
       assert.ok(paragraphs.some((paragraph) => paragraph.includes('例：')))
       assert.ok(paragraphs.some((paragraph) => paragraph.startsWith('出典')))
@@ -90,8 +99,8 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 44)
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 50)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
@@ -727,6 +736,23 @@ test('exercise contract errors identify definitions and reject broken data and n
     fieldId: 'alpha-count', expected: ' +2.5 ', roundingDigits: 1,
   }
   assert.equal(validateLessonRegistry(acceptedDecimal), true)
+
+  const acceptedStrictInteger = copy(lessonRegistryFixture)
+  const strictQuestion = acceptedStrictInteger.exerciseCatalog.definitions[0].generation.question
+  strictQuestion.display.response.fields[0].integer = true
+  strictQuestion.evaluation.answers[0].integer = true
+  assert.equal(validateLessonRegistry(acceptedStrictInteger), true)
+
+  for (const mutate of [
+    (question) => { delete question.evaluation.answers[0].integer },
+    (question) => { question.display.response.fields[0].roundingDigits = 1; question.evaluation.answers[0].roundingDigits = 1 },
+    (question) => { question.display.response.fields[0].roundingInstruction = '整数を入力'; },
+    (question) => { question.evaluation.answers[0].expected = '2.5' },
+  ]) {
+    const invalid = copy(acceptedStrictInteger)
+    mutate(invalid.exerciseCatalog.definitions[0].generation.question)
+    assert.equal(validateLessonRegistry(invalid), false)
+  }
 
   const nestedReference = copy(lessonRegistryFixture)
   lesson(nestedReference, 'descriptive-statistics').sections.find(({ sectionId }) => sectionId === 'mean').blocks.push({

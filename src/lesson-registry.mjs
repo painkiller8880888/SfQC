@@ -7,6 +7,7 @@ import {
 } from './math-ratios-percentages-exercises.mjs'
 import { mathArithmeticExerciseDefinitions } from './math-arithmetic-exercises.mjs'
 import { mathPowersRootsExerciseDefinitions } from './math-powers-roots-exercises.mjs'
+import { mathAlgebraSigmaExerciseDefinitions } from './math-algebra-sigma-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -640,29 +641,116 @@ const lessons = [
     lessonId: 'math-algebra-sigma',
     title: '文字式と総和記号',
     domain: 'math-foundations',
-    learningObjectives: ['文字式・一次式・式変形・総和記号を使って統計式を読む。'],
-    declaredSectionIds: ['sigma'],
+    learningObjectives: ['添字と総和記号を展開する。', '変数・添字・基準値を読み、式を変形する。', '括弧内の差を二乗する順序を説明する。', '平均を基準とする偏差の和を基本統計量につなげる。'],
+    declaredSectionIds: ['sigma', 'expressions', 'square-order', 'descriptive-statistics-bridge'],
     commonPrerequisites: ['math-ratios-percentages', 'math-powers-roots'],
     conditionalPrerequisites: [],
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 2,
-    sections: [{
+    revision: 3,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値を何百個も足すとき、すべての項を書き並べずに表す方法はあるでしょうか。総和記号を使うと、どの値をどこからどこまで足すかを短く書けます。' }] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '4つの節を通して、総和記号の範囲、文字式の読み方、二乗と合計の順序、平均を基準にした偏差の和を順に確かめます。' }] },
+    ],
+    sections: [
+      {
       sectionId: 'sigma',
-      title: '文字式と総和記号',
+      title: '総和記号：何を何番目から何番目まで足すか',
       blocks: [
-        { kind: 'paragraph', parts: [{ kind: 'text', text: 'Σ は「足し合わせる」を表します。Σ_{i=1}^{3} の下の i = 1 は添字の開始位置、上の 3 は終了位置、右側の x_i は各位置で足す項です。i に 1、2、3 を順に代入して展開します。' }] },
+        { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ種類の測定をたくさん行うと、合計を表す式も長くなります。総和記号を使うと、何番目の値を、何番目から何番目まで足すかをまとめて書けます。' }] },
+        { kind: 'paragraph', parts: [{ kind: 'text', text: 'Σ の下にある i=1 は足し始める添字、上の 3 は最後の添字です。範囲の両端を含め、右側の x_i を i=1、2、3 と置き換えて足します。x_i は i 番目の測定値を表します。' }] },
         { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{3} x_i = x_1 + x_2 + x_3' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '例：x_1 = 1 mm、x_2 = 2 mm、x_3 = 3 mm なら、Σ_{i=1}^{3} x_i = 1 mm + 2 mm + 3 mm = 6 mm です。これは記号を展開して値を足す練習です。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: 'xᵢ − 2 mm は、xᵢ についての一次式で、係数は単位のない 1、定数項は −2 mm です。yᵢ = xᵢ − 2 mm の両辺に同じ 2 mm を足すと yᵢ + 2 mm = xᵢ、つまり xᵢ = yᵢ + 2 mm になります。yᵢ は基準値 2 mm からの差を表し、単位は mm のままです。' }] },
-        { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{3} (x_i − 2 mm)² = (1 mm − 2 mm)² + (2 mm − 2 mm)² + (3 mm − 2 mm)² = 2 mm²' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: 'この式では、まず括弧内の差を計算し、その各項を二乗してから足します。差の単位は mm、二乗後と合計の単位は mm² です。ここでは総和を展開して文字式を読むだけで、分散の定義や計算手順は扱いません。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: 'この節の共通必須前提は、比・割合と累乗・平方根の計算です。共通必須前提はこの節を学ぶ前に必要な内容です。一方、分散節から Σ へ進む経路は必要に応じて使う任意復習であり、分散を学ぶ全員にこの節の先行学習を求めるものではありません。各前提単元の内容は同じ1節内にあります。' }] },
-        { kind: 'paragraph', parts: [{ kind: 'text', text: '出典（確認日：2026-10-23）：OpenStax, Introductory Statistics 2e, Appendix F, Table F2 “Symbols and their Meanings”；OpenStax, Intermediate Algebra 2e, §12.1 “Sequences”, “Summation Notation”およびExample 12.9；OpenStax, Prealgebra 2e, §§2.1 “Use the Language of Algebra”・2.2 “Evaluate, Simplify, and Translate Expressions”。直接URLは https://openstax.org/books/introductory-statistics-2e/pages/f-mathematical-phrases-symbols-and-formulas 、https://openstax.org/books/intermediate-algebra-2e/pages/12-1-sequences 、https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra 、https://openstax.org/books/prealgebra-2e/pages/2-2-evaluate-simplify-and-translate-expressions 。Σ の意味、添字と範囲の展開、変数・係数・式変形の確認に使用。' }] },
+        { kind: 'figureRef', figureId: 'FIG-MATH-SIGMA-STRUCTURE' },
+        { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_1=1 mm、x_2=2 mm、x_3=3 mm なら、Σ_{i=1}^{3}x_i=1 mm+2 mm+3 mm=6 mm です。値を1項ずつ加える変化を下の図で確かめます。' }] },
+        { kind: 'figureRef', figureId: 'FIG-MATH-SIGMA-STEPPER' },
+        { kind: 'exerciseSlot', exerciseId: 'summation-range' },
       ],
-    }],
-    figures: [],
+      },
+      {
+        sectionId: 'expressions',
+        title: '文字式：測定値と共通の基準値',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'すべての測定値から同じ基準値を引く式は、どのように読めばよいでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_i は i 番目の測定値なので、i が変わると値が変わります。一方、c は基準値で、どの測定値にも同じ値を使います。差 d_i=x_i−c は元の測定値と同じ単位です。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_i − c = d_i' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_i を求めるには、等式の両辺に同じ c を足します。左辺では −c と +c が打ち消し合います。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_i − c + c = d_i + c;  x_i = d_i + c' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'たとえば基準値 10 g からの差が −3 g なら、測定値は 7 g です。負の差は、測定値が基準値より小さいことを示します。' }] },
+          { kind: 'exerciseSlot', exerciseId: 'expression-reading' },
+          { kind: 'exerciseSlot', exerciseId: 'solve-for-measurement' },
+        ],
+      },
+      {
+        sectionId: 'square-order',
+        title: '二乗と総和の順序',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗してから合計する式と、合計してから二乗する式は同じでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'Σ_{i=1}^{3}(x_i−c)^2 は、各測定値と基準値の差を二乗してから足します。括弧の外の 2 は各差にかかります。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{3}(x_i−c)^2 = (x_1−c)^2+(x_2−c)^2+(x_3−c)^2' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '(Σ_{i=1}^{3}(x_i−c))^2 は、まず差をすべて足して、その合計を一度だけ二乗します。外側の括弧が二乗の対象を示します。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '(Σ_{i=1}^{3}(x_i−c))^2 = ((x_1−c)+(x_2−c)+(x_3−c))^2' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値が 1、2、3 mm、基準値 c=2 mm のとき、各差は −1、0、+1 mm です。二乗してから合計すると 2 mm²、差を合計してから二乗すると 0 mm² になります。差は mm、二乗と平方和は mm² です。' }] },
+          { kind: 'details', summary: 'もっと正確に（差の平方和が0になる条件）', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '二乗してから合計した値が0になるのは、すべての測定値が基準値 c と一致するときです。たとえば測定値が2、2、2 mmでも、基準値が1 mmなら (2−1)^2+(2−1)^2+(2−1)^2=3 mm² です。基準値を平均値とした場合に限り、差の平方和が0になることと、測定値にばらつきがないことは同じ意味です。' }] },
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '基準値を変えると、二つの式の大小関係も変わる場合があります。下の図では c=0〜4 mm を選び、差・二つの計算結果・単位を比べます。操作値は保存されません。' }] },
+          { kind: 'figureRef', figureId: 'FIG-MATH-SIGMA-SQUARE-ORDER' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '二つの式が同じ値になる例もあります。測定値が2、2、3 mm、基準値 c=2 mmなら、各差は0、0、1 mmです。二乗してから合計した値も、差を合計してから二乗した値も1 mm²になります。' }] },
+          { kind: 'exerciseSlot', exerciseId: 'square-order' },
+          { kind: 'exerciseSlot', exerciseId: 'first-error' },
+        ],
+      },
+      {
+        sectionId: 'descriptive-statistics-bridge',
+        title: '基本統計量への橋渡し：平均値を基準にした差の合計',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '平均値を基準値にしたとき、偏差の和が0になるのはなぜでしょうか。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'n 個の測定値の平均を c とすると、測定値の合計は n×c です。各測定値から同じ c を1回ずつ引くので、偏差の和は測定値の合計から n×c を引いた値になります。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{n}(x_i−c) = Σ_{i=1}^{n}x_i − nc' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値が1、2、3 mmなら平均値 c=2 mmです。測定値の合計は6 mm、3cも6 mmなので、偏差の和は0 mmになります。対称に並んでいるからではなく、平均の定義から成り立ちます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{3}(x_i−2) = (1−2)+(2−2)+(3−2) = 0 mm' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '分散では、偏差を二乗して合計した値を使います。平均と偏差の意味は「平均」の節、平方和を用いる分散の計算は「分散」の節で確認できます。' }] },
+          { kind: 'exerciseSlot', exerciseId: 'mean-deviation-sum' },
+          { kind: 'lessonRef', label: '基本統計量：平均', targetRef: 'descriptive-statistics#mean' },
+          { kind: 'lessonRef', label: '基本統計量：分散', targetRef: 'descriptive-statistics#variance' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'diagram', figureId: 'FIG-MATH-SIGMA-STRUCTURE', rendererRef: 'code:sigma-structure',
+        educationalPurpose: '総和記号の開始位置、終了位置、各項を対応づける。',
+        legend: [
+          { label: '下限 i=1', meaning: '足し始める添字。' },
+          { label: '上限 3', meaning: '最後に足す添字。' },
+          { label: 'x_i', meaning: '各添字で足す項。' },
+        ],
+        altText: '総和記号の下限 i=1 は開始位置、上限 i=3 は終了位置、右側の x_i は各位置で足す項を示す。開始位置から終了位置まで両端を含めて足す。',
+      },
+      {
+        kind: 'diagram', figureId: 'FIG-MATH-SIGMA-STEPPER', rendererRef: 'code:sigma-expansion-stepper',
+        educationalPurpose: '固定した上下限のもと、総和記号の項を一つずつ展開する。',
+        legend: [{ label: '加算済み', meaning: '開始位置から、現在までに加えた項。' }, { label: '未加算', meaning: 'これから加える項。' }],
+        altText: '上限3、下限1の総和を0項から3項まで展開する。測定値x1=1 mm、x2=2 mm、x3=3 mmの式と合計を表示し、前後とリセットの操作ができる。',
+      },
+      {
+        kind: 'diagram', figureId: 'FIG-MATH-SIGMA-SQUARE-ORDER', rendererRef: 'code:sigma-square-order',
+        educationalPurpose: '基準値を変え、各差の二乗和と差の合計の二乗の違いを比べる。',
+        legend: [
+          { label: 'x_i−c', meaning: '測定値と基準値の差（mm）。' },
+          { label: '(x_i−c)^2', meaning: '各差を二乗した値（mm²）。' },
+        ],
+        altText: '測定値1、2、3 mmに対して基準値cを0から4 mmまで選び、各差、差の二乗、二乗してから合計した値と合計してから二乗した値を比較する。初期値は平均値2 mm。',
+      },
+    ],
+    references: [
+      { title: 'OpenStax, Intermediate Algebra 2e, §12.1 “Sequences”, “Summation Notation”, Example 12.9', url: 'https://openstax.org/books/intermediate-algebra-2e/pages/12-1-sequences', details: 'Σ の上下限、有限和の展開と計算を照合。例と設問は独自に作成しました。確認日：2026-12-08。' },
+      { title: 'OpenStax, Introductory Statistics 2e, Appendix F, Table F2 “Symbols and their Meanings”', url: 'https://openstax.org/books/introductory-statistics-2e/pages/f-mathematical-phrases-symbols-and-formulas', details: 'Σ が総和を表す記号として使われることを照合。例と設問は独自に作成しました。確認日：2026-12-08。' },
+      { title: 'OpenStax, Prealgebra 2e, §2.1 “Use the Language of Algebra”', url: 'https://openstax.org/books/prealgebra-2e/pages/2-1-use-the-language-of-algebra', details: '変数と定数、代数記号の読み方を照合。例と設問は独自に作成しました。確認日：2026-12-08。' },
+      { title: 'OpenStax, Prealgebra 2e, §2.2 “Evaluate, Simplify, and Translate Expressions”', url: 'https://openstax.org/books/prealgebra-2e/pages/2-2-evaluate-simplify-and-translate-expressions', details: '式への値の代入と簡単化を照合。例と設問は独自に作成しました。確認日：2026-12-08。' },
+      { title: 'OpenStax, Prealgebra 2e, §2.3 “Solving Equations Using the Subtraction and Addition Properties of Equality”', url: 'https://openstax.org/books/prealgebra-2e/pages/2-3-solving-equations-using-the-subtraction-and-addition-properties-of-equality', details: '等式の両辺に同じ値を加えて、変数を含む項を分離する説明を照合。例と設問は独自に作成しました。確認日：2026-12-08。' },
+    ],
   },
   plannedLesson('math-counting', 'math-foundations', '数え方の基本', '積の法則・順列・組合せの基本を数える。', [], ['math-ratios-percentages'], []),
   {
@@ -1010,6 +1098,19 @@ const statisticsExerciseRevisions = new Map([
   ['unbiased-variance-conditions', 4],
 ])
 
+/** @param {string} exerciseId @returns {string} */
+function mathAlgebraSigmaSectionId(exerciseId) {
+  switch (exerciseId) {
+    case 'summation-range': return 'sigma'
+    case 'expression-reading':
+    case 'solve-for-measurement': return 'expressions'
+    case 'square-order':
+    case 'first-error': return 'square-order'
+    case 'mean-deviation-sum': return 'descriptive-statistics-bridge'
+    default: throw new Error(`Unknown math-algebra-sigma exercise: ${exerciseId}`)
+  }
+}
+
 /** @type {import('./lesson-contract.mjs').ExerciseCatalog} */
 const exerciseCatalog = {
   categories: [
@@ -1052,6 +1153,15 @@ const exerciseCatalog = {
     {
       generatorId: 'math-powers-roots-inline',
       types: Object.entries(mathPowersRootsExerciseDefinitions).map(([typeId, definition]) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: definition.count - 1,
+      })),
+    },
+    {
+      generatorId: 'math-algebra-sigma-inline',
+      types: Object.entries(mathAlgebraSigmaExerciseDefinitions).map(([typeId, definition]) => ({
         typeId,
         mode: /** @type {'index'} */ ('index'),
         minimum: 0,
@@ -1222,6 +1332,19 @@ const exerciseCatalog = {
         maximum: definition.count - 1,
       },
     })),
+    ...Object.entries(mathAlgebraSigmaExerciseDefinitions).map(([exerciseId, definition]) => ({
+      lessonId: 'math-algebra-sigma',
+      exerciseId,
+      revision: 1,
+      placement: { kind: /** @type {'section'} */ ('section'), sectionId: mathAlgebraSigmaSectionId(exerciseId) },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'math-algebra-sigma-inline',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: definition.count - 1,
+      },
+    })),
     ...Object.entries(ratiosPercentagesExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-ratios-percentages',
       exerciseId,
@@ -1294,7 +1417,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 7,
+  curriculumRevision: 8,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

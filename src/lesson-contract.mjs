@@ -1,4 +1,4 @@
-import { isValidDecimalAnswer } from './question-grading.mjs'
+import { isValidDecimalAnswer, isValidIntegerAnswer } from './question-grading.mjs'
 
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u
 const figureIdPattern = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u
@@ -367,12 +367,14 @@ function isExerciseQuestion(value, path, lessonsById, errors) {
     }
     const fieldIds = new Set()
     for (const [index, field] of response.fields.entries()) {
-      if (!isRecord(field) || !hasOnlyKeys(field, ['id', 'label', 'unit', 'roundingDigits', 'roundingInstruction'])
+      if (!isRecord(field) || !hasOnlyKeys(field, ['id', 'label', 'unit', 'roundingDigits', 'roundingInstruction', 'integer'])
         || !hasKeys(field, ['id', 'label', 'unit', 'roundingDigits'])
         || typeof field.id !== 'string' || !idPattern.test(field.id) || fieldIds.has(field.id)
         || !isText(field.label) || typeof field.unit !== 'string'
         || !isNonNegativeSafeInteger(field.roundingDigits)
-        || (Object.hasOwn(field, 'roundingInstruction') && !isText(field.roundingInstruction))) {
+        || (Object.hasOwn(field, 'roundingInstruction') && !isText(field.roundingInstruction))
+        || (Object.hasOwn(field, 'integer') && field.integer !== true)
+        || (field.integer === true && (field.roundingDigits !== 0 || Object.hasOwn(field, 'roundingInstruction')))) {
         errors.push(`${path}.display.response.fields[${index}] is invalid or duplicated`)
         valid = false
         continue
@@ -392,11 +394,16 @@ function isExerciseQuestion(value, path, lessonsById, errors) {
           valid = false
           continue
         }
-        if (!hasOnlyKeys(answer, ['fieldId', 'expected', 'roundingDigits'])
+        if (!hasOnlyKeys(answer, ['fieldId', 'expected', 'roundingDigits', 'integer'])
           || !hasKeys(answer, ['fieldId', 'expected', 'roundingDigits'])
-          || answer.fieldId !== field.id || !isValidDecimalAnswer(answer.expected)
+          || answer.fieldId !== field.id
           || !isNonNegativeSafeInteger(answer.roundingDigits)
-          || answer.roundingDigits !== field.roundingDigits) {
+          || answer.roundingDigits !== field.roundingDigits
+          || (Object.hasOwn(answer, 'integer') && answer.integer !== true)
+          || (answer.integer === true) !== (field.integer === true)
+          || (answer.integer === true
+            ? (answer.roundingDigits !== 0 || Object.hasOwn(field, 'roundingInstruction') || !isValidIntegerAnswer(answer.expected))
+            : !isValidDecimalAnswer(answer.expected))) {
           errors.push(`${path}.evaluation.answers[${index}] does not match its numeric field or decimal grading rule`)
           valid = false
         }

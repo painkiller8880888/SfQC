@@ -104,6 +104,18 @@ function disclosureReviewLinks() {
   return Array.from(document.querySelectorAll<HTMLAnchorElement>('details.course-details a[data-nav-intent="review"]'))
 }
 
+function courseSectionReviewLinks(sectionId: string) {
+  return document.getElementById('section-' + sectionId)?.querySelectorAll<HTMLAnchorElement>('a[data-nav-intent="review"]')
+}
+
+function openReviewLinkDisclosures(link: HTMLAnchorElement) {
+  let disclosure = link.closest<HTMLDetailsElement>('details.course-details')
+  while (disclosure) {
+    disclosure.open = true
+    disclosure = disclosure.parentElement?.closest<HTMLDetailsElement>('details.course-details') ?? null
+  }
+}
+
 function revealReviewLink(link: HTMLAnchorElement) {
   const rect = link.getBoundingClientRect()
   if (rect.height === 0) return
@@ -306,7 +318,8 @@ function App() {
     const entrySnapshots = inlineEntrySnapshotsRef.current.get(entryId)
     let snapshots = entrySnapshots ?? (sourceEntryId ? inlineEntrySnapshotsRef.current.get(sourceEntryId) : undefined)
     const resetKeys = new Set<string>()
-    const exerciseId = reviewReturn?.frame.focusTarget?.exerciseId
+    const focusTarget = reviewReturn?.frame.focusTarget
+    const exerciseId = focusTarget && 'exerciseId' in focusTarget ? focusTarget.exerciseId : undefined
     if (reviewReturn && exerciseId) {
       const key = next.resolved.lesson.lessonId + ':' + exerciseId
       const source = snapshots?.get(key)
@@ -794,6 +807,13 @@ function App() {
     const sourceExerciseFocus = sourceExercise?.dataset.exerciseId && sourceReviewLinkIndex >= 0
       ? { exerciseId: sourceExercise.dataset.exerciseId, linkIndex: sourceReviewLinkIndex }
       : null
+    const sourceSection = intent === 'review' ? sourceAnchor?.closest<HTMLElement>('.course-section') ?? null : null
+    const sourceSectionId = sourceSection?.id.startsWith('section-') ? sourceSection.id.slice('section-'.length) : ''
+    const sourceSectionLinks = sourceSectionId ? courseSectionReviewLinks(sourceSectionId) : undefined
+    const sourceSectionLinkIndex = sourceAnchor && sourceSectionLinks ? Array.from(sourceSectionLinks).indexOf(sourceAnchor) : -1
+    const sourceSectionFocus = sourceSectionId && sourceSectionLinkIndex >= 0
+      ? { sectionId: sourceSectionId, linkIndex: sourceSectionLinkIndex }
+      : null
     if (screenForRoute(currentView.route) === 'map') {
       syncMapEntrySnapshot(currentView.historyState.entryId, sourceAnchor ? mapListLocatorFor(sourceAnchor) : undefined)
     }
@@ -802,7 +822,7 @@ function App() {
       ?? currentView.historyState
     let nextState: RouteHistoryState | null
     try {
-      nextState = navigateRouteHistory(currentState, route, hash, intent, { focusTarget: sourceExerciseFocus })
+      nextState = navigateRouteHistory(currentState, route, hash, intent, { focusTarget: sourceExerciseFocus ?? sourceSectionFocus })
     } catch {
       setDataMessage('画面の復帰情報を作成できませんでした。現在の画面に留まっています。')
       return false
@@ -1095,7 +1115,7 @@ function App() {
       const sourceEntryId = sourceFrame?.entryId
       let sectionHeading: HTMLElement | null = sectionHeadingRef.current
       let returnTarget: HTMLAnchorElement | null = null
-      if (reviewReturn && returnLocator) {
+      if (reviewReturn && returnLocator && 'exerciseId' in returnLocator) {
         const returnCard = Array.from(document.querySelectorAll<HTMLElement>('[data-exercise-id]'))
           .find((card) => card.dataset.exerciseId === returnLocator.exerciseId)
         returnTarget = returnCard?.querySelectorAll<HTMLAnchorElement>('a[data-nav-intent="review"]')[returnLocator.linkIndex] ?? null
@@ -1109,6 +1129,19 @@ function App() {
             sectionHeading = document.getElementById('course-section-' + placement.sectionId) ?? sectionHeading
           }
           navigation = sectionHeading ? 'section' : 'normal'
+          returnTarget = null
+        }
+      } else if (reviewReturn && returnLocator && 'sectionId' in returnLocator) {
+        const heading = document.getElementById('course-section-' + returnLocator.sectionId)
+        const links = courseSectionReviewLinks(returnLocator.sectionId)
+        const sourceSnapshot = sourceEntryId ? inlineEntrySnapshotsRef.current.get(sourceEntryId) : undefined
+        sectionHeading = heading
+        const link = links?.[returnLocator.linkIndex] ?? null
+        if (sourceSnapshot && link) {
+          returnTarget = link
+          openReviewLinkDisclosures(link)
+        } else {
+          navigation = heading ? 'section' : 'normal'
           returnTarget = null
         }
       } else if (sourceEntryId) {
