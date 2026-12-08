@@ -73,6 +73,14 @@ test('all measurement-from-difference candidates keep their values, answers, and
     { reference: 9, difference: 0, choices: [0, -9, 9, 18], answerIndex: 2 },
     { reference: 12, difference: -4, choices: [12, 8, -4, 16], answerIndex: 1 },
   ]
+  const expressionSection = lessonRegistry.lessons.find((item) => item.lessonId === 'math-algebra-sigma')
+    .sections.find((item) => item.sectionId === 'expressions')
+  const lessonExample = expressionSection.blocks.find(({ kind, parts }) => kind === 'paragraph'
+    && parts.some(({ text }) => text?.startsWith('たとえば基準値')))
+  assert.match(lessonExample.parts[0].text, /基準値 20 g からの差が −6 g なら、測定値は 14 g/u)
+  for (const candidate of candidates) {
+    assert.notDeepEqual([candidate.reference, candidate.difference, candidate.reference + candidate.difference], [20, -6, 14])
+  }
   const definition = lessonRegistry.exerciseCatalog.definitions.find((item) => item.lessonId === 'math-algebra-sigma'
     && item.exerciseId === 'solve-for-measurement')
   assert.equal(definition.generation.maximum, 3)
@@ -94,6 +102,11 @@ test('all measurement-from-difference candidates keep their values, answers, and
     assert.ok(grading.solution.steps[1].includes(`${answer} g`))
     assert.deepEqual(grading.solution.choiceFeedback.map(({ choiceId }) => choiceId).sort(), wrongChoiceIds)
     assert.ok(grading.solution.choiceFeedback.every(({ reviewSectionRefs }) => reviewSectionRefs?.includes('math-algebra-sigma#expressions')))
+    if (index === 0) {
+      const negativeThirteenId = display.response.choices.find(({ text }) => text === 'z_i = −13 g').id
+      const negativeThirteenFeedback = grading.solution.choiceFeedback.find(({ choiceId }) => choiceId === negativeThirteenId)
+      assert.match(negativeThirteenFeedback.misconception, /差 −3 g から基準値 10 g を引いた/u)
+    }
     assert.deepEqual(question('solve-for-measurement', index), question('solve-for-measurement', index))
   }
   assert.throws(() => exercise('solve-for-measurement', 4), RangeError)
@@ -111,6 +124,13 @@ test('the integer answer contract rejects fractions without affecting decimal gr
   assert.deepEqual(gradeNumericExerciseAnswers(decimalDisplay.response.fields, decimalGrading.evaluation.answers, {
     'answer-1': '18.4', 'answer-2': '16.2',
   }), { status: 'invalid', reason: 'invalid-answer-format' })
+  const negative = question('summation-range', 2)
+  assert.equal(negative.display.response.fields[0].integer, true)
+  for (const answer of ['-5', '−5']) {
+    assert.deepEqual(gradeNumericExerciseAnswers(negative.display.response.fields, negative.grading.evaluation.answers, { 'answer-1': answer }), {
+      status: 'graded', isCorrect: true,
+    })
+  }
 })
 
 test('choice exercises have unique options, one answer, and a review link for every distractor', () => {

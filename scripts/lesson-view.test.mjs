@@ -95,12 +95,13 @@ test('registry-driven map, references, lesson blocks, and app routes render only
             kind: 'fixed',
             question: {
               display: {
-                prompt: '式を確認してください。',
-                response: { type: 'numeric', fields: [{ id: 'answer', label: '答え', unit: '', roundingDigits: 0 }] },
+                prompt: 'Σ_{i=1}^{3} x_i^2 の計算に使う 10^{-2} を小数で表してください。',
+                calculations: ['10^{-2} = 0.01'],
+                response: { type: 'numeric', fields: [{ id: 'answer', label: '10^{-2} の値', unit: '', roundingDigits: 2 }] },
                 reviewSectionRefs: ['math-powers-roots#variance'],
               },
-              evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: '2', roundingDigits: 0 }] },
-              solution: { explanation: '式を確認します。' },
+              evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: '0.01', roundingDigits: 2 }] },
+              solution: { steps: ['Σ_{i=1}^{3} x_i^2 を使います。', '10^{-2} = 0.01 です。'], explanation: '負の指数も上付きで表示します。' },
             },
           },
         }],
@@ -111,6 +112,9 @@ test('registry-driven map, references, lesson blocks, and app routes render only
     const reviewCard = render(ExerciseQuestionCard, { instance: reviewInstance, title: '確認問題', registry: reviewRegistry })
     assert.match(reviewCard, /href="#\/lesson\/math-powers-roots\/variance"/u)
     assert.ok(reviewCard.includes(`>${otherLesson.title}：${otherLesson.sections[0].title}</a>`))
+    assert.match(reviewCard, /Σ<sub>i=1<\/sub><sup>3<\/sup> x<sub>i<\/sub><sup>2<\/sup>/u)
+    assert.match(reviewCard, /10<sup>-2<\/sup>/u)
+    assert.match(reviewCard, /class="ds-practice-calculation"[^>]*><p>10<sup>-2<\/sup> = 0\.01/u)
     assert.doesNotMatch(reviewCard, /3 範囲と分散/u)
 
     const courseProgress = deriveCourseProgress(null, practiceResults([
@@ -258,7 +262,7 @@ test('registry-driven map, references, lesson blocks, and app routes render only
         blocks: [
           { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_i + x_{mean} + y^2' }] },
           { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_{unfinished' }] },
-          { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{n} x_i + x^2' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'Σ_{i=1}^{n} x_i + x^2 + 10^{-2}' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_{i=1' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_{a_{i}}' }] },
         ],
@@ -273,7 +277,7 @@ test('registry-driven map, references, lesson blocks, and app routes render only
     })
     assert.match(formulas, /class="lesson-paragraph"><span>x<sub>i<\/sub> \+ x<sub>mean<\/sub> \+ y<sup>2<\/sup><\/span><\/p>/u)
     assert.match(formulas, /class="lesson-paragraph"><span>x_\{unfinished<\/span><\/p>/u)
-    assert.match(formulas, /Σ<sub>i=1<\/sub><sup>n<\/sup> x<sub>i<\/sub> \+ x<sup>2<\/sup>/u)
+    assert.match(formulas, /Σ<sub>i=1<\/sub><sup>n<\/sup> x<sub>i<\/sub> \+ x<sup>2<\/sup> \+ 10<sup>-2<\/sup>/u)
     assert.match(formulas, /class="lesson-formula">x_\{i=1<\/p>/u)
     assert.match(formulas, /class="lesson-formula">x_\{a_\{i\}\}<\/p>/u)
     assert.doesNotMatch(formulas, /共通必須前提|方法条件付き必須|任意復習/u)
@@ -533,6 +537,88 @@ test('lesson exercise slots advance past a failed input and reset after regenera
     assert.equal(card.querySelector('input[type="text"]').value, '')
     assert.equal(card.querySelector('details').open, false)
     assert.equal(dom.window.document.activeElement, regenerate)
+  } finally {
+    if (root) await act(async () => root.unmount())
+    await server.close()
+    dom.window.close()
+    for (const key of globalKeys) {
+      const descriptor = previousGlobals.get(key)
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  }
+})
+
+test('sigma diagram renderers calculate every reference state and reset their interactive state', async () => {
+  const server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+  })
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { pretendToBeVisual: true })
+  const globalKeys = [
+    'window', 'document', 'navigator', 'Element', 'HTMLElement', 'Node', 'Event', 'MouseEvent',
+    'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT',
+  ]
+  const previousGlobals = new Map(globalKeys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
+  const globals = {
+    window: dom.window,
+    document: dom.window.document,
+    navigator: dom.window.navigator,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    Node: dom.window.Node,
+    Event: dom.window.Event,
+    MouseEvent: dom.window.MouseEvent,
+    requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window),
+    cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window),
+    getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+    IS_REACT_ACT_ENVIRONMENT: true,
+  }
+  for (const [key, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true })
+  }
+
+  let root
+  try {
+    const { SigmaExpansionStepper, SigmaSquareOrder } = await server.ssrLoadModule('/src/figures/math-algebra-sigma.tsx')
+    const { createRoot } = await import('react-dom/client')
+    const host = dom.window.document.getElementById('root')
+    root = createRoot(host)
+    await act(async () => root.render(createElement(SigmaSquareOrder, { description: '基準値の比較' })))
+
+    const referenceButtons = [...host.querySelectorAll('.sigma-figure-controls button')]
+    const results = () => [...host.querySelectorAll('.sigma-square-result')].map((item) => item.textContent)
+    const expected = [[14, 36], [5, 9], [2, 0], [5, 9], [14, 36]]
+    for (const [reference, [sumOfSquares, squaredSum]] of expected.entries()) {
+      await act(async () => referenceButtons[reference].click())
+      assert.equal(referenceButtons[reference].getAttribute('aria-pressed'), 'true')
+      assert.match(results()[0], new RegExp(`= ${sumOfSquares} mm²$`, 'u'))
+      assert.match(results()[1], new RegExp(`= ${squaredSum} mm²$`, 'u'))
+    }
+    await act(async () => referenceButtons[2].click())
+    assert.equal(referenceButtons[2].getAttribute('aria-pressed'), 'true')
+    assert.match(results()[0], /= 2 mm²$/u)
+    assert.match(results()[1], /= 0 mm²$/u)
+
+    await act(async () => root.render(createElement(SigmaExpansionStepper, { description: '和の展開' })))
+    const stepper = host.querySelector('.sigma-figure')
+    const stepButtons = [...stepper.querySelectorAll('button')]
+    const result = () => stepper.querySelector('.sigma-step-result').textContent
+    assert.match(result(), /まだ項を加えていません（0項）/u)
+    await act(async () => stepButtons[1].click())
+    assert.match(result(), /x₁ = 1 = 1 mm/u)
+    await act(async () => stepButtons[1].click())
+    assert.match(result(), /x₁ \+ x₂ = 1 \+ 2 = 3 mm/u)
+    await act(async () => stepButtons[0].click())
+    assert.match(result(), /x₁ = 1 = 1 mm/u)
+    await act(async () => stepButtons[1].click())
+    await act(async () => stepButtons[1].click())
+    assert.match(result(), /x₁ \+ x₂ \+ x₃ = 1 \+ 2 \+ 3 = 6 mm/u)
+    assert.equal(stepButtons[1].disabled, true)
+    await act(async () => stepButtons[2].click())
+    assert.match(result(), /まだ項を加えていません（0項）/u)
+    assert.equal(stepButtons[0].disabled, true)
   } finally {
     if (root) await act(async () => root.unmount())
     await server.close()

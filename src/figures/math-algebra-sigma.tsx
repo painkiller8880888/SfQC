@@ -5,20 +5,18 @@ const measurements = [1, 2, 3]
 
 export function SigmaStructure({ description }: { description: string }) {
   return <figure className="sigma-figure">
-    <svg className="sigma-structure" viewBox="0 0 480 190" role="img" aria-label={description}>
-      <text x="230" y="82" textAnchor="middle" className="sigma-large">Σ</text>
-      <text x="230" y="35" textAnchor="middle" className="sigma-label">i = 3</text>
-      <text x="230" y="124" textAnchor="middle" className="sigma-label">i = 1</text>
-      <text x="298" y="81" textAnchor="middle" className="sigma-term">xᵢ</text>
-      <text x="26" y="35" className="sigma-caption">終了位置（最後も含む）</text>
-      <line x1="181" y1="31" x2="120" y2="31" />
-      <text x="26" y="124" className="sigma-caption">開始位置（最初も含む）</text>
-      <line x1="181" y1="119" x2="120" y2="119" />
-      <text x="353" y="81" className="sigma-caption">各位置で足す項</text>
-      <line x1="325" y1="77" x2="350" y2="77" />
-      <text x="240" y="172" textAnchor="middle" className="sigma-note">Σ は開始位置から終了位置までの項を足します。</text>
+    <svg className="sigma-structure" viewBox="0 0 320 145" role="img" aria-label={description}>
+      <text x="120" y="88" textAnchor="middle" className="sigma-large">Σ</text>
+      <text x="120" y="35" textAnchor="middle" className="sigma-label">i = 3</text>
+      <text x="120" y="137" textAnchor="middle" className="sigma-label">i = 1</text>
+      <text x="226" y="83" textAnchor="middle" className="sigma-term">xᵢ</text>
     </svg>
-    <figcaption>上下の添字と右側の式を対応させます。</figcaption>
+    <dl className="sigma-structure-key">
+      <div><dt>上の i = 3</dt><dd>終了位置（最後も含む）</dd></div>
+      <div><dt>下の i = 1</dt><dd>開始位置（最初も含む）</dd></div>
+      <div><dt>右の xᵢ</dt><dd>各位置で足す項</dd></div>
+    </dl>
+    <figcaption>Σ は開始位置から終了位置まで、両端を含めて足します。上下の添字と右側の式を対応させます。</figcaption>
   </figure>
 }
 
@@ -55,14 +53,14 @@ export function SigmaSquareOrder({ description }: { description: string }) {
   const sumOfSquares = squares.reduce((sum, value) => sum + value, 0)
   const squaredSum = differences.reduce((sum, value) => sum + value, 0) ** 2
   const displayDifference = (value: number) => value > 0 ? `+${value}` : String(value).replace('-', '−')
-  const expanded = differences.map(displayDifference).join(' + ')
+  const expanded = differences.map((value) => value < 0 ? `(${displayDifference(value)})` : String(value)).join(' + ')
 
   return <figure className="sigma-figure">
     <figcaption>{description}</figcaption>
     <div className="sigma-figure-controls" role="group" aria-label="基準値 c を選ぶ">
       {[0, 1, 2, 3, 4].map((value) => <button key={value} type="button" aria-pressed={reference === value}
         onClick={() => setReference(value)}>
-        c = {value} mm{value === 2 ? '（平均値）' : ''}
+        c = {value} mm{value === 2 ? '（平均値・初期値に戻す）' : ''}
       </button>)}
     </div>
     <div className="sigma-table-wrap">
@@ -77,6 +75,6 @@ export function SigmaSquareOrder({ description }: { description: string }) {
     </div>
     <p className="sigma-square-result"><strong>二乗してから合計</strong><br />Σ(xᵢ − c)² = {squares.join(' + ')} = {sumOfSquares} mm²</p>
     <p className="sigma-square-result"><strong>合計してから二乗</strong><br />(Σ(xᵢ − c))² = ({expanded})² = {squaredSum} mm²</p>
-    <p className="sigma-figure-note">操作値は保存されず、開き直すと c = 2 mm（平均値）に戻ります。</p>
+    <p className="sigma-figure-note">c = 2 mm を選ぶと初期値に戻ります。操作値は保存されず、開き直すと c = 2 mm（平均値）に戻ります。</p>
   </figure>
 }

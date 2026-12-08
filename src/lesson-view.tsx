@@ -217,7 +217,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
             ? '整数に丸めて判定します' : `小数第${field.roundingDigits}位まで丸めて判定します`)
         return <label className="ds-practice-number" htmlFor={`${id}-answer-${index}`} key={field.id}>
           <MathText text={field.label} />
-          <input id={`${id}-answer-${index}`} type="text" inputMode="decimal" autoComplete="off" value={answers[field.id] ?? ''}
+          <input id={`${id}-answer-${index}`} type="text" inputMode={field.integer === true ? 'text' : 'decimal'} autoComplete="off" value={answers[field.id] ?? ''}
             onChange={(changeEvent) => {
               const value = changeEvent.currentTarget.value
               setAnswers((current) => ({ ...current, [field.id]: value }))

@@ -18,18 +18,30 @@
 .sigma-structure {
   display: block;
   width: 100%;
+  max-width: 320px;
   height: auto;
+  margin-inline: auto;
   overflow: visible;
   font-family: inherit;
 }
 
 .sigma-structure text { fill: var(--text); }
-.sigma-structure line { stroke: var(--text); stroke-width: 2; }
 .sigma-structure .sigma-large { font-size: 76px; font-weight: 700; }
-.sigma-structure .sigma-label { font-size: 17px; font-weight: 700; }
-.sigma-structure .sigma-term { font-size: 27px; font-weight: 700; }
-.sigma-structure .sigma-caption { font-size: 14px; }
-.sigma-structure .sigma-note { font-size: 14px; }
+.sigma-structure .sigma-label { font-size: 20px; font-weight: 700; }
+.sigma-structure .sigma-term { font-size: 32px; font-weight: 700; }
+.sigma-structure-key {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0;
+}
+.sigma-structure-key div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.6rem;
+  align-items: start;
+}
+.sigma-structure-key dt { font-weight: 700; }
+.sigma-structure-key dd { min-width: 0; margin: 0; }
 
 .sigma-term-list {
   display: grid;

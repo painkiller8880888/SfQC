@@ -672,11 +672,11 @@ const lessons = [
         title: '文字式：測定値と共通の基準値',
         blocks: [
           { kind: 'paragraph', parts: [{ kind: 'text', text: 'すべての測定値から同じ基準値を引く式は、どのように読めばよいでしょうか。' }] },
-          { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_i は i 番目の測定値なので、i が変わると値が変わります。一方、c は基準値で、どの測定値にも同じ値を使います。差 d_i=x_i−c は元の測定値と同じ単位です。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_i は i 番目の測定値です。i が異なると別の位置を参照しますが、測定値の値が同じこともあります。一方、c は基準値で、どの測定値にも同じ値を使います。差 d_i=x_i−c は元の測定値と同じ単位です。' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_i − c = d_i' }] },
           { kind: 'paragraph', parts: [{ kind: 'text', text: 'x_i を求めるには、等式の両辺に同じ c を足します。左辺では −c と +c が打ち消し合います。' }] },
           { kind: 'formula', parts: [{ kind: 'mathText', text: 'x_i − c + c = d_i + c;  x_i = d_i + c' }] },
-          { kind: 'paragraph', parts: [{ kind: 'text', text: 'たとえば基準値 10 g からの差が −3 g なら、測定値は 7 g です。負の差は、測定値が基準値より小さいことを示します。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'たとえば基準値 20 g からの差が −6 g なら、測定値は 14 g です。負の差は、測定値が基準値より小さいことを示します。' }] },
           { kind: 'exerciseSlot', exerciseId: 'expression-reading' },
           { kind: 'exerciseSlot', exerciseId: 'solve-for-measurement' },
         ],

@@ -47,6 +47,7 @@ function squareOrderQuestion({ values, reference, answers }) {
   const differences = values.map((value) => value - reference)
   const squares = differences.map((value) => value ** 2)
   const signed = (value) => value > 0 ? `+${value}` : String(value).replace('-', '−')
+  const sumTerm = (value) => value < 0 ? `(${signed(value)})` : String(value)
   return {
     type: 'numeric',
     sections: ['square-order'],
@@ -65,7 +66,7 @@ function squareOrderQuestion({ values, reference, answers }) {
     steps: [
       `各差は ${differences.map(signed).join('、')} mm です。`,
       `二乗してから合計：${squares.join(' + ')} = ${answers[0]} mm² です。`,
-      `合計してから二乗：(${differences.map(signed).join(' + ')})² = ${answers[1]} mm² です。`,
+      `合計してから二乗：(${differences.map(sumTerm).join(' + ')})² = ${answers[1]} mm² です。`,
     ],
     solution: '最初の式は各差を二乗してから足し、二つ目の式は差をすべて足してから全体を一度だけ二乗します。差は mm、二乗後の値は mm² です。',
   }
@@ -77,7 +78,7 @@ const solveForMeasurementCases = [
     feedback: [
       '差だけを答えています。測定値を求めるには、両辺に基準値 c を足します。',
       '差の符号を反転して基準値に足しています。差は −3 g なので、そのまま基準値に加えます。',
-      '差の符号を反転し、基準値からさらに引いています。両辺に c を足してください。',
+      '−13 g は差 −3 g から基準値 10 g を引いた値です。測定値を求めるには、等式の両辺に c を足します。',
       null,
     ],
   },

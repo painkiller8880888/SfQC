@@ -3029,6 +3029,63 @@ test('sigma course review restores its source link and falls back to the section
   }
 })
 
+test('review from the second sigma section exercise restores both exercise states', async () => {
+  const sourceRoute = '#/course/math-algebra-sigma/lesson/expressions'
+  const app = await createHarness({ url: testDocumentUrl(sourceRoute), viewportWidth: 320, viewportHeight: 820 })
+  const { window } = app.dom
+  const firstExercise = () => app.host.querySelector('#section-expressions [data-exercise-id="expression-reading"]')
+  const secondExercise = () => app.host.querySelector('#section-expressions [data-exercise-id="solve-for-measurement"]')
+  const submit = (exercise) => click(buttonFor(exercise, '答え合わせ'))
+
+  try {
+    await click(firstExercise().querySelectorAll('input[type="radio"]')[0])
+    await submit(firstExercise())
+    await click(firstExercise().querySelector('details > summary'))
+    assert.match(firstExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(firstExercise().querySelector('details').open, true)
+
+    await click(secondExercise().querySelectorAll('input[type="radio"]')[0])
+    await submit(secondExercise())
+    await click(secondExercise().querySelector('details > summary'))
+    assert.match(secondExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(secondExercise().querySelector('details').open, true)
+
+    const sourceLink = secondExercise().querySelector('.ds-exercise-review-links a[data-nav-intent="review"]')
+    assert.equal(sourceLink?.getAttribute('href'), '#/lesson/math-algebra-sigma/expressions')
+    await click(sourceLink)
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/lesson/math-algebra-sigma/expressions')
+
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, sourceRoute)
+    assert.equal(firstExercise().querySelectorAll('input[type="radio"]')[0].checked, true)
+    assert.equal(secondExercise().querySelectorAll('input[type="radio"]')[0].checked, true)
+    assert.match(firstExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.match(secondExercise().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.equal(firstExercise().querySelector('details').open, true)
+    assert.equal(secondExercise().querySelector('details').open, true)
+    assert.equal(window.document.activeElement,
+      secondExercise().querySelector('.ds-exercise-review-links a[data-nav-intent="review"]'))
+  } finally {
+    await app.close()
+  }
+})
+
+test('strict integer lesson answers use a text keyboard hint for negative values', async () => {
+  const app = await createHarness({
+    url: testDocumentUrl('#/course/math-algebra-sigma/lesson/sigma'), viewportWidth: 320, viewportHeight: 820,
+  })
+
+  try {
+    const input = app.host.querySelector('#section-sigma [data-exercise-id="summation-range"] input')
+    assert.ok(input)
+    assert.equal(input.getAttribute('inputmode'), 'text')
+  } finally {
+    await app.close()
+  }
+})
+
 test('registered arithmetic section checks stay local and manual completion remains separate', async () => {
   const app = await createHarness({
     url: 'https://sfqc.test/SfQC/#/course/math-arithmetic/lesson/operations',
