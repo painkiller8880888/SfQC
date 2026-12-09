@@ -5,8 +5,11 @@
 ## Read first
 
 - `.codex/config.toml` - 作業におけるモデル選択についての設定
-- [`README.md`](README.md#現行の作業と文書の優先順位) — 現行の作業入口（親Issue #101と子Issue #102〜#104）
-- `docs/` — プロジェクトの実装計画
+- [`README.md`](README.md#現行の作業と文書の優先順位) — 現行作業の入口（親Issue #135、先行ゲート #136、子Issue #136〜#147）
+- [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md) — 現行の教材制作基準。既存6単元で照合済み
+- [`docs/INDEPENDENT_EXERCISE_STANDARD.md`](docs/INDEPENDENT_EXERCISE_STANDARD.md) — 独立演習の技術契約
+- `docs/curriculum/` — 前提マップと公式範囲対応表。Draft表記でもcurriculum契約テストの入力
+- `docs/` — プロジェクトの実装計画と完了記録
 - [`docs/P2_1_IMPLEMENTATION_PLAN.md`](docs/P2_1_IMPLEMENTATION_PLAN.md) — 完了したP2.1の実行順・確定契約の記録
 - [`docs/legacy/README.md`](docs/legacy/README.md) — P2の履歴資料と文書の優先順位
 
@@ -79,14 +82,15 @@ subagent が作業結果を返す際は、少なくとも以下をまとめる�
 
 | 分類 | 正本・例 | 扱い |
 |---|---|---|
-| 現行作業 | [親Issue #101](https://github.com/painkiller8880888/SfQC/issues/101) と子Issue [#102〜#104](https://github.com/painkiller8880888/SfQC/issues/102) | 各Issueの目的・許可範囲・受入条件に従います。詳細計画がある場合はその指示も適用します。 |
-| 現行マップ契約 | [Issue #101](https://github.com/painkiller8880888/SfQC/issues/101) と子Issue [#102〜#104](https://github.com/painkiller8880888/SfQC/issues/102) | 2026-11-17の後続決定として、#43と下記移行計画の前提表示・マップ進捗保存・マップ/詳細の正答率表示に関する該当契約を、このIssue群の範囲で置き換えます。 |
+| 現行作業 | [親Issue #135](https://github.com/painkiller8880888/SfQC/issues/135) と子Issue [#136〜#147](https://github.com/painkiller8880888/SfQC/issues/136) | #135が5単元の範囲と共通受入条件、各子Issueが個別の目的・依存・許可範囲・受入条件を定めます。#136は先行ゲートです。各Issueを原則1PRで進め、モック採用と本実装受入を分けます。 |
+| 完了したマップ再設計と現行マップ契約 | [親Issue #101](https://github.com/painkiller8880888/SfQC/issues/101) と子Issue [#102](https://github.com/painkiller8880888/SfQC/issues/102)、[#103](https://github.com/painkiller8880888/SfQC/issues/103)、[#104](https://github.com/painkiller8880888/SfQC/issues/104) | マップ再設計の作業は完了しています。2026-11-17の後続判断は、#43と下記移行計画の前提表示・マップ進捗保存・マップ／詳細の正答率表示に関する該当契約を置き換え、該当するマップ機能の現行契約として引き続き参照します。 |
 | 基本統計量移行の完了記録 | [`docs/ISSUE_81_MIGRATION_PLAN.md`](docs/ISSUE_81_MIGRATION_PLAN.md) | 親Issue #94配下で完了した移行順と契約を記録します。2026-11-17の後続決定により、マップの前提表示・配置保存・正答率表示に関する該当箇所は現行契約ではありません。それ以外の受入条件と変更していない既存契約は維持します。 |
 | 確定済み契約 | 明示的な設計判断を記録したIssue（例: [完了した#43](https://github.com/painkiller8880888/SfQC/issues/43)） | 既存境界として保ちます。変更が必要な場合は明示的な設計判断を経ます。 |
-| 実装形式・現在の挙動 | `src/`、契約validator、`scripts/*test.mjs` | 現在の形式・挙動・回帰範囲の確認に使います。コードやテストだけで設計判断の妥当性を決めません。 |
+| 教材データの実装正本・現在の挙動 | [`src/lesson-registry.mjs`](src/lesson-registry.mjs)、contract、validator、`scripts/*test.mjs` | registryを教材データの正本とし、contract・validator・テストで形式、参照、依存、curriculum資料との整合を確認します。実装やテストだけで設計判断の妥当性を決めません。 |
 | 教育方針 | [`docs/PROJECT_CHARTER_DRAFT.md`](docs/PROJECT_CHARTER_DRAFT.md) | 解説→演習→誤答feedback→関連解説・前提復習→再演習の方針を参照します。§3/§6/§9の初期画面・進捗・フェーズ案は確定仕様ではありません。 |
-| 現行の教材作成ガイドライン | [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md)、[Issue #108の後続判断](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701) | 現行版 v1 を制作基準として適用しますが、収録済み6単元での照合に基づくもので、すべての教材に対する完全な指針ではありません。教材実装を通じて改訂が必要と判断した場合は、根拠をもとに改訂版を策定し、その実装と同じPRに含めて構いません（subject to change）。各Issueの目的・許可範囲・受入条件と確定済み契約は、それぞれの正本に従います。 |
-| 現役の教育照合資料 | [`docs/curriculum/PREREQUISITE_MAP_DRAFT.md`](docs/curriculum/PREREQUISITE_MAP_DRAFT.md)、[`docs/curriculum/SYLLABUS_MAPPING_DRAFT.md`](docs/curriculum/SYLLABUS_MAPPING_DRAFT.md) | Draft表記でもcurriculum契約テストの入力です。パス、見出し、表構造、教育根拠を変更する場合はregistry・テストとの整合を確認します。 |
+| 現行の教材作成ガイドライン | [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md)、[Issue #108の後続判断](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)、[Issue #118](https://github.com/painkiller8880888/SfQC/issues/118)、[PR #134](https://github.com/painkiller8880888/SfQC/pull/134) | v1を教材制作基準として適用します。実証範囲は既存6単元です。今回の5単元を含む他の教材への適用結果は、各Issueの受入条件に従って確認し、改訂が必要なら根拠と影響範囲を記録します。 |
+| 独立演習の技術契約 | [`docs/INDEPENDENT_EXERCISE_STANDARD.md`](docs/INDEPENDENT_EXERCISE_STANDARD.md) | 生成、採点、履歴、保存、バックアップ、復帰の共通契約を定めます。教材固有の目的・採否・受入条件は親Issueと各子Issueに従います。 |
+| 現役の教育照合資料 | [`docs/curriculum/PREREQUISITE_MAP_DRAFT.md`](docs/curriculum/PREREQUISITE_MAP_DRAFT.md)、[`docs/curriculum/SYLLABUS_MAPPING_DRAFT.md`](docs/curriculum/SYLLABUS_MAPPING_DRAFT.md) | 前提マップは単元・節・依存、シラバス対応表は公式項目・出典との照合に使います。Draft表記でもcurriculum契約テストの入力です。パス、見出し、表構造、教育根拠を変更する場合はregistry・contract・validator・テストとの整合を確認します。 |
 | P2.1完了記録 | [Issue #43](https://github.com/painkiller8880888/SfQC/issues/43)、[`docs/P2_1_IMPLEMENTATION_PLAN.md`](docs/P2_1_IMPLEMENTATION_PLAN.md) | 確定契約と過去の実行順を記録します。過去の実行順を現行の作業計画とは扱いません。 |
 | 日付付き契約確認記録 | [`docs/MVP_DESIGN_DRAFT.md`の#73比較モック確認記録](docs/MVP_DESIGN_DRAFT.md#mock-contract-snapshot) | 2026-11-05時点の本番契約、モックで隔離して試せる範囲、未決事項を記録します。後続Issue #75〜#81が参照しますが、設計判断の正本ではありません。 |
 | 初期設計・履歴 | `docs/MVP_DESIGN_DRAFT.md`のP1本文、[`docs/legacy/`](docs/legacy/README.md) | 参考記録として保ち、日付付き契約確認記録や後続Issueの条件と区別します。保存原文は書き換えません。 |
