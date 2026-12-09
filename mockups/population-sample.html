@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v2: 母集団と標本（population-sample） #137</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 記号構造図の色（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-lower: #5b3bd6;  /* 白地 約6.9:1 */
+    --fig-upper: #16703d;  /* 白地 約6.2:1 */
+    --fig-term:  #b02e2e;  /* 白地 約6.3:1 */
+    --fig-sigma: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-lower: #b9a6ff;  /* 約7.6:1 */
+    --fig-upper: #6fdc9a;  /* 約10:1 */
+    --fig-term:  #ff9a9a;  /* 約7.9:1 */
+    --fig-sigma: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .katex { font-size: 1.05em; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; }
+  .formula-block .katex-display { margin: 4px 0; }
+  .formula-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .formula-pair > div { min-width: 0; }
+  .formula-pair .formula-block { margin: 0; }
+  .formula-pair .pair-label { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 4px; }
+  @media (max-width: 560px) { .formula-pair { grid-template-columns: 1fr; } }
+
+  .anatomy-card, .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .anatomy-figure { display: flex; justify-content: center; padding: 10px 0; }
+  .anatomy-figure svg { max-width: 100%; height: auto; }
+  .anatomy-legend { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+  .anatomy-legend li { display: flex; gap: 10px; align-items: baseline; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .sw.lower { background: var(--fig-lower); } .sw.upper { background: var(--fig-upper); } .sw.term { background: var(--fig-term); }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-formula { text-align: center; margin-bottom: 8px; }
+  .term-rail { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .term-chip { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; text-align: center; min-width: 92px; background: var(--color-bg-tertiary); }
+  .term-chip.added { background: var(--color-primary-bg); border-color: var(--color-primary); }
+  .chip-label { font-size: 13px; color: var(--color-text-secondary); }
+  .chip-value { font-family: var(--font-mono); font-weight: 700; font-size: 16px; }
+  .chip-status { font-size: 11.5px; color: var(--color-text-muted); }
+  .term-chip.added .chip-status { color: var(--color-primary-dark); font-weight: 700; }
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, .c-picker button:focus-visible, input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+
+  .c-picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .c-picker button { border: 1px solid var(--color-border); background: var(--color-bg-tertiary); color: var(--color-text); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-family: var(--font-mono); cursor: pointer; }
+  .c-picker button[aria-pressed="true"] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  [data-theme="dark"] .c-picker button[aria-pressed="true"] { color: #15131c; }
+  .c-note { text-align: center; font-size: 13.5px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .c-note strong { color: var(--color-primary-dark); }
+  .match-banner { text-align: center; font-size: 13.5px; padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 12px; background: var(--color-bg-tertiary); }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--color-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .pop-figure { display:grid; gap:12px; }
+  .pop-q { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .pop-q button { border:1px solid var(--color-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pop-q button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pop-q button[aria-pressed="true"] { color:#15131c; }
+  .pop-q button:focus-visible, .samp-pick button:focus-visible, .case-pick button:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
+  .nest { border:2px solid var(--color-text-muted); border-radius:var(--radius-md); padding:12px 14px 14px; }
+  .nest.target { border-color:var(--color-primary); border-style:solid; }
+  .nest.target { border-width:3px; }
+  .nest-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--color-text-secondary); }
+  .nest-legend span::before { content:''; display:inline-block; width:22px; height:12px; margin-right:6px; vertical-align:middle; border-radius:3px; }
+  .nest-legend .lg-target::before { border:3px solid var(--color-primary); }
+  .nest-legend .lg-other::before { border:2px solid var(--color-text-muted); }
+  .nest-label { font-size:13px; font-weight:700; margin-bottom:8px; }
+  .nest-label small { font-weight:500; color:var(--color-text-secondary); }
+  .nest .nest { margin-top:8px; }
+  .dots { display:flex; gap:6px; flex-wrap:wrap; }
+  .dot { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--color-text-muted); border-radius:6px; padding:2px 6px; background:var(--color-bg-tertiary); }
+  .dot.in { border-color:var(--color-primary); background:var(--color-primary-bg); font-weight:700; }
+  .pop-text { font-size:13.5px; background:var(--color-bg-tertiary); border-radius:var(--radius-sm); padding:10px 14px; }
+  .samp-pick, .case-pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:12px; }
+  .samp-pick button, .case-pick button { border:1px solid var(--color-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .samp-pick button[aria-pressed="true"], .case-pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .samp-pick button[aria-pressed="true"], [data-theme="dark"] .case-pick button[aria-pressed="true"] { color:#15131c; }
+  .lot-grid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+  @media (max-width:420px){ .lot-grid { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  .lot-cell { border:1.5px solid var(--color-text-muted); border-radius:6px; padding:4px 2px; text-align:center; font-size:11.5px; background:var(--color-bg-tertiary); }
+  .lot-cell b { display:block; font-family:var(--font-mono); font-size:12.5px; }
+  .lot-cell.in { border:2.5px solid var(--color-primary); background:var(--color-primary-bg); }
+  .meta-table td:first-child { font-family:var(--font-mono); font-size:12.5px; }
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v2</span><span style="margin-left:8px;">Issue #137 新規教材制作 02A：母集団と標本（第1回レビュー R1-01〜R1-08 反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ データの記述 ・ 母集団と標本</div>
+<h1 class="lesson-title">母集団と標本</h1>
+<div class="lesson-meta">lessonId: <code>population-sample</code> ／ 前提: <code>data-types#observation-unit</code>（観測単位） ／ 公式範囲: SRC-0003 母集団とサンプル</div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#population" data-jump="population">母集団：知りたいことから対象全体を決める</a></li>
+    <li><a href="#sample-unit" data-jump="sample-unit">標本と抽出単位：実際に調べる部分と、取り出す単位</a></li>
+    <li><a href="#parameter-statistic" data-jump="parameter-statistic">母数と標本統計量：決まった値と、標本で変わりうる値</a></li>
+    <li><a href="#estimation-target" data-jump="estimation-target">推定対象：同じデータでも、知りたいことで母集団が変わる</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>ある工場の切削工程で、シャフトを20本まとめて1つのロット（ロット番号 <code>L-07</code>）にしています。品質担当者は、このうち4本を取り出して直径を測りました。測った4本の直径の平均は 10.02 mm でした。</p>
+  <p>この 10.02 mm から、何について何が言えるのでしょうか。「ロット <code>L-07</code> の20本の平均直径」を知りたいのか、「この工程が同じ条件で作るシャフトの平均直径」を知りたいのかで、答えの対象は変わります。同じ4本の測定値でも、どこまでを相手にした話なのかを先に決めないと、結果を正しく読めません。</p>
+  <p>この教材では、知りたいことから出発して、対象全体・実際に調べる部分・取り出す単位・求めたい値を順に決めていきます。</p>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>知りたいことを述べた文から、母集団（調べたい対象全体）を決められるか。有限のロットと、同じ条件で工程が生み出す製品全体を区別できるか</li>
+      <li>標本（実際に調べた部分）と、抽出単位（1回に取り出す単位）を区別できるか。全数調査と標本調査を区別できるか</li>
+      <li>母集団の平均（母数）と、標本から計算した平均（標本統計量）を区別し、どちらが標本によって変わりうるかを説明できるか</li>
+      <li>調べる前に推定対象を決める順序を理解し、同じデータでも推定対象が違えば母集団が変わることを、具体例で判断できるか</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SECTION 1 ============ -->
+<section class="lesson-section" id="population">
+  <h2 class="section-title" tabindex="-1">1. 母集団：知りたいことから対象全体を決める</h2>
+  <p class="section-question">4本の測定結果を使って判断したいのは、どこからどこまでの製品についてでしょうか？</p>
+  <div class="section-body">
+    <p>データを取る前に、まず「何について知りたいか」を言葉にします。その答えとなる対象全体を<strong>母集団</strong>といいます。この教材の製品の例では、母集団を測定値の集まりとしてではなく、知りたいことの対象である製品の集まりとして決めます。</p>
+    <p>観測単位（<code>data-types#observation-unit</code>）で確かめたように、データを記録するときは「何を1つの観測対象とするか」を決めます。母集団は、その観測単位を<strong>どこまで集めたものを相手にするか</strong>を決めたものです。この例の観測単位はシャフト1本です。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：知りたいことを切り替えると、母集団の範囲が変わります。色の付いた太い枠（「← 母集団」の表示）が母集団、色付きの番号が測った4本です。キーボード（Tab・Enter・Space）でも操作できます。</div>
+      <div class="pop-q" role="group" aria-label="知りたいこと">
+        <button type="button" data-q="lot" aria-pressed="true" onclick="setQ('lot')">ロット L-07 の平均直径</button>
+        <button type="button" data-q="proc" aria-pressed="false" onclick="setQ('proc')">この工程が同じ条件で作るシャフトの平均直径</button>
+      </div>
+      <div class="nest-legend"><span class="lg-target">母集団（色付きの太い枠）</span><span class="lg-other">母集団ではない範囲（灰色の枠）</span></div>
+      <div class="pop-figure" id="fig1-body"></div>
+      <div class="pop-text" id="fig1-text"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="setQ('lot')">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>ロット <code>L-07</code> の平均直径を知りたいなら、母集団はロット <code>L-07</code> の20本です。本数が決まっていて、時間をかければ全部を測ることもできます。</p>
+    <p>一方、「この工程が同じ条件で作るシャフト」を知りたいなら、母集団は<strong>同じ条件のもとで工程が生み出すシャフト全体</strong>です。すでに作ったロット <code>L-07</code> も、これから作る製品も含みます。全部を並べることも、全部を測ることもできないので、現実に並んでいる製品の集まりではなく、工程という<strong>製品を生み出す仕組み</strong>を相手にした概念上の母集団と考えます。</p>
+    <p>ロット <code>L-07</code> はこの母集団の一部ですが、条件が同じでも、1つのロットが母集団全体をよく代表しているとは限りません。どのように取り出せば母集団を代表させやすいかは、次の単元「標本抽出と誤差」で扱います。</p>
+
+    <table class="data-table">
+      <caption>知りたいことと母集団の対応（シャフトの例）</caption>
+      <thead><tr><th>知りたいこと</th><th>母集団</th><th>全部を測れるか</th></tr></thead>
+      <tbody>
+        <tr><td>ロット L-07 の平均直径</td><td>ロット L-07 の20本</td><td>測れる（有限）</td></tr>
+        <tr><td>この工程が同じ条件で作るシャフトの平均直径</td><td>同じ条件で工程が生み出すシャフト全体（作った分・これから作る分を含む）</td><td>測れない（これから作る分を含む）</td></tr>
+      </tbody>
+    </table>
+
+    <details class="more-precise">
+      <summary>もっと正確に：工程の母集団は「同じ条件が続く」ことを前提にしている</summary>
+      <p>「同じ条件で工程が生み出す製品全体」を母集団とするときは、材料・設備・作業方法などの条件が変わらず続くことを前提にしています。条件が変われば、それは別の母集団と考える必要があります。条件が同じでも、手元のロットや標本がその母集団を代表するかどうかは別に確かめる必要があります。条件が保たれているかを確かめる方法（管理図など）は、後の単元で扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1-card">
+      <span class="exercise-label">演習 1<span class="exercise-skill">判断：知りたいことから母集団を決める</span></span>
+      <p class="exercise-prompt" id="ex1-heading" tabindex="-1">ある飲料工場で、本日生産したロット <code>M-12</code>（ボトル800本）から30本を取り出し、内容量を測りました。この測定の目的は「ロット <code>M-12</code> を出荷してよいかを判断すること」です。この目的に対する母集団として正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1-feedback"></div>
+      <div class="solution-body" id="ex1-solution"><ol>
+        <li>目的の文から、判断の対象を読み取ります。対象は「ロット <code>M-12</code>」です。</li>
+        <li>観測単位はボトル1本なので、母集団はロット <code>M-12</code> に含まれるボトルの集まりです。</li>
+        <li>したがって母集団はロット <code>M-12</code> の800本です。出荷するかどうかは、この母集団について調べた結果を基準と照らして判断します。取り出した30本は、母集団の一部を調べた標本です（第2節）。</li>
+      </ol><p>この問題では、目的の文から母集団を決める判断を確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section class="lesson-section" id="sample-unit">
+  <h2 class="section-title" tabindex="-1">2. 標本と抽出単位：実際に調べる部分と、取り出す単位</h2>
+  <p class="section-question">20本すべてを測らずに4本だけ測ったとき、その4本は母集団の中でどういう位置づけでしょうか？</p>
+  <div class="section-body">
+    <p>母集団のうち、実際に取り出して調べた部分を<strong>標本</strong>といいます。標本に含まれる観測単位の数を、標本の大きさといい、<span class="m">n</span> で表します。シャフトの例では、ロット <code>L-07</code>（20本）が母集団、測った4本が標本で、<span class="m">n=4</span> です。</p>
+    <p>母集団の全部を調べることを<strong>全数調査</strong>、一部だけを取り出して調べることを<strong>標本調査</strong>といいます。ロット <code>L-07</code> の20本を全部測れば全数調査、4本だけ測れば標本調査です。</p>
+    <p>標本を取り出すときに、1回ごとに選ぶ単位を<strong>抽出単位</strong>といいます。抽出単位は観測単位と同じとは限りません。</p>
+
+    <table class="data-table">
+      <caption>同じ「部品を測る」でも、取り出し方で抽出単位が変わる例</caption>
+      <thead><tr><th>取り出し方</th><th>観測単位</th><th>抽出単位</th></tr></thead>
+      <tbody>
+        <tr><td>ロットの部品から1個ずつ選ぶ</td><td>部品1個</td><td>部品1個</td></tr>
+        <tr><td>ロットの箱から箱を選び、選んだ箱の部品を全部測る</td><td>部品1個</td><td>箱1つ</td></tr>
+      </tbody>
+    </table>
+    <p>どちらも部品1個ずつに測定値を記録するので、観測単位は部品1個です。ただし2行目では、選ぶ操作は箱ごとに行っています。何を単位に選んだかは、後の単元で抽出の方法や誤差を考えるときの出発点になります。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：工程を母集団にするときの「全数調査」と測定誤差</summary>
+      <p>同じ条件で工程が生み出す製品全体を母集団とする場合、これから作る製品はまだ測れないので、全数調査はできません。ある期間に作った製品を全部測っても、それはその期間の製品についての全数調査であり、工程が生み出す製品全体についての全数調査ではありません。</p>
+      <p>この教材では、測定誤差（同じ製品を測り直したときの値のずれ）は考えない設定で説明しています。測定誤差は「標本抽出と誤差」の単元で扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2-card">
+      <span class="exercise-label">演習 2<span class="exercise-skill">判断：抽出単位と標本の大きさ</span></span>
+      <p class="exercise-prompt" id="ex2-heading" tabindex="-1">ある部品のロットは、1箱に25個ずつ入った40箱（合計1000個）でできています。担当者は40箱から5箱を選び、選んだ5箱に入っている部品を1個ずつすべて測定しました。測定値は部品1個につき1つ記録します。抽出単位と、測定した部品の個数の組として正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2-feedback"></div>
+      <div class="solution-body" id="ex2-solution"><ol>
+        <li>選ぶ操作は「40箱から5箱を選ぶ」なので、抽出単位は箱1つです。</li>
+        <li>選んだ箱の部品はすべて測るので、測定した部品は <span class="m">5\times 25=125</span> 個です。</li>
+        <li>測定値は部品1個につき1つなので、観測単位は部品1個です。抽出単位（箱）と観測単位（部品）は異なります。</li>
+      </ol><p>この問題では、選ぶ単位と記録する単位を分けて読み取る判断を確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section class="lesson-section" id="parameter-statistic">
+  <h2 class="section-title" tabindex="-1">3. 母数と標本統計量：決まった値と、標本で変わりうる値</h2>
+  <p class="section-question">別の4本を測っていたら、平均 10.02 mm は同じ値になったでしょうか？</p>
+  <div class="section-body">
+    <p>母集団全体について決まる値を<strong>母数</strong>といいます。ロット <code>L-07</code> の20本の直径の平均（母平均 <span class="m">\mu</span>）は、ロットが決まれば1つに決まります。ふだんは全数を測らないので、母数は分からないことが多い値です。</p>
+    <p>標本の測定値から計算する値を<strong>標本統計量</strong>といいます。標本平均 <span class="m">\bar{x}</span> はその代表です。標本統計量は、どの観測単位が標本に入ったかによって変わりえます。</p>
+    <p>ここでは説明のために、ロット <code>L-07</code> の20本をすべて測った結果を使います。20本の直径の合計は 200.00 mm なので、母平均は <span class="m">\mu = 200.00\ \mathrm{mm}\div 20 = 10.00\ \mathrm{mm}</span> です。実際の検査では、この値は分からないのがふつうです。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：ロット L-07（20本、直径 mm）から4本の標本を選び直すと、標本平均がどう変わるかを見ます。枠の太い番号が標本に入った4本です。母平均は標本を選び直しても 10.00 mm のままです。</div>
+      <div class="samp-pick" role="group" aria-label="標本の選択" id="samp-pick"></div>
+      <div class="lot-grid" id="lot-grid"></div>
+      <div class="stepper-display" id="samp-display"></div>
+      <table class="data-table" id="samp-table">
+        <caption>これまでに選んだ標本の標本平均（図の値）</caption>
+        <thead><tr><th>標本</th><th>選んだシャフト</th><th>標本平均 (mm)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="sampReset()">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>標本 1〜5 の標本平均は、9.98 mm から 10.02 mm の範囲でばらつきました。標本 1 が導入で測った4本（平均 10.02 mm）です。標本 3 のように、標本平均が母平均と同じ値になる場合もあります。標本を変えると標本平均は<strong>変わりうる</strong>のであって、必ず変わるわけでも、必ず母平均に一致するわけでもありません。</p>
+
+    <table class="data-table">
+      <caption>母数と標本統計量の区別</caption>
+      <thead><tr><th></th><th>母数</th><th>標本統計量</th></tr></thead>
+      <tbody>
+        <tr><td>何から決まるか</td><td>母集団全体</td><td>標本の測定値</td></tr>
+        <tr><td>平均の記号</td><td><span class="m">\mu</span>（母平均）</td><td><span class="m">\bar{x}</span>（標本平均）</td></tr>
+        <tr><td>標本を選び直すと</td><td>変わらない</td><td>変わりうる</td></tr>
+        <tr><td>ふだん分かるか</td><td>分からないことが多い</td><td>計算できる</td></tr>
+      </tbody>
+    </table>
+
+    <details class="more-precise">
+      <summary>もっと正確に：基本統計量で学んだ3つの分散との関係</summary>
+      <p>基本統計量の単元（<code>descriptive-statistics#variance</code>）では、割る数の違う3つの分散を区別しました。この節の言葉で読み直すと、次のとおりです。</p>
+      <div class="formula-block"><span class="m d">\begin{aligned}&\text{母分散（母数）}: &\sigma^2&=\frac{\sum_{i=1}^{N}(x_i-\mu)^2}{N}\\ &\text{標本内の分散（標本統計量）}: &&\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n}\\ &\text{不偏分散（標本統計量）}: &V&=\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}\end{aligned}</span></div>
+      <p>母分散は母集団全体を測ったときに決まる母数です。標本内の分散と不偏分散は、どちらも標本から計算する標本統計量で、標本を選び直すと変わりえます。不偏分散 <span class="m">V</span> は、母分散を見積もるときに使います。</p>
+      <p>「不偏」は、1つの標本で計算した <span class="m">V</span> が母分散に近いという意味ではありません。標本を取ることをくり返したときの <span class="m">V</span> の期待値（平均的な値）についての性質で、1回ごとの <span class="m">V</span> は母分散より大きくも小さくもなりえます。</p>
+      <p>この性質には条件があります。分散が有限の同じ母集団から、1つずつ<strong>独立に同じ分布で</strong>取り出し、<span class="m">n\ge 2</span> のとき、<span class="m">V</span> の期待値は母分散 <span class="m">\sigma^2</span> に等しくなります。有限のロットから、等しい確率で1本ずつ取り出して元に戻す（復元抽出）場合は、この条件を満たす一例です。</p>
+      <p>ロット <code>L-07</code> の4本のように、取り出した製品を戻さずに選ぶ（非復元抽出）場合は、そのままでは不偏とは限りません。<span class="m">N</span> で割る母分散に対して、等しい確率で選ぶ非復元抽出では <span class="m">V</span> の期待値は <span class="m">\frac{N}{N-1}\sigma^2</span> になります（<span class="m">N=20</span> なら <span class="m">\frac{20}{19}</span> 倍）。補正の考え方や、標本を選び直したときの値の分布は後の単元で扱います。</p>
+      <p><button type="button" class="review-link" onclick="goReview(null,'descriptive-statistics#variance')">基本統計量「範囲と分散」の母分散・不偏分散を復習する</button></p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：標本統計量を求める</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">抵抗器6個のロットがあり、説明のために6個すべての抵抗値を測りました。このロットから、表の番号 R-1、R-2、R-3 の3個を標本として取り出したとします。この標本の標本平均 <span class="m">\bar{x}</span> を求めてください。</p>
+      <table class="data-table">
+        <caption>ロットの抵抗器6個の抵抗値</caption>
+        <thead><tr><th>番号</th><th>R-1</th><th>R-2</th><th>R-3</th><th>R-4</th><th>R-5</th><th>R-6</th></tr></thead>
+        <tbody><tr><td>抵抗値 (Ω)</td><td class="num">104</td><td class="num">98</td><td class="num">101</td><td class="num">97</td><td class="num">100</td><td class="num">100</td></tr></tbody>
+      </table>
+      <div class="numeric-row">
+        <label for="ex3a-input"><span class="m">\bar{x}=</span></label>
+        <input type="text" id="ex3a-input" inputmode="numeric">
+        <span class="unit-suffix">Ω（整数で入力）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkEx3a()">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetEx3a()">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li>標本に入るのは R-1、R-2、R-3 の3個なので、<span class="m">n=3</span> です。R-4〜R-6 は使いません。</li>
+        <li><span class="m">\bar{x}=(104+98+101)\ \Omega\div 3=303\ \Omega\div 3=101\ \Omega</span></li>
+        <li>参考：6個全部の平均（母平均）は <span class="m">600\ \Omega\div 6=100\ \Omega</span> です。この標本の標本平均は母平均と一致しませんでした。</li>
+      </ol><p>この問題では、標本に入った観測単位だけを使って標本統計量を計算する手順を確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex3b-card">
+      <span class="exercise-label">演習 3B<span class="exercise-skill">意味：母数と標本統計量の違い</span></span>
+      <p class="exercise-prompt" id="ex3b-heading" tabindex="-1">袋詰め製品のロットについて、説明のために全数を量ると、1袋あたりの内容量の平均は 50.0 g でした。別の日に担当者がこのロットから4袋を取り出して量ると、4袋の平均は 50.3 g でした。この2つの値について、正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex3b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3b-feedback"></div>
+      <div class="solution-body" id="ex3b-solution"><ol>
+        <li>50.0 g はロット全数から決まる値なので母数（母平均）です。ロットが同じなら変わりません。</li>
+        <li>50.3 g は取り出した4袋から計算した値なので標本統計量（標本平均）です。別の4袋を取り出せば変わりえます。</li>
+        <li>標本平均が母平均と違っても、それだけでは取り出し方の誤りを意味しません。</li>
+      </ol><p>この問題では、どちらの値が標本によって変わりうるかの理解を確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section class="lesson-section" id="estimation-target">
+  <h2 class="section-title" tabindex="-1">4. 推定対象：同じデータでも、知りたいことで母集団が変わる</h2>
+  <p class="section-question">同じ4本の測定値 10.02 mm を、別の担当者が別の目的で使うとき、母集団も同じでしょうか？</p>
+  <div class="section-body">
+    <p>標本から見積もりたい母数を<strong>推定対象</strong>といいます。推定対象は「どの母集団の、どの値か」まで決めて初めて定まります。この教材では用語を母集団・標本・母数の順に紹介しましたが、実際に調べるときは、<strong>標本を取る前に</strong>母集団と推定対象を決めます。調べる手順は次の順になります。</p>
+    <div class="formula-block" style="font-size:14px;">知りたいこと → 母集団・推定対象（母数）→ 抽出の方法・抽出単位・標本の大きさ <span class="m">n</span> → 標本の取得・標本統計量 → 推定・判断</div>
+    <p>シャフトの例で、同じ4本・同じ標本平均 10.02 mm を2つの目的に使った場合を比べます。</p>
+    <table class="data-table">
+      <caption>同じ標本（4本、標本平均 10.02 mm）を2つの目的に使う場合</caption>
+      <thead><tr><th></th><th>目的A：ロットの把握</th><th>目的B：工程の把握</th></tr></thead>
+      <tbody>
+        <tr><td>知りたいこと</td><td>ロット L-07 の平均直径</td><td>この工程が同じ条件で作るシャフトの平均直径</td></tr>
+        <tr><td>母集団</td><td>ロット L-07 の20本</td><td>同じ条件で工程が生み出すシャフト全体</td></tr>
+        <tr><td>推定対象</td><td>ロット L-07 の平均直径</td><td>工程が同じ条件で作るシャフトの平均直径</td></tr>
+        <tr><td>標本統計量</td><td>標本平均 10.02 mm</td><td>標本平均 10.02 mm</td></tr>
+      </tbody>
+    </table>
+    <p>データと標本統計量は同じでも、推定対象と母集団は目的によって変わります。目的Aでは、ロットの20本を全部測れば推定対象そのものが分かります。目的Bでは、どれだけ測っても推定対象を直接知ることはできず、標本から見積もることになります。</p>
+    <p>どちらの目的でも、4本がロット <code>L-07</code> から取り出されたことは変わりません。目的Bでは、データを取ったロット <code>L-07</code>（観測元）と、推定対象を持つ母集団（工程が生み出す製品全体）が一致しません。そのため、ロット <code>L-07</code> が工程の製品全体を代表すると考えてよいかという前提が加わります。この前提が成り立つかどうか、どう取り出すとよいかは、次の単元「標本抽出と誤差」で扱います。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：平均直径が分かっても、出荷してよいかは決まらない</summary>
+      <p>ロットの平均直径が規格の中心にあっても、ロットの1本1本が規格に入っているとは限りません。平均が 10.00 mm でも、9.90 mm や 10.10 mm の製品が混じることがあるからです。出荷してよいかの判断では、平均直径は使う情報の1つにすぎず、規格外の製品の割合などもあわせて見ます。判断の方法は後の単元で扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4-card">
+      <span class="exercise-label">演習 4<span class="exercise-skill">適用：推定対象から母集団を決める</span></span>
+      <p class="exercise-prompt" id="ex4-heading" tabindex="-1">ある成形機で本日作ったロット <code>K-03</code>（キャップ400個）から、キャップを10個取り出して重さを量りました。同じ10個の測定値を、品質担当者は「ロット <code>K-03</code> の平均重量」を知るために使います。設備担当者は「この成形機が同じ条件で作るキャップの平均重量」を知るために使います。<strong>設備担当者</strong>にとっての母集団と推定対象の組として正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4-feedback"></div>
+      <div class="solution-body" id="ex4-solution"><ol>
+        <li>設備担当者が知りたいのは「この成形機が同じ条件で作るキャップの平均重量」なので、母集団はこの成形機が同じ条件で作るキャップ全体（作った分・これから作る分を含む）です。</li>
+        <li>推定対象は、その母集団の平均重量（母数）です。10個の平均重量は推定対象を見積もる材料となる標本統計量です。</li>
+        <li>参考：品質担当者の母集団はロット <code>K-03</code> の400個、推定対象はその平均重量です。同じ10個でも、目的によって母集団と推定対象が変わります。</li>
+      </ol><p>この問題では、同じデータでも推定対象によって母集団が変わることの適用を確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INDEPENDENT EXERCISE (proposal) ============ -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：母集団・標本・抽出単位・推定対象を見分ける</h2>
+  <p class="record-note">本実装では独立演習の画面に置き、カテゴリ「役割の同定」として <code>index</code> で事例を切り替えます。v2 では観点ごとに1事例ずつ（推定対象・抽出単位・全数調査・母集団と標本・母数と標本統計量・異なる推定対象）の6事例を示します。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="case-pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetChoice('ie')">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §1.1 “Definitions of Statistics, Probability, and Key Terms”, Key Terms<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/1-1-definitions-of-statistics-probability-and-key-terms" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/1-1-definitions-of-statistics-probability-and-key-terms</a>
+      <span class="ref-details">population・sample・statistic・parameter の定義と、統計量が母数の推定値であることを照合。例と設問は独自に作成しました。確認日：2026-12-09。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v1）</h3>
+  <ul>
+    <li><strong>学習目標（案）</strong>：知りたいことから母集団を決め、標本・抽出単位・母数と標本統計量・推定対象を未知の事例で区別できる（registry の plannedLesson の目標「母集団・標本・抽出単位・推定対象を例で区別する。」を具体化）。</li>
+    <li><strong>前提</strong>：<code>data-types#observation-unit</code>（registry・前提マップの既存宣言どおり）。第3節「もっと正確に」で <code>descriptive-statistics#variance</code> の3つの分散を参照し、本文の記述（母分散は N、標本内の分散は n、不偏分散は n − 1）に合わせました。前提の追加ではなく関連参照の扱いです。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>population</code> / <code>sample-unit</code> / <code>parameter-statistic</code> / <code>estimation-target</code> の4節（§2.3 推奨範囲内）。各節に1つの主要概念を置き、前の節の結果を次の節で使う順にしました。</li>
+    <li><strong>共通の例</strong>：ロット L-07（シャフト20本）を全節で使い、第4節で同じデータを2つの目的に読み直します（§1-2 推奨）。演習のデータ（M-12、部品40箱、抵抗器R-1〜R-6、袋詰め、K-03）はすべて本文例と別にしました。</li>
+    <li><strong>節内演習</strong>：第3節のみ2枠（3A：標本統計量の計算＝数値入力、3B：母数と統計量の意味＝選択式）。計算の手順と意味の理解を別々に確かめる教育上の理由によります。その他は判断中心のため選択式です（§2.5）。初回の正答位置は 1=2番目、2=3番目、3B=1番目、4=4番目です。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「未知の事例で役割を同定すること」で、固定の節内演習1問ずつでは事例を変えた再演習ができないため。カテゴリは「役割の同定」1つ、<code>index</code> 生成（0〜2の3事例、本実装で増補）。計算カテゴリは、標本統計量の計算が基本統計量の独立演習と重複するため設けません。</li>
+    <li><strong>後続へ残す範囲</strong>：標本分布、推定手法、抽出方法（層別・集落など）、標本誤差と測定誤差は <code>sampling</code> 単元へ。本モックでは「不偏」の意味の誤解を防ぐ一文だけに留めました。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。戻ると回答・採点結果を残したまま元の演習見出しへ移ります（本実装では共通の復習・復帰契約で置き換え）。入れ子の復習はモック対象外です。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新（#138 で扱う）。</li>
+    <li><strong>テーマ評価</strong>：Dark テーマは本ファイル内に <code>!important</code> を含みません。ダウンロードした本ファイル単体をブラウザで開いて評価してください。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面→疑問の順で問いを立て、全4節の確認事項を予告。</td></tr>
+      <tr><td>§3.1 定義</td><td>母集団を「表の形」ではなく「知りたいことの対象全体」として定義。観測単位との関係を明記。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>標本平均は「変わりうる」、一致する標本（標本3）も図で提示。不偏性は期待値の性質として抽出条件付きで記述。</td></tr>
+      <tr><td>§3.3 用語</td><td>「標本」「抽出単位」「標本の大きさ」「母数」「標本統計量」「推定対象」で統一（「サンプル」は使わない）。</td></tr>
+      <tr><td>§4 図</td><td>図1・図2ともコード描画、キーボード操作・初期化・非保存の明記あり。図の内容は本文の表でも読める。</td></tr>
+      <tr><td>§5.2 正答漏洩</td><td>表題・入力欄・形式案内に正答や判断を含めない。誤答時に正答・解説を自動で開かない。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>長さと観点の順序をそろえ、誤答は母集団と標本の取り違え、抽出単位と観測単位の取り違えなど実際の誤りに対応。</td></tr>
+      <tr><td>未収録単元での新しい課題</td><td>「工程を母集団とする」概念母集団の扱い。本文は条件付きで述べ、詳細は「もっと正確に」と後続単元へ送った。ガイドライン改訂の要否はレビューで判断を仰ぎたい。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function renderAllMath(root){(root||document).querySelectorAll('.m').forEach(el=>{if(el.dataset.tex===undefined)el.dataset.tex=el.textContent;try{katex.render(el.dataset.tex,el,{throwOnError:false,displayMode:el.classList.contains('d')});}catch(e){el.textContent=el.dataset.tex;}});}
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));}
+
+// ---- review / return ----
+let pendingReturn=null;
+const SECTION_LABEL={population:'第1節「母集団」',['sample-unit']:'第2節「標本と抽出単位」',['parameter-statistic']:'第3節「母数と標本統計量」',['estimation-target']:'第4節「推定対象」','data-types#observation-unit':'「データの種類」観測単位'};
+function goReview(exId,sectionId){
+  if(sectionId.includes('#')){alert('別単元（'+sectionId+'）への復習リンクです。モックでは画面遷移しません。');return;}
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};
+  const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');
+  const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{const sid=r.split('#')[1];const local=r.startsWith('population-sample#');return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${local?sid:r}')">${SECTION_LABEL[local?sid:r]||r}を復習する</button>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;renderAllMath(fb);}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+
+// ---- choice exercises (ExerciseQuestion-like data) ----
+const P='population-sample#';
+const EX={
+ ex1:{reviewSectionRefs:[P+'population'],choices:[
+  {t:'取り出して内容量を測った30本のボトル',fb:'この選択肢は、実際に調べた部分を母集団としています。30本は母集団から取り出した標本で、判断の対象はロット M-12 全体です。',refs:[P+'population',P+'sample-unit']},
+  {t:'本日生産したロット M-12 の800本のボトル',ok:true},
+  {t:'この工場で今後生産されるボトルすべて',fb:'この選択肢は、工程が今後作る製品を母集団としています。目的は「ロット M-12 を出荷してよいか」なので、対象はロット M-12 に限られます。',refs:[P+'population']},
+  {t:'測った30本の内容量の測定値30個',fb:'この選択肢は、測定値の集まりを母集団としています。母集団は知りたいことの対象（ボトル）の集まりとして決め、さらに対象はロット全体です。',refs:[P+'population','data-types#observation-unit']}]},
+ ex2:{reviewSectionRefs:[P+'sample-unit'],choices:[
+  {t:'抽出単位は部品1個で、測定した部品は125個',fb:'この選択肢は、記録の単位（部品）を抽出単位としています。選ぶ操作は「40箱から5箱を選ぶ」なので、抽出単位は箱です。',refs:[P+'sample-unit']},
+  {t:'抽出単位は箱1つで、測定した部品は5個',fb:'この選択肢は、選んだ箱の数を測定した部品の個数としています。選んだ5箱の部品をすべて測るので、個数は箱数×1箱の個数です。',refs:[P+'sample-unit']},
+  {t:'抽出単位は箱1つで、測定した部品は125個',ok:true},
+  {t:'抽出単位は部品1個で、測定した部品は5個',fb:'この選択肢は、抽出単位と個数の両方を取り違えています。選ぶ単位は箱で、測った部品は選んだ箱の中の全部です。',refs:[P+'sample-unit']}]},
+ ex3b:{reviewSectionRefs:[P+'parameter-statistic'],choices:[
+  {t:'50.0 g は標本統計量で4袋により変わりうり、50.3 g は母数で変わらない',fb:'この選択肢は、母数と標本統計量を逆にしています。50.0 g はロット全数から決まる値、50.3 g は取り出した4袋から計算した値です。',refs:[P+'parameter-statistic']},
+  {t:'50.0 g も 50.3 g も母数で、どちらも取り出す4袋によらず変わらない',fb:'この選択肢は、4袋から計算した 50.3 g も母数としています。50.3 g は標本の測定値から計算した標本統計量です。',refs:[P+'parameter-statistic']},
+  {t:'50.0 g は母数で4袋によらず変わらず、50.3 g は標本統計量で変わりうる',ok:true},
+  {t:'50.0 g も 50.3 g も標本統計量で、どちらも取り出す4袋により変わりうる',fb:'この選択肢は、全数から決まる 50.0 g も標本統計量としています。ロット全数の平均は母数なので、ロットが同じなら変わりません。',refs:[P+'parameter-statistic']}]},
+ ex4:{reviewSectionRefs:[P+'estimation-target'],choices:[
+  {t:'母集団：取り出した10個／推定対象：10個の平均重量',fb:'この選択肢は、標本を母集団とし、標本統計量を推定対象としています。10個は標本で、10個の平均重量は計算できる標本統計量です。',refs:[P+'sample-unit',P+'parameter-statistic']},
+  {t:'母集団：ロット K-03 の400個／推定対象：ロット K-03 の平均重量',fb:'この選択肢は、品質担当者の母集団と推定対象です。設備担当者が知りたいのは成形機が同じ条件で作るキャップなので、データが同じでも母集団は変わります。',refs:[P+'estimation-target']},
+  {t:'母集団：成形機が作るキャップ全体／推定対象：10個の平均重量',fb:'この選択肢は、母集団は正しく決めていますが、推定対象を標本統計量としています。推定対象は母集団の平均重量（母数）です。',refs:[P+'parameter-statistic',P+'estimation-target']},
+  {t:'母集団：成形機が作るキャップ全体／推定対象：その全体の平均重量',ok:true}]}
+};
+const STATE={};
+function renderChoice(id){
+  const ex=EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+  const s=STATE[id];
+  if(s!==undefined){applyPick(id,s);}
+}
+function applyPick(id,k){
+  const ex=EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- ex3a numeric ----
+function parseStrictInteger(raw){const t=(raw||'').trim().replace(/^[−–]/,'-');if(!/^[-+]?\d+$/.test(t))return null;return Number(t);}
+function checkEx3a(){
+  const inp=document.getElementById('ex3a-input');const v=parseStrictInteger(inp.value);
+  if(v===null){inp.classList.add('input-error');showFeedback('ex3a','notice','整数を半角数字で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(v===101){showFeedback('ex3a','correct','正解です。解説で途中式と、母平均との比較を確かめましょう。');document.getElementById('ex3a-solution').classList.add('show');}
+  else{showFeedback('ex3a','incorrect','不正解です。標本に入る番号の抵抗値だけを合計し、標本の個数 n で割っているかを確かめてください。ロット全体の6個を使うと、標本統計量ではなく母数を計算したことになります。'+reviewLinks('ex3a',[P+'parameter-statistic',P+'sample-unit'])+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');}
+}
+function resetEx3a(){const inp=document.getElementById('ex3a-input');inp.value='';inp.classList.remove('input-error');clearFeedback('ex3a');}
+
+// ---- fig1 ----
+let curQ='lot';
+function chips(n,inSet){let s='';for(let i=1;i<=n;i++){const id='S-'+String(i).padStart(2,'0');s+=`<span class="dot ${inSet.includes(i)?'in':''}">${id}</span>`;}return s;}
+const SAMPLE_IDS=[1,8,16,18];
+function setQ(q){
+  curQ=q;document.querySelectorAll('.pop-q button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.q===q)));
+  const lotBox=(target)=>`<div class="nest ${target?'target':''}"><div class="nest-label">ロット L-07（20本）${target?' <small>← 母集団</small>':''}</div><div class="dots">${chips(20,SAMPLE_IDS)}</div></div>`;
+  const body=document.getElementById('fig1-body');const txt=document.getElementById('fig1-text');
+  if(q==='lot'){body.innerHTML=lotBox(true);
+    txt.innerHTML='母集団：ロット L-07 の20本（有限・全部を測れる）／ 標本：S-01、S-08、S-16、S-18 の4本';}
+  else{body.innerHTML=`<div class="nest target"><div class="nest-label">同じ条件で工程が生み出すシャフト全体 <small>← 母集団（作った分・これから作る分を含む概念上の集まり）</small></div>${lotBox(false)}<div class="nest"><div class="nest-label">これから作る分 <small>（まだ測れない）</small></div><div class="dots"><span class="dot">次のロット…</span><span class="dot">その次のロット…</span><span class="dot">…</span></div></div></div>`;
+    txt.innerHTML='母集団：同じ条件で工程が生み出すシャフト全体（全部は測れない）／ 観測元：ロット L-07 ／ 標本：S-01、S-08、S-16、S-18 の4本。L-07 がこの母集団を代表するかは別に確かめる必要がある';}
+}
+
+// ---- fig2 ----
+const LOT=[10.03,9.98,10.01,9.97,10.02,10.00,9.99,10.04,9.96,10.01,10.00,9.98,10.02,10.03,9.99,10.00,9.97,10.01,10.02,9.97];
+const SAMPLES=[[1,8,16,18],[11,15,16,20],[2,3,13,15],[4,6,7,9],[6,14,15,19]];
+let curS=0;const seen=new Set();
+function fmt(x){return x.toFixed(2);}
+function renderSamp(){
+  document.getElementById('samp-pick').innerHTML=SAMPLES.map((s,k)=>`<button type="button" aria-pressed="${k===curS}" onclick="setS(${k})">標本 ${k+1}</button>`).join('');
+  const set=SAMPLES[curS];
+  document.getElementById('lot-grid').innerHTML=LOT.map((v,i)=>`<div class="lot-cell ${set.includes(i+1)?'in':''}">S-${String(i+1).padStart(2,'0')}<b>${fmt(v)}</b></div>`).join('');
+  const vals=set.map(i=>LOT[i-1]);const sum=vals.reduce((a,b)=>a+b,0);const m=sum/4;
+  const r=m;
+  document.getElementById('samp-display').innerHTML=`標本 ${curS+1}：`+tex(`\\bar{x}=(${vals.map(fmt).join('+')})\\ \\mathrm{mm}\\div 4=${sum.toFixed(2)}\\ \\mathrm{mm}\\div 4=${r.toFixed(2)}\\ \\mathrm{mm}`)+'<br><small>母平均 '+tex('\\mu=10.00\\ \\mathrm{mm}')+'（標本を選び直しても変わらない）</small>';
+  renderAllMath(document.getElementById('samp-display'));
+  seen.add(curS);
+  document.querySelector('#samp-table tbody').innerHTML=[...seen].sort().map(k=>{const v=SAMPLES[k].map(i=>LOT[i-1]);const mm=v.reduce((a,b)=>a+b,0)/4;return `<tr><td>標本 ${k+1}</td><td>${SAMPLES[k].map(i=>'S-'+String(i).padStart(2,'0')).join('、')}</td><td class="num">${mm.toFixed(2)}</td></tr>`;}).join('');
+}
+function setS(k){curS=k;renderSamp();}
+function sampReset(){curS=0;seen.clear();renderSamp();}
+function tex(src,d){const s=document.createElement('span');s.className=d?'m d':'m';s.textContent=src;return s.outerHTML;}
+
+// ---- independent exercise (index cases) ----
+const CASES=[
+ {prompt:'ある病院の売店で、今月入荷したおにぎり2000個から20個を選んで重さを量りました。目的は「今月入荷分の平均重量を知ること」です。この状況での推定対象として正しいものを選んでください。',
+  choices:[{t:'選んだ20個のおにぎりの平均重量',fb:'この選択肢は、標本統計量を推定対象としています。20個の平均は計算できる値で、見積もりたいのは今月入荷分全体の値です。',refs:[P+'parameter-statistic']},
+   {t:'今月入荷した2000個のおにぎりの平均重量',ok:true},
+   {t:'今後入荷するおにぎり全体の平均重量',fb:'この選択肢は、今後の入荷分まで母集団に含めています。目的は「今月入荷分」なので、対象は今月の2000個です。',refs:[P+'population',P+'estimation-target']}],
+  steps:['目的の文の対象は「今月入荷分」なので、母集団は今月入荷した2000個です。','見積もりたい値は母集団の平均重量（母数）です。','20個の平均は標本統計量で、推定対象を見積もる材料です。']},
+ {prompt:'ある配送センターでは、出荷する段ボール箱を1日に600箱扱います。担当者は600箱から12箱を選び、選んだ箱に入っている商品をすべて検品しました。抽出単位として正しいものを選んでください。',
+  choices:[{t:'検品した商品1点',fb:'この選択肢は、記録の単位（商品）を抽出単位としています。選ぶ操作は「600箱から12箱を選ぶ」なので、抽出単位は箱です。',refs:[P+'sample-unit']},
+   {t:'1日に扱う600箱すべて',fb:'この選択肢は、母集団を抽出単位としています。抽出単位は1回ごとに選ぶ単位で、ここでは箱1つです。',refs:[P+'population',P+'sample-unit']},
+   {t:'段ボール箱1つ',ok:true}],
+  steps:['選ぶ操作は「600箱から12箱を選ぶ」です。','1回ごとに選んでいるのは箱なので、抽出単位は段ボール箱1つです。','検品の記録は商品ごとに作るので、観測単位は商品1点で、抽出単位とは異なります。']},
+ {prompt:'ある製造ラインでは、本日作ったロット（ねじ5000本）のねじを全数、自動測定機で長さを測りました。このロットの平均長さについて、正しいものを選んでください。',
+  choices:[{t:'全数を測ったので、ロットの平均長さは計算で求めた値そのものである',ok:true},
+   {t:'全数を測っても、ロットの平均長さは標本統計量のままである',fb:'この選択肢は、全数調査で求めた値を標本統計量としています。母集団を全部測ったので、求めた値はロットの母数です。',refs:[P+'sample-unit',P+'parameter-statistic']},
+   {t:'全数を測っても、ロットの平均長さは測るたびに変わりうる',fb:'この選択肢は、母数が標本のように変わるとしています。ロットの全数から決まる平均は、ロットが同じなら1つに決まります（測定誤差は後続単元で扱います）。',refs:[P+'parameter-statistic']}],
+  steps:['母集団は本日のロットのねじ5000本で、その全数を測っているので全数調査です（測定誤差は考えない設定）。','全数の平均は母集団全体から決まる値、つまり母数です。','標本調査ではないので、見積もる必要はありません。']},
+ {prompt:'ある工場で、今週作った塗装パネル300枚の塗膜の厚さを知るために、300枚から15枚を選んで測りました。この状況での母集団と標本の組として正しいものを選んでください。',
+  choices:[{t:'母集団：選んだ15枚／標本：今週作った300枚',fb:'この選択肢は、母集団と標本を逆にしています。知りたいのは今週作った300枚で、実際に測ったのが15枚です。',refs:[P+'population',P+'sample-unit']},
+   {t:'母集団：今週作った300枚／標本：選んだ15枚',ok:true},
+   {t:'母集団：15枚の厚さの測定値／標本：選んだ15枚',fb:'この選択肢は、測定値の集まりを母集団としています。この例の母集団は、知りたいことの対象であるパネルの集まり（今週の300枚）です。',refs:[P+'population']}],
+  steps:['知りたいことは「今週作った塗装パネルの塗膜の厚さ」なので、母集団は今週作った300枚です。','実際に選んで測ったのは15枚なので、標本は15枚、標本の大きさは n = 15 です。']},
+ {prompt:'ある食品工場で、本日のロット（菓子袋1200袋）の内容量を全数量ると平均は 80.0 g でした。担当者が別に8袋を取り出して量ると平均は 80.4 g でした。2つの値の組として正しいものを選んでください。',
+  choices:[{t:'80.0 g は標本統計量、80.4 g は母数',fb:'この選択肢は、母数と標本統計量を逆にしています。80.0 g はロット全数から決まる値です。',refs:[P+'parameter-statistic']},
+   {t:'80.0 g も 80.4 g も母数',fb:'この選択肢は、8袋から計算した値も母数としています。80.4 g は標本から計算した標本統計量です。',refs:[P+'parameter-statistic']},
+   {t:'80.0 g は母数、80.4 g は標本統計量',ok:true}],
+  steps:['80.0 g はロット1200袋の全数から決まる値なので母数です。','80.4 g は取り出した8袋から計算した値なので標本統計量で、別の8袋なら変わりえます。']},
+ {prompt:'ある射出成形機で本日作ったロット（部品500個）から、部品を20個取り出して寸法を測りました。生産技術担当者は、同じ20個のデータを「この成形機が同じ条件で作る部品の平均寸法」を知るために使います。この担当者にとっての推定対象として正しいものを選んでください。',
+  choices:[{t:'本日のロット500個の平均寸法',fb:'この選択肢は、データを取ったロット（観測元）の値を推定対象としています。担当者が知りたいのは、成形機が同じ条件で作る部品全体の値です。',refs:[P+'estimation-target']},
+   {t:'取り出した20個の平均寸法',fb:'この選択肢は、標本統計量を推定対象としています。20個の平均は計算できる値で、推定対象を見積もる材料です。',refs:[P+'parameter-statistic',P+'estimation-target']},
+   {t:'成形機が同じ条件で作る部品全体の平均寸法',ok:true}],
+  steps:['担当者が知りたいのは「この成形機が同じ条件で作る部品」なので、母集団は同じ条件で成形機が生み出す部品全体です。','推定対象はその母集団の平均寸法（母数）です。','データを取ったのは本日のロットなので、そのロットが母集団を代表するかという前提が加わります。']}
+];
+let curCase=0;
+function renderCase(){
+  document.getElementById('case-pick').innerHTML=CASES.map((c,k)=>`<button type="button" aria-pressed="${k===curCase}" onclick="setCase(${k})">事例 ${k+1}</button>`).join('');
+  const c=CASES[curCase];document.getElementById('ie-heading').textContent=c.prompt;
+  EX.ie={reviewSectionRefs:[P+'population'],choices:c.choices};
+  document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+  renderChoice('ie');
+}
+function setCase(k){if(k!==curCase){curCase=k;delete STATE.ie;clearFeedback('ie');}renderCase();}
+
+['ex1','ex2','ex3b','ex4'].forEach(renderChoice);
+setQ('lot');renderSamp();renderCase();renderAllMath();
+</script>
+</body></html>
