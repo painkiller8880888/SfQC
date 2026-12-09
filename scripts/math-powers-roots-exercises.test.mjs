@@ -16,7 +16,7 @@ import { lessonRegistry } from '../src/lesson-registry.mjs'
 const LESSON = 'math-powers-roots'
 const reviewedChoiceCandidates = [
   { exerciseId: 'square-roots-check', index: 0, answer: '√3.61 = 1.9、x² = 3.61 の解は −1.9 と 1.9', review: '平方根記号と二乗方程式の解を区別する。' },
-  { exerciseId: 'square-roots-check', index: 1, answer: '√0 = 0、y² = 0 の実数解は 0 のみ', review: '平方根と二乗方程式の零の場合を確かめる。' },
+  { exerciseId: 'square-roots-check', index: 1, answer: '誤り。−0 と 0 は同じ値なので、y² = 0 の実数解は0だけ', review: '負の零の表記と異なる実数解の個数を区別する。' },
   { exerciseId: 'square-roots-check', index: 2, answer: '√(−4) は定義されず、z² = −4 にも実数解はない', review: '平方根の実数範囲と負の平方の符号を確かめる。' },
   { exerciseId: 'sign-parens-check', index: 0, answer: '(−5)² = 25、−5² = −25', review: '括弧が負号を二乗の範囲に含むか確かめる。' },
   { exerciseId: 'sign-parens-check', index: 1, answer: '−a = 4、(−a)² = 16', review: '負の代入値に対する符号反転と二乗を確かめる。' },
@@ -30,7 +30,7 @@ const expectedChoiceAnswers = reviewedChoiceCandidates.reduce((answers, { exerci
 }, {})
 const expectedNumericAnswers = {
   'squares-check': [['1.69'], ['4.41'], ['2.89'], ['5.76']],
-  'units-review-check': [['5.29', '2.3'], ['5.29', '2.3'], ['0', '0'], ['1.41']],
+  'units-review-check': [['5.29', '2.3'], ['5.29', '2.3'], ['1', '2'], ['1.41']],
 }
 const expectedPlacements = {
   'squares-check': 'powers-roots',
@@ -57,7 +57,7 @@ test('all fifteen section candidates have the planned placement, ranges, and ind
     const registration = lessonRegistry.exerciseCatalog.definitions.find((item) =>
       item.lessonId === LESSON && item.exerciseId === exerciseId)
     assert.ok(registration, `${exerciseId} is registered`)
-    assert.equal(registration.revision, 1)
+    assert.equal(registration.revision, ['square-roots-check', 'units-review-check'].includes(exerciseId) ? 2 : 1)
     assert.equal(registration.placement.kind, 'section')
     assert.equal(registration.placement.sectionId, expectedPlacements[exerciseId])
     assert.equal(registration.generation.minimum, 0)
@@ -107,6 +107,9 @@ test('all fifteen section candidates have the planned placement, ranges, and ind
       .evaluation.correctChoiceId.slice('choice-'.length))))
   assert.ok(new Set(correctChoicePositions).size > 1)
 
+  const zeroRootPrompt = getExerciseQuestionDisplay(generate('square-roots-check', 1)).prompt
+  assert.match(zeroRootPrompt, /−0 と 0/u, 'the zero case tests whether signed zero values are distinct')
+
   assert.throws(() => generate('squares-check', -1), RangeError)
   assert.throws(() => generate('units-review-check', 4), RangeError)
   assert.throws(() => generateMathPowersRootsExercise('missing-check', 0), RangeError)
@@ -155,16 +158,20 @@ test('two-field grading checks both directions, zero, blanks, units, and sign er
     [rootField.id]: '',
   }), { status: 'invalid', reason: 'invalid-answer-format' })
 
-  const zero = generate('units-review-check', 2)
-  const zeroFields = getExerciseQuestionDisplay(zero).response.fields
-  const zeroExpected = getExerciseGradingData(zero).evaluation.answers
-  const gradeZero = (area, root) => gradeNumericExerciseAnswers(zeroFields, zeroExpected, {
-    [zeroFields[0].id]: area,
-    [zeroFields[1].id]: root,
+  const zeroAndPositive = generate('units-review-check', 2)
+  const zeroAndPositiveDisplay = getExerciseQuestionDisplay(zeroAndPositive)
+  assert.match(zeroAndPositiveDisplay.prompt, /0 mm² と 9 mm²/u)
+  const zeroAndPositiveFields = zeroAndPositiveDisplay.response.fields
+  const zeroAndPositiveExpected = getExerciseGradingData(zeroAndPositive).evaluation.answers
+  assert.ok(zeroAndPositiveFields.every(({ integer }) => integer === true))
+  const gradeCandidateCounts = (zeroCount, positiveCount) => gradeNumericExerciseAnswers(zeroAndPositiveFields, zeroAndPositiveExpected, {
+    [zeroAndPositiveFields[0].id]: zeroCount,
+    [zeroAndPositiveFields[1].id]: positiveCount,
   })
-  assert.deepEqual(gradeZero('0', '0'), { status: 'graded', isCorrect: true })
-  assert.deepEqual(gradeZero('0.01', '0'), { status: 'graded', isCorrect: false })
-  assert.deepEqual(gradeZero('0', '0.1'), { status: 'graded', isCorrect: false })
+  assert.deepEqual(gradeCandidateCounts('1', '2'), { status: 'graded', isCorrect: true })
+  assert.deepEqual(gradeCandidateCounts('2', '1'), { status: 'graded', isCorrect: false })
+  assert.deepEqual(gradeCandidateCounts('1', ''), { status: 'invalid', reason: 'invalid-answer-format' })
+  assert.deepEqual(gradeCandidateCounts('1.5', '2'), { status: 'invalid', reason: 'invalid-answer-format' })
 })
 
 test('square-root approximation follows the shared two-digit grading boundary', () => {

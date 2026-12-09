@@ -1046,9 +1046,9 @@ test('five registered independent categories cover every numeric candidate and i
     const choiceDefinition = lessonRegistry.exerciseCatalog.definitions.find((item) =>
       item.lessonId === LESSON && item.exerciseId === choiceId)
     assert.equal(numericDefinition.generation.kind, 'seed')
-    assert.equal(numericDefinition.revision, 1)
+    assert.equal(numericDefinition.revision, ['comparison-calculation', 'rate-unit-calculation'].includes(numericId) ? 2 : 1)
     assert.equal(choiceDefinition.generation.kind, 'index')
-    assert.equal(choiceDefinition.revision, 1)
+    assert.equal(choiceDefinition.revision, ['comparison-judgment', 'rounding-judgment'].includes(choiceId) ? 2 : 1)
 
     for (let seed = 0; seed < group.numericCandidates.length; seed += 1) {
       const exercise = generateLessonExercise(LESSON, numericId, seed)

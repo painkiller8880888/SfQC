@@ -758,5 +758,5 @@ test('three inline slots register as section checks without independent-practice
     placement.kind === 'section' && generation.kind === 'index' && generation.minimum === 0))
   assert.equal(lessonRegistry.exerciseCatalog.categories.some(({ lessonId }) => lessonId === LESSON), false)
   assert.equal(lessonRegistry.curriculumRevision, 8)
-  assert.equal(lesson.revision, 3)
+  assert.equal(lesson.revision, 4)
 })

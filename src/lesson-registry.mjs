@@ -215,7 +215,7 @@ const lessons = [
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 3,
+    revision: 4,
     overview: [
       { kind: 'paragraph', parts: [{ kind: 'text', text: '測定した部品の厚さを比べたり、複数個の平均を求めたりするとき、どの順に計算し、単位をどう扱えばよいでしょうか。たとえば厚さ 1.2 mm と 0.8 mm の合計は 2.0 mm、平均は 1.0 mm です。測定値が cm と mm で書かれていたら、計算前にそろえる必要があります。' }] },
       { kind: 'table', caption: '部品の厚さの記録例', columns: ['部品', '厚さ'], rows: [['A', '1.2 mm'], ['B', '0.8 mm']] },
@@ -340,7 +340,7 @@ const lessons = [
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 3,
+    revision: 4,
     overview: [
       { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ日に、ライン A、B、C の完成品を検査しました。基準を満たさなかった製品を不適合品といい、1個、2個と数えます。' }] },
       { kind: 'table', caption: 'ラインごとの検査結果', columns: ['ライン', '検査数（個）', '不適合品数（個）'], rows: [
@@ -522,7 +522,7 @@ const lessons = [
     optionalReviews: [],
     sourceItemIds: [],
     sourceRefs: [],
-    revision: 3,
+    revision: 4,
     overview: [
       { kind: 'paragraph', parts: [{ kind: 'text', text: '測定値が 9 mm と 11 mm なら、平均は 10 mm です。平均からの差（偏差）は −1 mm と +1 mm で、足すと 0 mm になります。正と負が打ち消し合うと、値のばらつきが見えません。' }] },
       { kind: 'paragraph', parts: [{ kind: 'text', text: '偏差の合計が 0 でも、ばらつきがあることをどう表せばよいでしょうか。' }] },
@@ -765,7 +765,7 @@ const lessons = [
     optionalReviews: [],
     sourceItemIds: ['SRC-0001'],
     sourceRefs: sourceRefsFor(['SRC-0001']),
-    revision: 9,
+    revision: 10,
     overview: [
       { kind: 'paragraph', parts: [{ kind: 'text', text: '検査で基準を超える傷が3件見つかりました。しかし不適合品は2個です。なぜでしょうか？' }] },
       { kind: 'paragraph', parts: [{ kind: 'text', text: '製品10個を検査し、製品ごとに見つかった傷と、検査前に決めた基準を超えた傷を記録しました。' }] },
@@ -882,7 +882,7 @@ const lessons = [
     ],
     sourceItemIds: ['SRC-0005'],
     sourceRefs: sourceRefsFor(['SRC-0005']),
-    revision: 7,
+    revision: 8,
     overview: [
       { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ目標長さ 100 mm のシャフトを作るライン A と B から、3本ずつ測りました。平均は同じでも、散らばり方は同じでしょうか。4つの節を続けて読み、中心と散らばりを順に確かめます。' }] },
       { kind: 'table', caption: '測定した長さ（mm）', columns: ['ライン', '1本目', '2本目', '3本目'], rows: [['A', '98', '100', '102'], ['B', '99', '100', '101']] },
@@ -1090,7 +1090,16 @@ const lessons = [
   ]),
 ]
 
+const ratiosPercentagesExerciseRevisions = new Map([
+  ['comparing', 2],
+  ['comparison-calculation', 2],
+  ['comparison-judgment', 2],
+  ['rate-unit-calculation', 2],
+  ['rounding-judgment', 2],
+])
+
 const statisticsExerciseRevisions = new Map([
+  ['comprehensive-variance-comparison', 3],
   ['data-transformation-add-constant', 3],
   ['data-transformation-unit', 3],
   ['unbiased-variance-mean-and-sum', 3],
@@ -1195,7 +1204,7 @@ const exerciseCatalog = {
     {
       lessonId: 'data-types',
       exerciseId: 'identify-observation-unit',
-      revision: 5,
+      revision: 6,
       placement: { kind: 'section', sectionId: 'observation-unit' },
       generation: {
         kind: 'fixed',
@@ -1249,7 +1258,7 @@ const exerciseCatalog = {
     {
       lessonId: 'data-types',
       exerciseId: 'defect-aggregation',
-      revision: 7,
+      revision: 8,
       placement: { kind: 'section', sectionId: 'counting' },
       generation: {
         kind: 'index',
@@ -1262,7 +1271,7 @@ const exerciseCatalog = {
     {
       lessonId: 'data-types',
       exerciseId: 'classify-record',
-      revision: 5,
+      revision: 6,
       placement: { kind: 'section', sectionId: 'types' },
       generation: {
         kind: 'fixed',
@@ -1320,7 +1329,7 @@ const exerciseCatalog = {
     ...Object.entries(mathPowersRootsExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-powers-roots',
       exerciseId,
-      revision: 1,
+      revision: exerciseId === 'square-roots-check' || exerciseId === 'units-review-check' ? 2 : 1,
       placement: { kind: /** @type {'section'} */ ('section'), sectionId: exerciseId === 'squares-check'
         ? 'powers-roots' : exerciseId === 'square-roots-check' ? 'square-roots'
           : exerciseId === 'sign-parens-check' ? 'sign-parens' : 'units' },
@@ -1335,7 +1344,7 @@ const exerciseCatalog = {
     ...Object.entries(mathAlgebraSigmaExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-algebra-sigma',
       exerciseId,
-      revision: 1,
+      revision: exerciseId === 'summation-range' || exerciseId === 'square-order' ? 2 : 1,
       placement: { kind: /** @type {'section'} */ ('section'), sectionId: mathAlgebraSigmaSectionId(exerciseId) },
       generation: {
         kind: /** @type {'index'} */ ('index'),
@@ -1348,7 +1357,7 @@ const exerciseCatalog = {
     ...Object.entries(ratiosPercentagesExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-ratios-percentages',
       exerciseId,
-      revision: 1,
+      revision: ratiosPercentagesExerciseRevisions.get(exerciseId) ?? 1,
       placement: { kind: /** @type {'section'} */ ('section'), sectionId: exerciseId },
       generation: {
         kind: /** @type {'index'} */ ('index'),
@@ -1388,7 +1397,7 @@ const exerciseCatalog = {
       {
         lessonId: 'math-ratios-percentages',
         exerciseId: numericId,
-        revision: 1,
+        revision: ratiosPercentagesExerciseRevisions.get(numericId) ?? 1,
         placement: { kind: /** @type {'category'} */ ('category'), categoryId },
         generation: {
           kind: /** @type {'seed'} */ ('seed'),
@@ -1401,7 +1410,7 @@ const exerciseCatalog = {
       {
         lessonId: 'math-ratios-percentages',
         exerciseId: choiceId,
-        revision: 1,
+        revision: ratiosPercentagesExerciseRevisions.get(choiceId) ?? 1,
         placement: { kind: /** @type {'category'} */ ('category'), categoryId },
         generation: {
           kind: /** @type {'index'} */ ('index'),

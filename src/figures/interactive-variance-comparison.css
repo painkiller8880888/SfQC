@@ -169,7 +169,7 @@
 .ivc-readout th,
 .ivc-readout td {
   padding: 0.4rem 0.5rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--control-border);
   text-align: left;
   line-height: 1.6;
 }
