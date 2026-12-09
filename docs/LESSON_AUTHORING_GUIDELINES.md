@@ -1,11 +1,12 @@
-# 教材作成ガイドライン v1（確定版）
+# 教材作成ガイドライン v1
 
 SfQC の解説と演習は、このガイドラインに沿って作成・改稿する。旧ガイドライン v0（`docs/legacy/LESSON_AUTHORING_GUIDELINES_V0.md`）は使わない。
 
 独立演習の教材上の目的や問題内容はこのガイドラインに沿って設計する。登録・生成・実行・採点履歴・集計・保存・バックアップ・復習復帰の共通契約は[独立演習の標準仕様](INDEPENDENT_EXERCISE_STANDARD.md)を正本とする。独立演習の有無とカテゴリ構成は教材の学習目標から決め、節内演習とは役割と採点履歴を分ける。
 
-**確定記録と適用範囲**
-- 2026-12-09、Issue #118 の横断評価に基づき v1 を確定した。根拠は[#118](https://github.com/painkiller8880888/SfQC/issues/118)、[#124](https://github.com/painkiller8880888/SfQC/pull/124)・[#125](https://github.com/painkiller8880888/SfQC/pull/125)、[#127](https://github.com/painkiller8880888/SfQC/pull/127)・[#130](https://github.com/painkiller8880888/SfQC/pull/130)、[#131](https://github.com/painkiller8880888/SfQC/pull/131)・[#132](https://github.com/painkiller8880888/SfQC/pull/132)・[#133](https://github.com/painkiller8880888/SfQC/pull/133)、基本統計量の復習復帰を確認した[#129](https://github.com/painkiller8880888/SfQC/pull/129)である。v0からv1への経緯は[#108の決定](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)と[#113の適用結果](https://github.com/painkiller8880888/SfQC/issues/113#issuecomment-7153818148)を参照する。
+**適用条件と検証範囲**
+- 本ガイドラインの正式適用は、#118の所有者受入後、これを含むPR #134がマージされた時点からとする。受入・マージ前は#118の受入候補として扱う。
+- #118の横断評価に基づく確定版の根拠は[#118](https://github.com/painkiller8880888/SfQC/issues/118)、[#124](https://github.com/painkiller8880888/SfQC/pull/124)・[#125](https://github.com/painkiller8880888/SfQC/pull/125)、[#127](https://github.com/painkiller8880888/SfQC/pull/127)・[#130](https://github.com/painkiller8880888/SfQC/pull/130)、[#131](https://github.com/painkiller8880888/SfQC/pull/131)・[#132](https://github.com/painkiller8880888/SfQC/pull/132)・[#133](https://github.com/painkiller8880888/SfQC/pull/133)、基本統計量の復習復帰を確認した[#129](https://github.com/painkiller8880888/SfQC/pull/129)である。v0からv1への経緯は[#108の決定](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)と[#113の適用結果](https://github.com/painkiller8880888/SfQC/issues/113#issuecomment-7153818148)を参照する。
 - 確定時に内容を照合した範囲は、収録済みの6単元（`descriptive-statistics`、`data-types`、`math-ratios-percentages`、`math-arithmetic`、`math-powers-roots`、`math-algebra-sigma`）である。未収録単元で現れる例外や新しい課題は、制作・改稿時に根拠と影響を検証し、必要に応じてこのガイドラインを改訂する。未収録単元まで実証済みとは扱わない。
 - 各 Issue の目的・許可範囲・受入条件と、既に確定した設計契約は引き続きそれぞれの正本に従う。このガイドラインとの衝突を解消できない場合は、AGENTS.md に従って該当する変更を止め、影響と必要な判断を求める。
 
@@ -458,15 +459,15 @@ v0 のどの書き方が旧解説（PR #123 時点）の問題につながった
 | 対象 | v1時点の指摘 | 現行監査の状態と根拠 |
 |---|---|---|
 | 基本統計量 | 標本を変えれば値も必ず変わるという断定、有限ロット抽出の条件、標本分散と母分散の関係、有限回のシミュレーションの表現 | `src/lesson-registry.mjs` と `scripts/lesson-contract.test.mjs` で、値は変わりうること、独立・復元等の条件、有限回で一致すると断定しない記述を静的照合済み。 |
-| 基本統計量 | 平均 ± s の図の中心値・対象ロット・軸範囲の表示 | 図定義と本文のロット対応、中心値を含むラベル、軸を超えるときの表示を静的照合済み。図・画面の実描画はproduction previewで未確認。 |
+| 基本統計量 | 平均 ± s の図の中心値・対象ロット・軸範囲の表示 | 図定義と本文のロット対応、中心値を含むラベル、軸を超えるときの表示を静的照合済み。候補SHA `844736849751d687230ac6bc8c7e9c17e3b613b5` のChrome確認では6単元の一般表示を1280px/320px × Light/Darkで確認したが、平均 ± s 図の中心値の実描画と、軸範囲を超える条件の表示・操作は個別に確認していない（[PR #134の検証記録](https://github.com/painkiller8880888/SfQC/pull/134)）。 |
 | 基本統計量 | 範囲の演習データと本文例の重複、独立演習の途中式・選択肢別誤答説明・復習先 | 第4節の891候補と本文2例のデータ非重複、独立演習15型の途中式・誤答説明・復習参照をregistryと関連テストで静的照合済み（`scripts/descriptive-statistics-preview-exercises.test.mjs`、`scripts/lesson-contract.test.mjs`）。最終SHAでの実行結果はPRの検証記録を参照する。 |
 | 基本統計量 | 出典、確認日、独自作成の記録。overviewの予告、範囲・0の意味、単位、表題・列見出し | `overview`、節本文、演習データ、`references`、独自作成記録を静的照合済み。学習者向け出典と公式範囲台帳の責務は2.4・7章を参照。 |
 | データの種類 | 集計 index 2 の表題と選択順、index 0〜2 の事例全件性・定義 | `scripts/lesson-contract.test.mjs` の生成データ・表題・選択肢定義を静的照合済み。 |
 | データの種類 | 固定の観測単位問題で、傷明細が基準を超えた傷をすべて含むことの説明 | 固定問題の条件と表データを静的照合済み（`scripts/lesson-contract.test.mjs`）。 |
 | 表・図 | 数量セルの右寄せ、「いまの図の値」の説明 | 本文・演習表と図内の数表を静的照合し、数量セルの右寄せと図の表題を確認済み。比率や一部の単位を含む文字列セルには低優先度の右寄せ差が残り、今後の関連改稿で追跡する。 |
-| 表・図 | 意味のある線・枠の Light 2.48:1 / Dark 2.92:1 | 本文表・節内演習表・対話図内の数表の罫線3箇所を `--control-border` に変更した。commit `844736849751d687230ac6bc8c7e9c17e3b613b5` のproduction previewをChromeで確認し、6単元・Light/Darkの全447表セルで最小 Light 3.63554:1 / Dark 4.11139:1を実測した。Chrome実測対象の `.course-table-wrap`、`.ds-practice-table-wrap`、`.ivc-readout` の罫線宣言には後続差分がなく、今回のCSS差分は比率図の値列幅だけのため、この罫線実測は最終候補にも適用できる。前回の値は履歴として保持する。既存の区分軸・図線で確認済みの4.13:1 / 4.11:1を、新しい違反とは扱わない。表・図内の線の表示出力変更に伴う教材revisionと、表を含む演習のrevisionは §8.2 に従って更新した。 |
-| 比率図 | 320px表示で値列の幅が潰れる | `src/figures/ratio-figures.css` の480px以下に値列の最小幅4.5remを確保する修正を追加した。修正後のproduction previewにおけるChrome表示は未確認であり、解消のPASS判定は保留。 |
-| 復習・復帰・画面 | マップの節リンク、復習から戻った後の状態・フォーカス | #129 と現行 `scripts/route-history.test.mjs`、`scripts/practice-app.test.mjs` にある契約・回帰証拠で、同一セッション内の復帰と再読込後の初期化を区別する。復習起点リンクへのフォーカスと状態復元もテストで確認する。今回のproduction previewでの表示・実操作は未確認のため、ここでは画面確認を完了扱いにしない。 |
+| 表・図 | 意味のある線・枠の Light 2.48:1 / Dark 2.92:1 | 本文表・節内演習表・対話図内の数表の罫線3箇所を `--control-border` に変更した。SHA `844736849751d687230ac6bc8c7e9c17e3b613b5` のproduction previewをChromeで確認し、6単元の447表セル × Light/Darkの各表示で最小 Light 3.63554:1 / Dark 4.11139:1を実測した（[PR #134の検証記録](https://github.com/painkiller8880888/SfQC/pull/134)）。後続の比率図修正と本レビュー対応では表罫線CSSを変更していないが、この実測値が示すのは当該SHAの画面結果であり、後続SHAでの再実測ではない。既存の区分軸・図線で確認済みの4.13:1 / 4.11:1を、新しい違反とは扱わない。表・図内の線の表示出力変更に伴う教材revisionと、表を含む演習のrevisionは §8.2 に従って更新した。 |
+| 比率図 | 320px表示で値列の幅が潰れる | `src/figures/ratio-figures.css` の480px以下に値列の最小幅4.5remを確保した。SHA `c178d0cd67cd7576278683a2f38a96771fd75ff4` のChrome production previewで1280px/320px × Light/Darkを確認し、値列は320pxで約85.75px、1280pxで約376.39px、表示値は0.06・6.0%・3:50・3:47だった。320px Darkでは矢印で50→51に更新し、sliderのactive状態とcomputed outlineを確認、reset後は50/3だった（[PR #134の検証記録](https://github.com/painkiller8880888/SfQC/pull/134)）。本レビュー対応の最終候補SHAでは比率図を再確認していないため、ここに記録した結果は `c178d0c` での確認に限る。 |
+| 復習・復帰・画面 | マップの節リンク、復習から戻った後の状態・フォーカス | `#129` と現行 `scripts/route-history.test.mjs`、`scripts/practice-app.test.mjs` の契約・回帰証拠で、同一セッション内の復帰と再読込後の初期化を区別する。候補SHA `844736849751d687230ac6bc8c7e9c17e3b613b5` のChrome確認では、節内演習の設問変更・採点・解説後に関連節へ移動して戻った際の問題・採点・解説の保持、独立演習10カテゴリの入替・入力・問題復元を確認した（[PR #134の検証記録](https://github.com/painkiller8880888/SfQC/pull/134)）。復習起点リンクのフォーカス復帰をテストで確認したことと、画面上のフォーカスリングの視認性は区別し、後者は未確認。物理タッチの記録は[#133の負号入力](https://github.com/painkiller8880888/SfQC/pull/133#issuecomment-7508318976)に限り、その他の物理タッチ操作は未確認。 |
 | 指数と平方根 | 主平方根と方程式の ± の解、0 の場合、解答前・誤答直後の正答露出、生成値の重複 | 0 の主平方根と方程式の解の違いを、`−0` と `0` を別解とする誤りを判定する選択問題にした。単位の問題では、偏差平方が `0 mm²` と `9 mm²` の場合の元偏差候補数（1個・2個）を整数入力で問う。本文データとの重複指摘はこの2問で解消し、`square-roots-check` と `units-review-check` の演習revisionを2に更新した。`scripts/math-powers-roots-exercises.test.mjs` で候補、独立計算した期待値、2欄採点、revisionを確認する。数値・単位の表記替えによる重複も5.1節の規則に従う。 |
 
-この付録の静的確認は、実画面の読みやすさ、フォーカス位置、タッチ操作、復習後の表示をPASSとするものではない。これらは対象SHAで行うproduction previewの確認結果に結び付ける。#129と現行テストは回帰契約の証拠であり、実操作の証拠とは分けて記録する。未収録単元での例外・新しい課題は、実際に制作するときにこの付録と9章のチェック項目に追記・反映する。
+静的計算・コード照合、production previewの一般表示、個別の図や操作の実測は別の証拠として記録する。上表のChrome結果は記載した候補SHAに限り、本レビュー対応後の最終候補で画面確認を再実施したことを示さない。未確認の平均 ± s 図の中心値・軸範囲を超える条件、復習起点リンクのフォーカスリング、追加の物理タッチ操作は受入前の未確認事項として残す。#129と現行テストは回帰契約の証拠であり、実操作の証拠とは分けて記録する。未収録単元での例外・新しい課題は、実際に制作するときにこの付録と9章のチェック項目に追記・反映する。

@@ -161,6 +161,8 @@ test('two-field grading checks both directions, zero, blanks, units, and sign er
   const zeroAndPositive = generate('units-review-check', 2)
   const zeroAndPositiveDisplay = getExerciseQuestionDisplay(zeroAndPositive)
   assert.match(zeroAndPositiveDisplay.prompt, /0 mm² と 9 mm²/u)
+  assert.equal(getExerciseGradingData(zeroAndPositive).solution.explanation,
+    '二乗結果が0なら元の偏差は0だけです。二乗結果が正なら、絶対値が等しく符号が反対の2つの偏差が候補になります。')
   const zeroAndPositiveFields = zeroAndPositiveDisplay.response.fields
   const zeroAndPositiveExpected = getExerciseGradingData(zeroAndPositive).evaluation.answers
   assert.ok(zeroAndPositiveFields.every(({ integer }) => integer === true))
