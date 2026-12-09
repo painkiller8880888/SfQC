@@ -81,6 +81,10 @@
 .ratio-meter-readout dt { color: var(--text-muted); }
 .ratio-meter-readout dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
+@media (max-width: 480px) {
+  .ratio-meter-readout { grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 1fr); }
+}
+
 .ratio-bars-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

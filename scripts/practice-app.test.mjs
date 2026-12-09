@@ -2745,6 +2745,7 @@ test('unknown judgment can stop rechecking without retrying the same presentatio
   try {
     await submitWrongIndependentJudgement(app, window)
     assert.match(app.host.textContent, /保存結果未確認/u)
+    const abandonedJudgementId = JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts[0].judgementId
     window.localStorage.removeItem(PRACTICE_RESULTS_KEY)
     await click(buttonFor(app.host.querySelector('.practice-recovery'), '保存確認を終了'))
     assert.equal(app.host.querySelector('.practice-recovery'), null)
@@ -2755,6 +2756,60 @@ test('unknown judgment can stop rechecking without retrying the same presentatio
     ))
     assert.equal(practiceWrites, 1, 'the abandoned UUID is not automatically appended again')
     assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null)
+
+    const oldQuestion = app.host.querySelector('.ds-practice-question[data-practice-category="0"]')
+    await click(buttonFor(oldQuestion, 'この問題を入れ替える'))
+    const nextQuestionCard = app.host.querySelector('.ds-practice-question[data-practice-category="0"]')
+    const nextQuestion = questionForCard(nextQuestionCard)
+    if (nextQuestion.type === 'choice') {
+      await click(nextQuestionCard.querySelectorAll('input[type="radio"]')[nextQuestion.answer])
+    } else {
+      await changeTextInput(window, nextQuestionCard.querySelector('input[type="text"]'), String(nextQuestion.answer))
+    }
+    await act(async () => nextQuestionCard.querySelector('form').dispatchEvent(
+      new window.Event('submit', { bubbles: true, cancelable: true }),
+    ))
+    const nextAttempts = JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts
+    assert.equal(practiceWrites, 2)
+    assert.equal(nextAttempts.length, 1)
+    assert.notEqual(nextAttempts[0].judgementId, abandonedJudgementId,
+      'a new presentation saves under its own UUID after the previous check was stopped')
+
+    await click(linkFor(app.host, 'データ管理'))
+    const originalCreateObjectURL = URL.createObjectURL
+    const originalAnchorClick = window.HTMLAnchorElement.prototype.click
+    let exportedBackupBlob
+    URL.createObjectURL = function (blob) {
+      exportedBackupBlob = blob
+      return originalCreateObjectURL.call(this, blob)
+    }
+    window.HTMLAnchorElement.prototype.click = function () {
+      if (this.hasAttribute('download')) return
+      return originalAnchorClick.call(this)
+    }
+    try {
+      const exportButton = buttonFor(app.host, '全データを書き出し')
+      assert.equal(exportButton.disabled, false, 'a resolved later grade enables backup export')
+      await click(exportButton)
+      assert.ok(exportedBackupBlob)
+      const backupText = await exportedBackupBlob.text()
+      const backup = parseLearningBackup(backupText, lessonRegistry)
+      assert.deepEqual(backup.practiceResults.attempts, nextAttempts)
+
+      window.localStorage.removeItem(LEARNING_STATE_KEY)
+      window.localStorage.removeItem(PRACTICE_RESULTS_KEY)
+      const fileInput = app.host.querySelector('#backup-file')
+      Object.defineProperty(fileInput, 'files', {
+        configurable: true,
+        value: [new window.File([backupText], 'learning-backup.json', { type: 'application/json' })],
+      })
+      await act(async () => fileInput.dispatchEvent(new window.Event('change', { bubbles: true })))
+      assert.match(app.host.querySelector('.data-message').textContent, /復元しました/u)
+      assert.deepEqual(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts, nextAttempts)
+    } finally {
+      URL.createObjectURL = originalCreateObjectURL
+      window.HTMLAnchorElement.prototype.click = originalAnchorClick
+    }
   } finally {
     window.Storage.prototype.getItem = previousGet
     window.Storage.prototype.setItem = previousSet
@@ -3988,7 +4043,7 @@ test('a different lesson registers and runs a valid mixed-mode category through 
   }
 })
 
-test('bulk regeneration keeps a failed category while replacing the other category', async () => {
+test('individual and bulk regeneration preserve a failed category while updating the other category', async () => {
   const app = await createHarness()
   const { window } = app.dom
   const originalRandom = Math.random
@@ -4010,7 +4065,7 @@ test('bulk regeneration keeps a failed category while replacing the other catego
     const generators = {
       ...lessonExerciseGenerators,
       'descriptive-statistics-independent': (definition, seed) => {
-        if (failNextUnbiasedGeneration && definition.generation.typeId === 'unbiased-variance-denominator') {
+        if (failNextUnbiasedGeneration && definition.generation.typeId.startsWith('unbiased-variance-')) {
           failNextUnbiasedGeneration = false
           throw new Error('fixture generator failure')
         }
@@ -4030,10 +4085,35 @@ test('bulk regeneration keeps a failed category while replacing the other catego
     const originalKeys = cards().map((card) => [card.dataset.exerciseId, card.dataset.practiceSeed])
     const failedCard = cards()[1]
     const failedQuestion = questionForCard(failedCard)
-    if (failedQuestion.type === 'choice') await click(failedCard.querySelectorAll('input[type="radio"]')[failedQuestion.answer])
-    else await changeTextInput(window, failedCard.querySelector('input[type="text"]'), String(failedQuestion.answer))
+    if (failedQuestion.type === 'choice') {
+      const wrongIndex = failedQuestion.answer === 0 ? 1 : 0
+      await click(failedCard.querySelectorAll('input[type="radio"]')[wrongIndex])
+    } else {
+      await changeTextInput(window, failedCard.querySelector('input[type="text"]'), String(Number(failedQuestion.answer) + 1))
+    }
     await act(async () => failedCard.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })))
     const priorSnapshot = snapshotRef.current()
+    const priorQuestionText = failedCard.querySelector('.ds-practice-prompt').textContent
+    const priorAnswer = failedCard.querySelector('input:checked')?.value ?? failedCard.querySelector('input[type="text"]')?.value
+    const priorFeedback = failedCard.querySelector('.ds-exercise-feedback').textContent
+    const priorScore = independentRootNode.querySelector('.ds-practice-toolbar [role="status"]').textContent
+    const solutionDetails = failedCard.querySelector('details')
+    if (!solutionDetails.open) await click(solutionDetails.querySelector('summary'))
+
+    failNextUnbiasedGeneration = true
+    await click(buttonFor(failedCard, 'この問題を入れ替える'))
+    const afterIndividualFailure = cards()[1]
+    assert.match(afterIndividualFailure.querySelector('.ds-exercise-error').textContent, /表示できませんでした/u)
+    assert.deepEqual([afterIndividualFailure.dataset.exerciseId, afterIndividualFailure.dataset.practiceSeed], originalKeys[1])
+    assert.equal(afterIndividualFailure.querySelector('.ds-practice-prompt').textContent, priorQuestionText)
+    assert.equal(afterIndividualFailure.querySelector('input:checked')?.value
+      ?? afterIndividualFailure.querySelector('input[type="text"]')?.value, priorAnswer)
+    assert.equal(afterIndividualFailure.querySelector('.ds-exercise-feedback').textContent, priorFeedback)
+    assert.equal(afterIndividualFailure.querySelector('details').open, true)
+    assert.equal(independentRootNode.querySelector('.ds-practice-toolbar [role="status"]').textContent, priorScore)
+    assert.equal(snapshotRef.current().questions[1].presentation.firstGrade, priorSnapshot.questions[1].presentation.firstGrade)
+    assert.equal(snapshotRef.current().questions[1].presentation.judgementId, priorSnapshot.questions[1].presentation.judgementId)
+
     failNextUnbiasedGeneration = true
     await click(buttonFor(independentRootNode, '別の問題にする（すべて）'))
     const updatedCards = cards()

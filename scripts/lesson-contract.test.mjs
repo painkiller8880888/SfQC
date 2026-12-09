@@ -35,7 +35,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
   assert.equal(lesson(lessonRegistry, 'descriptive-statistics').availability, 'included')
-  assert.equal(lesson(lessonRegistry, 'descriptive-statistics').revision, 7)
+  assert.equal(lesson(lessonRegistry, 'descriptive-statistics').revision, 8)
   const expectedSections = new Map([
     ['data-types', ['observation-unit', 'counting', 'types']],
     ['math-arithmetic', ['operations', 'units-additive', 'units-multiplicative']],
@@ -53,7 +53,12 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.equal(item.revision, 1)
       continue
     }
-    assert.equal(item.revision, item.lessonId === 'data-types' ? 9 : item.lessonId === 'descriptive-statistics' ? 7 : item.lessonId === 'math-ratios-percentages' ? 3 : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' || item.lessonId === 'math-algebra-sigma' ? 3 : 2)
+    const expectedRevision = item.lessonId === 'data-types' ? 10
+      : item.lessonId === 'descriptive-statistics' ? 8
+        : item.lessonId === 'math-ratios-percentages' ? 4
+          : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
+            : item.lessonId === 'math-algebra-sigma' ? 3 : 2
+    assert.equal(item.revision, expectedRevision)
     assert.deepEqual(item.declaredSectionIds, sectionIds)
     assert.equal(item.sections.length, sectionIds.length)
     const paragraphs = item.sections.flatMap((section) => section.blocks
@@ -230,7 +235,7 @@ test('data-types uses a shared overview and places one exercise after each secti
 
   const definitions = lessonRegistry.exerciseCatalog.definitions.filter(({ lessonId }) => lessonId === 'data-types')
   assert.deepEqual(definitions.map(({ placement }) => placement.sectionId), dataTypes.declaredSectionIds)
-  assert.deepEqual(definitions.map(({ revision }) => revision), [5, 7, 5])
+  assert.deepEqual(definitions.map(({ revision }) => revision), [6, 8, 6])
   assert.deepEqual(definitions.map(({ generation }) => generation.kind), ['fixed', 'index', 'fixed'])
   assert.deepEqual(definitions[1].generation, {
     kind: 'index', generatorId: 'data-types-cases', typeId: 'defect-aggregation', minimum: 0, maximum: 2,
@@ -422,7 +427,7 @@ test('basic statistics course covers the worked comparison, drills, code figures
 
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.deepEqual(descriptive.declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
-  assert.equal(descriptive.revision, 7)
+  assert.equal(descriptive.revision, 8)
   const revisedExercises = lessonRegistry.exerciseCatalog.definitions
     .filter(({ lessonId, revision }) => lessonId === descriptive.lessonId && revision !== 2)
     .map(({ exerciseId, revision }) => [exerciseId, revision])
@@ -436,6 +441,7 @@ test('basic statistics course covers the worked comparison, drills, code figures
     ['unbiased-variance-mean-and-sum', 3],
     ['unbiased-variance-denominator', 3],
     ['unbiased-variance-conditions', 4],
+    ['comprehensive-variance-comparison', 3],
   ])
   assert.ok(courseText.includes('100 mm'))
   assert.ok(courseText.includes('偏差'))

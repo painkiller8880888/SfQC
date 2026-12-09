@@ -508,7 +508,7 @@ h1 {
 
 .course-table-wrap th,
 .course-table-wrap td {
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   padding: 0.4rem 0.6rem;
   text-align: left;
 }

@@ -11,11 +11,11 @@ const otherLessonRegistry = structuredClone(lessonRegistry)
 const categoryDefinition = otherLessonRegistry.exerciseCatalog.definitions.find((item) =>
   item.lessonId === 'data-types' && item.exerciseId === 'defect-aggregation')
 otherLessonRegistry.exerciseCatalog.categories.push({
-  lessonId: 'data-types', categoryId: 'independent-fixture', title: 'テスト用独立演習', exerciseIds: ['independent-fixture-question'],
+  lessonId: 'data-types', categoryId: 'mean-deviation', title: 'テスト用独立演習', exerciseIds: ['independent-fixture-question'],
 })
 otherLessonRegistry.exerciseCatalog.definitions.push({
   ...structuredClone(categoryDefinition), exerciseId: 'independent-fixture-question', revision: 1,
-  placement: { kind: 'category', categoryId: 'independent-fixture' },
+  placement: { kind: 'category', categoryId: 'mean-deviation' },
 })
 assert.equal(validateLessonRegistry(otherLessonRegistry), true)
 
@@ -57,10 +57,10 @@ function emptyResults() {
 }
 
 test('practice results validate schema, UUID, UTC time, and registered lesson/category pairs', () => {
-  const raw = serializePracticeResults({ schemaVersion: 2, attempts: [attempt(1), attempt(2, 'data-types', 'independent-fixture')] }, otherLessonRegistry)
+  const raw = serializePracticeResults({ schemaVersion: 2, attempts: [attempt(1), attempt(2, 'data-types', 'mean-deviation')] }, otherLessonRegistry)
   assert.deepEqual(parsePracticeResults(raw, otherLessonRegistry), {
     schemaVersion: 2,
-    attempts: [attempt(1), attempt(2, 'data-types', 'independent-fixture')],
+    attempts: [attempt(1), attempt(2, 'data-types', 'mean-deviation')],
   })
   assert.equal(PRACTICE_RESULTS_KEY, 'sfqc:practice-results:v2')
   assert.equal(PRACTICE_RESULTS_MAX_BYTES, 262_144)
@@ -68,7 +68,7 @@ test('practice results validate schema, UUID, UTC time, and registered lesson/ca
     { schemaVersion: 1, attempts: [] },
     { schemaVersion: 2, records: [] },
     { schemaVersion: 2, attempts: [{ ...attempt(1), categoryId: 'unknown' }] },
-    { schemaVersion: 2, attempts: [{ ...attempt(1), lessonId: 'data-types' }] },
+    { schemaVersion: 2, attempts: [{ ...attempt(1), lessonId: 'data-types', categoryId: 'unbiased-variance' }] },
     { schemaVersion: 2, attempts: [{ ...attempt(1), judgementId: 'not-a-uuid' }] },
     { schemaVersion: 2, attempts: [{ ...attempt(1), isCorrect: 'true' }] },
     { schemaVersion: 2, attempts: [{ ...attempt(1), attemptedAt: '2026-02-30T00:00:00.000Z' }] },
@@ -81,11 +81,11 @@ test('practice results validate schema, UUID, UTC time, and registered lesson/ca
     (error) => error.code === 'unsupported-version')
 })
 
-test('practice history keeps the newest 25 for each lesson without mixing shared category names', () => {
+test('practice history keeps the newest 25 per lesson when category IDs are shared', () => {
   const statisticsAttempts = Array.from({ length: 25 }, (_, index) => attempt(index,
     'descriptive-statistics', 'mean-deviation', `2099-01-${String(index + 1).padStart(2, '0')}T00:00:00.000Z`))
   const otherAttempts = Array.from({ length: 25 }, (_, index) => attempt(index + 100,
-    'data-types', 'independent-fixture', `2098-01-${String(index + 1).padStart(2, '0')}T00:00:00.000Z`))
+    'data-types', 'mean-deviation', `2098-01-${String(index + 1).padStart(2, '0')}T00:00:00.000Z`))
   const raw = serializePracticeResults({ schemaVersion: 2, attempts: [...statisticsAttempts, ...otherAttempts] }, otherLessonRegistry)
   const fixture = memoryStorage({ [PRACTICE_RESULTS_KEY]: raw })
   const next = { judgementId: id(300), lessonId: 'descriptive-statistics', categoryId: 'mean-deviation',

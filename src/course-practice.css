@@ -139,7 +139,7 @@
 .ds-practice-table-wrap th,
 .ds-practice-table-wrap td {
   padding: 0.4rem 0.55rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--control-border);
   text-align: left;
 }
 

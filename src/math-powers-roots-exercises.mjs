@@ -1,6 +1,6 @@
 // @ts-nocheck
 /** @typedef {{ type: 'choice', prompt: string, sections: string[], choices: Array<{ text: string, misconception: string }>, answer: number, steps: string[], solution: string }} ChoiceQuestionSource */
-/** @typedef {{ type: 'numeric', prompt: string, sections: string[], fields: Array<{ label: string, unit: string, roundingDigits: number }>, answers: string[], steps: string[], solution: string }} NumericQuestionSource */
+/** @typedef {{ type: 'numeric', prompt: string, sections: string[], fields: Array<{ label: string, unit: string, roundingDigits: number, integer?: true }>, answers: string[], steps: string[], solution: string }} NumericQuestionSource */
 /** @typedef {ChoiceQuestionSource | NumericQuestionSource} QuestionSource */
 
 const squareCases = [
@@ -62,15 +62,15 @@ function squareRootQuestion(index) {
   if (index === 1) {
     return choiceQuestion(
       ['square-roots'],
-      '0 の主平方根（√0）と、y² = 0 の実数解を正しく示すものを選んでください。',
+      'ある生徒は、√0 = 0 だが、y² = 0 の実数解は −0 と 0 の2つだと考えています。正しい説明を選んでください。',
       [
-        { text: '√0 は定義されず、y² = 0 にも実数解はない', misconception: '平方根記号が扱う数の範囲と、二乗方程式の解の有無を順に確認してください。' },
-        { text: '√0 = 0、y² = 0 の実数解は 0 のみ' },
-        { text: '√0 = 0、y² = 0 の実数解は −1 と 1', misconception: '方程式に候補を代入して両辺が一致するか確かめ、平方根記号の値とは分けて判断してください。' },
+        { text: '正しい。−0 と 0 は異なる実数なので、y² = 0 の解は2つ', misconception: '符号の書き方ではなく、それぞれが異なる実数値かを確かめてください。' },
+        { text: '誤り。−0 と 0 は同じ値なので、y² = 0 の実数解は0だけ' },
+        { text: '誤り。√0 は定義されず、y² = 0 にも実数解はない', misconception: '平方根記号が扱う実数の範囲と、主平方根が非負であることを確かめてください。' },
       ],
       1,
-      ['0 は 0² なので、√0 は 0 です。', 'y² = 0 を満たす実数も 0 だけです。'],
-      '0 の平方根は1つで、その値は0です。平方根記号の値と方程式の解を分けて確認します。',
+      ['√0 は非負の主平方根なので 0 です。', '−0 と 0 は同じ実数です。y² = 0 の異なる実数解は0だけです。'],
+      '負号の表記が違っても −0 と 0 は同じ値です。0 の主平方根と方程式の解を分けて確かめます。',
     )
   }
 
@@ -155,6 +155,23 @@ function signQuestion(index) {
 
 function unitsQuestion(index) {
   if (index < 3) {
+    if (index === 2) {
+      return {
+        type: 'numeric',
+        sections: ['units'],
+        prompt: '偏差の二乗が 0 mm² と 9 mm² でした。それぞれの場合、元の偏差として可能な実数値はいくつありますか。候補の個数を整数で答えてください。',
+        fields: [
+          { label: '0 mm² のとき', unit: '個', roundingDigits: 0, integer: true },
+          { label: '9 mm² のとき', unit: '個', roundingDigits: 0, integer: true },
+        ],
+        answers: ['1', '2'],
+        steps: [
+          '0 mm² の平方根は 0 mm だけなので、元の偏差の候補は 1 個です。',
+          '9 mm² の平方根は 3 mm です。元の偏差は −3 mm または +3 mm なので、候補は 2 個です。',
+        ],
+        solution: '二乗結果が0なら元の偏差は0だけです。二乗結果が正なら、絶対値が等しく符号が反対の2つの偏差が候補になります。',
+      }
+    }
     const deviations = ['+2.3', '−2.3', '0']
     const deviation = deviations[index]
     const area = index === 2 ? '0' : '5.29'
