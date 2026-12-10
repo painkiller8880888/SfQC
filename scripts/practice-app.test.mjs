@@ -3254,6 +3254,251 @@ test('registered ratio practice presents five categories and switches between se
   }
 })
 
+test('population-sample figure distinguishes observed shafts from the explanatory population values', async () => {
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/lesson/population-sample/population', viewportWidth: 1280, viewportHeight: 900,
+  })
+  try {
+    const { host } = app
+    const populationFigure = host.querySelector('#section-population .population-sample-figure')
+    assert.ok(populationFigure)
+    const measured = [...populationFigure.querySelectorAll('.population-sample-shaft[data-selected="true"]')]
+    const unmeasured = [...populationFigure.querySelectorAll('.population-sample-shaft[data-selected="false"]')]
+    assert.equal(measured.length, 4)
+    assert.equal(unmeasured.length, 16)
+    assert.ok(measured.every((shaft) => shaft.querySelector('strong')?.textContent.endsWith(' mm')))
+    assert.ok(unmeasured.every((shaft) => !shaft.querySelector('strong') && /S-\d{2}/u.test(shaft.textContent)),
+      'the sixteen unmeasured shafts show their IDs without implying known diameters')
+
+    const parameterSection = host.querySelector('#section-parameter-statistic')
+    const fullMeasurementSetting = [...parameterSection.querySelectorAll('p')]
+      .find((paragraph) => /説明のためにロット L-07 の20本すべて/u.test(paragraph.textContent))
+    const sampleMeanFigure = parameterSection.querySelector('.population-sample-figure')
+    assert.ok(fullMeasurementSetting && sampleMeanFigure)
+    assert.ok(fullMeasurementSetting.compareDocumentPosition(sampleMeanFigure) & app.dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      'the explanatory full-measurement setting precedes the comparison figure')
+    const fullPopulation = [...sampleMeanFigure.querySelectorAll('.population-sample-shaft')]
+    assert.equal(fullPopulation.length, 20)
+    assert.ok(fullPopulation.every((shaft) => shaft.querySelector('strong')?.textContent.endsWith(' mm')))
+  } finally {
+    await app.close()
+  }
+})
+
+test('population-sample independent practice rotates six cases and keeps first-judgment history distinct by presentation', async () => {
+  const app = await createHarness({ url: 'https://sfqc.test/SfQC/#/map' })
+  const { window, document } = app.dom
+  const originalRandom = Math.random
+  const lessonId = 'population-sample'
+  const categoryId = 'role-identification'
+  const card = () => app.host.querySelector('.ds-practice-question[data-practice-category-id="role-identification"]')
+  const promptFor = (index) => getExerciseQuestionDisplay(
+    generateLessonExercise(lessonId, 'role-identification', index),
+  ).prompt
+  const submit = () => act(async () => card().querySelector('form').dispatchEvent(
+    new window.Event('submit', { bubbles: true, cancelable: true }),
+  ))
+  const attempts = () => JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY) ?? '{"attempts":[]}').attempts
+  const selectWrongAndSubmit = async (index) => {
+    const question = generateLessonExercise(lessonId, 'role-identification', index)
+    const display = getExerciseQuestionDisplay(question)
+    const grading = getExerciseGradingData(question)
+    const correctId = grading.evaluation.correctChoiceId
+    const wrong = display.response.choices.find(({ id }) => id !== correctId)
+    assert.ok(wrong)
+    await click(card().querySelector(`input[type="radio"][value="${wrong.id}"]`))
+    await submit()
+  }
+
+  try {
+    Math.random = () => 0
+    await app.remountAt('#/map')
+    const tile = app.host.querySelector(`[data-lesson-id="${lessonId}"]`)
+    assert.ok(tile)
+    assert.match(tile.querySelector('.map-progress-summary').textContent, /未記録/u)
+    await click(tile)
+    const detail = app.host.querySelector('.lesson-detail-card')
+    assert.match(detail.querySelector('.lesson-accuracy').textContent, /未記録/u)
+    await click(detail.querySelector('a[href="#/course/population-sample/practice"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/course/population-sample/practice')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null)
+
+    const expectedPrompts = Array.from({ length: 6 }, (_, index) => promptFor(index))
+    assert.equal(new Set(expectedPrompts).size, 6)
+    assert.equal(card().querySelector('.ds-practice-prompt').textContent, expectedPrompts[0])
+    assert.equal(card().querySelector('details').open, false)
+    await selectWrongAndSubmit(0)
+    let saved = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+    const firstRecord = attempts()[0]
+    assert.deepEqual([firstRecord.lessonId, firstRecord.categoryId, firstRecord.isCorrect], [lessonId, categoryId, false])
+    assert.match(firstRecord.judgementId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu)
+    assert.match(card().querySelector('.ds-exercise-feedback').textContent, /違います/u)
+
+    const correctId = getExerciseGradingData(generateLessonExercise(lessonId, 'role-identification', 0))
+      .evaluation.correctChoiceId
+    await click(card().querySelector(`input[type="radio"][value="${correctId}"]`))
+    await submit()
+    assert.match(card().querySelector('.ds-exercise-feedback').textContent, /正解です/u)
+    assert.equal(card().querySelector('details').open, true)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved,
+      'a later correct answer changes the latest UI grade but not the first saved judgment')
+
+    const reviewLink = card().querySelector('.ds-practice-question-heading a[data-nav-intent="review"]')
+    assert.equal(reviewLink.getAttribute('href'), '#/lesson/population-sample/parameter-statistic')
+    await click(reviewLink)
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/lesson/population-sample/parameter-statistic')
+    await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/course/population-sample/practice')
+    assert.equal(card().querySelector('.ds-practice-prompt').textContent, expectedPrompts[0])
+    assert.equal(card().querySelector('input[type="radio"]:checked').value, correctId)
+    assert.equal(card().querySelector('details').open, true, 'review return restores the automatically opened solution')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+    assert.deepEqual(attempts().map(({ judgementId, lessonId: storedLesson, categoryId: storedCategory, isCorrect }) =>
+      [judgementId, storedLesson, storedCategory, isCorrect]), [[firstRecord.judgementId, lessonId, categoryId, false]])
+
+    await selectWrongAndSubmit(0)
+    assert.equal(card().querySelector('details').open, false,
+      'wrong regrading after returning from review closes the automatically opened solution')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+    await click(card().querySelector('details summary'))
+    assert.equal(card().querySelector('details').open, true)
+    await selectWrongAndSubmit(0)
+    assert.equal(card().querySelector('details').open, true,
+      'a solution opened manually remains open after wrong regrading')
+
+    for (let index = 1; index < 6; index += 1) {
+      await click(buttonFor(card(), 'この問題を入れ替える'))
+      assert.equal(card().querySelector('.ds-practice-prompt').textContent, expectedPrompts[index], `case ${index}`)
+      assert.equal(card().querySelector('input[type="radio"]:checked'), null)
+      assert.equal(card().querySelector('.ds-exercise-feedback').textContent, '')
+      assert.equal(card().querySelector('details').open, false)
+      await selectWrongAndSubmit(index)
+      assert.equal(attempts().length, index + 1)
+    }
+
+    await click(buttonFor(card(), 'この問題を入れ替える'))
+    assert.equal(card().querySelector('.ds-practice-prompt').textContent, expectedPrompts[0],
+      'the next presentation after case 5 wraps to case 0')
+    assert.equal(card().querySelector('input[type="radio"]:checked'), null)
+    await selectWrongAndSubmit(0)
+    const wrappedAttempts = attempts()
+    assert.equal(wrappedAttempts.length, 7)
+    assert.notEqual(wrappedAttempts.at(-1).judgementId, firstRecord.judgementId,
+      'the repeated index starts a distinct presentation with a new judgement UUID')
+    assert.equal(new Set(wrappedAttempts.map(({ judgementId }) => judgementId)).size, 7)
+    assert.ok(wrappedAttempts.every(({ lessonId: storedLesson, categoryId: storedCategory, isCorrect }) =>
+      storedLesson === lessonId && storedCategory === categoryId && !isCorrect))
+
+    await click(linkFor(app.host, '進捗'))
+    const roleRow = [...app.host.querySelectorAll('.progress-subsection li')]
+      .find((row) => row.textContent.startsWith('役割の同定：'))
+    assert.match(roleRow.textContent, /^役割の同定：0\/7回 · 正答率 0%$/u)
+    assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
+      'independent-practice judgments do not mark manual completion')
+
+    await click(linkFor(app.host, 'データ管理'))
+    const originalCreateObjectURL = URL.createObjectURL
+    const originalAnchorClick = window.HTMLAnchorElement.prototype.click
+    let exportedBackupBlob
+    URL.createObjectURL = function (blob) {
+      exportedBackupBlob = blob
+      return originalCreateObjectURL.call(this, blob)
+    }
+    window.HTMLAnchorElement.prototype.click = function () {
+      if (this.hasAttribute('download')) return
+      return originalAnchorClick.call(this)
+    }
+    try {
+      await click(buttonFor(app.host, '全データを書き出し'))
+      assert.ok(exportedBackupBlob)
+      const backupText = await exportedBackupBlob.text()
+      const backup = parseLearningBackup(backupText, lessonRegistry)
+      assert.deepEqual(backup.practiceResults.attempts, wrappedAttempts,
+        'the new category is included in the common backup contract')
+      window.localStorage.removeItem(LEARNING_STATE_KEY)
+      window.localStorage.removeItem(PRACTICE_RESULTS_KEY)
+      const fileInput = app.host.querySelector('#backup-file')
+      Object.defineProperty(fileInput, 'files', {
+        configurable: true,
+        value: [new window.File([backupText], 'population-sample-backup.json', { type: 'application/json' })],
+      })
+      await act(async () => fileInput.dispatchEvent(new window.Event('change', { bubbles: true })))
+      assert.match(app.host.querySelector('.data-message').textContent, /保存済み演習結果を復元しました/u)
+      assert.deepEqual(JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY)).attempts, wrappedAttempts)
+    } finally {
+      URL.createObjectURL = originalCreateObjectURL
+      window.HTMLAnchorElement.prototype.click = originalAnchorClick
+    }
+  } finally {
+    Math.random = originalRandom
+    await app.close()
+  }
+})
+
+test('population-sample inline auto-opened solution survives lesson review and closes on later invalid input', async () => {
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/lesson/population-sample/parameter-statistic', viewportWidth: 320, viewportHeight: 820,
+  })
+  const { window } = app.dom
+  const { host } = app
+  const exercise = () => host.querySelector('#section-parameter-statistic [data-exercise-id="sample-mean"]')
+  const sourceLink = () => host.querySelector('#section-parameter-statistic a[data-nav-intent="review"][href*="descriptive-statistics"][href*="variance"]')
+  const submit = () => act(async () => exercise().querySelector('form').dispatchEvent(
+    new window.Event('submit', { bubbles: true, cancelable: true }),
+  ))
+
+  try {
+    await changeTextInput(window, exercise().querySelector('input[type="text"]'), '101')
+    await submit()
+    assert.match(exercise().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.equal(exercise().querySelector('details').open, true)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null,
+      'the inline section check does not save an independent-practice judgment')
+
+    const review = sourceLink()
+    assert.ok(review)
+    review.closest('details').open = true
+    await click(review)
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/course/descriptive-statistics/lesson/variance')
+    await click(host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(window.location.hash, '#/lesson/population-sample/parameter-statistic')
+    assert.equal(exercise().querySelector('details').open, true)
+    assert.equal(exercise().querySelector('input[type="text"]').value, '101')
+    assert.match(exercise().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+
+    await changeTextInput(window, exercise().querySelector('input[type="text"]'), '101.1')
+    await submit()
+    assert.match(exercise().querySelector('.ds-exercise-feedback').textContent, /入力形式/u)
+    assert.match(exercise().querySelector('.ds-exercise-latest-grade').textContent, /正解/u,
+      'the invalid format does not replace the latest valid grade')
+    assert.equal(exercise().querySelector('details').open, false,
+      'invalid input after review closes a solution opened automatically by grading')
+
+    await click(exercise().querySelector('details summary'))
+    assert.equal(exercise().querySelector('details').open, true)
+    const secondReview = sourceLink()
+    secondReview.closest('details').open = true
+    await click(secondReview)
+    await settleEffects(window)
+    await click(host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+    await settleEffects(window)
+    assert.equal(exercise().querySelector('details').open, true,
+      'review return preserves a manually opened solution')
+    await changeTextInput(window, exercise().querySelector('input[type="text"]'), '101.1')
+    await submit()
+    assert.equal(exercise().querySelector('details').open, true,
+      'invalid input leaves a manually opened solution open')
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), null)
+  } finally {
+    await app.close()
+  }
+})
+
 test('registered ratio and statistics questions save first grades to progress and backup', async () => {
   const app = await createHarness({
     url: 'https://sfqc.test/SfQC/#/map', viewportWidth: 1280, viewportHeight: 900,

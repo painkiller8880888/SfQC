@@ -6,13 +6,13 @@ const firstSampleIds = new Set(shaftSamples[0])
 
 type PopulationMode = 'lot' | 'process'
 
-function ShaftGrid({ selectedIds }: { selectedIds: ReadonlySet<number> }) {
+function ShaftGrid({ selectedIds, showAllValues = false }: { selectedIds: ReadonlySet<number>; showAllValues?: boolean }) {
   return <div className="population-sample-shaft-grid">
     {shaftDiameters.map((diameter, index) => {
       const shaftId = index + 1
       return <span className="population-sample-shaft" data-selected={selectedIds.has(shaftId)} key={shaftId}>
         <span>S-{String(shaftId).padStart(2, '0')}</span>
-        <strong>{diameter.toFixed(2)} mm</strong>
+        {(showAllValues || selectedIds.has(shaftId)) && <strong>{diameter.toFixed(2)} mm</strong>}
       </span>
     })}
   </div>

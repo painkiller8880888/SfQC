@@ -517,7 +517,6 @@ test('lesson exercise slots advance past a failed input and reset after regenera
     await fillAnswer('1')
     await submitAnswer()
     assert.match(card.querySelector('.ds-exercise-feedback').textContent, /違います/u)
-    assert.match(card.querySelector('.ds-exercise-feedback').textContent, /違います/u)
     assert.equal(card.querySelector('details').open, false, 'a later wrong answer closes a solution that grading opened automatically')
 
     await fillAnswer('0')
