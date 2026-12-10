@@ -26,11 +26,11 @@ test('LessonRef parser validates stable syntax without requiring a current regis
   }
 })
 
-test('fixture and the six included lessons satisfy the contract and keep other lessons planned', () => {
+test('fixture and included lessons satisfy the contract and keep other lessons planned', () => {
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 9)
+  assert.equal(lessonRegistry.curriculumRevision, 10)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -44,6 +44,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
     ['math-powers-roots', ['powers-roots', 'square-roots', 'sign-parens', 'units']],
     ['math-algebra-sigma', ['sigma', 'expressions', 'square-order', 'descriptive-statistics-bridge']],
     ['descriptive-statistics', ['mean', 'deviation', 'variance', 'standard-deviation']],
+    ['sampling', ['error', 'design']],
   ])
   const includedLessons = lessonRegistry.lessons.filter((item) => item.availability === 'included')
   assert.deepEqual(includedLessons.map((item) => item.lessonId).sort(), [...expectedSections.keys()].sort())
@@ -59,7 +60,8 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
           : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
-            : item.lessonId === 'math-algebra-sigma' ? 3 : 2
+      : item.lessonId === 'math-algebra-sigma' ? 3
+        : item.lessonId === 'sampling' ? 1 : 2
     assert.equal(item.revision, expectedRevision)
     assert.deepEqual(item.declaredSectionIds, sectionIds)
     assert.equal(item.sections.length, sectionIds.length)
@@ -98,6 +100,15 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.deepEqual(item.sections.map((section) => section.blocks.filter((block) => block.kind === 'exerciseSlot').map((block) => block.exerciseId)), [
         ['identify-population'], ['identify-sampling-unit'], ['sample-mean', 'parameter-or-statistic'], ['choose-estimation-target'],
       ])
+    } else if (item.lessonId === 'sampling') {
+      assert.equal(item.references.length, 3)
+      assert.equal(item.figures.length, 2)
+      assert.deepEqual(item.sections.map((section) => section.blocks.filter((block) => block.kind === 'exerciseSlot').map((block) => block.exerciseId)), [
+        ['error-cause-classification', 'sample-size-and-bias'],
+        ['proportional-allocation-inline', 'systematic-sampling-periodicity'],
+      ])
+      assert.deepEqual(item.sourceItemIds, ['SRC-0004', 'SRC-0006'])
+      assert.deepEqual(item.sourceRefs, ['jsa-l3', 'jsa-l4', 'jsa-l2'])
     } else if (item.lessonId !== 'descriptive-statistics') {
       assert.ok(paragraphs.some((paragraph) => paragraph.includes('例：')))
       assert.ok(paragraphs.some((paragraph) => paragraph.startsWith('出典')))
@@ -110,11 +121,12 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), [
     'mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation',
     'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'role-identification',
+    'error-cause', 'sampling-method', 'proportional-allocation',
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 56)
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 63)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>

@@ -18,7 +18,7 @@ test('sigma course registers four sections and six inline exercises at the inten
     ['summation-range'], ['expression-reading', 'solve-for-measurement'], ['square-order', 'first-error'], ['mean-deviation-sum'],
   ])
   assert.equal(lesson.revision, 3)
-  assert.equal(lessonRegistry.curriculumRevision, 9)
+  assert.equal(lessonRegistry.curriculumRevision, 10)
   assert.equal(lesson.figures.length, 3)
 })
 
