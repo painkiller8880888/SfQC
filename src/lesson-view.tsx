@@ -86,6 +86,7 @@ export type ExerciseAttemptSnapshot = {
   feedback: { kind: string; text: string } | null
   choiceFeedback: { misconception: string; reviewSectionRefs?: string[] } | null
   solutionOpen: boolean
+  solutionAutoOpened?: boolean
 }
 
 type ExerciseQuestionCardProps = {
@@ -123,6 +124,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
 }) {
   const id = useId()
   const detailsRef = useRef<HTMLDetailsElement>(null)
+  const solutionAutoOpened = useRef(initialAttempt?.solutionAutoOpened ?? false)
   const [answers, setAnswers] = useState<Record<string, string>>(initialAttempt?.answers ?? {})
   const [selectedChoiceId, setSelectedChoiceId] = useState(initialAttempt?.selectedChoiceId ?? '')
   const [latestGrade, setLatestGrade] = useState(initialAttempt?.latestGrade ?? null)
@@ -133,7 +135,14 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
   useImperativeHandle(attemptRef, () => () => ({
     answers, selectedChoiceId, latestGrade, feedback, choiceFeedback,
     solutionOpen: detailsRef.current?.open ?? false,
+    solutionAutoOpened: solutionAutoOpened.current,
   }), [answers, selectedChoiceId, latestGrade, feedback, choiceFeedback])
+
+  const closeAutomaticallyOpenedSolution = () => {
+    if (!solutionAutoOpened.current) return
+    if (detailsRef.current) detailsRef.current.open = false
+    solutionAutoOpened.current = false
+  }
 
   const checkAnswer = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -141,15 +150,18 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
     let selectedFeedback: typeof choiceFeedback = null
     if (display.response.type === 'choice') {
       if (grading.evaluation.type !== 'choice') {
+        closeAutomaticallyOpenedSolution()
         setFeedback({ kind: 'error', text: 'この問題を採点できません。' })
         return
       }
       const correctChoiceId = grading.evaluation.correctChoiceId
       if (!display.response.choices.some((choice) => choice.id === correctChoiceId)) {
+        closeAutomaticallyOpenedSolution()
         setFeedback({ kind: 'error', text: 'この問題を採点できません。' })
         return
       }
       if (!selectedChoiceId) {
+        closeAutomaticallyOpenedSolution()
         setFeedback({ kind: 'ng', text: '選択肢を選んでください。' })
         return
       }
@@ -157,11 +169,13 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
       selectedFeedback = correct ? null : grading.solution.choiceFeedback?.find((item) => item.choiceId === selectedChoiceId) ?? null
     } else {
       if (grading.evaluation.type !== 'numeric') {
+        closeAutomaticallyOpenedSolution()
         setFeedback({ kind: 'error', text: 'この問題を採点できません。' })
         return
       }
       const result = gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers, answers)
       if (result.status === 'invalid') {
+        closeAutomaticallyOpenedSolution()
         const formatMessage = display.response.fields.every((field) => field.integer === true)
           ? '整数を入力してください。入力形式の誤りは採点していません。'
           : '入力形式を確認し、未回答の欄を埋めてください（例：12、−2、0.5）。'
@@ -175,7 +189,12 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
     setLatestGrade(correct)
     setChoiceFeedback(selectedFeedback)
     setFeedback(null)
-    if (correct && detailsRef.current) detailsRef.current.open = true
+    if (correct && detailsRef.current && !detailsRef.current.open) {
+      detailsRef.current.open = true
+      solutionAutoOpened.current = true
+    } else if (!correct) {
+      closeAutomaticallyOpenedSolution()
+    }
     if (!firstGradeSent.current) {
       firstGradeSent.current = true
       // The caller records only the first valid grade for this instance.
@@ -235,7 +254,9 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
       </span>)}</p> : null}
     </>}
     <details ref={detailsRef} open={initialAttempt?.solutionOpen}>
-      <summary>解説を見る</summary>
+      <summary onClick={() => {
+        if (detailsRef.current?.open) solutionAutoOpened.current = false
+      }}>解説を見る</summary>
       {grading.solution.steps?.length ? <ol className="ds-exercise-steps">{grading.solution.steps.map((step, index) => <li key={index}><MathText text={step} /></li>)}</ol> : null}
       <p className="ds-exercise-solution"><MathText text={grading.solution.explanation} /></p>
     </details>

@@ -13,6 +13,7 @@ import {
 import { generateMathArithmeticExercise } from './math-arithmetic-exercises.mjs'
 import { generateMathPowersRootsExercise } from './math-powers-roots-exercises.mjs'
 import { generateMathAlgebraSigmaExercise } from './math-algebra-sigma-exercises.mjs'
+import { generatePopulationSampleExercise } from './population-sample-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -212,6 +213,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'data-types-cases': (definition, index) => adaptQuestion(
     definition,
     defectAggregationCases[index],
+  ),
+  'population-sample-cases': (definition, index) => adaptQuestion(
+    definition,
+    generatePopulationSampleExercise(definition.generation.typeId, index),
   ),
 })
 

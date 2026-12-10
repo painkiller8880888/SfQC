@@ -8,6 +8,7 @@ import {
 import { mathArithmeticExerciseDefinitions } from './math-arithmetic-exercises.mjs'
 import { mathPowersRootsExerciseDefinitions } from './math-powers-roots-exercises.mjs'
 import { mathAlgebraSigmaExerciseDefinitions } from './math-algebra-sigma-exercises.mjs'
+import { populationSampleExerciseIds } from './population-sample-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -867,7 +868,145 @@ const lessons = [
       },
     ],
   },
-  plannedLesson('population-sample', 'data-description', '母集団と標本', '母集団・標本・抽出単位・推定対象を例で区別する。', [], ['data-types#observation-unit'], ['SRC-0003']),
+  {
+    availability: 'included',
+    lessonId: 'population-sample',
+    title: '母集団と標本',
+    domain: 'data-description',
+    learningObjectives: ['母集団・標本・抽出単位・推定対象を例で区別する。'],
+    declaredSectionIds: ['population', 'sample-unit', 'parameter-statistic', 'estimation-target'],
+    commonPrerequisites: ['data-types#observation-unit'],
+    conditionalPrerequisites: [],
+    optionalReviews: [{
+      fromRef: 'population-sample#parameter-statistic',
+      targetRef: 'descriptive-statistics#variance',
+      context: '母数と標本統計量の分散を区別する例を読み直す場合。',
+    }],
+    sourceItemIds: ['SRC-0003'],
+    sourceRefs: sourceRefsFor(['SRC-0003']),
+    revision: 2,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: 'ある工場の切削工程では、シャフトを20本まとめてロット L-07 としています。担当者は4本を取り出して直径を測り、平均は 10.02 mm でした。この数字から、どこまでの製品について何が言えるでしょうか。' }] },
+      { kind: 'table', caption: 'ロット L-07 から取り出した4本', columns: ['シャフト番号', '直径 (mm)'], rows: [
+        ['S-01', '10.03'], ['S-08', '10.04'], ['S-16', '10.00'], ['S-18', '10.01'],
+      ] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '知りたいのがロット L-07 の平均直径か、同じ条件で工程が作るシャフトの平均直径かで、母集団が変わります。4つの節を通して、知りたいことから母集団を決め、標本と抽出単位を区別し、母数と標本統計量、推定対象の関係を確かめます。' }] },
+    ],
+    sections: [
+      {
+        sectionId: 'population',
+        title: '母集団：知りたいことから対象全体を決める',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '4本の測定結果を使って判断したいのは、どこからどこまでの製品でしょうか。データを取る前に、まず何について知りたいかを言葉にします。その答えとなる対象全体を母集団といいます。この製品の例では、母集団は測定値ではなく、知りたい対象である製品の集まりです。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '観測単位はシャフト1本です。母集団は、その観測単位をどこまで集めたものを相手にするかを決めます。' }] },
+          { kind: 'figureRef', figureId: 'FIG-PS-POPULATION' },
+          { kind: 'table', caption: '知りたいことと母集団の対応', columns: ['知りたいこと', '母集団', '全部を測れるか'], rows: [
+            ['ロット L-07 の平均直径', 'ロット L-07 の20本', '測れる（有限）'],
+            ['同じ条件で作るシャフトの平均直径', '同じ条件で工程が生み出す製品全体（作った分・これから作る分）', '全部は測れない'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '工程が作る製品全体を母集団にする場合、すでに作ったロットもこれから作る製品も含みます。ロット L-07 はその一部ですが、条件が同じでもロットが母集団全体を代表するとは限りません。取り出し方や一般化の条件は、後の「標本抽出と誤差」で扱います。' }] },
+          { kind: 'details', summary: 'もっと正確に：工程の母集団は同じ条件が続くことを前提にする', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '材料・設備・作業方法などの条件が変われば、同じ母集団とは考えられないことがあります。条件が保たれているかを確かめる方法は、後の単元で扱います。条件が同じでも、手元のロットや標本が母集団を代表するかは別に確かめます。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'identify-population' },
+        ],
+      },
+      {
+        sectionId: 'sample-unit',
+        title: '標本と抽出単位：実際に調べる部分と取り出す単位',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '母集団のうち、実際に取り出して調べた部分を標本といいます。標本に含まれる観測単位の数を標本の大きさといい、n で表します。ロット L-07 が母集団で、測った4本が標本なら n = 4 です。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '母集団の全部を調べることを全数調査、一部を取り出して調べることを標本調査といいます。標本を取り出すときに1回ごとに選ぶ単位は抽出単位です。抽出単位は観測単位と同じとは限りません。' }] },
+          { kind: 'table', caption: '同じ部品を測る場合でも、取り出し方で抽出単位が変わる', columns: ['取り出し方', '観測単位', '抽出単位'], rows: [
+            ['ロットから部品を1個ずつ選ぶ', '部品1個', '部品1個'],
+            ['箱を選び、その中の部品をすべて測る', '部品1個', '箱1つ'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '箱を選んで中の部品を全部測る場合、記録は部品ごとに作っても、選ぶ操作は箱ごとです。何を単位に選んだかは、抽出方法や誤差を考える出発点になります。' }] },
+          { kind: 'details', summary: 'もっと正確に：工程の母集団と全数調査', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ条件で工程が生み出す製品全体を母集団とする場合、これから作る製品はまだ測れません。ある期間に作った製品を全部測っても、それはその期間の製品についての全数調査です。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'この教材では測定誤差（同じ製品を測り直したときの値のずれ）を考えない設定で説明します。測定誤差は「標本抽出と誤差」で扱います。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'identify-sampling-unit' },
+        ],
+      },
+      {
+        sectionId: 'parameter-statistic',
+        title: '母数と標本統計量：決まった値と標本で変わりうる値',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '母集団全体について決まる値を母数といいます。標本の測定値から計算する値を標本統計量といいます。母集団が決まると母数は1つに定まりますが、標本統計量は標本を選び直すと変わることがあります。' }] },
+          { kind: 'figureRef', figureId: 'FIG-PS-SAMPLE-MEAN' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'この例では、ロット L-07 の20本の直径を説明のためにすべて測ると、合計は 200.00 mm、母平均 μ = 200.00 ÷ 20 = 10.00 mm です。実際の検査では、この値は分からないことが多く、標本平均 x̄ を計算して見積もります。' }] },
+          { kind: 'table', caption: '母数と標本統計量', columns: ['比べる点', '母数', '標本統計量'], rows: [
+            ['何から決まるか', '母集団全体', '標本の測定値'],
+            ['平均の記号', 'μ（母平均）', 'x̄（標本平均）'],
+            ['標本を選び直すと', '変わらない', '変わりうる'],
+            ['ふだん分かるか', '分からないことが多い', '計算できる'],
+          ] },
+          { kind: 'details', summary: 'もっと正確に：基本統計量で学んだ3つの分散', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '基本統計量では母分散・標本内の分散・不偏分散を区別しました。母分散は母集団全体を測ったときに決まる母数、標本内の分散と不偏分散は標本から計算する標本統計量です。' }] },
+            { kind: 'formula', parts: [{ kind: 'mathText', text: '母分散：σ² = Σ(xᵢ − μ)² ÷ N\n標本内の分散：Σ(xᵢ − x̄)² ÷ n\n不偏分散：V = Σ(xᵢ − x̄)² ÷ (n − 1)' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '不偏分散 V が母分散に近いことを、1回ごとの計算値について保証するわけではありません。不偏性は、同じ条件で標本をくり返し取ったときの V の期待値についての性質です。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '有限分散を持つ同じ母集団から、独立に同じ分布で取り出し、n ≥ 2 の場合、V の期待値は母分散 σ² に一致します。有限ロットから、1本ずつ独立に同じ確率で取り出して元に戻す復元抽出は、この条件を満たす例です。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'N で割る母分散を使い、有限ロットから大きさ n の全ての組が等確率となる単純無作為非復元抽出を行うと、V の期待値は N ÷ (N − 1) × σ² です。N = 20 なら20 ÷ 19倍です。各製品の包含確率が等しいだけでは、この関係を保証しません。補正の導出や標本分布は後の単元で扱います。' }] },
+            { kind: 'lessonRef', label: '基本統計量「範囲と分散」の母分散・不偏分散を復習する', targetRef: 'descriptive-statistics#variance' },
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '第3節では、標本平均の計算手順と、母数・標本統計量の意味を別々に確かめます。' }] },
+          { kind: 'exerciseSlot', exerciseId: 'sample-mean' },
+          { kind: 'exerciseSlot', exerciseId: 'parameter-or-statistic' },
+        ],
+      },
+      {
+        sectionId: 'estimation-target',
+        title: '推定対象：同じデータでも知りたいことで母集団が変わる',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '標本から見積もりたい母数を推定対象といいます。推定対象は、どの母集団のどの値かまで決めて定まります。用語は母集団・標本・母数の順に学びましたが、実際に調べるときは、標本を取る前に母集団と推定対象を決めます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '知りたいこと → 母集団・推定対象（母数）→ 抽出方法・抽出単位・標本の大きさ n → 標本の取得・標本統計量 → 推定・判断' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ4本、同じ標本平均 10.02 mm でも、ロット平均を知りたい場合と工程全体の平均を知りたい場合で母集団が変わります。' }] },
+          { kind: 'table', caption: '同じ標本を2つの目的に使う場合', columns: ['比べる点', 'ロットを知りたい', '工程を知りたい'], rows: [
+            ['知りたいこと', 'ロット L-07 の平均直径', '同じ条件で作るシャフトの平均直径'],
+            ['母集団', 'ロット L-07 の20本', '同じ条件で工程が生み出すシャフト全体'],
+            ['推定対象', 'ロット L-07 の平均直径', '工程が同じ条件で作るシャフトの平均直径'],
+            ['標本統計量', '同じ標本平均 10.02 mm', '同じ標本平均 10.02 mm'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '工程を知りたい場合、データを取ったロット L-07（観測元）と、推定対象を持つ母集団（工程が作る製品全体）は一致しません。ロットが工程全体を代表すると考えてよいか、どのように取り出すかは後の単元で扱います。' }] },
+          { kind: 'details', summary: 'もっと正確に：平均だけでは出荷判断は決まらない', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'ロットの平均直径が規格の中心でも、1本ずつ規格に入るとは限りません。出荷判断では平均直径のほかに、規格外の製品の割合なども確かめます。判断方法は後の単元で扱います。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'choose-estimation-target' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'diagram',
+        figureId: 'FIG-PS-POPULATION',
+        rendererRef: 'code:population-frame',
+        educationalPurpose: '知りたいことを切り替え、母集団と観測元・標本の範囲を区別する。',
+        legend: [
+          { label: '母集団', meaning: '知りたい対象全体。工程を選ぶと過去と将来の製品を含む。' },
+          { label: '標本', meaning: 'ロット L-07 から測った4本。' },
+        ],
+        altText: 'ロット L-07 の20本を母集団とする場合と、同じ条件で工程が作る全製品を母集団とする場合を切り替える図。工程を選ぶとロット L-07 は母集団の一部で、測った4本が標本として示される。',
+      },
+      {
+        kind: 'diagram',
+        figureId: 'FIG-PS-SAMPLE-MEAN',
+        rendererRef: 'code:sample-mean',
+        educationalPurpose: 'ロットの母平均と、選び直すと変わりうる標本平均を比べる。',
+        legend: [
+          { label: '標本', meaning: 'ロットから選んだ4本。ボタンで5通りを切り替える。' },
+          { label: '標本平均', meaning: 'その標本の直径を合計して4で割った値。' },
+          { label: '母平均', meaning: 'ロット全体を測って得た平均 10.00 mm。' },
+        ],
+        altText: 'ロット L-07 の20本から選んだ4本を切り替え、選んだ値と標本平均を表で読む図。母平均は10.00 mmで、5通りの標本平均は9.98、9.99、10.00、10.01、10.02 mm。',
+      },
+    ],
+    references: [
+      { title: 'JSA「3級のレベル表」Ver.20150130.2, p.1', url: 'https://webdesk.jsa.or.jp/pdf/qc/md_4609.pdf#page=1', details: '3級の試験範囲には4級の範囲を含むことと、データの取り方に関する記載を照合。確認日：2026-12-10。' },
+      { title: 'JSA「4級のレベル表」Ver.20150130.2, p.1', url: 'https://webdesk.jsa.or.jp/pdf/qc/md_4610.pdf#page=1', details: '「データの基礎（母集団、サンプリング、サンプルを含む）」の範囲を照合。確認日：2026-12-10。' },
+      { title: 'OpenStax, Introductory Statistics 2e, §1.1 “Definitions of Statistics, Probability, and Key Terms”', url: 'https://openstax.org/books/introductory-statistics-2e/pages/1-1-definitions-of-statistics-probability-and-key-terms', details: '母集団・標本・母数・統計量の用語と関係を照合。具体例、数値、図、設問は独自に作成。確認日：2026-12-10。' },
+    ],
+  },
   {
     availability: 'included',
     lessonId: 'descriptive-statistics',
@@ -1135,11 +1274,21 @@ const exerciseCatalog = {
       title,
       exerciseIds: [...exerciseIds],
     })),
+    { lessonId: 'population-sample', categoryId: 'role-identification', title: '役割の同定', exerciseIds: ['role-identification'] },
   ],
   generators: [
     {
       generatorId: 'data-types-cases',
       types: [{ typeId: 'defect-aggregation', mode: 'index', minimum: 0, maximum: 2 }],
+    },
+    {
+      generatorId: 'population-sample-cases',
+      types: populationSampleExerciseIds.map((typeId) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: typeId === 'role-identification' ? 5 : 0,
+      })),
     },
     {
       generatorId: 'math-ratios-percentages-inline',
@@ -1421,12 +1570,31 @@ const exerciseCatalog = {
         },
       },
     ]),
+    ...populationSampleExerciseIds.map((exerciseId) => ({
+      lessonId: 'population-sample',
+      exerciseId,
+      revision: 1,
+      placement: exerciseId === 'role-identification'
+        ? { kind: /** @type {'category'} */ ('category'), categoryId: 'role-identification' }
+        : { kind: /** @type {'section'} */ ('section'), sectionId: exerciseId === 'identify-population'
+          ? 'population'
+          : exerciseId === 'identify-sampling-unit' ? 'sample-unit'
+            : exerciseId === 'sample-mean' || exerciseId === 'parameter-or-statistic' ? 'parameter-statistic'
+              : 'estimation-target' },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'population-sample-cases',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: exerciseId === 'role-identification' ? 5 : 0,
+      },
+    })),
   ],
 }
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 8,
+  curriculumRevision: 9,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

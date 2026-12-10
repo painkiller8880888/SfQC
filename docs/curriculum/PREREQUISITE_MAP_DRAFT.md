@@ -72,6 +72,7 @@
 | experimental-design | qc-seven-tools#graphs | 因子・応答を図で比べる例を復習する場合。 |
 | simple-regression | qc-seven-tools#scatter | 回帰式を読む前に散布図で関係・外れ値候補を確認する場合。 |
 | descriptive-statistics#variance | math-algebra-sigma#sigma | 平均節で意味を説明したΣを分散の最初の公式でも使う。必要ならその近くのリンクから総和記号を復習できる。 |
+| population-sample#parameter-statistic | descriptive-statistics#variance | 母数と標本統計量の分散を区別する例を読み直す場合。 |
 
 ### 前提がない項目と保留項目
 
@@ -84,6 +85,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 
 - math-algebra-sigma: sigma, expressions, square-order, descriptive-statistics-bridge
 - data-types: observation-unit, counting, types
+- population-sample: population, sample-unit, parameter-statistic, estimation-target
 - math-arithmetic: operations, units-additive, units-multiplicative
 - math-ratios-percentages: ratio, reverse, comparing, rate-units, rounding-zero
 - math-powers-roots: powers-roots, square-roots, sign-parens, units

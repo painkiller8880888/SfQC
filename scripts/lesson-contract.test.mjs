@@ -30,7 +30,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 8)
+  assert.equal(lessonRegistry.curriculumRevision, 9)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -38,6 +38,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(lesson(lessonRegistry, 'descriptive-statistics').revision, 8)
   const expectedSections = new Map([
     ['data-types', ['observation-unit', 'counting', 'types']],
+    ['population-sample', ['population', 'sample-unit', 'parameter-statistic', 'estimation-target']],
     ['math-arithmetic', ['operations', 'units-additive', 'units-multiplicative']],
     ['math-ratios-percentages', ['ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
     ['math-powers-roots', ['powers-roots', 'square-roots', 'sign-parens', 'units']],
@@ -54,6 +55,7 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       continue
     }
     const expectedRevision = item.lessonId === 'data-types' ? 10
+      : item.lessonId === 'population-sample' ? 2
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
           : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
@@ -89,6 +91,13 @@ test('fixture and the six included lessons satisfy the contract and keep other l
       assert.deepEqual(item.sections[3].blocks.filter((block) => block.kind === 'lessonRef').map((block) => block.targetRef), [
         'descriptive-statistics#mean', 'descriptive-statistics#variance',
       ])
+    } else if (item.lessonId === 'population-sample') {
+      assert.ok(item.overview.some((block) => block.kind === 'table'))
+      assert.equal(item.references.length, 3)
+      assert.equal(item.figures.length, 2)
+      assert.deepEqual(item.sections.map((section) => section.blocks.filter((block) => block.kind === 'exerciseSlot').map((block) => block.exerciseId)), [
+        ['identify-population'], ['identify-sampling-unit'], ['sample-mean', 'parameter-or-statistic'], ['choose-estimation-target'],
+      ])
     } else if (item.lessonId !== 'descriptive-statistics') {
       assert.ok(paragraphs.some((paragraph) => paragraph.includes('例：')))
       assert.ok(paragraphs.some((paragraph) => paragraph.startsWith('出典')))
@@ -100,16 +109,18 @@ test('fixture and the six included lessons satisfy the contract and keep other l
   assert.equal(lessonRegistry.officialSourceItemIds.length, 64)
   assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), [
     'mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation',
-    'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero',
+    'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'role-identification',
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 50)
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 56)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'math-ratios-percentages-independent').types.length, 10)
+  assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
+    generatorId === 'population-sample-cases').types.length, 6)
   assert.deepEqual(lesson(lessonRegistry, 'data-types').sourceRefs, ['jsa-l3', 'jsa-l4'])
   assert.deepEqual(lesson(lessonRegistry, 'data-types').commonPrerequisites, [])
   assert.ok(lessonRegistry.sources.every((source) => source.url.endsWith('.pdf')))

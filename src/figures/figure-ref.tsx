@@ -7,6 +7,7 @@ import { InteractiveVarianceComparison, VarianceSimulation } from './interactive
 import { PowerRootsNumberLine } from './power-roots-number-line'
 import { PowerRootsSquareArea } from './power-roots-square-area'
 import { SigmaExpansionStepper, SigmaSquareOrder, SigmaStructure } from './math-algebra-sigma'
+import { PopulationFrameFigure, SampleMeanFigure } from './population-sample'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -33,5 +34,7 @@ export function FigureRef({ lesson, figureId }: Props) {
   if (figure.rendererRef === 'code:sigma-structure') return <SigmaStructure description={figure.altText} />
   if (figure.rendererRef === 'code:sigma-expansion-stepper') return <SigmaExpansionStepper description={figure.altText} />
   if (figure.rendererRef === 'code:sigma-square-order') return <SigmaSquareOrder description={figure.altText} />
+  if (figure.rendererRef === 'code:population-frame') return <PopulationFrameFigure />
+  if (figure.rendererRef === 'code:sample-mean') return <SampleMeanFigure />
   return <p>この図はまだ表示できません。</p>
 }
