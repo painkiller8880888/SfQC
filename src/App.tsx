@@ -98,6 +98,7 @@ function sameInlineExerciseState(live: InlineExerciseSnapshot, saved: InlineExer
     && live.attempt?.feedback === saved.attempt?.feedback
     && live.attempt?.choiceFeedback === saved.attempt?.choiceFeedback
     && live.attempt?.solutionOpen === saved.attempt?.solutionOpen
+    && live.attempt?.solutionAutoOpened === saved.attempt?.solutionAutoOpened
 }
 
 function disclosureReviewLinks() {

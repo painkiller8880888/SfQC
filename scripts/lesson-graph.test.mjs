@@ -14,7 +14,7 @@ test('lesson graph keeps all registry relationships and the independent five-dom
   assert.equal(graph.nodes.length, 34)
   assert.equal(graph.commonPrerequisiteEdges.length, 64)
   assert.equal(graph.conditionalPrerequisiteEdges.length, 37)
-  assert.equal(graph.optionalReviewEdges.length, 8)
+  assert.equal(graph.optionalReviewEdges.length, 9)
   assert.deepEqual(lessonDomains, {
     'math-foundations': '数学の基礎',
     'data-description': 'データ・記述統計',
