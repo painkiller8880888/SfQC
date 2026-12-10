@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v2: 標本抽出と誤差（sampling） #139</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 記号構造図の色（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-lower: #5b3bd6;  /* 白地 約6.9:1 */
+    --fig-upper: #16703d;  /* 白地 約6.2:1 */
+    --fig-term:  #b02e2e;  /* 白地 約6.3:1 */
+    --fig-sigma: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-lower: #b9a6ff;  /* 約7.6:1 */
+    --fig-upper: #6fdc9a;  /* 約10:1 */
+    --fig-term:  #ff9a9a;  /* 約7.9:1 */
+    --fig-sigma: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .katex { font-size: 1.05em; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; }
+  .formula-block .katex-display { margin: 4px 0; }
+  .formula-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .formula-pair > div { min-width: 0; }
+  .formula-pair .formula-block { margin: 0; }
+  .formula-pair .pair-label { font-size: 13px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 4px; }
+  @media (max-width: 560px) { .formula-pair { grid-template-columns: 1fr; } }
+
+  .anatomy-card, .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .anatomy-figure { display: flex; justify-content: center; padding: 10px 0; }
+  .anatomy-figure svg { max-width: 100%; height: auto; }
+  .anatomy-legend { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+  .anatomy-legend li { display: flex; gap: 10px; align-items: baseline; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .sw.lower { background: var(--fig-lower); } .sw.upper { background: var(--fig-upper); } .sw.term { background: var(--fig-term); }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-formula { text-align: center; margin-bottom: 8px; }
+  .term-rail { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+  .term-chip { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; text-align: center; min-width: 92px; background: var(--color-bg-tertiary); }
+  .term-chip.added { background: var(--color-primary-bg); border-color: var(--color-primary); }
+  .chip-label { font-size: 13px; color: var(--color-text-secondary); }
+  .chip-value { font-family: var(--font-mono); font-weight: 700; font-size: 16px; }
+  .chip-status { font-size: 11.5px; color: var(--color-text-muted); }
+  .term-chip.added .chip-status { color: var(--color-primary-dark); font-weight: 700; }
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, .c-picker button:focus-visible, input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+
+  .c-picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+  .c-picker button { border: 1px solid var(--color-border); background: var(--color-bg-tertiary); color: var(--color-text); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-family: var(--font-mono); cursor: pointer; }
+  .c-picker button[aria-pressed="true"] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  [data-theme="dark"] .c-picker button[aria-pressed="true"] { color: #15131c; }
+  .c-note { text-align: center; font-size: 13.5px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .c-note strong { color: var(--color-primary-dark); }
+  .match-banner { text-align: center; font-size: 13.5px; padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 12px; background: var(--color-bg-tertiary); }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--color-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .pop-figure { display:grid; gap:12px; }
+  .pop-q { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .pop-q button { border:1px solid var(--color-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pop-q button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pop-q button[aria-pressed="true"] { color:#15131c; }
+  .pop-q button:focus-visible, .samp-pick button:focus-visible, .case-pick button:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
+  .nest { border:2px solid var(--color-text-muted); border-radius:var(--radius-md); padding:12px 14px 14px; }
+  .nest.target { border-color:var(--color-primary); border-style:solid; }
+  .nest.target { border-width:3px; }
+  .nest-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--color-text-secondary); }
+  .nest-legend span::before { content:''; display:inline-block; width:22px; height:12px; margin-right:6px; vertical-align:middle; border-radius:3px; }
+  .nest-legend .lg-target::before { border:3px solid var(--color-primary); }
+  .nest-legend .lg-other::before { border:2px solid var(--color-text-muted); }
+  .nest-label { font-size:13px; font-weight:700; margin-bottom:8px; }
+  .nest-label small { font-weight:500; color:var(--color-text-secondary); }
+  .nest .nest { margin-top:8px; }
+  .dots { display:flex; gap:6px; flex-wrap:wrap; }
+  .dot { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--color-text-muted); border-radius:6px; padding:2px 6px; background:var(--color-bg-tertiary); }
+  .dot.in { border-color:var(--color-primary); background:var(--color-primary-bg); font-weight:700; }
+  .pop-text { font-size:13.5px; background:var(--color-bg-tertiary); border-radius:var(--radius-sm); padding:10px 14px; }
+  .samp-pick, .case-pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:12px; }
+  .samp-pick button, .case-pick button { border:1px solid var(--color-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .samp-pick button[aria-pressed="true"], .case-pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .samp-pick button[aria-pressed="true"], [data-theme="dark"] .case-pick button[aria-pressed="true"] { color:#15131c; }
+  .lot-grid { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+  @media (max-width:420px){ .lot-grid { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  .lot-cell { border:1.5px solid var(--color-text-muted); border-radius:6px; padding:4px 2px; text-align:center; font-size:11.5px; background:var(--color-bg-tertiary); }
+  .lot-cell b { display:block; font-family:var(--font-mono); font-size:12.5px; }
+  .lot-cell.in { border:2.5px solid var(--color-primary); background:var(--color-primary-bg); }
+  .meta-table td:first-child { font-family:var(--font-mono); font-size:12.5px; }
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  .sim-ctl { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .sim-ctl button { border:1px solid var(--color-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .sim-ctl button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .sim-ctl button[aria-pressed="true"] { color:#15131c; }
+  .sim-ctl button:focus-visible, .sim-ctl input:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
+  .sim-ctl label { font-size:13.5px; display:flex; align-items:center; gap:6px; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+  .plot-wrap svg { width:100%; height:auto; display:block; }
+  .plot-wrap .axis { stroke: var(--color-text-secondary); stroke-width:1.5; }
+  .plot-wrap .tick text, .plot-wrap .lbl { fill: var(--color-text-secondary); font-size:11px; font-family: var(--font-mono); }
+  .plot-wrap .mu { stroke: var(--fig-upper); stroke-width:2.5; stroke-dasharray:6 4; }
+  .plot-wrap .mu-t { fill: var(--fig-upper); font-size:11.5px; font-weight:700; }
+  .plot-wrap .pt { fill: var(--fig-lower); }
+  .plot-wrap .pt.last { fill: var(--fig-term); }
+  .lot-cell.mA { border-style:solid; } .lot-cell.mB { border-style:dashed; }
+  .lot-cell small { display:block; font-size:10.5px; color:var(--color-text-muted); }
+  .box-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  @media (max-width:560px){ .box-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .box { border:2px solid var(--color-text-muted); border-radius:var(--radius-sm); padding:6px; }
+  .box.picked { border:3px solid var(--color-primary); }
+  .box-title { font-size:12px; font-weight:700; margin-bottom:4px; }
+  .box .lot-grid { grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; gap:4px; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v2</span><span style="margin-left:8px;">Issue #139 新規教材制作 03A：標本抽出と誤差（第1回レビュー R1-01〜R1-03 反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ データの記述 ・ 標本抽出と誤差</div>
+<h1 class="lesson-title">標本抽出と誤差</h1>
+<div class="lesson-meta">lessonId: <code>sampling</code> ／ 前提: <code>population-sample</code>、<code>descriptive-statistics</code> ／ 公式範囲: SRC-0004 サンプリングと誤差（<code>sampling#error</code>）、SRC-0006 サンプリングの種類（<code>sampling#design</code>）</div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#error" data-jump="error">誤差：標本変動・抽出の偏り・測定誤差を区別する</a></li>
+    <li><a href="#design" data-jump="design">抽出方式：場面に合わせて選び、偏りの起こり方を見る</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>ある工場では、2台の機械 A・B がピンを交互に作り、作った順に24本をまとめてロット <code>T-05</code> にしています。ピンは作った順に4本ずつトレイに入れるので、ロットはトレイ6枚です。担当者がこのロットから4本を選んで直径を測ったところ、平均は 50.10 mm でした。翌日、同じロットから別の担当者が4本を選ぶと、平均は 49.95 mm でした。</p>
+  <p>同じロットを相手にしているのに、なぜ結果が違うのでしょうか。たまたま選んだピンが違っただけなのか、選び方に癖があったのか、それとも測り方がずれていたのか。原因によって、対策も、結果から言えることも変わります。</p>
+  <p>説明のために、ロット <code>T-05</code> の24本は全部測ってあり、母平均は <span class="m">\mu = 50.00\ \mathrm{mm}</span> だと分かっているものとします（実際の検査では分からないのがふつうです）。機械 A のピンは 50.10 mm 前後、機械 B のピンは 49.90 mm 前後です。</p>
+  <table class="data-table">
+    <caption>ロット T-05 の24本（直径 mm）。番号は作った順、A・B は作った機械、トレイは4本ずつ</caption>
+    <thead><tr><th>トレイ</th><th>ピン番号と直径</th></tr></thead>
+    <tbody id="lot-table"></tbody>
+  </table>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>標本平均が母平均からずれる原因を、標本変動（どのピンが選ばれたかによる違い）・抽出の偏り（選び方の癖）・測定誤差（測り方によるずれ）に分けられるか。標本を大きくして小さくなるものと、小さくならないものを区別できるか</li>
+      <li>単純無作為抽出・層別抽出・系統抽出・集落抽出・二段抽出を手順から見分け、場面に合わせて選べるか。それぞれの方式で、標本が母集団を代表しにくくなる条件（ばらつきが大きくなる）と、偏りが生じうる条件を区別して説明できるか</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SECTION 1 ============ -->
+<section class="lesson-section" id="error">
+  <h2 class="section-title" tabindex="-1">1. 誤差：標本変動・抽出の偏り・測定誤差を区別する</h2>
+  <p class="section-question">標本平均 50.10 mm と母平均 50.00 mm の差は、どこから来たのでしょうか？</p>
+  <div class="section-body">
+    <p>標本から計算した値（標本統計量）と、知りたい母集団の値（母数）との差を、ここでは<strong>誤差</strong>と呼びます。誤差の原因は、大きく次の3つに分けられます。</p>
+    <table class="data-table">
+      <caption>標本平均と母平均の差の原因（ロット T-05 の例）</caption>
+      <thead><tr><th>原因</th><th>何が起きているか</th><th>例</th></tr></thead>
+      <tbody>
+        <tr><td>標本変動</td><td>どのピンが標本に入ったかによって、標本平均が変わる</td><td>無作為に4本選んだら、たまたま機械 A のピンが3本入った</td></tr>
+        <tr><td>抽出の偏り</td><td>選び方のせいで、母集団の一部が選ばれやすい（選ばれにくい）</td><td>取り出しやすい手前の棚には機械 A のピンだけが並んでおり、そこから選んだ</td></tr>
+        <tr><td>測定誤差</td><td>同じピンでも、測った値が本当の値からずれる</td><td>ノギスの0点がずれていて、どのピンも 0.03 mm 大きく測れた</td></tr>
+      </tbody>
+    </table>
+    <p>1つ目の<strong>標本変動</strong>は、無作為に選んでも起こります。<code>population-sample#parameter-statistic</code> で確かめたように、標本統計量は標本を選び直すと変わりうる値です。2つ目の<strong>抽出の偏り</strong>は、選び方の手順から生じます。3つ目の<strong>測定誤差</strong>は、選び方とは関係なく、測る段階で生じます。</p>
+    <p>図1で、選び方と標本の大きさ <span class="m">n</span> を変えて、標本をくり返し取ってみましょう。点の1つが、1回の標本の標本平均です。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：ロット T-05 から標本を取ることをくり返し、標本平均を数直線に積み上げます。緑の破線が母平均 50.00 mm、赤い点が最後に取った標本です。キーボード（Tab・Enter・Space）でも操作できます。乱数は固定の初期値（seed）から始まり、条件を変えるか「初期状態に戻す」を押すと初期値に戻ります。そこから同じ操作を同じ順で行うと、同じ結果が再現されます。表示されるのは有限回の結果で、理論上の値（例：無作為に選んだときの標本平均の期待値 50.00 mm）とは一致するとは限りません。1つの位置に積める点の数を超えた場合は、その位置の上に超えた点の数を表示します。最後の標本の位置は、赤い▼でも示します。</div>
+      <div class="sim-ctl" role="group" aria-label="選び方">
+        <div class="ctl-label">選び方</div>
+        <button type="button" data-m="srs" aria-pressed="true" onclick="simSet('m','srs')">24本から無作為に選ぶ</button>
+        <button type="button" data-m="conv" aria-pressed="false" onclick="simSet('m','conv')">手前の棚（機械 A のピンだけ）から選ぶ</button>
+      </div>
+      <div class="sim-ctl" role="group" aria-label="標本の大きさ">
+        <div class="ctl-label">標本の大きさ n</div>
+        <button type="button" data-n="4" aria-pressed="true" onclick="simSet('n',4)">n = 4</button>
+        <button type="button" data-n="8" aria-pressed="false" onclick="simSet('n',8)">n = 8</button>
+        <button type="button" data-n="12" aria-pressed="false" onclick="simSet('n',12)">n = 12</button>
+      </div>
+      <div class="sim-ctl" role="group" aria-label="測定">
+        <div class="ctl-label">測定</div>
+        <button type="button" data-o="0" aria-pressed="true" onclick="simSet('o',0)">ずれのない測定器</button>
+        <button type="button" data-o="1" aria-pressed="false" onclick="simSet('o',1)">0点が +0.03 mm ずれた測定器</button>
+      </div>
+      <div class="plot-wrap" id="sim-plot"></div>
+      <div class="stepper-display" id="sim-display"></div>
+      <div class="ctl-row">
+        <button class="btn" type="button" onclick="simDraw(1)">標本を1回取る</button>
+        <button class="btn" type="button" onclick="simDraw(20)">20回取る</button>
+        <button class="btn ghost" type="button" onclick="simReset()">初期状態に戻す</button>
+      </div>
+      <div class="fig-note">条件を変えると、積み上げた点は消えます。図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>無作為に選ぶと、標本平均は 50.00 mm の両側にばらつきます。これが標本変動です。<span class="m">n</span> を 4 → 8 → 12 と大きくすると、点の広がりは小さくなる傾向があります。ただし、ある1回の標本平均が母平均に近づくとは限りません。<span class="m">n=12</span> でも、母平均から離れた標本が出ることはあります。</p>
+    <p>手前の棚から選ぶと、点は 50.10 mm の付近に集まります。<span class="m">n</span> を大きくしても、集まる位置は 50.10 mm 付近のままで、50.00 mm には寄っていきません。<span class="m">n=12</span> では棚の12本を全部選ぶことになり、標本平均は毎回 50.10 mm です。<strong>標本を大きくすると標本変動による広がりは小さくなる傾向がありますが、選び方による偏りは、標本を大きくしても解消しません。</strong></p>
+    <p>0点のずれた測定器では、どちらの選び方でも、すべての点がそろって 0.03 mm 右へ移ります。測定誤差のうち、このように同じ向きにずれる部分も、標本を大きくしても解消しません。測定器の校正など、測り方を直す必要があります。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：「偏り」と「ばらつき」を期待値で言い分ける</summary>
+      <p>同じ選び方で標本を取ることを何度もくり返したときの、標本平均 <span class="m">\bar{x}</span> の平均的な値（期待値）を <span class="m">E[\bar{x}]</span> と書きます。</p>
+      <ul>
+        <li>ここでの <span class="m">\bar{x}</span> は、測定誤差がないとしたときの値（本当の直径）で計算した標本平均です。測定誤差は、この後で別に扱います。</li>
+        <li>抽出の偏りは、<span class="m">E[\bar{x}]</span> と母平均 <span class="m">\mu</span> との差です。図1の「手前の棚」では <span class="m">E[\bar{x}] = 50.10\ \mathrm{mm}</span> で、<span class="m">\mu</span> より 0.10 mm 大きくなっています。</li>
+        <li>標本変動は、1回ごとの <span class="m">\bar{x}</span> が <span class="m">E[\bar{x}]</span> のまわりに散らばることです。散らばりの大きさは、後の単元で標準誤差として扱います。</li>
+      </ul>
+      <p>24本から等しい確率で、戻さずに（非復元で）<span class="m">n</span> 本を選ぶ単純無作為抽出では、<span class="m">E[\bar{x}] = \mu</span> です。標本平均の分散は、母分散を <span class="m">\sigma^2</span>（<span class="m">N</span> で割る定義）とすると</p>
+      <div class="formula-block"><span class="m d">V(\bar{x}) = \frac{N-n}{N-1}\cdot\frac{\sigma^2}{n}</span></div>
+      <p>です。<span class="m">n</span> が大きいほど小さくなり、<span class="m">n=N</span>（全数調査）で 0 になります。1本ずつ<strong>独立に</strong>選ぶ場合（復元抽出など）は <span class="m">\frac{N-n}{N-1}</span> が付かず、<span class="m">\sigma^2/n</span> です。有限のロットから戻さずに選ぶ場合と、独立に選ぶ場合を混同しないでください。同じ違いは、不偏分散 <span class="m">V</span> の期待値にも現れます（<code>population-sample#parameter-statistic</code> の「もっと正確に」）。</p>
+      <p>測定誤差にも、同じ向きにずれる部分（<strong>かたより</strong>）と、測るたびに散らばる部分（<strong>ばらつき</strong>）があります。図1では、かたよりだけを扱っています。同じピンを何回も測り直して平均すると、ばらつきの影響は小さくなる傾向がありますが、かたよりは残ります。</p>
+      <p><button type="button" class="review-link" onclick="goReview(null,'population-sample#parameter-statistic')">「母集団と標本」の母数と標本統計量を復習する</button></p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：誤差の原因を見分ける</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">ある包装ラインで、本日のロット（袋1500袋）の内容量を調べます。担当者は乱数表で20袋を選び、ロット全体の平均内容量を見積もります。後日、使った電子はかりを基準分銅で点検したところ、どの重さを量っても表示が実際より 0.4 g 小さくなっていたと分かりました。この調査で、表示のずれによって生じた誤差の種類として正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>袋は乱数表で選んでいるので、選び方による偏りの原因は、この問題文からは読み取れません。</li>
+        <li>ずれは、はかりの表示が実際より 0.4 g 小さいことから生じています。これは選び方ではなく、量る段階で生じる測定誤差です。</li>
+        <li>どの重さでも同じ向きに同じだけずれるので、測定誤差のうちのかたよりです。袋の数を増やしても解消せず、はかりの校正が必要です。</li>
+      </ol><p>この問題では、誤差が「選ぶ段階」と「測る段階」のどちらで生じたかを判断し、測定誤差のかたよりを見分けることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex1b-card">
+      <span class="exercise-label">演習 1B<span class="exercise-skill">判断：標本の大きさで解消するもの・しないもの</span></span>
+      <p class="exercise-prompt" id="ex1b-heading" tabindex="-1">ある倉庫には、同じ製品が上下2段の棚に置かれています。上段には今週入荷した 300 個、下段には先週入荷した 300 個があり、以前の全数調査から、上段と下段では製品1個あたりの平均重量が違うことが分かっています。担当者は、倉庫全体の 600 個の平均重量を知るために、取り出しやすい上段の 300 個だけに番号を付け、その中から乱数で 10 個を選んで（戻さずに）量りました。測定器にずれはないものとします。上段の中から乱数で選ぶ方法を変えずに、選ぶ製品を 100 個に増やしたときについて、正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1b-feedback"></div>
+      <div class="solution-body" id="ex1b-solution"><ol>
+        <li>知りたいのは倉庫全体（上段と下段）の平均重量ですが、選んでいるのは上段の箱だけです。下段の先週分は標本に入りません。</li>
+        <li>上段と下段では平均重量が違うので、上段だけの標本平均は、平均的に見ると上段の平均に近づき、倉庫全体の平均からずれます。これが選び方による偏りで、上段だけから選ぶ限り、個数を増やしても解消しません。</li>
+        <li>一方、上段の 300 個の中から乱数で選んでいるので、どの製品が選ばれたかによる標本変動があります。その広がりは、選ぶ個数を 10 個から 100 個に増やすと小さくなる傾向があります。</li>
+      </ol><p>この問題では、標本を大きくして小さくなるもの（標本変動）と、小さくならないもの（抽出の偏り）を区別できるかを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section class="lesson-section" id="design">
+  <h2 class="section-title" tabindex="-1">2. 抽出方式：場面に合わせて選び、偏りの起こり方を見る</h2>
+  <p class="section-question">ロット T-05 から4本を選ぶとき、どのような選び方なら、手前の棚から選んだときのような偏りを避けられるでしょうか？</p>
+  <div class="section-body">
+    <p>第1節で、選び方の手順から偏りが生じることを見ました。偏りを避けるために、母集団のどの観測単位にも、決められた確率で選ばれる機会がある手順で選ぶことを<strong>無作為抽出</strong>（ランダムサンプリング）といいます。無作為抽出にも、母集団の分け方や選ぶ順序によって、いくつかの方式があります。</p>
+    <table class="data-table">
+      <caption>主な抽出方式（ロット T-05 から4本を選ぶ場合）</caption>
+      <thead><tr><th>方式</th><th>手順</th><th>ロット T-05 での例</th></tr></thead>
+      <tbody>
+        <tr><td>単純無作為抽出</td><td>母集団全体から、どの組合せも等しい確率で選ばれるように選ぶ</td><td>24本に番号を付け、乱数で4本を選ぶ</td></tr>
+        <tr><td>層別抽出</td><td>母集団を性質の似たまとまり（層）に分け、層ごとに無作為に選ぶ</td><td>機械 A・B の12本ずつを層とし、各層から2本ずつ選ぶ</td></tr>
+        <tr><td>系統抽出</td><td>並んだ順に、最初の1つを無作為に決め、そこから一定の間隔で選ぶ</td><td>1〜6番から開始を乱数で決め、6本おきに4本を選ぶ</td></tr>
+        <tr><td>集落抽出</td><td>母集団をまとまり（集落）に分け、集落を無作為に選び、選んだ集落を全部調べる</td><td>トレイ6枚から1枚を選び、その4本を全部測る</td></tr>
+        <tr><td>二段抽出</td><td>まとまりを無作為に選び（1段目）、選んだまとまりの中からさらに無作為に選ぶ（2段目）</td><td>トレイを2枚選び、各トレイから2本ずつ選ぶ</td></tr>
+      </tbody>
+    </table>
+    <p>層別抽出の「層」は、層の中が似ていて、層どうしが違うように分けると効果があります。集落抽出の「集落」は、その反対に、1つの集落の中に母集団のいろいろな観測単位が含まれていると向いています。<code>population-sample#sample-unit</code> で見たように、集落抽出や二段抽出の1段目では、抽出単位（トレイ）と観測単位（ピン1本）が異なります。</p>
+    <p>図2で、方式を切り替えて標本を引き直し、どのピンが選ばれ、標本平均がいくつになるかを見てみましょう。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：ロット T-05 の24本をトレイごとに並べています。太い枠が選ばれたピン、太い枠のトレイが選ばれたトレイです。実線の枠は機械 A、破線の枠は機械 B のピンです。キーボード（Tab・Enter・Space）でも操作できます。乱数は固定の初期値（seed）から始まり、方式を切り替えても同じ乱数の列を使い続けるので、「初期状態に戻す」を押してから同じ操作を同じ順で行ったときに、同じ結果が再現されます。系統抽出を選ぶと、6通りの開始すべての標本平均とその平均も表示します。</div>
+      <div class="sim-ctl" role="group" aria-label="抽出方式" id="d-pick"></div>
+      <div class="box-grid" id="d-grid"></div>
+      <div class="stepper-display" id="d-display" style="margin-top:12px;"></div>
+      <div class="ctl-row">
+        <button class="btn" type="button" onclick="dDraw()">同じ方式で引き直す</button>
+        <button class="btn ghost" type="button" onclick="dReset()">初期状態に戻す</button>
+      </div>
+      <table class="data-table" id="d-table">
+        <caption>これまでに引いた標本の標本平均（方式ごと、図の値）</caption>
+        <thead><tr><th>方式</th><th>回数</th><th>最小 (mm)</th><th>最大 (mm)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p><strong>層別抽出</strong>では、機械 A と B から必ず2本ずつ選ばれます。機械の違いによる差が標本平均に入りにくくなり、単純無作為抽出より標本平均のばらつきが小さくなります。ただし、層別抽出でも、層の中でどのピンが選ばれたかによる標本変動は残ります。</p>
+    <p><strong>系統抽出</strong>は、手順が簡単で、作った順に並んだ製品から選びやすい方式です。しかしロット T-05 では、A と B が交互に並んでいるため、6本おき（偶数の間隔）に選ぶと、開始の番号によって<strong>A だけ</strong>か<strong>B だけ</strong>が選ばれます。開始1〜6の標本平均は、順に 50.12 / 49.88 / 50.08 / 49.92 / 50.10 / 49.90 mm です。</p>
+    <p>開始を1〜6から等確率で選べば、どのピンも選ばれる確率は 1/6 で、6通りの標本平均を平均すると 50.00 mm です。つまり、この計画の標本平均に<strong>偏りはありません</strong>。問題は、1回ごとの標本が片方の機械のピンだけになり、標本平均が母平均から<strong>大きく離れやすい</strong>（ばらつきが大きい）ことです。並びに周期があり、その周期と選ぶ間隔がかみ合うと、系統抽出は母集団を代表しにくい標本を作ります。並びに周期がないか、間隔と周期がかみ合わないことを確かめてから使います。なお、開始を無作為に選ばず、いつも同じ番号から始めると、毎回同じ機械のピンだけになり、このときは偏りが生じます。</p>
+    <p><strong>集落抽出</strong>では、このロットのトレイにはどれも A と B が2本ずつ入っているので、どのトレイを選んでも標本平均は 50.00 mm でした。これはこのロットの詰め方による結果です。もしトレイに同じ機械のピンだけを詰めていたら、選んだトレイによって標本平均は 50.10 mm 付近か 49.90 mm 付近になり、1枚だけ選ぶ集落抽出では標本平均の違いが大きくなります。<strong>二段抽出</strong>は、全部を調べる手間と、まとまりを選ぶ手軽さの間を取る方式です。</p>
+    <p>この節で扱った例（単純無作為抽出、比例配分の層別抽出、開始を等確率で選ぶ系統抽出、同じ大きさのトレイを等確率で選ぶ集落抽出・二段抽出）では、手順どおりに選べば、標本平均を平均的に見ると母平均 50.00 mm に一致し、偏りはありません。方式によって変わるのは、1回ごとの標本平均のばらつきの大きさ（集落抽出のように、このロットではばらつかない場合もあります）と、手順にかかる手間です。</p>
+    <p>ただし、無作為に選ぶ手順をとるだけで、単純な標本平均に偏りがなくなるとは限りません。層ごとに選ぶ割合が違う層別抽出や、大きさの違う集落を等確率で選ぶ場合は、単純な標本平均が偏りうるので、層や集落の大きさで重みを付けた平均が必要になります（下の「もっと正確に」）。また、手順のとおりに無作為に選べないとき（例えば、系統抽出の開始をいつも1番にする、取り出しやすいトレイだけを選ぶ）には、どの方式でも偏りが生じえます。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：層別抽出の「比例配分」と、方式ごとの前提</summary>
+      <p>層の大きさが違うときは、各層から選ぶ数を層の大きさに比例させる方法（<strong>比例配分</strong>）がよく使われます。層 <span class="m">h</span> の大きさを <span class="m">N_h</span>、全体を <span class="m">N</span>、標本の大きさを <span class="m">n</span> とすると、層 <span class="m">h</span> から選ぶ数は</p>
+      <div class="formula-block"><span class="m d">n_h = n\times\frac{N_h}{N}</span></div>
+      <p>です。比例配分で各層から無作為に選べば、標本平均をそのまま全体の平均の見積もりに使えます。層ごとに選ぶ割合を変えた場合は、層の大きさで重みを付けて平均し直す必要があります。<span class="m">n_h</span> が整数にならず丸めた結果、層ごとの抽出割合 <span class="m">n_h/N_h</span> がそろわなくなった場合も、重み付きの平均が必要です。丸め方は調査の計画で決めます。</p>
+      <p>系統抽出は、開始点だけを無作為に決めるので、取りうる標本は間隔の数（ロット T-05 で6本おきなら6通り）しかありません。開始を等確率で選び、総数が間隔で割り切れる場合は、どの観測単位も同じ確率で選ばれるので、標本平均は偏りません。並びに周期がない場合は、単純無作為抽出とほぼ同じように扱えることが多いですが、標本平均のばらつきを1つの標本から見積もることは、単純無作為抽出の式ではできません。</p>
+      <p>集落抽出・二段抽出のばらつきの計算、各方式の分散の比較は、この教材の範囲外です。後の単元（標本分布など）で、単純無作為抽出を前提にした計算を扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">計算：層別抽出の比例配分</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">ある工場の本日の生産は、ライン1で作った 900 個と、ライン2で作った 600 個の、合計 1500 個です。ラインを層とする層別抽出で、合計 50 個を選びます。各層から選ぶ数を層の大きさに比例させる（比例配分）とき、ライン1から選ぶ個数を求めてください。</p>
+      <div class="numeric-row">
+        <label for="ex2a-input">ライン1から選ぶ個数 =</label>
+        <input type="text" id="ex2a-input" inputmode="numeric">
+        <span class="unit-suffix">個（整数で入力）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkEx2a()">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetEx2a()">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li>層の大きさは、ライン1が <span class="m">N_1 = 900</span> 個、全体が <span class="m">N = 900+600 = 1500</span> 個です。</li>
+        <li><span class="m">n_1 = 50\times\frac{900}{1500} = 50\times 0.6 = 30</span> 個</li>
+        <li>確認：ライン2は <span class="m">50\times\frac{600}{1500} = 20</span> 個で、<span class="m">30+20=50</span> 個になります。</li>
+      </ol><p>この問題では、層の大きさの割合から各層の標本の大きさを決める手順を確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">判断：系統抽出の間隔と並びの周期</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">ある成形機は、4つの型（キャビティ1〜4）で1回に4個を同時に成形し、コンベアにはキャビティ1、2、3、4、1、2、3、4…の順で製品が並びます。本日の製品 800 個を並んだ順に番号付けし、1〜8番から乱数で開始を決め、そこから8個おきに100個を選ぶ系統抽出を計画しました。キャビティごとに製品の平均寸法が違うことが分かっています。この計画で選ばれる標本について、正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>並びは4個ごとの周期でキャビティがくり返します。選ぶ間隔の8は4の倍数です。</li>
+        <li>開始が何番であっても、8個おきに選ぶと、同じキャビティの製品だけが選ばれます（例：開始1番なら 1、9、17、…番で、すべてキャビティ1）。</li>
+        <li>キャビティごとに平均寸法が違うので、1回ごとの標本平均は、選ばれたキャビティの平均に近くなり、全体の平均から大きく離れやすくなります。</li>
+        <li>開始を1〜8から等確率で選ぶので、どの製品も選ばれる確率は 1/8 で、開始8通りの標本平均を平均すると全体の平均に一致します。問題は偏りではなく、1回ごとの標本が全体を代表しにくい（ばらつきが大きい）ことです。</li>
+      </ol><p>この問題では、並びの周期と系統抽出の間隔がかみ合うと、標本が1つのまとまりに限られ、全体を代表しにくくなることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INDEPENDENT EXERCISE (proposal) ============ -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：誤差の原因と抽出方式を見分ける</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「誤差の原因」（選択式3事例）、「抽出方式」（選択式3事例）、「比例配分」（数値入力、層の大きさの組を変えた3問）の3つで、各カテゴリを <code>index</code> で切り替えます。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="case-pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row">
+        <label for="ie-input" id="ie-num-label"></label>
+        <input type="text" id="ie-input" inputmode="numeric">
+        <span class="unit-suffix" id="ie-num-unit"></span>
+      </div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §1.2 “Data, Sampling, and Variation in Data and Sampling”, Sampling / Variation in Samples<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling</a>
+      <span class="ref-details">単純無作為・層別・集落・系統抽出の手順、便宜抽出の偏り、復元・非復元抽出、標本誤差と非標本誤差、大きな標本でも偏りうることを照合。例と設問は独自に作成しました。確認日：2026-12-10。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v1）</h3>
+  <ul>
+    <li><strong>学習目標（案）</strong>：標本平均と母平均の差を標本変動・抽出の偏り・測定誤差に分けて説明し、標本の大きさで解消するものとしないものを区別できる。抽出方式を手順から見分けて場面に合わせて選び、標本が母集団を代表しにくくなる（ばらつきが大きくなる）条件と、偏りが生じうる条件を区別して説明できる（registry の plannedLesson の目標「標本抽出・誤差・抽出方式を区別し、標本からの一般化の限界を説明する。」を具体化）。</li>
+    <li><strong>前提</strong>：<code>population-sample</code>、<code>descriptive-statistics</code>（registry・前提マップの既存宣言どおり。変更なし）。本文で <code>population-sample#parameter-statistic</code>（標本統計量が変わりうること・不偏分散の条件）と <code>population-sample#sample-unit</code>（抽出単位と観測単位）を参照します。前提の追加ではなく関連参照の扱いです。</li>
+    <li><strong>節構成（sectionId）</strong>：registry の既存宣言 <code>error</code> / <code>design</code> の2節をそのまま使います（§2.3 推奨範囲内、公式範囲 SRC-0004→error、SRC-0006→design の対応表どおり）。誤差の区別を先に置き、第2節で「偏りを避ける手順」として抽出方式を扱う順にしました。</li>
+    <li><strong>共通の例</strong>：ロット T-05（ピン24本、機械 A/B 交互、トレイ6枚）を両節で使います（§1-2 推奨）。A/B 交互という並びは、第1節の「手前の棚」の偏り、第2節の層別の効果・系統抽出の周期の問題・集落抽出の詰め方依存を、同じデータで読み直すために設計しました。概要の2つの平均（50.10 mm、49.95 mm）は、それぞれ無作為抽出で実際に起こりうる組です。</li>
+    <li><strong>データの検算</strong>：機械 A の12本の平均 50.10 mm、B の12本 49.90 mm、全体の母平均 50.00 mm、各トレイの平均はすべて 50.00 mm、6本おきの系統抽出は開始1〜6で 50.12 / 49.88 / 50.08 / 49.92 / 50.10 / 49.90 mm。図1の数直線（49.80〜50.20 mm）は、全条件の標本平均の取りうる範囲（最小 49.87 mm、最大 50.16 mm）を含みます。</li>
+    <li><strong>節内演習</strong>：各節2枠。第1節：1A 誤差の原因の判別（選択式）、1B 標本の大きさで解消するもの・しないもの（選択式）。到達点が「原因の区別」と「標本の大きさとの関係」で別なので分けました。第2節：2A 比例配分の計算（数値入力、§2.5 の計算結果の確認）、2B 系統抽出の間隔と並びの周期（選択式。偏りはないが代表しにくい標本になることを判断）。演習データ（包装ライン、倉庫、ライン1/2、キャビティ）はすべて本文例と別です。初回の正答位置は 1A=3番目、1B=2番目、2B=4番目です。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「未知の場面で誤差の原因と抽出方式を判断すること」で、固定の節内演習だけでは事例を変えた再演習ができないため。カテゴリ案は「誤差の原因」「抽出方式」（選択式、各3事例）と「比例配分」（数値入力）の3つ。比例配分は、判断を問う「抽出方式」と問題種別・学習目標が異なるため独立カテゴリにしました（R1レビュー判断事項1）。生成条件は、各層の配分が整数になり、合計が標本の大きさに一致し、正答と解説が同じ計算から出ること。モックでは条件を満たす3組を登録し、丸め規則を問う問題は扱いません。</li>
+    <li><strong>コード描画</strong>：図1（標本平均の積み上げシミュレーション）と図2（抽出方式の切り替え）は、ともにコード描画です。乱数は固定 seed の擬似乱数で、初期化すると同じ順で再現します（§4.1）。本実装では <code>src/figures/</code> にレンダラーを置く想定です。</li>
+    <li><strong>後続へ残す範囲</strong>：標準誤差・標本分布（<code>sampling-distributions</code>）、集落・二段抽出の分散計算、抜取検査の方式（<code>sampling-inspection</code>）。本モックでは非復元抽出の分散の式を「もっと正確に」で示すだけに留めました。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。別単元への復習リンクは、モックでは遷移せず案内だけを出します。入れ子の復習はモック対象外です。</li>
+    <li><strong>v2 の変更（R1 レビュー反映）</strong>：R1-01 系統抽出は「偏りはないが、周期とかみ合うと標本が代表しにくくなる（ばらつきが大きい）」と書き直し、開始を固定した場合の偏りと区別。図2で開始6通りの標本平均とその平均を表示。「無作為なら偏らない」の一般化をこの節の例に限定し、不比例層別・大きさの違う集落・丸め後の割合の違いでは重み付き平均が必要と明記。R1-02 独立演習「抽出方式2」を、勤務帯ごとに所定数を無作為に選ぶ手順の条件を問う問題に変更。R1-03 演習1Bに上段300個・上下段の平均差・上段内の乱数による非復元抽出を明記。アンケート事例の正答を「件数だけでは代表性や精度を保証できない」に変更。偏りの定義に「測定誤差がないとしたときの値で計算した標本平均」を明記。引継ぎ事項：図2と独立演習の切替ボタンを再生成せず <code>aria-pressed</code> だけ更新（フォーカス保持）、2A・独立演習の数値問題で再採点時に解説を閉じる、図1で積み上げの上限を超えた位置に合計点数を表示し最後の標本を▼で常に示す。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新（後続の本実装 Issue で扱う）。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面（2人の担当者で平均が違う）→疑問の順で問いを立て、全2節の確認事項を予告。共通例の表は6行（トレイ単位）。</td></tr>
+      <tr><td>§3.1 定義</td><td>誤差を「標本統計量と母数の差」として先に定義し、原因を3つの判断軸（どれが選ばれたか／選び方／測り方）で分けた。無作為抽出は「決められた確率で選ばれる機会がある手順」として定義。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>「n を増やすと必ず真値に近づく」と書かず、「広がりが小さくなる傾向」「1回の標本平均が近づくとは限らない」とした。非復元抽出と独立抽出の分散を分けて記述。集落抽出の結果（全トレイ 50.00 mm）は詰め方に依存することを明記。</td></tr>
+      <tr><td>§3.3 用語</td><td>「標本変動」「抽出の偏り」「測定誤差（かたより・ばらつき）」「単純無作為抽出」「層別抽出」「系統抽出」「集落抽出」「二段抽出」で統一。数量には mm・g・個を付けた。</td></tr>
+      <tr><td>§4 図</td><td>図1・図2ともコード描画、キーボード操作・初期化・非保存を明記。図の結果は数値（表示欄・表）でも確認できる。数直線の範囲内に全条件の値が収まることを検算した。</td></tr>
+      <tr><td>§5.2 正答漏洩</td><td>問題文・入力欄・形式案内に正答や判断を含めない。誤答時に正答・解説を自動で開かない。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>長さと観点の順序をそろえ、誤答は「測定誤差を抽出の偏りと取り違える」「標本を増やせば偏りも消えると考える」など実際の誤りに対応。</td></tr>
+      <tr><td>確率的な操作図（R1 判断事項2）</td><td>seed と初期化条件（図1：条件変更・初期化で初期値に戻る、図2：初期化で戻り方式切替では戻らない）を図の説明に明示。同じ操作列で同じ結果が再現されること、表示は有限回の結果で理論値（期待値 50.00 mm など）と一致するとは限らないことを明記。ガイドラインへの恒久的追記は #147 で横断判断。</td></tr>
+      <tr><td>§3.2 言い切り（R1-01）</td><td>「偏り（期待値と母数の差）」と「1回ごとの標本が代表しにくい（ばらつき）」を、系統抽出の本文・2B・独立演習・学習目標で一貫して区別。</td></tr>
+    </tbody>
+  </table>
+</div>
+<script>
+function renderAllMath(root){(root||document).querySelectorAll('.m').forEach(el=>{if(el.dataset.tex===undefined)el.dataset.tex=el.textContent;try{katex.render(el.dataset.tex,el,{throwOnError:false,displayMode:el.classList.contains('d')});}catch(e){el.textContent=el.dataset.tex;}});}
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));}
+function tex(src,d){const s=document.createElement('span');s.className=d?'m d':'m';s.textContent=src;return s.outerHTML;}
+
+// ---- data: lot T-05 ----
+const A=[50.08,50.12,50.10,50.14,50.06,50.10,50.12,50.08,50.10,50.14,50.06,50.10];
+const B=[49.92,49.88,49.90,49.86,49.94,49.90,49.88,49.92,49.90,49.86,49.94,49.90];
+const LOT=[];A.forEach((a,i)=>{LOT.push({no:2*i+1,m:'A',v:a});LOT.push({no:2*i+2,m:'B',v:B[i]});});
+const pid=n=>'T-'+String(n).padStart(2,'0');
+const f2=x=>x.toFixed(2);
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+document.getElementById('lot-table').innerHTML=[0,1,2,3,4,5].map(t=>`<tr><td>トレイ${t+1}</td><td>${LOT.slice(4*t,4*t+4).map(p=>`${pid(p.no)}（${p.m}）<span style="font-family:var(--font-mono)">${f2(p.v)}</span>`).join('、')}</td></tr>`).join('');
+
+// seeded PRNG (mulberry32)
+function rng(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function pickK(arr,k,R){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,k);}
+
+// ---- review / return ----
+let pendingReturn=null;
+const S='sampling#';
+const SECTION_LABEL={error:'第1節「誤差」',design:'第2節「抽出方式」','population-sample#parameter-statistic':'「母集団と標本」母数と標本統計量','population-sample#sample-unit':'「母集団と標本」標本と抽出単位'};
+function goReview(exId,sectionId){
+  if(sectionId.includes('#')){alert('別単元（'+sectionId+'）への復習リンクです。モックでは画面遷移しません。');return;}
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};
+  const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');
+  const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{const local=r.startsWith(S);const key=local?r.split('#')[1]:r;return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]||r}を復習する</button>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;renderAllMath(fb);}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+
+// ---- choice exercises ----
+const EX={
+ ex1a:{choices:[
+  {t:'標本変動：どの袋が選ばれたかによって、標本平均が変わったことによる誤差',fb:'この選択肢は、選ばれた袋の違いによる誤差としています。ずれの原因ははかりの表示で、どの袋を選んでも同じ向きに生じます。',refs:[S+'error']},
+  {t:'抽出の偏り：選び方の手順によって、一部の袋が選ばれやすかったことによる誤差',fb:'この選択肢は、選び方の手順による誤差としています。袋は乱数表で選んでおり、ずれは選んだ後の量る段階で生じています。',refs:[S+'error']},
+  {t:'測定誤差のかたより：量る段階で、どの袋も同じ向きに同じだけずれたことによる誤差',ok:true},
+  {t:'測定誤差のばらつき：量る段階で、袋ごとに向きも大きさも違ってずれたことによる誤差',fb:'この選択肢は、量るたびに散らばるずれとしています。問題文では、どの重さでも表示が同じだけ小さくなっています。',refs:[S+'error']}]},
+ ex1b:{choices:[
+  {t:'上段だけから選ぶことによる偏りも、上段の中での標本変動の広がりも、100個に増やすと小さくなる',fb:'この選択肢は、個数を増やせば偏りも小さくなるとしています。下段の製品はいくつ選んでも標本に入らないので、上段と下段の平均の違いによる偏りは残ります。',refs:[S+'error']},
+  {t:'上段だけから選ぶことによる偏りは残るが、上段の中での標本変動の広がりは、100個に増やすと小さくなる傾向がある',ok:true},
+  {t:'上段だけから選ぶことによる偏りは小さくなるが、上段の中での標本変動の広がりは、100個に増やしても変わらない',fb:'この選択肢は、偏りと標本変動の扱いを逆にしています。選び方を変えない限り偏りは残り、乱数で選ぶことによる標本変動の広がりは個数とともに小さくなる傾向があります。',refs:[S+'error']},
+  {t:'上段だけから選ぶことによる偏りも、上段の中での標本変動の広がりも、100個に増やしても変わらない',fb:'この選択肢は、標本変動の広がりも個数によらないとしています。上段の中から乱数で選ぶことによる広がりは、選ぶ個数を増やすと小さくなる傾向があります。',refs:[S+'error']}]},
+ ex2b:{choices:[
+  {t:'標本に入るキャビティは4つでほぼ同数ずつ／標本平均は全体の平均から離れにくい',fb:'この選択肢は、4つのキャビティが入るとしています。間隔8は周期4の倍数なので、開始が何番でも、開始と同じキャビティの製品だけが選ばれます。',refs:[S+'design']},
+  {t:'標本に入るキャビティは1つだけ／製品ごとに選ばれる確率が違うので、標本平均は偏る',fb:'この選択肢は、選ばれる確率が製品ごとに違うとしています。開始を1〜8から等確率で選ぶので、どの製品も選ばれる確率は 1/8 で、標本平均に偏りはありません。',refs:[S+'error',S+'design']},
+  {t:'標本に入るキャビティは2つだけ／標本平均は全体の平均から大きく離れやすい',fb:'この選択肢は、2つのキャビティが入るとしています。8は4の倍数なので、開始の番号と同じキャビティの製品だけが選ばれます。',refs:[S+'design']},
+  {t:'標本に入るキャビティは1つだけ／偏りはないが、標本平均は全体の平均から大きく離れやすい',ok:true}]}
+};
+const STATE={};
+function renderChoice(id){
+  const ex=EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+  if(STATE[id]!==undefined)applyPick(id,STATE[id]);
+}
+function applyPick(id,k){
+  const c=EX[id].choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- ex2a numeric ----
+function parseStrictInteger(raw){const t=(raw||'').trim().replace(/^[−–]/,'-');if(!/^[-+]?\d+$/.test(t))return null;return Number(t);}
+function checkEx2a(){
+  const inp=document.getElementById('ex2a-input');const v=parseStrictInteger(inp.value);
+  document.getElementById('ex2a-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ex2a','notice','整数を半角数字で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(v===30){showFeedback('ex2a','correct','正解です。解説で、もう1つの層の個数と合計も確かめましょう。');document.getElementById('ex2a-solution').classList.add('show');}
+  else{showFeedback('ex2a','incorrect','不正解です。比例配分では、選ぶ合計個数に「その層の大きさ ÷ 全体の大きさ」を掛けます。分母が2つの層を合わせた全体になっているか、どちらの層の大きさを使ったかを確かめてください。'+reviewLinks('ex2a',[S+'design'])+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');}
+}
+function resetEx2a(){const inp=document.getElementById('ex2a-input');inp.value='';inp.classList.remove('input-error');clearFeedback('ex2a');}
+
+// ---- fig1: repeated sampling ----
+const SIM={m:'srs',n:4,o:0,pts:[],R:null,seed:139};
+const XMIN=49.80,XMAX=50.20;
+function simSet(k,v){SIM[k]=v;document.querySelectorAll(`#fig1 [data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]==String(v))));SIM.pts=[];SIM.R=rng(SIM.seed);simRender();}
+function simOne(){
+  const pool=SIM.m==='srs'?LOT:LOT.filter(p=>p.m==='A');
+  const s=pickK(pool,SIM.n,SIM.R);const off=SIM.o?0.03:0;
+  return {ids:s.map(p=>p.no).sort((a,b)=>a-b),x:mean(s.map(p=>p.v))+off};
+}
+function simDraw(k){for(let i=0;i<k;i++)SIM.pts.push(simOne());simRender();}
+function simReset(){SIM.m='srs';SIM.n=4;SIM.o=0;['m','n','o'].forEach(k=>document.querySelectorAll(`#fig1 [data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]==String(SIM[k])))));SIM.pts=[];SIM.R=rng(SIM.seed);simRender();}
+function simRender(){
+  const W=640,H=250,L=30,Rr=W-20,base=H-40,bin=0.01,r=5,top=30;
+  const X=x=>L+(x-XMIN)/(XMAX-XMIN)*(Rr-L);
+  const cap=Math.floor((base-top)/(2*r+1));
+  const stack={};let dots='';let over=0;const lastI=SIM.pts.length-1;let lastB=null;
+  SIM.pts.forEach((p,i)=>{const b=Math.round(p.x/bin);stack[b]=(stack[b]||0)+1;if(i===lastI)lastB=b;});
+  const drawn={};
+  SIM.pts.forEach((p,i)=>{const b=Math.round(p.x/bin);
+    // draw the last point in place of the top slot if the bin overflows
+    const c=(drawn[b]||0);const isLast=i===lastI;
+    if(c>=cap && !isLast){over++;return;}
+    let slot=c; if(c>=cap && isLast){slot=cap-1;} else drawn[b]=c+1;
+    const y=base-r-slot*(2*r+1);dots+=`<circle class="pt${isLast?' last':''}" cx="${X(b*bin).toFixed(1)}" cy="${y}" r="${r}"/>`;});
+  over=Object.values(stack).reduce((s,v)=>s+Math.max(0,v-cap),0);
+  let marks='';
+  Object.keys(stack).forEach(b=>{if(stack[b]>cap){marks+=`<text class="lbl" x="${X(b*bin)}" y="${top-6}" text-anchor="middle">${stack[b]}点</text>`;}});
+  if(lastB!==null)marks+=`<path class="pt last" d="M ${X(lastB*bin)-6} ${top-26} L ${X(lastB*bin)+6} ${top-26} L ${X(lastB*bin)} ${top-16} Z"/>`;
+  let ticks='';for(let t=0;t<=8;t++){const v=XMIN+t*0.05;ticks+=`<g class="tick"><line class="axis" x1="${X(v)}" x2="${X(v)}" y1="${base}" y2="${base+5}"/><text x="${X(v)}" y="${base+18}" text-anchor="middle">${f2(v)}</text></g>`;}
+  document.getElementById('sim-plot').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="標本平均の積み上げ図"><line class="mu" x1="${X(50)}" x2="${X(50)}" y1="${top}" y2="${base}"/><text class="mu-t" x="${X(50)+6}" y="${top+10}">母平均 50.00</text>${dots}${marks}<line class="axis" x1="${L}" x2="${Rr}" y1="${base}" y2="${base}"/>${ticks}<text class="lbl" x="${(L+Rr)/2}" y="${H-4}" text-anchor="middle">標本平均 (mm)、0.01 mm ごとに積み上げ</text></svg>`;
+  const d=document.getElementById('sim-display');
+  if(!SIM.pts.length){d.innerHTML='まだ標本を取っていません。「標本を1回取る」を押してください。';return;}
+  const xs=SIM.pts.map(p=>p.x);const last=SIM.pts[lastI];
+  d.innerHTML=`最後の標本：${last.ids.map(pid).join('、')} → 標本平均 ${f2(last.x)} mm<br>これまで ${xs.length} 回：標本平均の平均 ${f2(mean(xs))} mm、最小 ${f2(Math.min(...xs))} mm、最大 ${f2(Math.max(...xs))} mm`+(over?`<br><small>1つの位置に ${cap} 点を超えた分（計 ${over} 点）は、点を描かずに位置の上の数字（その位置の合計点数）で示しています。数値には含みます。</small>`:'');
+}
+
+// ---- fig2: designs ----
+const DESIGNS=[
+ {id:'srs',label:'単純無作為抽出',draw:R=>pickK(LOT,4,R).map(p=>p.no)},
+ {id:'str',label:'層別抽出',draw:R=>[...pickK(LOT.filter(p=>p.m==='A'),2,R),...pickK(LOT.filter(p=>p.m==='B'),2,R)].map(p=>p.no)},
+ {id:'sys',label:'系統抽出（6本おき）',draw:R=>{const s=1+Math.floor(R()*6);return [s,s+6,s+12,s+18];}},
+ {id:'clu',label:'集落抽出（トレイ1枚）',draw:R=>{const t=Math.floor(R()*6);return [1,2,3,4].map(k=>4*t+k);},trays:true},
+ {id:'two',label:'二段抽出（トレイ2枚×2本）',draw:R=>{const ts=pickK([0,1,2,3,4,5],2,R);return ts.flatMap(t=>pickK([1,2,3,4],2,R).map(k=>4*t+k));},trays:true}
+];
+const DS={k:0,sel:[],R:null,log:{}};
+function dInit(){DS.R=rng(2026);}
+function dSet(k){DS.k=k;dDraw();}
+function dButtons(){const el=document.getElementById('d-pick');el.innerHTML=DESIGNS.map((d,k)=>`<button type="button" aria-pressed="false" data-k="${k}" onclick="dSet(${k})">${d.label}</button>`).join('');}
+function dDraw(){const D=DESIGNS[DS.k];DS.sel=D.draw(DS.R).sort((a,b)=>a-b);const m=mean(DS.sel.map(n=>LOT[n-1].v));const g=DS.log[D.id]||(DS.log[D.id]=[]);g.push(m);dRender();}
+function dReset(){DS.k=0;DS.log={};dInit();dDraw();}
+function dRender(){
+  const D=DESIGNS[DS.k];
+  document.querySelectorAll('#d-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===DS.k)));
+  const trays=new Set(DS.sel.map(n=>Math.floor((n-1)/4)));
+  document.getElementById('d-grid').innerHTML=[0,1,2,3,4,5].map(t=>`<div class="box ${D.trays&&trays.has(t)?'picked':''}"><div class="box-title">トレイ${t+1}${D.trays&&trays.has(t)?' ← 選ばれたトレイ':''}</div><div class="lot-grid">${LOT.slice(4*t,4*t+4).map(p=>`<div class="lot-cell ${p.m==='A'?'mA':'mB'} ${DS.sel.includes(p.no)?'in':''}">${pid(p.no)}<small>機械${p.m}</small><b>${f2(p.v)}</b></div>`).join('')}</div></div>`).join('');
+  const vals=DS.sel.map(n=>LOT[n-1].v);const sum=vals.reduce((a,b)=>a+b,0);
+  const na=DS.sel.filter(n=>LOT[n-1].m==='A').length;
+  document.getElementById('d-display').innerHTML=`${D.label}：選ばれたピン ${DS.sel.map(pid).join('、')}（機械 A ${na}本・機械 B ${4-na}本）<br>`+tex(`\\bar{x}=(${vals.map(f2).join('+')})\\ \\mathrm{mm}\\div 4=${f2(sum)}\\ \\mathrm{mm}\\div 4=${(sum/4).toFixed(3)}\\ \\mathrm{mm}`);
+  if(D.id==='sys'){const ms=[1,2,3,4,5,6].map(s=>mean([s,s+6,s+12,s+18].map(n=>LOT[n-1].v)));document.getElementById('d-display').innerHTML+=`<br><small>開始1〜6のすべての標本平均：${ms.map(m=>m.toFixed(2)).join(' / ')} mm → 6通りの平均 ${mean(ms).toFixed(2)} mm（偏りはないが、1回ごとの標本平均は大きく離れやすい）</small>`;}
+  renderAllMath(document.getElementById('d-display'));
+  document.querySelector('#d-table tbody').innerHTML=DESIGNS.filter(d=>DS.log[d.id]).map(d=>{const g=DS.log[d.id];return `<tr><td>${d.label}</td><td class="num">${g.length}</td><td class="num">${Math.min(...g).toFixed(3)}</td><td class="num">${Math.max(...g).toFixed(3)}</td></tr>`;}).join('');
+}
+
+// ---- independent exercise (index cases) ----
+const CASES=[
+ {cat:'誤差の原因',prompt:'ある工場で、本日作ったボルト 2000 本から、乱数で 30 本を選んで長さを測りました。測定器にずれはないことを確認済みです。30 本の平均は 40.03 mm で、後日、全数を測った平均は 40.00 mm でした。この差の主な原因として正しいものを選んでください。',
+  choices:[{t:'標本変動：どのボルトが選ばれたかによって、標本平均が変わったこと',ok:true},
+   {t:'抽出の偏り：選び方の手順によって、一部のボルトが選ばれやすかったこと',fb:'この選択肢は、選び方の手順に原因があるとしています。ボルトは乱数で選んでいるので、手順から偏りの原因は読み取れません。',refs:[S+'error']},
+   {t:'測定誤差：測る段階で、ボルトの長さが本当の値からずれたこと',fb:'この選択肢は、測る段階に原因があるとしています。問題文では、測定器にずれがないことを確認済みです。',refs:[S+'error']}],
+  steps:['選び方は乱数による無作為抽出で、手順による偏りの原因はありません。','測定器のずれもないことが確認済みです。','残る原因は、どのボルトが標本に入ったかによる標本変動です。無作為に選んでも、標本平均は母平均と一致するとは限りません。']},
+ {cat:'誤差の原因',prompt:'ある食堂で、利用者全体の満足度を知るために、アンケート用紙を出口に置き、記入して箱に入れた人の回答を集計しました。回答は 400 件集まりました。この調査の結果について、最も注意すべき点として正しいものを選んでください。',
+  choices:[{t:'400 件と多いので、利用者全体を代表する結果になり、偏りの心配はない',fb:'この選択肢は、件数が多ければ代表性が保証されるとしています。答えるかどうかを利用者が自分で決めているので、件数を増やしても、答えやすい人に偏る可能性は残ります。',refs:[S+'error']},
+   {t:'件数だけでは代表性や精度を保証できず、答えるかどうかを利用者自身が決めたことによる偏りが残りうる',ok:true},
+   {t:'件数は十分だが、答えた人を無作為に選んでいないので、標本変動だけが大きくなる',fb:'この選択肢は、問題を標本変動だけとしています。無作為に選んでいないことで生じうるのは、答えやすい人に結果が寄る偏りで、件数を増やしても解消しません。',refs:[S+'error']}],
+  steps:['回答者は、調査する側が無作為に選んだのではなく、利用者が自分で答えるかを決めています（自己選択）。','答えやすい人（強い意見を持つ人など）が多く含まれると、結果が利用者全体からずれる偏りが生じえます。この偏りは件数を増やしても解消しません。','無作為に選んでいないので、件数が多いことから標本変動が小さいと言うこともできません。件数だけでは、代表性も精度も保証されません。']},
+ {cat:'誤差の原因',prompt:'ある検査室で、同じ1個の基準ゲージ（長さ 25.000 mm）を、同じマイクロメータで10回測り直しました。測定値は 24.998〜25.003 mm の範囲で散らばり、10回の平均は 25.001 mm でした。この散らばりの原因として正しいものを選んでください。',
+  choices:[{t:'標本変動：10回でどのゲージが選ばれたかによって値が変わった',fb:'この選択肢は、選ばれた対象の違いによる散らばりとしています。測ったのは同じ1個のゲージで、選ぶ対象の違いはありません。',refs:[S+'error']},
+   {t:'抽出の偏り：選び方の手順によって、特定のゲージが選ばれやすかった',fb:'この選択肢は、選び方の手順による散らばりとしています。同じ1個を測り直しているので、選ぶ段階はありません。',refs:[S+'error']},
+   {t:'測定誤差のばらつき：同じものを測っても、測るたびに値が散らばった',ok:true}],
+  steps:['対象は同じ1個のゲージなので、どれを選ぶかによる違い（標本変動・抽出の偏り）はありません。','同じものを測り直して値が散らばるのは、測る段階で生じる測定誤差です。','測るたびに向きも大きさも変わる部分なので、測定誤差のばらつきです。']},
+ {cat:'抽出方式',prompt:'ある工場の本日の製品 1200 個は、60 個ずつ 20 箱に入っています。担当者は 20 箱に番号を付けて乱数で 3 箱を選び、選んだ 3 箱の製品をすべて検査しました。この抽出方式として正しいものを選んでください。',
+  choices:[{t:'層別抽出',fb:'この選択肢は、箱を層として扱っています。層別抽出なら、すべての箱（層）からそれぞれ選びます。ここでは箱そのものを選び、選ばなかった箱からは1個も選んでいません。',refs:[S+'design']},
+   {t:'集落抽出',ok:true},
+   {t:'二段抽出',fb:'この選択肢は、選んだ箱の中からさらに選ぶ方式です。ここでは選んだ3箱の製品をすべて検査しているので、2段目の抽出はありません。',refs:[S+'design']}],
+  steps:['母集団（1200 個）を箱というまとまりに分けています。','まとまり（箱）を無作為に選び、選んだまとまりの中は全部調べています。','これは集落抽出です。抽出単位は箱1つ、観測単位は製品1個です。']},
+ {cat:'抽出方式',prompt:'ある工場では、本日、昼勤で 600 個、夜勤で 400 個を作りました。製品には勤務帯ごとに別の番号を付けて保管しています。品質担当者は、昼勤と夜勤の寸法をそれぞれ報告する必要があるため、「昼勤から必ず 30 個、夜勤から必ず 20 個を、それぞれの勤務帯の中で無作為に選ぶ」ことを手順の条件にしています。この条件を満たす抽出方式として正しいものを選んでください。',
+  choices:[{t:'全体の 1000 個から、乱数で 50 個を選ぶ単純無作為抽出',fb:'この選択肢は、全体からまとめて選ぶ方式です。昼勤と夜勤の個数が標本ごとに変わるので、「昼勤から必ず 30 個、夜勤から必ず 20 個」という条件を満たしません。',refs:[S+'design']},
+   {t:'昼勤・夜勤を層とし、各層の中で乱数を使って 30 個と 20 個を選ぶ層別抽出',ok:true},
+   {t:'昼勤・夜勤の保管場所から1か所を乱数で選び、その勤務帯を全部調べる集落抽出',fb:'この選択肢は、勤務帯そのものを選ぶ方式です。選ばれなかった勤務帯からは1個も選ばれないので、両方の勤務帯から所定数を選ぶ条件を満たしません。',refs:[S+'design']}],
+  steps:['条件は「勤務帯ごとに決まった個数を、その勤務帯の中で無作為に選ぶ」ことです。','母集団を勤務帯という層に分け、層ごとに無作為に選ぶのは層別抽出です。','30 個と 20 個は層の大きさに比例した配分（50×600/1000 = 30、50×400/1000 = 20）なので、比例配分の層別抽出です。']},
+ {cat:'抽出方式',prompt:'ある包装機は、2つのヘッドが交互に袋を詰め、袋はヘッド1、ヘッド2、ヘッド1、ヘッド2…の順に並びます。ヘッドごとに内容量の平均が違うことが分かっています。本日の 600 袋を並んだ順に番号付けし、開始を1〜10番から乱数で等確率に決めて 10 袋おきに 60 袋を選ぶ系統抽出を計画しました。この計画について正しいものを選んでください。',
+  choices:[{t:'1回の標本には1つのヘッドの袋だけが入るが、どの袋も選ばれる確率は同じなので偏りはない。ただし標本平均は全体の平均から大きく離れやすい',ok:true},
+   {t:'1回の標本には1つのヘッドの袋だけが入り、袋ごとに選ばれる確率が違うので、標本平均は偏る。標本平均のばらつきは小さい',fb:'この選択肢は、袋ごとに選ばれる確率が違うとしています。開始を1〜10から等確率で選ぶので、どの袋も選ばれる確率は 1/10 です。偏りはなく、問題は1回ごとの標本平均が大きく離れやすいことです。',refs:[S+'error',S+'design']},
+   {t:'1回の標本には2つのヘッドの袋が交互に入るので、偏りはない。標本平均は全体の平均から離れにくい',fb:'この選択肢は、2つのヘッドが交互に入るとしています。間隔10は周期2の倍数なので、開始と同じヘッドの袋だけが選ばれます。',refs:[S+'design']}],
+  steps:['並びは2袋ごとの周期でヘッドがくり返します。間隔10は2の倍数なので、開始が奇数番ならヘッド1だけ、偶数番ならヘッド2だけが選ばれます。','開始は1〜10から等確率なので、どの袋も選ばれる確率は 1/10 で、標本平均に偏りはありません。','ヘッドごとに平均が違うので、1回ごとの標本平均は片方のヘッドの平均に近くなり、全体の平均から大きく離れやすくなります。']}
+];
+// 比例配分（index 生成の案）：層の大きさの組と標本の大きさ。整数配分・合計一致を満たす組だけを登録
+const ALLOC=[{N:[800,1200],n:40,name:['ライン1','ライン2'],unit:'個'},{N:[450,750,300],n:30,name:['A棟','B棟','C棟'],unit:'個'},{N:[1400,600],n:50,name:['昼勤','夜勤'],unit:'袋'}];
+ALLOC.forEach((c,k)=>{const T=c.N.reduce((a,b)=>a+b,0);c.ans=c.N.map(x=>c.n*x/T);c.target=k%c.N.length;});
+const ITEMS=[...CASES.map((c,k)=>({kind:'choice',k})),...ALLOC.map((c,k)=>({kind:'alloc',k}))];
+const ITEM_LABEL=it=>it.kind==='choice'?`${CASES[it.k].cat} ${it.k%3+1}`:`比例配分 ${it.k+1}`;
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((it,k)=>`<button type="button" aria-pressed="false" data-k="${k}" onclick="setCase(${k})">${ITEM_LABEL(it)}</button>`).join('');}
+function renderCase(){
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===curCase)));
+  const it=ITEMS[curCase];const ul=document.getElementById('ie-choices');const num=document.getElementById('ie-num');
+  if(it.kind==='choice'){
+    const c=CASES[it.k];document.getElementById('ie-heading').textContent=c.prompt;
+    EX.ie={choices:c.choices};num.style.display='none';ul.style.display='';
+    document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+    renderChoice('ie');
+  }else{
+    const c=ALLOC[it.k];const T=c.N.reduce((a,b)=>a+b,0);const t=c.target;
+    document.getElementById('ie-heading').textContent=`ある工場の製品は、${c.name.map((nm,i)=>`${nm}の ${c.N[i]} ${c.unit}`).join('、')}の、合計 ${T} ${c.unit}です。${c.name.join('・')}を層とする層別抽出で、合計 ${c.n} ${c.unit}を選びます。各層から選ぶ数を層の大きさに比例させる（比例配分）とき、${c.name[t]}から選ぶ数を求めてください。`;
+    ul.style.display='none';ul.innerHTML='';num.style.display='';
+    document.getElementById('ie-num-label').textContent=`${c.name[t]}から選ぶ数 =`;document.getElementById('ie-num-unit').textContent=`${c.unit}（整数で入力）`;
+    document.getElementById('ie-input').value='';document.getElementById('ie-input').classList.remove('input-error');
+    document.getElementById('ie-solution').innerHTML='<ol>'+[`層の大きさの合計は ${c.N.join('+')} = ${T} ${c.unit}です。`,`${c.name[t]}：${c.n}×${c.N[t]}/${T} = ${c.ans[t]} ${c.unit}`,`確認：${c.name.map((nm,i)=>`${nm} ${c.ans[i]}`).join('、')} で、合計 ${c.ans.reduce((a,b)=>a+b,0)} ${c.unit}になります。`].map(s=>'<li>'+s+'</li>').join('')+'</ol>';
+  }
+}
+function checkIeNum(){
+  const it=ITEMS[curCase];const c=ALLOC[it.k];const inp=document.getElementById('ie-input');const v=parseStrictInteger(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice','整数を半角数字で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(v===c.ans[c.target]){showFeedback('ie','correct','正解です。解説で、ほかの層の数と合計も確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect','不正解です。選ぶ合計の数に「その層の大きさ ÷ すべての層の大きさの合計」を掛けているか、求める層の大きさを使っているかを確かめてください。'+reviewLinks('ie',[S+'design'])+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k!==curCase){curCase=k;delete STATE.ie;clearFeedback('ie');}renderCase();}
+
+['ex1a','ex1b','ex2b'].forEach(renderChoice);
+SIM.R=rng(SIM.seed);simRender();dButtons();dInit();dDraw();caseButtons();renderCase();renderAllMath();
+</script>
+</body></html>
