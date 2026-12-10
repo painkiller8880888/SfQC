@@ -95,7 +95,7 @@
 }
 
 .sampling-plot-dot { fill: var(--accent); }
-.sampling-plot-dot.is-last { fill: var(--danger); stroke: var(--surface); stroke-width: 1.5; }
+.sampling-plot-dot.is-last { fill: var(--danger); stroke: var(--surface); }
 .sampling-plot-last-marker { fill: var(--danger); }
 .sampling-plot-count { fill: var(--text); font-size: 10px; font-weight: 700; }
 .sampling-plot-tick { fill: var(--text-muted); font-family: var(--font-num); font-size: 10px; }

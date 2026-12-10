@@ -60,4 +60,22 @@ export function placeHistogramLabels(bins: readonly { valueCentiMm: number; coun
   rightInset?: number
   characterWidth?: number
   minimumGap?: number
-}): { valueCentiMm: number; label: string; x: number; row: number }[]
+}): { valueCentiMm: number; label: string; x: number; row: number; width: number }[]
+export function createSampleMeanPlotLayout(results: readonly SamplingMean[], width: number): {
+  bins: { valueCentiMm: number; count: number }[]
+  outsideRangeCount: number
+  overflowCount: number
+  capacity: number
+  dots: { valueCentiMm: number; x: number; y: number; radius: number; isLast: boolean }[]
+  labels: { valueCentiMm: number; label: string; x: number; row: number; width: number; y: number }[]
+  marker: { valueCentiMm: number; x: number; top: number; bottom: number } | null
+  plotTop: number
+  baseline: number
+  chartHeight: number
+  tickValues: number[]
+  left: number
+  right: number
+  dotPitch: number
+  dotGap: number
+  dotStrokeWidth: number
+}

@@ -192,6 +192,9 @@ test('all choice cases have independent fixed answers, complete error feedback, 
     assert.equal(display.response.choices[oracle.correctIndex].text, oracle.correctText)
     assert.deepEqual(display.reviewSectionRefs, oracle.reviewRefs)
     for (const included of oracle.promptIncludes) assert.ok(display.prompt.includes(included), included)
+    for (const [choiceIndex, text] of oracle.wrong) {
+      assert.equal(display.response.choices[choiceIndex].text, text)
+    }
     assert.deepEqual(grading.solution.choiceFeedback.map(({ choiceId, misconception, reviewSectionRefs }) =>
       [choiceId, misconception, reviewSectionRefs]),
     oracle.wrong.map(([choiceIndex, , misconception, refs]) => [`choice-${choiceIndex}`, misconception, refs]))

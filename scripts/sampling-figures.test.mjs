@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   buildSampleMeanHistogram,
+  createSampleMeanPlotLayout,
   createSamplingRandom,
   drawSamplingDesign,
   formatCentiMm,
@@ -142,6 +143,83 @@ test('histogram overflow preserves the total and final dot, while adjacent count
   const outside = buildSampleMeanHistogram([{ sumCentiMm: 20084, sampleSize: 4 }])
   assert.equal(outside.outsideRangeCount, 1)
   assert.equal(outside.bins.length, 0)
+})
+
+test('rendered dot geometry stays separate at narrow and desktop widths', () => {
+  const random = createSamplingRandom(139)
+  const seedSamples = Array.from({ length: 20 }, () => sampleForFigureOne(referencePins, 4, 0, random))
+
+  for (const width of [260, 320, 640]) {
+    const layout = createSampleMeanPlotLayout(seedSamples, width)
+    const hasAdjacentBinsAtSameHeight = layout.dots.some((first, index) => layout.dots.slice(index + 1).some((second) =>
+      Math.abs(first.valueCentiMm - second.valueCentiMm) === 1 && first.y === second.y,
+    ))
+    assert.equal(hasAdjacentBinsAtSameHeight, true, `expected the seed 139 burst to place neighboring bins at width ${width}`)
+    assert.ok(layout.dots.length <= 20)
+    assert.equal(layout.marker.valueCentiMm, roundMeanCentiMm(seedSamples.at(-1).sumCentiMm, 4))
+
+    for (let firstIndex = 0; firstIndex < layout.dots.length; firstIndex += 1) {
+      const first = layout.dots[firstIndex]
+      const firstRadius = first.radius + (first.isLast ? layout.dotStrokeWidth / 2 : 0)
+      for (let secondIndex = firstIndex + 1; secondIndex < layout.dots.length; secondIndex += 1) {
+        const second = layout.dots[secondIndex]
+        const secondRadius = second.radius + (second.isLast ? layout.dotStrokeWidth / 2 : 0)
+        const distance = Math.hypot(first.x - second.x, first.y - second.y)
+        assert.ok(distance - firstRadius - secondRadius >= layout.dotGap - 1e-9,
+          `points overlap at width ${width}: ${first.valueCentiMm} and ${second.valueCentiMm}`)
+      }
+    }
+  }
+})
+
+test('overflow count labels and the final marker have room at narrow and desktop widths', () => {
+  const meansAtAdjacentBins = [
+    ...Array.from({ length: 20 }, () => ({ sumCentiMm: 20040, sampleSize: 4 })),
+    ...Array.from({ length: 20 }, () => ({ sumCentiMm: 20044, sampleSize: 4 })),
+  ]
+
+  for (const width of [260, 320, 640]) {
+    const layout = createSampleMeanPlotLayout(meansAtAdjacentBins, width)
+    assert.deepEqual(layout.labels.map((label) => label.row), [0, 1])
+    assert.equal(layout.marker.valueCentiMm, 5011)
+    assert.equal(layout.marker.x, 42 + (5011 - 4980) / 40 * (width - 62))
+    assert.ok(layout.marker.bottom < layout.labels[0].y - 10)
+    assert.ok(layout.marker.bottom < layout.labels[1].y - 10)
+
+    for (let firstIndex = 0; firstIndex < layout.labels.length; firstIndex += 1) {
+      const first = layout.labels[firstIndex]
+      for (let secondIndex = firstIndex + 1; secondIndex < layout.labels.length; secondIndex += 1) {
+        const second = layout.labels[secondIndex]
+        if (first.row === second.row) {
+          assert.ok(Math.abs(first.x - second.x) >= (first.width + second.width) / 2 + 3)
+        }
+      }
+    }
+  }
+})
+
+test('the shelf n=12 case keeps its 21-point overflow summary while separating visible points', () => {
+  const shelf = referencePins.filter((pin) => pin.machine === 'A')
+  const random = createSamplingRandom(139)
+  const repeatedShelfSamples = Array.from({ length: 21 }, () => sampleForFigureOne(shelf, 12, 0, random))
+
+  for (const width of [260, 320, 640]) {
+    const layout = createSampleMeanPlotLayout(repeatedShelfSamples, width)
+    assert.equal(layout.bins.length, 1)
+    assert.deepEqual(layout.bins[0], { valueCentiMm: 5010, count: 21 })
+    assert.equal(layout.overflowCount, 5)
+    assert.equal(layout.dots.length, 16)
+    assert.equal(layout.labels[0].label, '21点')
+    assert.equal(layout.marker.valueCentiMm, 5010)
+
+    for (let index = 1; index < layout.dots.length; index += 1) {
+      const previous = layout.dots[index - 1]
+      const current = layout.dots[index]
+      const previousRadius = previous.radius + (previous.isLast ? layout.dotStrokeWidth / 2 : 0)
+      const currentRadius = current.radius + (current.isLast ? layout.dotStrokeWidth / 2 : 0)
+      assert.ok(previous.y - current.y - previousRadius - currentRadius >= 0)
+    }
+  }
 })
 
 test('all five design supports have equal pin inclusion and a 50.00 mm expected mean', () => {

@@ -3070,6 +3070,45 @@ test('sampling practice shows its three categories and returns to the saved firs
   }
 })
 
+test('sampling accuracy weights all saved judgments across map, detail, and progress', async () => {
+  const attempts = [
+    { lessonId: 'sampling', categoryId: 'error-cause', isCorrect: true, attemptedAt: '2026-12-11T00:00:00.000Z' },
+    { lessonId: 'sampling', categoryId: 'sampling-method', isCorrect: true, attemptedAt: '2026-12-11T00:01:00.000Z' },
+    { lessonId: 'sampling', categoryId: 'sampling-method', isCorrect: false, attemptedAt: '2026-12-11T00:02:00.000Z' },
+    ...Array.from({ length: 3 }, (_, index) => ({ lessonId: 'sampling', categoryId: 'proportional-allocation',
+      isCorrect: false, attemptedAt: `2026-12-11T00:0${index + 3}:00.000Z` })),
+  ]
+  const app = await createHarness({
+    url: 'https://sfqc.test/SfQC/#/map',
+    localStorageEntries: { [PRACTICE_RESULTS_KEY]: serializePracticeResults(practiceResults(attempts)) },
+  })
+
+  try {
+    const samplingTile = app.host.querySelector('[data-lesson-id="sampling"]')
+    assert.ok(samplingTile.classList.contains('has-rate'))
+    assert.equal(samplingTile.querySelector('.map-lesson-rate strong').textContent, '33',
+      'the map uses 2/6 judgments, not the unweighted mean of category rates (50%)')
+
+    await click(samplingTile)
+    assert.equal(app.host.querySelector('.lesson-detail-card .lesson-accuracy-rate strong').textContent, '33',
+      'the lesson detail reports the same 2/6 rate')
+
+    await click(linkFor(app.host, '進捗'))
+    const progressCard = [...app.host.querySelectorAll('.progress-card')]
+      .find((card) => card.querySelector('h3')?.textContent.includes('標本抽出と誤差'))
+    assert.ok(progressCard)
+    assert.match(progressCard.querySelector('dl').textContent, /2\/6回 · 正答率 33%/u,
+      'the course progress card uses the same all-judgment numerator and denominator')
+    assert.deepEqual([...progressCard.querySelectorAll('.progress-subsection li')].map((row) => row.textContent), [
+      '誤差の原因：1/1回 · 正答率 100%',
+      '抽出方式：1/2回 · 正答率 50%',
+      '比例配分：0/3回 · 正答率 0%',
+    ])
+  } finally {
+    await app.close()
+  }
+})
+
 test('sigma course review restores its source link and falls back to the section heading after reload', async () => {
   const app = await createHarness({
     url: 'https://sfqc.test/SfQC/#/course/math-algebra-sigma/lesson/sigma', viewportWidth: 320, viewportHeight: 820,

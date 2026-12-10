@@ -204,7 +204,7 @@ export function placeHistogramLabels(bins, {
   width = 640,
   left = 42,
   rightInset = 20,
-  characterWidth = 8,
+  characterWidth = 10,
   minimumGap = 3,
 } = {}) {
   if (!Array.isArray(bins) || !Number.isInteger(minimum) || !Number.isInteger(maximum) || minimum >= maximum
@@ -225,6 +225,77 @@ export function placeHistogramLabels(bins, {
     let row = previousRightEdges.findIndex((edge) => x - labelWidth / 2 > edge + minimumGap)
     if (row === -1) row = previousRightEdges.length
     previousRightEdges[row] = x + labelWidth / 2
-    return { valueCentiMm: bin.valueCentiMm, label, x, row }
+    return { valueCentiMm: bin.valueCentiMm, label, x, row, width: labelWidth }
   })
+}
+
+export function createSampleMeanPlotLayout(results, width) {
+  if (!Number.isFinite(width) || width < 260) throw new RangeError('図の幅は260px以上にしてください。')
+
+  const minimum = 4980
+  const maximum = 5020
+  const capacity = 16
+  const left = 42
+  const rightInset = 20
+  const dotGap = 1
+  const lastDotStrokeWidth = 0.5
+  const histogram = buildSampleMeanHistogram(results, { minimum, maximum, capacity })
+  const labels = placeHistogramLabels(histogram.bins, {
+    minimum, maximum, capacity, width, left, rightInset,
+  }).map((label) => ({ ...label, y: 46 + label.row * 13 }))
+  const labelRows = labels.reduce((rows, label) => Math.max(rows, label.row + 1), 0)
+  const plotTop = 46 + labelRows * 13
+  const baseline = plotTop + 145
+  const availableWidth = width - left - rightInset
+  const xFor = (valueCentiMm) => left + (valueCentiMm - minimum) / (maximum - minimum) * availableWidth
+  const dotPitch = availableWidth / (maximum - minimum)
+  const dotRadius = Math.min(3.5, (dotPitch - dotGap - lastDotStrokeWidth) / 2)
+  const grouped = new Map()
+  const finalSample = results.length ? results[results.length - 1] : null
+  const finalValueCentiMm = finalSample ? roundMeanCentiMm(finalSample.sumCentiMm, finalSample.sampleSize) : null
+
+  for (const sample of results) {
+    const valueCentiMm = roundMeanCentiMm(sample.sumCentiMm, sample.sampleSize)
+    const group = grouped.get(valueCentiMm) ?? []
+    group.push(sample)
+    grouped.set(valueCentiMm, group)
+  }
+
+  const dots = [...grouped].flatMap(([valueCentiMm, samplesAtValue]) => {
+    const visible = limitHistogramDots(samplesAtValue, capacity)
+    return visible.map((_, index) => ({
+      valueCentiMm,
+      x: xFor(valueCentiMm),
+      y: baseline - dotRadius - index * 8.5,
+      radius: dotRadius,
+      isLast: valueCentiMm === finalValueCentiMm && index === visible.length - 1,
+    }))
+  })
+  const tickStep = width < 420 ? 10 : 5
+  const tickValues = Array.from({ length: (maximum - minimum) / tickStep + 1 }, (_, index) => minimum + index * tickStep)
+  const marker = finalValueCentiMm === null ? null : {
+    valueCentiMm: finalValueCentiMm,
+    x: xFor(finalValueCentiMm),
+    top: 24,
+    bottom: 33,
+  }
+
+  return {
+    bins: histogram.bins,
+    outsideRangeCount: histogram.outsideRangeCount,
+    overflowCount: histogram.overflowCount,
+    capacity,
+    dots,
+    labels,
+    marker,
+    plotTop,
+    baseline,
+    chartHeight: baseline + 38,
+    tickValues,
+    left,
+    right: width - rightInset,
+    dotPitch,
+    dotGap,
+    dotStrokeWidth: lastDotStrokeWidth,
+  }
 }

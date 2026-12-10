@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  buildSampleMeanHistogram,
+  createSampleMeanPlotLayout,
   createSamplingRandom,
   drawSamplingDesign,
   formatCentiMm,
   formatMeanMm,
-  limitHistogramDots,
-  placeHistogramLabels,
-  roundMeanCentiMm,
   sampleWithoutReplacement,
   samplingDesigns,
   samplingLot,
@@ -20,10 +17,6 @@ const figureOneSeed = 139
 const figureTwoSeed = 2026
 const plotMinimum = 4980
 const plotMaximum = 5020
-const plotLeft = 42
-const plotRightInset = 20
-const dotCapacity = 16
-const dotStep = 8.5
 
 type SamplingFrame = 'lot' | 'machine-a'
 type DesignId = SamplingDesign['id']
@@ -43,63 +36,36 @@ function selectMeanRecord(pinIds: readonly number[], sampleSize: number, offsetC
   return { pinIds: [...pinIds], sumCentiMm, sampleSize }
 }
 
-function SamplingErrorPlot({ samples, histogram, width }: {
-  samples: readonly SamplingMean[]
-  histogram: ReturnType<typeof buildSampleMeanHistogram>
+function SamplingErrorPlot({ layout, width }: {
+  layout: ReturnType<typeof createSampleMeanPlotLayout>
   width: number
 }) {
-  const labels = placeHistogramLabels(histogram.bins, { minimum: plotMinimum, maximum: plotMaximum, capacity: dotCapacity, width })
-  const labelRows = labels.reduce((rows, label) => Math.max(rows, label.row + 1), 0)
-  const plotTop = 40 + labelRows * 13
-  const baseline = plotTop + 145
-  const chartWidth = width - plotLeft - plotRightInset
-  const xFor = (valueCentiMm: number) => plotLeft + (valueCentiMm - plotMinimum) / (plotMaximum - plotMinimum) * chartWidth
-  const grouped = new Map<number, SamplingMean[]>()
-  const finalSample = samples.length ? samples[samples.length - 1] : null
-  const finalBin = finalSample ? roundMeanCentiMm(finalSample.sumCentiMm, finalSample.sampleSize) : null
-
-  for (const sample of samples) {
-    const value = roundMeanCentiMm(sample.sumCentiMm, sample.sampleSize)
-    const group = grouped.get(value) ?? []
-    group.push(sample)
-    grouped.set(value, group)
-  }
-
-  const dots = [...grouped].flatMap(([value, results]) => {
-    const visible = limitHistogramDots(results, dotCapacity)
-    return visible.map((_, index) => {
-      const isLast = value === finalBin && index === visible.length - 1
-      return { x: xFor(value), y: baseline - 4 - index * dotStep, isLast }
-    })
-  })
-  const tickStep = width < 420 ? 10 : 5
-  const tickValues = Array.from({ length: (plotMaximum - plotMinimum) / tickStep + 1 }, (_, index) => plotMinimum + index * tickStep)
-  const chartHeight = baseline + 38
-
+  const xFor = (valueCentiMm: number) => layout.left
+    + (valueCentiMm - plotMinimum) / (plotMaximum - plotMinimum) * (layout.right - layout.left)
   return <div className="sampling-error-plot" aria-label="標本平均の積み上げ図">
-    <svg viewBox={`0 0 ${width} ${chartHeight}`} role="img" aria-label="標本平均を0.01 mmごとに積み上げた図">
-      <text className="sampling-plot-label" x={plotLeft} y="19">標本平均の回数</text>
-      <line className="sampling-plot-mean" x1={xFor(5000)} x2={xFor(5000)} y1={plotTop - 6} y2={baseline} />
-      {dots.map((dot, index) => <circle key={`${dot.x}-${dot.y}-${index}`}
+    <svg viewBox={`0 0 ${width} ${layout.chartHeight}`} role="img" aria-label="標本平均を0.01 mmごとに積み上げた図">
+      <text className="sampling-plot-label" x={layout.left} y="19">標本平均の回数</text>
+      <line className="sampling-plot-mean" x1={xFor(5000)} x2={xFor(5000)} y1={layout.plotTop - 6} y2={layout.baseline} />
+      {layout.dots.map((dot, index) => <circle key={`${dot.x}-${dot.y}-${index}`}
         className={dot.isLast ? 'sampling-plot-dot is-last' : 'sampling-plot-dot'}
-        cx={dot.x} cy={dot.y} r="3.5" />)}
-      {labels.map((label) => <text key={label.valueCentiMm} className="sampling-plot-count"
-        x={label.x} y={40 + label.row * 13} textAnchor="middle">{label.label}</text>)}
-      {finalBin !== null && <path className="sampling-plot-last-marker"
-        d={`M ${xFor(finalBin) - 5} ${plotTop - 29} L ${xFor(finalBin) + 5} ${plotTop - 29} L ${xFor(finalBin)} ${plotTop - 20} Z`} />}
-      <line className="sampling-plot-axis" x1={plotLeft} x2={width - plotRightInset} y1={baseline} y2={baseline} />
-      {tickValues.map((value) => <g key={value}>
-        <line className="sampling-plot-axis" x1={xFor(value)} x2={xFor(value)} y1={baseline} y2={baseline + 5} />
-        <text className="sampling-plot-tick" x={xFor(value)} y={baseline + 19} textAnchor="middle">
+        cx={dot.x} cy={dot.y} r={dot.radius} strokeWidth={dot.isLast ? layout.dotStrokeWidth : undefined} />)}
+      {layout.labels.map((label) => <text key={label.valueCentiMm} className="sampling-plot-count"
+        x={label.x} y={label.y} textAnchor="middle">{label.label}</text>)}
+      {layout.marker !== null && <path className="sampling-plot-last-marker"
+        d={`M ${layout.marker.x - 5} ${layout.marker.top} L ${layout.marker.x + 5} ${layout.marker.top} L ${layout.marker.x} ${layout.marker.bottom} Z`} />}
+      <line className="sampling-plot-axis" x1={layout.left} x2={layout.right} y1={layout.baseline} y2={layout.baseline} />
+      {layout.tickValues.map((value) => <g key={value}>
+        <line className="sampling-plot-axis" x1={xFor(value)} x2={xFor(value)} y1={layout.baseline} y2={layout.baseline + 5} />
+        <text className="sampling-plot-tick" x={xFor(value)} y={layout.baseline + 19} textAnchor="middle">
           {formatCentiMm(value)}
         </text>
       </g>)}
-      <text className="sampling-plot-label" x={width / 2} y={chartHeight - 4} textAnchor="middle">
+      <text className="sampling-plot-label" x={width / 2} y={layout.chartHeight - 4} textAnchor="middle">
         標本平均 (mm)、0.01 mm ごとに集計
       </text>
     </svg>
-    {histogram.outsideRangeCount > 0 && <p className="sampling-figure-note">
-      表示範囲の外にある標本平均 {histogram.outsideRangeCount} 件は、図の点としては表示していません。
+    {layout.outsideRangeCount > 0 && <p className="sampling-figure-note">
+      表示範囲の外にある標本平均 {layout.outsideRangeCount} 件は、図の点としては表示していません。
     </p>}
   </div>
 }
@@ -114,7 +80,7 @@ export function SamplingErrorFigure() {
   const [plotWidth, setPlotWidth] = useState(640)
   const population = frame === 'lot' ? samplingLot : samplingLot.filter((pin) => pin.machine === 'A')
   const summary = summarizeSampleMeans(samples)
-  const histogram = buildSampleMeanHistogram(samples, { minimum: plotMinimum, maximum: plotMaximum, capacity: dotCapacity })
+  const plotLayout = createSampleMeanPlotLayout(samples, plotWidth)
 
   useEffect(() => {
     const wrapper = plotRef.current
@@ -189,7 +155,7 @@ export function SamplingErrorFigure() {
       <li><span className="sampling-swatch is-last" />最後に取った標本平均</li>
     </ul>
     <div ref={plotRef}>
-      <SamplingErrorPlot samples={samples} histogram={histogram} width={plotWidth} />
+      <SamplingErrorPlot layout={plotLayout} width={plotWidth} />
     </div>
     <p className="sampling-readout">
       {summary.count === 0
@@ -210,9 +176,9 @@ export function SamplingErrorFigure() {
     <p className="sampling-figure-note">
       ロット全体の平均は 50.00 mm、機械 A の12本だけの平均は 50.10 mm です。抽出する範囲をAだけにすると、標本平均の中心もAの平均へ移ります。
     </p>
-    {histogram.overflowCount > 0
+    {plotLayout.overflowCount > 0
       && <p className="sampling-figure-note">
-        同じ位置に入った標本平均は最大16点まで描き、上の数字に合計を表示します。省略した点も回数・平均・最小・最大の計算に含みます。
+        同じ位置に入った標本平均は最大{plotLayout.capacity}点まで描き、上の数字に合計を表示します。省略した点も回数・平均・最小・最大の計算に含みます。
       </p>}
     <figcaption>抽出元を偏らせると、標本数を増やしても標本平均の中心は母平均へ移りません。測定器の一定のずれも、標本数では解消しません。</figcaption>
   </figure>
