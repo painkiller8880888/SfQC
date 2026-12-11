@@ -56,6 +56,12 @@ test('math-counting is included with the adopted sections and two independent ca
 })
 
 test('the registered inline exercises keep answers, explanations, feedback, and review routes aligned', () => {
+  const lesson = lessonRegistry.lessons.find((item) => item.lessonId === 'math-counting')
+  const permutationText = lesson.sections.find(({ sectionId }) => sectionId === 'permutation').blocks
+    .flatMap(({ parts }) => parts ?? []).map(({ text }) => text ?? '').join('\n')
+  assert.match(permutationText, /5P2 ＝ 5 × 4 ＝ 20通り/u)
+  assert.doesNotMatch(permutationText, /機械\s*7台|7P3|210通り/u)
+
   const placements = [
     ['product-rule', 'product-rule', 81],
     ['permutation-calculation', 'permutation', 210],
@@ -85,6 +91,18 @@ test('the registered inline exercises keep answers, explanations, feedback, and 
     assert.ok(grading.solution.choiceFeedback.every(({ reviewSectionRefs }) => reviewSectionRefs?.length))
     assert.ok(!display.response.choices.some((choice) => 'correct' in choice || 'misconception' in choice))
   }
+
+  const feedback = (exerciseId, choiceId) => question(exerciseId).grading.solution.choiceFeedback
+    .find((item) => item.choiceId === choiceId).misconception
+  assert.match(feedback('permutation-zero', 'choice-0'), /選ぶ段階がない場合/u)
+  assert.doesNotMatch(feedback('permutation-zero', 'choice-0'), /1通り|一通り/u)
+  assert.match(feedback('choosing-method-repetition', 'choice-3'), /使われない測定器がない/u)
+  assert.match(feedback('choosing-method-repetition', 'choice-3'), /1人が複数台/u)
+  assert.match(feedback('choosing-method-repetition', 'choice-3'), /同じ台を複数人/u)
+  assert.doesNotMatch(feedback('choosing-method-repetition', 'choice-3'), /729|3⁶|216|6³/u)
+  assert.match(feedback('choosing-method-too-many', 'choice-0'), /nCr ＝ nC\(n−r\)/u)
+  assert.match(feedback('choosing-method-too-many', 'choice-0'), /n と r を入れ替える公式ではありません/u)
+  assert.doesNotMatch(feedback('choosing-method-too-many', 'choice-0'), /0通り/u)
 })
 
 test('the independent calculation seed space covers exactly the reviewed 32 candidates', () => {
@@ -121,12 +139,41 @@ test('the independent calculation seed space covers exactly the reviewed 32 cand
   assert.throws(() => exercise('counting-calculation', 0x100000000), RangeError)
 })
 
+test('the maximum valid calculation seed generates the expected in-range candidate', () => {
+  const { display, grading } = question('counting-calculation', 0xffffffff)
+  const expected = independentCombinationCount(8, 8)
+  assert.equal(expected, 1)
+  assert.match(display.prompt, /異なる8個の試料から8個/u)
+  assert.equal(grading.evaluation.answers[0].expected, String(expected))
+  assert.ok(grading.solution.steps.some((step) => step.includes(`${expected}通り`)))
+  assert.deepEqual(question('counting-calculation', 0xffffffff), question('counting-calculation', 0xffffffff))
+})
+
 test('the four judgment cases are deterministic and provide review links for every wrong answer', () => {
-  for (let index = 0; index < 4; index += 1) {
+  const expectedAnswers = [
+    independentPermutationCount(8, 3),
+    independentCombinationCount(8, 3),
+    8 ** 3,
+    4 * 3,
+  ]
+  assert.deepEqual(expectedAnswers, [336, 56, 512, 12])
+  const expectedCases = [
+    { answerIndex: 3, optionValues: [3 ** 8, independentCombinationCount(8, 3), 8 ** 3, independentPermutationCount(8, 3)], finalStep: '8P3 ＝ 8 × 7 × 6 ＝ 336通りです。' },
+    { answerIndex: 1, optionValues: [3 ** 8, independentCombinationCount(8, 3), 8 ** 3, independentPermutationCount(8, 3)], finalStep: '8C3 ＝ 8P3 ÷ 3! ＝ 336 ÷ 6 ＝ 56通りです。' },
+    { answerIndex: 2, optionValues: [3 ** 8, independentCombinationCount(8, 3), 8 ** 3, independentPermutationCount(8, 3)], finalStep: '積の法則で8 × 8 × 8 ＝ 8³ ＝ 512通りです。' },
+    { answerIndex: 1, optionValues: [independentCombinationCount(7, 2), 4 * 3, independentPermutationCount(7, 2), 7 ** 2], finalStep: '積の法則で4 × 3 ＝ 12通りです。' },
+  ]
+
+  for (const [index, expected] of expectedCases.entries()) {
     const first = question('counting-decision', index)
     const repeated = question('counting-decision', index)
     assert.deepEqual(first, repeated)
     assert.equal(first.display.response.choices.length, 4)
+    assert.equal(first.grading.evaluation.correctChoiceId, `choice-${expected.answerIndex}`)
+    for (const [choiceIndex, count] of expected.optionValues.entries()) {
+      assert.match(first.display.response.choices[choiceIndex].text, new RegExp(`${count}通り`, 'u'))
+    }
+    assert.ok(first.grading.solution.steps.includes(expected.finalStep))
     const wrongIds = first.display.response.choices
       .filter(({ id }) => id !== first.grading.evaluation.correctChoiceId).map(({ id }) => id).sort()
     assert.deepEqual(first.grading.solution.choiceFeedback.map(({ choiceId }) => choiceId).sort(), wrongIds)

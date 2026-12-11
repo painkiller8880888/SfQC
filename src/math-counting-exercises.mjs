@@ -31,7 +31,7 @@ const inlineExercises = {
     prompt: '異なる6個の部品から0個を取り出して並べる順列の数 6P0 について、値と理由の両方が正しいものを選んでください。',
     type: 'choice',
     choices: [
-      { text: '0通り。並べる部品がないので、並べ方は存在しない。', misconception: '何も並べない場合を「並べ方がない」としています。何も選ばない結果を1通りとして数えられるかを考えてください。', sections: ['permutation'] },
+      { text: '0通り。並べる部品がないので、並べ方は存在しない。', misconception: '選ぶ段階がない場合に、結果として何を数えるかを本文で確かめてください。', sections: ['permutation'] },
       { text: '6通り。最初に並べる部品を6個から選ぶ。', misconception: 'これは1個を並べる6P1の数です。0個を並べるときに最初の部品を選ぶ段階があるかを確かめてください。', sections: ['permutation'] },
       { text: '1通り。6! ÷ 6! ＝ 1 で、何も並べない並べ方が1つある。', correct: true },
       { text: '定まらない。式に0!が現れ、0までの積は計算できない。', misconception: '6P0 の式にどの階乗が現れるかを確認してください。0!の意味は本文の説明を参照できます。', sections: ['permutation'] },
@@ -55,7 +55,7 @@ const inlineExercises = {
       { text: '異なる測定器を順に選ぶ順列で、6P3 ＝ 120通り。', misconception: 'この選択肢は、同じ測定器を複数人が使えないとして数えています。', sections: ['choosing-method'] },
       { text: '3人がそれぞれ6台から選ぶ積の法則で、6³ ＝ 216通り。', correct: true },
       { text: '6台から使う3台を選ぶ組合せで、6C3 ＝ 20通り。', misconception: 'この数え方は、だれがどれを使うかを区別せず、同じ台も選べないとしています。', sections: ['choosing-method', 'combination'] },
-      { text: '6台がそれぞれ3人から使う人を選ぶ積の法則で、3⁶ ＝ 729通り。', misconception: '測定器ごとに数えると、使う人がいない台も含まれてしまいます。何を1段階とするかを確かめてください。', sections: ['product-rule', 'choosing-method'] },
+      { text: '6台がそれぞれ3人から使う人を選ぶ積の法則で、3⁶ ＝ 729通り。', misconception: '測定器ごとに担当者を1人決める数え方では、使われない測定器がない結果だけを数え、1人が複数台を使う場合や使う台がない人がいる場合も含みます。同じ台を複数人が選ぶ結果は表せません。選ぶ人を段階とする場合と比べてください。', sections: ['product-rule', 'choosing-method'] },
     ],
     answer: 1,
     steps: ['甲・乙・丙は区別され、同じ測定器を複数人が使えるので、3段階とも6通りです。', '積の法則で6 × 6 × 6 ＝ 216通りです。'],
@@ -66,7 +66,7 @@ const inlineExercises = {
     prompt: 'ある日の不適合品は4個（<code>D-1</code>〜<code>D-4</code>）でした。原因調査のため異なる6個を選ぶ組合せ 4C6 について、正しい説明を選んでください。',
     type: 'choice',
     choices: [
-      { text: '15通り。選べない2個分を考え、4C6 は6C4 と同じになる。', misconception: '4C6 の n と r を入れ替えています。この関係は r≦n のときに使います。', sections: ['combination', 'choosing-method'] },
+      { text: '15通り。選べない2個分を考え、4C6 は6C4 と同じになる。', misconception: '組合せの対称性は母数 n を固定した nCr ＝ nC(n−r) です。n と r を入れ替える公式ではありません。母数と選ぶ数を分けて考えてください。', sections: ['combination', 'choosing-method'] },
       { text: '1通り。4個を全部選べば、選べる限り選んだ組ができる。', misconception: '4個を選ぶ4C4と、異なる6個を選ぶ問題は別です。', sections: ['choosing-method'] },
       { text: '定まらない。式の（4−6）!が計算できず、通りの数も存在しない。', misconception: '式が使えないときは場面に戻り、条件を満たす選び方があるかを考えます。', sections: ['choosing-method'] },
       { text: '0通り。4個から異なる6個は選べず、式の（4−6）!は使えない。', correct: true },

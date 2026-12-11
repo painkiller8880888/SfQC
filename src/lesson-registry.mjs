@@ -796,7 +796,7 @@ const lessons = [
           { kind: 'paragraph', parts: [{ kind: 'text', text: 'また、製品5個のそれぞれに合格・不合格の2通りを記録すると、結果の並びは2 × 2 × 2 × 2 × 2 ＝ 2⁵ ＝ 32通りです。同じ判定をくり返し使えるため、各段階の候補数は2のままです。' }] },
           { kind: 'details', summary: 'もっと正確に：積の法則が使える条件', blocks: [
             { kind: 'paragraph', parts: [{ kind: 'text', text: '積の法則で各段階の数を掛けるには、前の段階で何を選んでも、次の段階の選び方の数が同じである必要があります。選べる内容が変わるのはかまいません。' }] },
-            { kind: 'paragraph', parts: [{ kind: 'text', text: '例えばラインL1では製品を3通り選べても、ラインL2では甲だけが検査する決まりなら、枝ごとの数は3と1です。全体は2 × 3ではなく、場合に分けて3 ＋ 1 ＝ 4通りと数えます。枝によって選べる数が異なる場合は、分けて数えて足します。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '例えばラインL1では検査員を3人から選べても、ラインL2では甲だけが検査する決まりなら、枝ごとの数は3と1です。全体は2 × 3ではなく、場合に分けて3 ＋ 1 ＝ 4通りと数えます。枝によって選べる数が異なる場合は、分けて数えて足します。' }] },
           ] },
           { kind: 'exerciseSlot', exerciseId: 'product-rule' },
         ],
@@ -805,8 +805,8 @@ const lessons = [
         sectionId: 'permutation',
         title: '順列と階乗：順序を区別して並べる',
         blocks: [
-          { kind: 'paragraph', parts: [{ kind: 'text', text: '機械7台から3台を選び、月曜・火曜・水曜に1台ずつ点検する場合を考えます。月曜は7通り、火曜は残り6通り、水曜は残り5通りです。曜日が違うため、M1を月曜、M2を火曜に選ぶ結果と、曜日を入れ替えた結果は別です。' }] },
-          { kind: 'formula', parts: [{ kind: 'mathText', text: '7P3 ＝ 7 × 6 × 5 ＝ 210通り\nnPr ＝ n × (n−1) × … × (n−r＋1)\nnPr ＝ n! ÷ (n−r)!' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '5個の製品から2個を選び、別々の検査工程で1個ずつ測る順序を考えます。最初の工程は5通り、次の工程は残り4通りです。P-01を先に測ってP-02を次に測る結果と、順序を入れ替えた結果は別です。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '5P2 ＝ 5 × 4 ＝ 20通り\nnPr ＝ n × (n−1) × … × (n−r＋1)\nnPr ＝ n! ÷ (n−r)!' }] },
           { kind: 'paragraph', parts: [{ kind: 'text', text: '1からnまでの整数を掛けた n × (n−1) × … × 1 を階乗といい、n! と書きます。例えば5! ＝ 5 × 4 × 3 × 2 × 1 ＝ 120です。nPrの式では、並べない残りの (n−r)! 通りを取り除いています。' }] },
           { kind: 'details', summary: 'もっと正確に：0! ＝ 1 と、r＝0・r＝nの場合', blocks: [
             { kind: 'paragraph', parts: [{ kind: 'text', text: 'n個全部を並べる数 nPn は n! です。式 nPr ＝ n! ÷ (n−r)! に r＝n を入れても同じ値になるよう、0! ＝ 1 と定めます。掛けるものが1つもない積（空積）を、掛け算で値を変えない1とする考え方にも対応します。' }] },
