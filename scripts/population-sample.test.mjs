@@ -122,8 +122,8 @@ test('population-sample is included with its approved curriculum references', ()
     targetRef: 'descriptive-statistics#variance',
     context: '母数と標本統計量の分散を区別する例を読み直す場合。',
   }])
-  assert.equal(lessonRegistry.lessons.filter(({ availability }) => availability === 'included').length, 7)
-  assert.equal(lessonRegistry.lessons.filter(({ availability }) => availability === 'planned').length, 27)
+  assert.equal(lessonRegistry.lessons.filter(({ availability }) => availability === 'included').length, 8)
+  assert.equal(lessonRegistry.lessons.filter(({ availability }) => availability === 'planned').length, 26)
 })
 
 test('the shaft samples reproduce the adopted figure values and averages', () => {

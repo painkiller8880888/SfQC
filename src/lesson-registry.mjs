@@ -9,6 +9,7 @@ import { mathArithmeticExerciseDefinitions } from './math-arithmetic-exercises.m
 import { mathPowersRootsExerciseDefinitions } from './math-powers-roots-exercises.mjs'
 import { mathAlgebraSigmaExerciseDefinitions } from './math-algebra-sigma-exercises.mjs'
 import { populationSampleExerciseIds } from './population-sample-exercises.mjs'
+import { samplingIndependentCategories, samplingInlineExerciseIds } from './sampling-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -1138,7 +1139,140 @@ const lessons = [
     ],
     credit: '配色：Solarized by Ethan Schoonover (Copyright (c) 2011; MIT License).',
   },
-  plannedLesson('sampling', 'data-description', '標本抽出と誤差', '標本抽出・誤差・抽出方式を区別し、標本からの一般化の限界を説明する。', ['error', 'design'], ['population-sample', 'descriptive-statistics'], ['SRC-0004', 'SRC-0006']),
+  {
+    availability: 'included',
+    lessonId: 'sampling',
+    title: '標本抽出と誤差',
+    domain: 'data-description',
+    learningObjectives: [
+      '標本変動・抽出の偏り・測定誤差を区別し、標本数の増加で変わるものと変わらないものを説明する。',
+      '抽出方式を場面に合わせて選び、抽出枠と手順から標本で述べられる範囲を判断する。',
+    ],
+    declaredSectionIds: ['error', 'design'],
+    commonPrerequisites: ['population-sample', 'descriptive-statistics'],
+    conditionalPrerequisites: [],
+    optionalReviews: [],
+    sourceItemIds: ['SRC-0004', 'SRC-0006'],
+    sourceRefs: sourceRefsFor(['SRC-0004', 'SRC-0006']),
+    revision: 1,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '本日生産したピンのロット T-05 は24本です。機械 A と B のピンが交互に並び、6枚のトレイに4本ずつ入っています。無作為に4本を選ぶと、標本平均が 50.10 mm になることも 49.95 mm になることもあります。全数の平均は 50.00 mm ですが、選ぶ標本によって平均が変わりうるからです。' }] },
+      { kind: 'table', caption: 'ロット T-05 の構成と値', columns: ['対象', '本数', '平均直径', '補足'], rows: [
+        ['機械 A', '12本', '50.10 mm', 'トレイの中で機械 B と交互に入る'],
+        ['機械 B', '12本', '49.90 mm', 'トレイの中で機械 A と交互に入る'],
+        ['ロット全体', '24本', '50.00 mm', '6トレイ。どのトレイも A・B 各2本'],
+      ] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '標本と母集団を区別したうえで、まず標本平均と母平均の差がどのような誤差から生じるかを見ます。次に、単純無作為・層別・系統・集落・二段抽出の手順を比べ、どの範囲の母集団について説明できるかを確かめます。' }] },
+    ],
+    sections: [
+      {
+        sectionId: 'error',
+        title: '誤差：標本変動・抽出の偏り・測定誤差を区別する',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ロット T-05 から得た標本平均が母平均と違うとき、その差はどこから来たのでしょうか。標本から計算した値と、知りたい母集団の値との差には、標本の選び方や測定のしかたが関わります。' }] },
+          { kind: 'table', caption: '標本平均と母平均の差につながる主な原因', columns: ['原因', '何が変わるか', 'ロット T-05 の例'], rows: [
+            ['標本変動', '無作為に選んでも、標本に入る観測単位の組合せで標本統計量が変わりうる', '機械 A のピンが多く入る標本も、B が多く入る標本もある'],
+            ['抽出の偏り', '選び方や抽出枠のため、母集団の一部が選ばれやすい、または選ばれない', '取り出しやすい棚にある機械 A のピンだけを選ぶ'],
+            ['測定誤差', '同じ対象でも測定値が真の値からずれる', 'ノギスの0点のずれで、すべてのピンが 0.03 mm 大きく測られる'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '標本変動は無作為抽出でも起こります。標本統計量は標本を選び直すと変わりうる値です。抽出の偏りは選ぶ手順や対象の枠に原因があり、測定誤差は測る段階に原因があります。測定誤差には、同じ向きにずれる「かたより」と、測り直すたびに散らばる「ばらつき」があります。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ対象を繰り返し測るとき、各回の誤差が平均 0 で互いに独立なら、測定値を平均したときの偶然誤差のばらつきは小さくなります。一方、誤差に相関がある場合や毎回共通するずれがある場合、その成分は平均しても残ることがあります。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '図1では標本の大きさと測定器のずれを変え、同じロットから標本をくり返して取ります。点1つが1回の標本平均を表します。' }] },
+          { kind: 'figureRef', figureId: 'FIG-SAMPLING-ERROR' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '24本すべてを抽出枠に含め、測定器にずれがない条件で単純無作為・非復元抽出をすると、標本平均は母平均 50.00 mm の周りで変わります。標本数 n を大きくすると、この無作為抽出によるばらつきは小さくなる傾向があります。ただし、個々の標本平均が母平均に近づくとは限りません。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '一方、機械 A の12本だけから選ぶ場合、標本数を増やしても抽出枠に含まれない機械 B のピンは入りません。選び方によるずれは残ります。測定器が常に +0.03 mm のずれを持つ場合も、すべての測定値が同じ向きに動き、標本数を増やしても測定のかたよりは解消しません。' }] },
+          { kind: 'details', summary: 'もっと正確に：非復元抽出と不偏分散の条件', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '有限ロットから一度選んだ製品を戻さずに n 本を選ぶと、同じ製品を重ねて選ぶことはありません。標本内の抽出は独立ではありません。これに対し、選ぶたびに製品を戻して同じ確率で引き直す抽出は、各回が独立です。' }] },
+            { kind: 'formula', parts: [{ kind: 'mathText', text: '有限母集団の母分散：σ² = Σ(xᵢ − μ)²/N\n単純無作為・非復元抽出の標本平均：Var(x̄) = (N − n)/(N − 1) × σ²/n\n独立抽出の標本平均：Var(x̄) = σ²/n' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '母分散を N で割って定義し、有限の N > 1 個から 2 ≤ n ≤ N 個を単純無作為・非復元で選ぶとき、標本内の偏差平方和を n − 1 で割った標本分散の期待値は、母分散の N ÷ (N − 1) 倍です。復元抽出など、同じ分布から独立に選ぶ条件では期待値が母分散に一致します。どちらの関係も、1回の標本分散が母分散に等しいことを意味しません。' }] },
+            { kind: 'lessonRef', label: '母分散と不偏分散の定義・条件を復習する', targetRef: 'descriptive-statistics#variance' },
+            { kind: 'lessonRef', label: '標本統計量と抽出単位を復習する', targetRef: 'population-sample#parameter-statistic' },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'error-cause-classification' },
+          { kind: 'exerciseSlot', exerciseId: 'sample-size-and-bias' },
+        ],
+      },
+      {
+        sectionId: 'design',
+        title: '抽出方式：場面に合わせて選び、一般化の範囲を考える',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'ロット T-05 から4本を選ぶとき、取り出しやすい棚だけから選ぶ偏りを避けるには、どのような手順を使えばよいでしょうか。無作為抽出は、母集団から所定の確率で選ぶ機会を作る方法で、母集団の分け方や選ぶ順序に応じて方式を選びます。' }] },
+          { kind: 'table', caption: 'ロット T-05 から4本を選ぶ主な方式', columns: ['方式', '手順', 'このロットでの例'], rows: [
+            ['単純無作為抽出', '母集団全体から、各組合せが等しい確率になるよう選ぶ', '24本に番号を付け、乱数で4本を選ぶ'],
+            ['層別抽出', '性質の似た層に分け、各層の中から無作為に選ぶ', '機械 A・B を各12本の層とし、各層から2本ずつ選ぶ'],
+            ['系統抽出', '並べた順に、開始点を無作為に決め、一定間隔で選ぶ', '1〜6番から開始し、6本おきに4本を選ぶ'],
+            ['集落抽出', '集落を無作為に選び、選んだ集落内を全数調べる', '6枚のトレイから1枚を選び、その4本を測る'],
+            ['二段抽出', '集落などを選んでから、その中でさらに対象を無作為に選ぶ', 'トレイを2枚選び、各トレイから2本ずつ選ぶ'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '層別抽出では、層の中が似ていて層どうしに違いがあるように分けると、層ごとの差を標本に反映できます。比例配分なら、各層から選ぶ数の割合を層の大きさの割合に合わせます。層ごとの抽出割合が異なる場合は、単純平均ではなく層の大きさに応じて重みを付けた集計が必要になることがあります。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '集落抽出では、1つの集落の中に母集団の多様な観測単位が含まれていると、選んだ集落で全体を捉えやすくなります。K個の集落から m 個を重複なく単純無作為に選び、選んだ集落を全数調べると、集落の大きさにかかわらず、どの単位も選ばれる確率は m/K です。例えば、40 mm のピンが2本入ったトレイAと50 mm のピンが8本入ったトレイBのどちらか1枚を等確率で選ぶと、全10本それぞれの包含確率は 1/2 ですが、選んだトレイ内の平均の期待値は (40 + 50) ÷ 2 = 45 mm、10本の平均は (2 × 40 + 8 × 50) ÷ 10 = 48 mm です。集落の平均を単純に平均しても、個体単位の母平均と一致するとは限りません。二段抽出で各選択集落から同じ本数を選ぶ場合は、集落の大きさによって個々の包含確率が異なります。最初に選ぶ集落は抽出単位で、測定するピンは観測単位です。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '図2では同じロットから方式を切り替え、どのピンが選ばれたかと標本平均を確認します。方式の期待値は、各方式で定めた抽出条件を満たす場合について考えます。' }] },
+          { kind: 'figureRef', figureId: 'FIG-SAMPLING-DESIGN' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'T-05では機械 A と B が交互に並びます。系統抽出の開始を1〜6から等確率にし、6本おきに選ぶと、開始の位置により A だけか B だけの標本になります。6通りの標本平均は 50.12、49.88、50.08、49.92、50.10、49.90 mm です。開始点全体ではどのピンも同じ確率で含まれ、6通りの平均は母平均 50.00 mm ですが、この並びと間隔が重なるため1回の標本平均は母平均から大きく離れうります。これは具体的な周期によるばらつきの例で、系統抽出全般に当てはまる性質ではありません。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'T-05の各トレイは機械 A・B のピンを2本ずつ含むため、トレイを1枚選ぶ集落抽出でも標本平均は 50.00 mm です。別の詰め方で同じ機械のピンが一つのトレイに集まっていれば、1枚だけ選ぶ場合の標本平均は機械ごとの差に左右されます。これはこのロットの詰め方による結果です。' }] },
+          { kind: 'details', summary: 'もっと正確に：抽出方式の期待値と一般化の範囲', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'T-05の問いです。このロットへの一般化には、24本すべてが抽出枠に含まれ、定めた確率で選ばれることが必要です。ロット T-05 の4本から分かるのは、この当日ロットについての見積もりです。別日や工程全体の平均を述べるには、対象となる日や工程条件を母集団に含め、その変動を捉えられるよう別の抽出計画を立てます。同じ条件が続くことを確認することも必要です。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'T-05の図2で単純無作為抽出の期待値が 50.00 mm になるのは、24本のすべての4本組が等確率だからです。比例配分の層別抽出は各層内で等確率に選び、層の割合と標本の割合が一致する場合、開始点を等確率に選ぶ系統抽出は開始1〜6が等確率の場合、等サイズの集落抽出は6トレイから一様に選ぶ場合に、標本平均の期待値が 50.00 mm になります。二段抽出は異なる2トレイを一様に選び、各トレイ内でも2本を一様に選ぶ場合です。これらの期待値は条件についての理論値で、有限回の図の結果が 50.00 mm になる保証ではありません。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'K個の集落から m 個を重複なく等確率に選び、選んだ集落内を全数調べる一段集落抽出では、どの単位の包含確率も m/K です。集落の大きさには依存しません。例えば、40 mm のピンを2本含むトレイAと50 mm のピンを8本含むトレイBの一方を等確率で選んで全数測定すると、全10本の各包含確率は 1/2 ですが、選んだトレイ平均の期待値は (40 + 50) ÷ 2 = 45 mm、ロットの個体単位平均は (2 × 40 + 8 × 50) ÷ 10 = 48 mm です。包含確率が等しくても、集落を等しい重みで平均した値が個体単位の母平均を推定するとは限りません。二段抽出で各選択集落から同じ r 個を無作為に選ぶとき、集落 j の大きさを N_j とすれば、個々の単位の包含確率は (m/K) × (r/N_j) となり、集落の大きさによって異なります。層別で配分数を比例から変える場合も、単純な標本平均に偏りが生じることがあります。抽出の無作為化だけで単純平均の偏りがなくなるとは限らず、推定対象・層や集落の大きさ・包含確率に応じて重みを付けます。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '系統抽出は並びに周期がない場合や、周期と間隔が重ならない場合に選びやすい方法です。開始点をいつも同じにする、取り出しやすい集落だけを選ぶなど、手順が等確率でないと偏りが生じえます。集落・二段抽出の分散計算と標本分布は後の単元で扱います。' }] },
+            { kind: 'lessonRef', label: '抽出単位と観測単位を復習する', targetRef: 'population-sample#sample-unit' },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'proportional-allocation-inline' },
+          { kind: 'exerciseSlot', exerciseId: 'systematic-sampling-periodicity' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'cartesian',
+        figureId: 'FIG-SAMPLING-ERROR',
+        rendererRef: 'code:sampling-error',
+        educationalPurpose: '標本の大きさ・抽出枠・測定器のずれを変え、標本変動、抽出の偏り、測定誤差の違いを観察する。',
+        variables: [{ name: '標本平均', unit: 'mm' }, { name: '標本の回数', unit: '回' }],
+        axes: [
+          { axis: 'x', label: '標本平均 (mm)', scale: 'linear' },
+          { axis: 'y', label: '標本の回数', scale: 'linear' },
+        ],
+        legend: [
+          { label: '点', meaning: '1回の標本から得た標本平均' },
+          { label: '母平均', meaning: 'ロット T-05 全24本の平均 50.00 mm' },
+          { label: '最終標本', meaning: '直近の抽出で得た標本平均' },
+        ],
+        altText: 'T-05の24本から標本をくり返し取り、標本の大きさ、抽出枠、測定器のずれを選びながら標本平均を分布として積み上げる。母平均は50.00 mm。',
+      },
+      {
+        kind: 'diagram',
+        figureId: 'FIG-SAMPLING-DESIGN',
+        rendererRef: 'code:sampling-design',
+        educationalPurpose: '同じロットで抽出方式ごとの選ばれ方・標本平均と、系統抽出の開始点全体の結果を比べる。',
+        legend: [
+          { label: '太い枠', meaning: '選ばれたピンまたはトレイ' },
+          { label: '実線', meaning: '機械 A のピン' },
+          { label: '破線', meaning: '機械 B のピン' },
+          { label: '方式別の履歴', meaning: '実際に引いた標本平均の回数・最小・最大' },
+        ],
+        altText: 'T-05の24本をトレイごとに表示し、単純無作為・層別・系統・集落・二段抽出で選ばれたピンとトレイ、標本平均を確認する。',
+      },
+    ],
+    references: [
+      {
+        title: '日本規格協会「品質管理検定 3級のレベル表」',
+        url: 'https://webdesk.jsa.or.jp/pdf/qc/md_4609.pdf',
+        details: 'Ver.20150130.2、p.1「サンプリングと誤差」。標本誤差と測定誤差の公式範囲との対応を確認。確認日：2026-12-10。',
+      },
+      {
+        title: '日本規格協会「品質管理検定 2級のレベル表」',
+        url: 'https://webdesk.jsa.or.jp/pdf/qc/md_4927.pdf',
+        details: 'Ver.20150130.2、p.1「サンプリングの種類《2段、層別、集落、系統》と性質」。抽出方式の公式範囲との対応を確認。確認日：2026-12-10。',
+      },
+      {
+        title: 'OpenStax, Introductory Statistics 2e',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling',
+        details: '§1.2「Data, Sampling, and Variation in Data and Sampling」。抽出方式、標本変動、抽出の偏り、測定誤差を照合。例と設問は独自に作成。確認日：2026-12-10。',
+      },
+    ],
+    credit: 'ロット T-05、本文の例とすべての演習は独自に作成。',
+  },
   plannedLesson('data-transform', 'data-description', 'データ変換', '変換の目的、尺度、変換前後の解釈を説明する。', [], ['data-types#types', 'math-algebra-sigma'], ['SRC-0002']),
   plannedLesson('qc-seven-tools', 'quality-methods', 'QC七つ道具', '七つ道具を目的に応じて選び、作成・読取り・結論の限界を説明する。', ['pareto', 'cause-effect', 'check-sheet', 'histogram', 'scatter', 'graphs', 'stratification'], ['data-types#types'], ['SRC-0007', 'SRC-0008', 'SRC-0009', 'SRC-0010', 'SRC-0011', 'SRC-0012', 'SRC-0013'], [], [
     { fromRef: 'qc-seven-tools', targetRef: 'descriptive-statistics', context: 'ヒストグラムや散布図を読む際に、中心・散らばりの見方を振り返る場合。' },
@@ -1246,6 +1380,14 @@ const statisticsExerciseRevisions = new Map([
   ['unbiased-variance-conditions', 4],
 ])
 
+/** @type {Record<string, string>} */
+const samplingExerciseSectionIds = {
+  'error-cause-classification': 'error',
+  'sample-size-and-bias': 'error',
+  'proportional-allocation-inline': 'design',
+  'systematic-sampling-periodicity': 'design',
+}
+
 /** @param {string} exerciseId @returns {string} */
 function mathAlgebraSigmaSectionId(exerciseId) {
   switch (exerciseId) {
@@ -1275,6 +1417,12 @@ const exerciseCatalog = {
       exerciseIds: [...exerciseIds],
     })),
     { lessonId: 'population-sample', categoryId: 'role-identification', title: '役割の同定', exerciseIds: ['role-identification'] },
+    ...samplingIndependentCategories.map(({ id, title, exerciseIds }) => ({
+      lessonId: 'sampling',
+      categoryId: id,
+      title,
+      exerciseIds: [...exerciseIds],
+    })),
   ],
   generators: [
     {
@@ -1288,6 +1436,24 @@ const exerciseCatalog = {
         mode: /** @type {'index'} */ ('index'),
         minimum: 0,
         maximum: typeId === 'role-identification' ? 5 : 0,
+      })),
+    },
+    {
+      generatorId: 'sampling-inline',
+      types: samplingInlineExerciseIds.map((typeId) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: 0,
+      })),
+    },
+    {
+      generatorId: 'sampling-independent',
+      types: samplingIndependentCategories.map(({ typeId }) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: 2,
       })),
     },
     {
@@ -1589,12 +1755,38 @@ const exerciseCatalog = {
         maximum: exerciseId === 'role-identification' ? 5 : 0,
       },
     })),
+    ...samplingInlineExerciseIds.map((exerciseId) => ({
+      lessonId: 'sampling',
+      exerciseId,
+      revision: 1,
+      placement: { kind: /** @type {'section'} */ ('section'), sectionId: samplingExerciseSectionIds[exerciseId] },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'sampling-inline',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: 0,
+      },
+    })),
+    ...samplingIndependentCategories.map(({ id: categoryId, exerciseIds, typeId }) => ({
+      lessonId: 'sampling',
+      exerciseId: exerciseIds[0],
+      revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'sampling-independent',
+        typeId,
+        minimum: 0,
+        maximum: 2,
+      },
+    })),
   ],
 }
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 9,
+  curriculumRevision: 10,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

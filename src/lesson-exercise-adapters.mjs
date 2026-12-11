@@ -14,6 +14,7 @@ import { generateMathArithmeticExercise } from './math-arithmetic-exercises.mjs'
 import { generateMathPowersRootsExercise } from './math-powers-roots-exercises.mjs'
 import { generateMathAlgebraSigmaExercise } from './math-algebra-sigma-exercises.mjs'
 import { generatePopulationSampleExercise } from './population-sample-exercises.mjs'
+import { generateSamplingIndependentExercise, generateSamplingInlineExercise } from './sampling-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -217,6 +218,14 @@ export const lessonExerciseGenerators = Object.freeze({
   'population-sample-cases': (definition, index) => adaptQuestion(
     definition,
     generatePopulationSampleExercise(definition.generation.typeId, index),
+  ),
+  'sampling-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateSamplingInlineExercise(definition.generation.typeId, index),
+  ),
+  'sampling-independent': (definition, index) => adaptQuestion(
+    definition,
+    generateSamplingIndependentExercise(definition.generation.typeId, index),
   ),
 })
 
