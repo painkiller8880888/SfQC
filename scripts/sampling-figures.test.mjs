@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   buildSampleMeanHistogram,
@@ -17,6 +18,29 @@ import {
   samplingLotMeanCentiMm,
   summarizeSampleMeans,
 } from '../src/figures/sampling-figure-data.mjs'
+
+const samplingFigureStyles = readFileSync(new URL('../src/figures/sampling-figures.css', import.meta.url), 'utf8')
+
+function cssVariable(block, name) {
+  const match = block.match(new RegExp(`--${name}:\\s*([^;]+);`))
+  assert.ok(match, `expected --${name} in the sampling figure styles`)
+  return match[1].trim()
+}
+
+function relativeLuminance(color) {
+  const channels = color.match(/[\da-f]{2}/gi).map((channel) => parseInt(channel, 16) / 255)
+  const [red, green, blue] = channels.map((channel) => channel <= 0.04045
+    ? channel / 12.92
+    : ((channel + 0.055) / 1.055) ** 2.4)
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+function contrastRatio(foreground, background) {
+  const foregroundLuminance = relativeLuminance(foreground)
+  const backgroundLuminance = relativeLuminance(background)
+  return (Math.max(foregroundLuminance, backgroundLuminance) + 0.05)
+    / (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+}
 
 const machineA = [5008, 5012, 5010, 5014, 5006, 5010, 5012, 5008, 5010, 5014, 5006, 5010]
 const machineB = [4992, 4988, 4990, 4986, 4994, 4990, 4988, 4992, 4990, 4986, 4994, 4990]
@@ -56,6 +80,36 @@ test('T-05 contains the adopted 24-pin values, machine labels, tray membership, 
     assert.equal(pins.length, 4)
     assert.equal(pins.filter((pin) => pin.machine === 'A').length, 2)
     assert.equal(pins.reduce((sum, pin) => sum + pin.valueCentiMm, 0) / 4, 5000)
+  }
+})
+
+test('sampling figure keeps light theme tokens and high-contrast dark plot colors', () => {
+  const lightBlock = samplingFigureStyles.match(/\.sampling-figure\s*\{([^}]*)\}/)?.[1] ?? ''
+  const darkBlock = samplingFigureStyles.match(
+    /:root\[data-theme="dark"\]\s+\.sampling-figure,\s*\.app-shell\[data-theme="dark"\]\s+\.sampling-figure\s*\{([^}]*)\}/s,
+  )?.[1] ?? ''
+  assert.ok(lightBlock, 'expected the base sampling figure style')
+  assert.ok(darkBlock, 'expected dark theme sampling figure overrides')
+
+  for (const [name, token] of [
+    ['sampling-outline-color', 'control-border'],
+    ['sampling-mean-color', 'warning'],
+    ['sampling-sample-color', 'accent'],
+    ['sampling-last-color', 'danger'],
+    ['sampling-text-color', 'text'],
+    ['sampling-label-color', 'text-muted'],
+  ]) assert.equal(cssVariable(lightBlock, name), `var(--${token})`)
+
+  const darkBackground = '#073642'
+  for (const name of [
+    'sampling-outline-color', 'sampling-mean-color', 'sampling-sample-color', 'sampling-last-color',
+  ]) {
+    assert.ok(contrastRatio(cssVariable(darkBlock, name), darkBackground) >= 3,
+      `--${name} should contrast at least 3:1 with the computed dark surface`)
+  }
+  for (const name of ['sampling-text-color', 'sampling-label-color']) {
+    assert.ok(contrastRatio(cssVariable(darkBlock, name), darkBackground) >= 4.5,
+      `--${name} should contrast at least 4.5:1 with the computed dark surface`)
   }
 })
 
