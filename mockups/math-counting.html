@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v2: 数え方の基本（math-counting） #141</title>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0; --control-border: #8a8799;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 樹形図の線・枠（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-line: #6b6a7a;   /* 白地 約5.3:1 */
+    --fig-path: #5b3bd6;   /* 白地 約6.9:1 */
+    --fig-node: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f; --control-border: #8f88a8;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-line: #a29db4;   /* 約6.6:1 */
+    --fig-path: #b9a6ff;   /* 約7.6:1 */
+    --fig-node: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .status-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus, .exercise-prompt:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14.5px; white-space: pre-line; }
+  .mi { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.08em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .95em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+
+  .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .figure-card svg { width: 100%; height: auto; display: block; max-width: 520px; margin: 0 auto; }
+  .tree .edge { stroke: var(--fig-line); stroke-width: 2; fill: none; }
+  .tree .edge.on { stroke: var(--fig-path); stroke-width: 4; }
+  .tree .node rect { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .tree .node.on rect { stroke: var(--fig-path); stroke-width: 3; fill: var(--color-primary-bg); }
+  .tree .node text { fill: var(--fig-node); font-size: 13px; font-family: var(--font-sans); }
+  .tree .stage { fill: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; font-size: 14px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, input:focus-visible, .review-link:focus-visible, .pick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .pick button { border:1px solid var(--control-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pick button[aria-pressed="true"] { color:#15131c; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+  .enum-list { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; max-height: 260px; overflow-y: auto; padding: 4px; }
+  .enum-item { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--control-border); border-radius:6px; padding:2px 7px; background:var(--color-bg-tertiary); }
+  .enum-item.grp { border-color: var(--fig-path); }
+  .enum-group { border:2px solid var(--fig-path); border-radius:8px; padding:4px; display:flex; gap:4px; flex-wrap:wrap; }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--control-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v2</span><span style="margin-left:8px;">Issue #141 新規教材制作 04A：数え方の基本（第1回レビュー R1-01〜R1-04 反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ 数学の基礎 ・ 数え方の基本</div>
+<h1 class="lesson-title">数え方の基本</h1>
+<div class="lesson-meta">lessonId: <code>math-counting</code> ／ 前提: <code>math-ratios-percentages</code> ／ 公式範囲: なし（数学の橋渡し。公式項目IDなし）</div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#product-rule" data-jump="product-rule">積の法則：段階ごとの選び方を掛ける</a></li>
+    <li><a href="#permutation" data-jump="permutation">順列と階乗：順序を区別して並べる</a></li>
+    <li><a href="#combination" data-jump="combination">組合せ：順序を区別せずに選ぶ</a></li>
+    <li><a href="#choosing-method" data-jump="choosing-method">数え方を選ぶ：順序と重複を先に判断する</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>検査係が、本日の製品 5 個（<code>P-01</code>〜<code>P-05</code>）から 2 個を選んで寸法を測ることにしました。上司から「2 個の選び方は何通りあるか」と聞かれ、Aさんは「20 通り」、Bさんは「10 通り」と答えました。2人とも計算は間違えていません。</p>
+  <p>Aさんは「1個目に測る製品」と「2個目に測る製品」を区別して数え、Bさんは「どの2個を選んだか」だけを数えていました。同じ 5 個と 2 個でも、何を1通りとして数えるかで答えが変わります。</p>
+  <table class="data-table">
+    <caption>本日の製品（この教材の各節で使う例）</caption>
+    <thead><tr><th>製品番号</th><th>P-01</th><th>P-02</th><th>P-03</th><th>P-04</th><th>P-05</th></tr></thead>
+  </table>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>選ぶ段階が続くとき、各段階の選び方の数を掛けて全体の数を求める（積の法則）。樹形図で少数の場合を数え、式と一致することを確かめる</li>
+      <li>順序を区別して並べる数（順列）を積の法則から導き、階乗の記号と <span class="mi">n</span>P<span class="mi">r</span> を使って表す。<span class="mi">r</span> = 0 や 0! の意味を確かめる</li>
+      <li>順序を区別しない選び方の数（組合せ）を、順列を重なりで割って求める。<span class="mi">r</span> = 0・<span class="mi">r</span> = <span class="mi">n</span> の場合と、二項分布で使う場面を確かめる</li>
+      <li>場面を読んで、順序の有無・同じものをくり返し選べるかを先に判断し、数え方を選ぶ。選べないとき（例：5個から7個）の扱いも確かめる</li>
+    </ol>
+    冒頭の2人の答えは、第2節（Aさん）と第3節（Bさん）で確かめます。図の操作は保存されません。
+  </div>
+</section>
+
+<!-- ============ SECTION 1 ============ -->
+<section class="lesson-section" id="product-rule">
+  <h2 class="section-title" tabindex="-1">1. 積の法則：段階ごとの選び方を掛ける</h2>
+  <p class="section-question">選ぶことが2段階以上続くとき、全体で何通りになるかを、全部書き出さずに求められるでしょうか？</p>
+  <div class="section-body">
+    <p>本日の製品は、ライン <code>L1</code> と <code>L2</code> のどちらかで作られ、検査員 甲・乙・丙 のだれか1人が検査します。「どのラインの製品を、だれが検査するか」の組は何通りあるでしょうか。少ない場合は、樹形図で全部書き出せます。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：ラインと検査員の組の樹形図。左から右へ、1段目でラインを、2段目で検査員を選びます。灰色の線は選べる枝、太い線は選んだ1通りの経路です。下のボタン（Tab・Enter・Space でも操作可）で経路を選ぶと、その組が表示されます。</div>
+      <div class="tree" id="tree-plot"></div>
+      <div class="pick" role="group" aria-label="経路の選択" id="tree-pick"></div>
+      <div class="stepper-display" id="tree-display"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="treeReset()">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>1段目のラインは 2 通りです。どちらのラインを選んでも、2段目の検査員は 3 通りあります。枝の先は 2 × 3 = 6 本で、組は 6 通りです。</p>
+    <p>一般に、1段目が <span class="mi">a</span> 通りあり、<strong>1段目でどれを選んでも</strong>2段目が <span class="mi">b</span> 通りあるとき、2段階を続けて選ぶ方法は <span class="mi">a</span> × <span class="mi">b</span> 通りです。これを<strong>積の法則</strong>といいます。3段階以上でも、各段階の数を順に掛けます。</p>
+    <div class="formula-block">全体の数 ＝（1段目の数）×（2段目の数）× …
+ライン × 検査員 ＝ 2 × 3 ＝ 6 通り</div>
+    <p>段階は「選ぶもの」でなくてもかまいません。製品 1 個ごとに合格・不合格の 2 通りの判定があるとき、5 個の判定結果の並び（<code>P-01</code> から順に、合・否・合・合・否 など）は、各製品が1段階なので 2 × 2 × 2 × 2 × 2 = 2<sup>5</sup> = 32 通りです。同じ判定（合）をくり返し使えるので、どの段階も 2 通りのままです。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：積の法則が使える条件</summary>
+      <p>積の法則で掛けてよいのは、前の段階で何を選んでも、次の段階の<strong>選び方の数</strong>が同じときです（選べる中身は変わってもかまいません）。例えば「L2 の製品は甲しか検査しない」というきまりがあると、L1 は 3 通り、L2 は 1 通りで、全体は 2 × 3 ではなく 3 ＋ 1 ＝ 4 通りです。このように枝の数が場合によって違うときは、場合に分けて数えて足します。</p>
+      <p>また、別々の経路が同じ結果を表すと、掛けた数は結果の種類より多くなります。どの段階で何を選ぶかが変われば、必ず別の結果になるように段階を決めます（この重なりは第3節で扱います）。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">計算：積の法則</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">ある外観検査では、部品1個ごとに等級を A・B・C の3段階のどれか1つで記録します。部品 4 個（<code>Q-01</code>〜<code>Q-04</code>）を検査し、<code>Q-01</code> から順に等級を並べた記録を作ります。どの部品にもどの等級も付きうるものとし、同じ等級が何個の部品に付いてもかまいません。記録の並びとして考えられるものは何通りありますか。</p>
+      <div class="numeric-row">
+        <label for="ex1a-input">記録の並び =</label>
+        <input type="text" id="ex1a-input" inputmode="numeric">
+        <span class="unit-suffix">通り（整数で入力）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex1a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>部品1個の等級を決めることを1段階とすると、段階は Q-01〜Q-04 の 4 つです。</li>
+        <li>前の部品の等級が何であっても、次の部品の等級は A・B・C の 3 通りです。</li>
+        <li>積の法則で 3 × 3 × 3 × 3 ＝ 3<sup>4</sup> ＝ 81 通りです。</li>
+      </ol><p>この問題では、段階の数と各段階の選び方の数を決め、積の法則で掛けることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section class="lesson-section" id="permutation">
+  <h2 class="section-title" tabindex="-1">2. 順列と階乗：順序を区別して並べる</h2>
+  <p class="section-question">Aさんは、5 個から「1個目に測る製品」と「2個目に測る製品」を選ぶ方法を 20 通りと数えました。どう数えたのでしょうか？</p>
+  <div class="section-body">
+    <p>1個目に測る製品は <code>P-01</code>〜<code>P-05</code> の 5 通りです。同じ製品を2回測ることはしないので、2個目は残りの 4 通りです。1個目に何を選んでも2個目は 4 通りなので、積の法則で 5 × 4 ＝ 20 通りです。<code>P-01</code> → <code>P-02</code> と <code>P-02</code> → <code>P-01</code> は、測る順が違うので別の1通りとして数えています。</p>
+    <p>このように、異なる <span class="mi">n</span> 個から <span class="mi">r</span> 個を取り出し、<strong>順序を区別して</strong>1列に並べたものを<strong>順列</strong>といい、その数を <span class="mi">n</span>P<span class="mi">r</span> と書きます。1つ選ぶたびに選べるものが1つずつ減るので、<span class="mi">n</span> から始めて <span class="mi">r</span> 個の数を掛けます。</p>
+    <div class="formula-block"><i>n</i>P<i>r</i> ＝ <i>n</i> ×（<i>n</i> − 1）× … ×（<i>n</i> − <i>r</i> ＋ 1）　← <i>r</i> 個の数の積
+5P2 ＝ 5 × 4 ＝ 20 通り（Aさんの答え）</div>
+    <p>5 個全部を測る順を決めると、5P5 ＝ 5 × 4 × 3 × 2 × 1 ＝ 120 通りです。1 から <span class="mi">n</span> までのすべての整数の積を <span class="mi">n</span> の<strong>階乗</strong>といい、<span class="mi">n</span>! と書きます。5! ＝ 120 です。階乗を使うと、順列は次のようにも書けます。</p>
+    <div class="formula-block"><i>n</i>P<i>r</i> ＝ <i>n</i>! ÷（<i>n</i> − <i>r</i>）!
+5P2 ＝ 5! ÷ 3! ＝ 120 ÷ 6 ＝ 20</div>
+    <p>5! のうち、並べない残り 3 個の並べ方 3! の分を割って取り除いた、と読めます。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：0! ＝ 1 と、r ＝ 0・r ＝ n の場合</summary>
+      <p><span class="mi">r</span> ＝ <span class="mi">n</span> のとき、<span class="mi">n</span>! ÷（<span class="mi">n</span> − <span class="mi">n</span>）! ＝ <span class="mi">n</span>! ÷ 0! です。全部を並べる数 <span class="mi">n</span>P<span class="mi">n</span> は <span class="mi">n</span>! なので、この式が成り立つように <strong>0! ＝ 1</strong> と定めます。0! は「1 から 0 までの積」として計算するものではありません。掛ける数が1つもない積（空積）は、掛け算で何も変えない値 1 とする、と考えることもできます。</p>
+      <p><span class="mi">r</span> ＝ 0 のとき、<span class="mi">n</span>P0 ＝ <span class="mi">n</span>! ÷ <span class="mi">n</span>! ＝ 1 です。「何も並べない」という並べ方が1通りある、と数えます。0 通りではありません。</p>
+      <p><span class="mi">n</span>P<span class="mi">r</span> は、<span class="mi">n</span> と <span class="mi">r</span> が 0 以上の整数で <span class="mi">r</span> ≦ <span class="mi">n</span> のときに考えます。<span class="mi">r</span> ＞ <span class="mi">n</span> の場合は第4節で扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">計算：順列</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">工場に機械が 7 台（<code>M1</code>〜<code>M7</code>）あります。今週は、このうち 3 台を選んで、月曜・火曜・水曜に1台ずつ定期点検します。同じ機械を2日以上点検することはありません。どの機械を何曜日に点検するかの決め方は何通りありますか。</p>
+      <div class="numeric-row">
+        <label for="ex2a-input">決め方 =</label>
+        <input type="text" id="ex2a-input" inputmode="numeric">
+        <span class="unit-suffix">通り（整数で入力）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex2a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex2a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li>月曜・火曜・水曜は区別されるので、順序を区別する選び方です。同じ機械は2回選べません。</li>
+        <li>月曜は 7 通り、火曜は残りの 6 通り、水曜は残りの 5 通りです。</li>
+        <li>7P3 ＝ 7 × 6 × 5 ＝ 210 通りです（7! ÷ 4! ＝ 5040 ÷ 24 ＝ 210 でも同じ）。</li>
+      </ol><p>この問題では、順序を区別して異なるものを選ぶ数を、順列として求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">判断：r ＝ 0 の順列と 0!</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">異なる 6 個の部品から 0 個を取り出して並べる順列の数 6P0 について、値とその理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>式 <span class="mi">n</span>P<span class="mi">r</span> ＝ <span class="mi">n</span>! ÷（<span class="mi">n</span> − <span class="mi">r</span>）! に <span class="mi">n</span> ＝ 6、<span class="mi">r</span> ＝ 0 を入れると、6! ÷ 6! ＝ 720 ÷ 720 ＝ 1 です。</li>
+        <li>意味の上でも、「何も並べない」という並べ方がちょうど1通りあります。</li>
+        <li>0! ＝ 1 は、<span class="mi">n</span>P<span class="mi">n</span> ＝ <span class="mi">n</span>! と式をそろえるための約束で、6P0 の計算には 0! は現れません。</li>
+      </ol><p>この問題では、<span class="mi">r</span> ＝ 0 の順列が 0 通りではなく 1 通りであることを、式と意味の両方から確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section class="lesson-section" id="combination">
+  <h2 class="section-title" tabindex="-1">3. 組合せ：順序を区別せずに選ぶ</h2>
+  <p class="section-question">Bさんは、5 個から「測る 2 個の組」を 10 通りと数えました。Aさんの 20 通りとは、どういう関係でしょうか？</p>
+  <div class="section-body">
+    <p>寸法を測るだけなら、<code>P-01</code> と <code>P-02</code> をどちらから測っても、選んだ2個は同じです。Aさんの 20 通りの中では、{P-01, P-02} という1つの組が、P-01 → P-02 と P-02 → P-01 の 2 回数えられています。どの組も、2 個の並べ方 2! ＝ 2 通りの分だけ重なって数えられているので、組の数は 20 ÷ 2 ＝ 10 通りです。</p>
+    <p>異なる <span class="mi">n</span> 個から <span class="mi">r</span> 個を、<strong>順序を区別せずに</strong>選んだものを<strong>組合せ</strong>といい、その数を <span class="mi">n</span>C<span class="mi">r</span> と書きます。どの組も <span class="mi">r</span>! 通りの順列として数えられているので、順列の数を <span class="mi">r</span>! で割ります。</p>
+    <div class="formula-block"><i>n</i>C<i>r</i> ＝ <i>n</i>P<i>r</i> ÷ <i>r</i>! ＝ <i>n</i>! ÷（<i>r</i>! ×（<i>n</i> − <i>r</i>）!）
+5C2 ＝ 5P2 ÷ 2! ＝ 20 ÷ 2 ＝ 10 通り（Bさんの答え）</div>
+    <p>図2で、<span class="mi">n</span> と <span class="mi">r</span> を変えて、順列と組合せを全部書き出し、1つの組が何通りの順列に対応しているかを見てみましょう。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：製品 P-01〜P-0<i>n</i> から <i>r</i> 個を選ぶ方法を全部書き出します。「組ごとにまとめた順列」では、同じ組になる順列を太い枠で囲みます。枠の数が組合せの数、1つの枠の中の個数が <i>r</i>! です。キーボード（Tab・Enter・Space）でも操作できます。</div>
+      <div class="pick" role="group" aria-label="製品の数 n" id="f2-n"></div>
+      <div class="pick" role="group" aria-label="選ぶ数 r" id="f2-r"></div>
+      <div class="pick" role="group" aria-label="数え方" id="f2-mode"></div>
+      <div class="stepper-display" id="f2-display"></div>
+      <div class="enum-list" id="f2-list"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="f2Reset()">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p><span class="mi">r</span> ＝ 0 のときは「何も選ばない」1通り、<span class="mi">r</span> ＝ <span class="mi">n</span> のときは「全部選ぶ」1通りで、どちらも <span class="mi">n</span>C0 ＝ <span class="mi">n</span>C<span class="mi">n</span> ＝ 1 です（0! ＝ 1 を使うと式からも同じ値になります）。また、5 個から 2 個を選ぶことは、選ばない 3 個を決めることと同じなので、5C2 ＝ 5C3 ＝ 10 です。一般に <span class="mi">n</span>C<span class="mi">r</span> ＝ <span class="mi">n</span>C(<span class="mi">n</span> − <span class="mi">r</span>) が成り立ちます。</p>
+    <p>組合せの数は、後の単元の二項分布で使います。5 個の検査で不合格がちょうど 2 個になる判定結果の並びは、5 個のうちどの 2 個が不合格かを選ぶ組合せなので、5C2 ＝ 10 通りです。第1節の 32 通りの並びのうち、不合格が 0〜5 個の並びは、順に 1・5・10・10・5・1 通りで、合計は 32 通りになります。</p>
+    <table class="data-table">
+      <caption>5 個の判定結果の並び（第1節の 32 通り）を、不合格の個数で分けた数</caption>
+      <thead><tr><th>不合格の個数 <i>r</i></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>合計</th></tr></thead>
+      <tbody><tr><th>並びの数 5C<i>r</i>（通り）</th><td class="num">1</td><td class="num">5</td><td class="num">10</td><td class="num">10</td><td class="num">5</td><td class="num">1</td><td class="num">32</td></tr></tbody>
+    </table>
+
+    <details class="more-precise">
+      <summary>もっと正確に：割り算で求めた組合せの数が整数になる理由</summary>
+      <p><span class="mi">n</span>P<span class="mi">r</span> 通りの順列は、どれも必ずちょうど1つの組に属し、どの組にもちょうど <span class="mi">r</span>! 通りの順列が属します。順列を組ごとに同じ大きさ <span class="mi">r</span>! のまとまりに分けているので、<span class="mi">n</span>P<span class="mi">r</span> は <span class="mi">r</span>! で割り切れ、商が組の数になります。割り切れない結果が出たら、数え方か計算のどこかが誤っています。</p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：組合せ</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">ロットから取り出した試料 9 個（<code>S-1</code>〜<code>S-9</code>）のうち 3 個を選び、まとめて1台の試験機に入れて同時に耐久試験をします。試験機の中での置き方は区別しません。試験する 3 個の選び方は何通りありますか。</p>
+      <div class="numeric-row">
+        <label for="ex3a-input">選び方 =</label>
+        <input type="text" id="ex3a-input" inputmode="numeric">
+        <span class="unit-suffix">通り（整数で入力）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex3a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex3a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li>3 個を同時に試験し置き方も区別しないので、順序を区別しない選び方です。同じ試料は2回選べません。</li>
+        <li>順序を区別すると 9P3 ＝ 9 × 8 × 7 ＝ 504 通りです。</li>
+        <li>1つの組は 3! ＝ 6 通りの順列として数えられているので、9C3 ＝ 504 ÷ 6 ＝ 84 通りです。</li>
+      </ol><p>この問題では、順序を区別しない選び方を、順列を重なりの数 <span class="mi">r</span>! で割って求めることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section class="lesson-section" id="choosing-method">
+  <h2 class="section-title" tabindex="-1">4. 数え方を選ぶ：順序と重複を先に判断する</h2>
+  <p class="section-question">新しい場面で「何通りか」を聞かれたとき、どの式を使えばよいかは、どう決めればよいでしょうか？</p>
+  <div class="section-body">
+    <p>式を選ぶ前に、場面について次の2つを判断します。</p>
+    <ol>
+      <li><strong>順序を区別するか</strong>：1番目・2番目、月曜・火曜のように、選んだものの役割や位置が違えば、入れ替えると別の結果になります。</li>
+      <li><strong>同じものをくり返し選べるか</strong>：同じ製品を2回選べない（取り出したら戻さない）か、同じ等級や同じ記号を何度でも使えるか。</li>
+    </ol>
+    <table class="data-table">
+      <caption>異なる n 個から r 個を選ぶときの判断と数え方（例は製品 P-01〜P-05、r ＝ 2）</caption>
+      <thead><tr><th>順序</th><th>くり返し</th><th>数え方</th><th>式</th><th>例の数</th></tr></thead>
+      <tbody>
+        <tr><td>区別する</td><td>選べる</td><td>積の法則（各段階 <i>n</i> 通り）</td><td><i>n</i><sup><i>r</i></sup></td><td class="num">25 通り</td></tr>
+        <tr><td>区別する</td><td>選べない</td><td>順列</td><td><i>n</i>P<i>r</i></td><td class="num">20 通り</td></tr>
+        <tr><td>区別しない</td><td>選べない</td><td>組合せ</td><td><i>n</i>C<i>r</i></td><td class="num">10 通り</td></tr>
+      </tbody>
+    </table>
+    <p>1行目の例は、「1個目に測る製品」と「2個目に測る製品」を選ぶとき、同じ製品を2回測ってもよい場合で、5 × 5 ＝ 25 通りです。同じ 5 個と 2 個でも、2つの判断によって 25・20・10 通りと答えが変わります。表の結果を覚えるのではなく、場面から2つの判断をしてから、積の法則に戻って式を確かめます。</p>
+    <p>また、異なるものから選ぶ順列・組合せでは、<span class="mi">r</span> が <span class="mi">n</span> より大きいと、選び方は1つもありません。例えば、5 個の製品から異なる 7 個を選ぶことはできないので 0 通りです。式 <span class="mi">n</span>! ÷（<span class="mi">r</span>! ×（<span class="mi">n</span> − <span class="mi">r</span>）!）は（−2）! を含み、このままでは使えません。式に入れる前に、<span class="mi">r</span> ≦ <span class="mi">n</span> かを確かめます。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：表にない数え方</summary>
+      <p>「順序を区別せず、くり返し選べる」場合（例：A・B・C の3等級から、くり返しを許して2つ選んだ組 {A, A}、{A, B} などの数）は、上の3つのどれとも違う数え方（重複組合せ）になります。この教材と QC検定の二項分布で使う範囲を超えるので扱いません。<span class="mi">n</span><sup><i>r</i></sup> ÷ <span class="mi">r</span>! のように割っても、正しい数にはなりません（{A, A} は並べ替えても1通りしかないため）。</p>
+      <p>同じものを含む並び（例：合・合・否 の並べ方）は、第3節のように「不合格の位置を選ぶ組合せ」として数えられます。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4a-card">
+      <span class="exercise-label">演習 4A<span class="exercise-skill">判断：場面から数え方を選ぶ</span></span>
+      <p class="exercise-prompt" id="ex4a-heading" tabindex="-1">検査員 3 人（甲・乙・丙）が、測定器 6 台（<code>G1</code>〜<code>G6</code>）の中から、自分が使う測定器を1台ずつ選びます。同じ測定器を複数の検査員が使ってもかまいません。だれがどの測定器を使うかの決め方の数として、手順と数の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4a-feedback"></div>
+      <div class="solution-body" id="ex4a-solution"><ol>
+        <li>甲・乙・丙は区別されるので、順序（だれが使うか）を区別します。</li>
+        <li>同じ測定器を複数人が使えるので、くり返し選べます。</li>
+        <li>各検査員が 6 通りずつ選ぶので、積の法則で 6 × 6 × 6 ＝ 216 通りです。</li>
+      </ol><p>この問題では、式を選ぶ前に「順序の区別」と「くり返しの可否」を場面から判断することを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex4b-card">
+      <span class="exercise-label">演習 4B<span class="exercise-skill">判断：選べない場合の扱い</span></span>
+      <p class="exercise-prompt" id="ex4b-heading" tabindex="-1">ある日の不適合品は 4 個（<code>D-1</code>〜<code>D-4</code>）でした。原因調査のため、この中から異なる 6 個を選ぶ組合せの数 4C6 について、正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4b-feedback"></div>
+      <div class="solution-body" id="ex4b-solution"><ol>
+        <li>選ぶ数 6 が、選べるものの数 4 より大きいので、異なる 6 個を選ぶ組は1つもありません。</li>
+        <li>したがって選び方は 0 通りです。</li>
+        <li>式 4! ÷（6! ×（4 − 6）!）は（−2）! を含み、階乗は負の整数に対して定めていないので、この式では計算できません。式に入れる前に <span class="mi">r</span> ≦ <span class="mi">n</span> を確かめます。</li>
+      </ol><p>この問題では、<span class="mi">r</span> ＞ <span class="mi">n</span> の選び方を、式ではなく場面から 0 通りと判断することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INDEPENDENT EXERCISE (proposal) ============ -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：数え方の判断と計算</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「数え方の判断」（選択式4事例、<code>index</code>。判断1〜3は同じ「8人から3人」で、役の区別・くり返しの条件だけを変えた対照事例）と「順列・組合せの計算」（数値入力、<i>n</i>・<i>r</i> を変えた問題。モックでは4問を <code>index</code> で切り替え、本実装では <code>seed</code> 生成を想定）の2つです。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row">
+        <label for="ie-input" id="ie-num-label"></label>
+        <input type="text" id="ie-input" inputmode="numeric">
+        <span class="unit-suffix">通り（整数で入力）</span>
+      </div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Contemporary Mathematics</em>, §7.1 “The Multiplication Rule for Counting”<br>
+      <a href="https://openstax.org/books/contemporary-mathematics/pages/7-1-the-multiplication-rule-for-counting" target="_blank" rel="noopener">openstax.org/books/contemporary-mathematics/pages/7-1-the-multiplication-rule-for-counting</a>
+      <span class="ref-details">2つ以上の作業の方法の数を掛ける積の法則（Multiplication Rule for Counting）と、各位置で同じ記号をくり返せる並びの数え方を照合。例と設問は独自に作成しました。確認日：2026-12-11。</span></li>
+    <li>OpenStax, <em>Contemporary Mathematics</em>, §7.2 “Permutations”<br>
+      <a href="https://openstax.org/books/contemporary-mathematics/pages/7-2-permutations" target="_blank" rel="noopener">openstax.org/books/contemporary-mathematics/pages/7-2-permutations</a>
+      <span class="ref-details">順列を「長さが決まり、同じものを含まない順序付きの並び」とする定義、積の法則からの導出、階乗、式が成り立つよう 0! を 1 と定める扱い、<i>r</i> ≦ <i>n</i> での <i>n</i>P<i>r</i> ＝ <i>n</i>! ÷（<i>n</i> − <i>r</i>）! を照合。例と設問は独自に作成しました。確認日：2026-12-11。</span></li>
+    <li>OpenStax, <em>Contemporary Mathematics</em>, §7.3 “Combinations”<br>
+      <a href="https://openstax.org/books/contemporary-mathematics/pages/7-3-combinations" target="_blank" rel="noopener">openstax.org/books/contemporary-mathematics/pages/7-3-combinations</a>
+      <span class="ref-details">順序を区別しない選び方としての組合せの定義、同じ組になる順列をまとめて <i>r</i>! で割る導出と <i>n</i>C<i>r</i> の式、順列と組合せを場面から見分ける判断を照合。例と設問は独自に作成しました。確認日：2026-12-11。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v2）</h3>
+  <ul>
+    <li><strong>学習目標（案）</strong>：段階ごとの選び方から積の法則で数を求める。順序を区別して並べる数（順列）と区別しない数（組合せ）を、積の法則と重なりの数から導いて計算する。場面から順序の有無とくり返しの可否を判断して数え方を選び、<i>r</i> ＝ 0・<i>r</i> ＝ <i>n</i>・<i>r</i> ＞ <i>n</i> を扱う（registry の plannedLesson「積の法則・順列・組合せの基本を数える。」を具体化）。</li>
+    <li><strong>前提</strong>：<code>math-ratios-percentages</code>（registry・前提マップの既存宣言どおり。変更なし）。本文で前提単元への参照は必須ではないため、復習リンクはすべて本単元内の節を指します。前提の追加・変更はしません。確率の基礎（#143）への依存辺は追加しません（README の方針どおり）。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>product-rule</code> / <code>permutation</code> / <code>combination</code> / <code>choosing-method</code> の4節（§2.3 推奨範囲内）。registry の plannedLesson は節未宣言のため、本実装（#142）で <code>declaredSectionIds</code> と前提マップ・curriculum の section anchor を追加し、<code>curriculumRevision</code> を判定します。積の法則→順列→組合せの順に、前の節の結果（積の法則、<i>n</i>P<i>r</i>）を次の節で使います。第4節は判断の節で、Issue の「順序・重複可否・選び方の違いを先に判断させる」に対応します。</li>
+    <li><strong>共通の例</strong>：本日の製品 P-01〜P-05（§1-2 推奨）。導入の「20 通りと 10 通り」の食い違いを第2節・第3節で回収し、第4節で 25・20・10 通りを比べます。第1節のライン×検査員（2×3）は、樹形図で全部書ける少数例として別に置きました（本文で例の切替を明記）。判定結果の並び 2<sup>5</sup> ＝ 32 を第3節で 5C<i>r</i> に分け、二項分布の組合せ係数につなげます。</li>
+独立演習：判断1〜3の選択肢 8P3＝336・8C3＝56・8<sup>3</sup>＝512・3<sup>8</sup>＝6561（正答は順に 336・56・512）、判断4 4×3＝12・7C2＝21・7P2＝42・7<sup>2</sup>＝49、計算 6P4＝360・8C3＝56・7C2＝21・8P2＝56。Python の math.perm / math.comb で別計算し、モックのスクリプトを簡易DOMで実行して表示値（図2の全モード、独立演習の正答・解説）を照合しました。</li>
+節内演習は (3, 4段)・(7, 3)・(6, 0)・(9, 3)・(6, 3段)・(4, 6)、独立演習は (8, 3)・(4×3)・(6, 4)・(7, 2)・(8, 2) で、数値の組は本文と重複しません（判断1〜3と計算2が同じ (8, 3) なのは、§5.5 の対照事例として条件だけを変えるためです）。
+    <li><strong>節内演習</strong>：第1節1枠、第2節2枠、第3節1枠、第4節2枠。第2節は「順列の計算」（2A）と「<i>r</i> ＝ 0 の意味の判断」（2B）が別の到達点のため分けました。第4節は「場面から数え方を選ぶ」（4A）と「<i>r</i> ＞ <i>n</i> の扱い」（4B）を分けました。計算結果そのものを確かめる 1A・2A・3A は数値入力（§2.5）、判断を問う 2B・4A・4B は選択式です。初回の正答位置は 2B＝3番目、4A＝2番目、4B＝4番目です。nPr と nCr の選択理由は 4A と独立演習「数え方の判断」で、0!・<i>r</i>＝0 は 2B、<i>r</i>＝<i>n</i> は本文と独立演習、無効な入力は 4B で確認します。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「未知の場面で数え方を選び、計算できること」で、二項分布で組合せ係数を使う前に、場面と <i>n</i>・<i>r</i> を変えた再演習が必要なため。式の暗記や数値置換だけで通過できないよう、計算カテゴリでも問題文から順序・くり返しを読ませ、順列と組合せを混在させます。</li>
+    <li><strong>コード描画</strong>：図1（樹形図、SVG）と図2（全列挙、組ごとの枠）はコード描画です。乱数は使いません。本実装では <code>src/figures/</code> にレンダラーを置く想定です。図2は <i>n</i> ≦ 5 に限定し、くり返しありの全列挙（最大 5<sup>5</sup>＝3125）は表示件数を 125 件までに制限し、件数は式の値で示します。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。モックでは同一ページ内の移動のみで、入れ子の復習はモック対象外です。</li>
+    <li><strong>出典</strong>：OpenStax Contemporary Mathematics（Web版）§7.1〜7.3 の各節本文を 2026-12-11 に照合しました。照合内容は「出典」欄に節ごとに記録しています。例・設問・図のデータはすべて独自作成で、OpenStax の例題・演習文は転載していません。</li>
+    <li><strong>未検証</strong>：Chrome での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカスの実機確認（担当：所有者）。</li>
+    <li><strong>v2 の変更（R1 レビュー反映）</strong>：R1-01 誤答説明（2B・4A・4B・独立演習）から正答の値・正答につながる式や判断の結論を除き、誤りの所在と確認箇所だけを示すようにした（正答と式は解説へ）。R1-02 判断カテゴリを、同じ「8人から3人」で条件を変えた対照事例（3役＝336、委員＝56、兼任可の当番＝512）と、段階ごとに選ぶものが違う積の法則（12）の4事例にし、選択肢と解説の観点をそろえた。R1-03 独立演習で表示中の問題のボタンを再度押しても状態を変えない（no-op）ようにした。R1-04 出典の各節本文を照合し、照合内容と確認日を整合させた。nit：0! を空積として説明する一文を追加。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新（後続の本実装 #142 で扱う）。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面（2人の答えが食い違う）→疑問の順で問いを立て、全4節の確認事項を予告。共通例の表は1行。</td></tr>
+      <tr><td>§2.3 節</td><td>4節。各節に1つの主要概念（積の法則／順列／組合せ／数え方の選択）。全節に演習を置いた。</td></tr>
+      <tr><td>§3.1 定義</td><td>順列・組合せを「順序を区別するか」という判断の軸で定義し、式は積の法則と重なりから導いた。第4節で判断の軸を表にした。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>積の法則に「前の段階で何を選んでも次の段階の数が同じ」という条件を付け、反例（L2 は甲のみ）を「もっと正確に」に置いた。0! を「計算」ではなく「約束」とした。重複組合せを n<sup>r</sup> ÷ r! としない注意を置いた。</td></tr>
+      <tr><td>§3.3 用語・単位</td><td>「通り」「個」「台」を書き分け、識別子（P-01、Q-01、M1、S-1、G1、D-1）は本文・選択肢・解説で同じ表記。</td></tr>
+      <tr><td>§4 図</td><td>図1・図2ともコード描画。図の内容は本文の数値・表示欄でも分かる。意味のある線（樹形図の枝・経路、組の枠）は Light/Dark で背景に対し 3:1 以上の色を指定（実測は未）。キーボード操作・初期化・非保存を明記。</td></tr>
+      <tr><td>§5.1 前提</td><td>各演習に、区別の有無・くり返しの可否・同時に試験するなど、解くための条件を問題文に書いた。</td></tr>
+      <tr><td>§5.2 正答漏洩</td><td>問題文・入力欄・形式案内に正答や判断を含めない。誤答時に正答・解説を自動で開かない。形式エラーは「整数を半角数字で入力してください」のみ。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>「値／理由」「手順／数」の観点の数と順序をそろえ、誤答は 0 通りと考える、組合せを使う、n と r を逆にする、式を無理に適用するなど実際の誤りに対応。数値と手順を書いた選択肢は、手順どおりに計算するとその数値になる。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));}
+const fact=n=>{let p=1;for(let i=2;i<=n;i++)p*=i;return p;};
+const nPr=(n,r)=>r>n?0:fact(n)/fact(n-r);
+const nCr=(n,r)=>r>n?0:fact(n)/(fact(r)*fact(n-r));
+
+// ---- review / return ----
+let pendingReturn=null;
+const SECTION_LABEL={'product-rule':'第1節「積の法則」',permutation:'第2節「順列と階乗」',combination:'第3節「組合せ」','choosing-method':'第4節「数え方を選ぶ」'};
+const S='math-counting#';
+function goReview(exId,sectionId){
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};
+  const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');
+  const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+
+// ---- numeric exercises ----
+function parseStrictInteger(raw){const t=(raw||'').trim().replace(/^[−–]/,'-');if(!/^[-+]?\d+$/.test(t))return null;return Number(t);}
+const NUM={
+  ex1a:{ans:81,fb:'不正解です。段階は何個あり、各段階で何通り選べるかを確かめてください。等級は部品ごとにくり返し使えます。',refs:[S+'product-rule']},
+  ex2a:{ans:210,fb:'不正解です。曜日が区別されるか、同じ機械を2回選べるかを確かめ、1日ごとに選べる台数を掛けてください。',refs:[S+'permutation',S+'choosing-method']},
+  ex3a:{ans:84,fb:'不正解です。3 個を同時に試験するとき、選ぶ順序を区別するかを確かめてください。順序を区別して数えた場合は、1つの組が何回重なって数えられているかを考えます。',refs:[S+'combination',S+'choosing-method']}
+};
+function checkNum(id){
+  const inp=document.getElementById(id+'-input');const v=parseStrictInteger(inp.value);
+  document.getElementById(id+'-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback(id,'notice','整数を半角数字で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(v===NUM[id].ans){showFeedback(id,'correct','正解です。解説で、判断と計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='';inp.classList.remove('input-error');clearFeedback(id);}
+
+// ---- choice exercises ----
+const EX={
+ ex2b:{choices:[
+  {t:'0 通り。並べるものが 1 個もないので、並べ方は存在しない',fb:'この選択肢は、何も並べないことを「並べ方がない」としています。「何も並べない」場合も並べ方の1つとして数えるかを考え、式 <i>n</i>P<i>r</i> ＝ <i>n</i>! ÷（<i>n</i> − <i>r</i>）! に <i>r</i> ＝ 0 を入れて確かめてください。',refs:[S+'permutation']},
+  {t:'6 通り。6 個の部品のどれから並べ始めるかで決まる',fb:'この選択肢は、1個目を選ぶ 6 通りを数えています。それは 6P1 で、0 個を並べるときは1個目を選ぶ段階がありません。',refs:[S+'permutation']},
+  {t:'1 通り。6! ÷ 6! ＝ 1 で、何も並べない並べ方が1つある',ok:true},
+  {t:'定まらない。式に 0! が現れ、0 までの積は計算できない',fb:'この選択肢は、6P0 の計算に 0! が現れるとしています。式 <i>n</i>P<i>r</i> ＝ <i>n</i>! ÷（<i>n</i> − <i>r</i>）! に <i>r</i> ＝ 0 を入れたとき、どの階乗が現れるかを確かめてください。0! の値も第2節の「もっと正確に」で定めています。',refs:[S+'permutation']}]},
+ ex4a:{choices:[
+  {t:'3 人が 6 台から異なる台を順に選ぶ順列で、6P3 ＝ 120 通り',fb:'この選択肢は、同じ測定器を2人以上が使えないとして数えています。同じ測定器を複数の検査員が使えるかどうかを、問題文で確かめてください。',refs:[S+'choosing-method']},
+  {t:'3 人がそれぞれ 6 台から選ぶ積の法則で、6<sup>3</sup> ＝ 216 通り',ok:true},
+  {t:'6 台から使う 3 台を選ぶ組合せで、6C3 ＝ 20 通り',fb:'この選択肢は、だれがどれを使うかを区別せず、同じ台も選べないとして数えています。検査員が区別されるか、同じ台を複数人が使えるかを、問題文で確かめてください。',refs:[S+'choosing-method',S+'combination']},
+  {t:'6 台がそれぞれ 3 人から使う人を選ぶ積の法則で、3<sup>6</sup> ＝ 729 通り',fb:'この選択肢は、段階を測定器ごとにしています。1台の測定器を使う人は 0 人のことも複数人のこともあり、1人に決まりません。だれが何を選ぶのかを問題文から読み、何を1段階とするかを確かめてください。',refs:[S+'product-rule',S+'choosing-method']}]},
+ ex4b:{choices:[
+  {t:'15 通り。選べない 2 個分を考え、4C6 は 6C4 と同じになる',fb:'この選択肢は、<i>n</i> と <i>r</i> を入れ替えています。<i>n</i>C<i>r</i> ＝ <i>n</i>C(<i>n</i> − <i>r</i>) は <i>r</i> ≦ <i>n</i> のときの関係で、6C4 は 6 個から 4 個を選ぶ数です。',refs:[S+'combination',S+'choosing-method']},
+  {t:'1 通り。4 個を全部選べば、選べる限り選んだ組が1つできる',fb:'この選択肢は、選べる 4 個を全部選ぶことで代用しています。それは 4C4 で、問題が求める「異なる 6 個を選ぶ」組にはなりません。',refs:[S+'choosing-method']},
+  {t:'定まらない。式の（4 − 6）! が計算できず、通りの数は存在しない',fb:'この選択肢は、式が使えないことから数そのものも存在しないとしています。式が使えないときは、場面に戻って、条件を満たす選び方が実際にいくつあるかを考えてください。',refs:[S+'choosing-method']},
+  {t:'0 通り。4 個から異なる 6 個は選べず、式（4 − 6）! は使えない',ok:true}]}
+};
+const STATE={};
+function renderChoice(id,ex){
+  ex=ex||EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+  if(STATE[id]!==undefined)applyPick(id,STATE[id]);
+}
+function applyPick(id,k){
+  const c=EX[id].choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- fig1: tree ----
+const LINES=['L1','L2'],INSP=['甲','乙','丙'];
+const TREE={sel:null};
+function treeRender(){
+  const W=480,H=270,x0=40,x1=200,x2=380;
+  const yL=i=>70+i*130, yI=(i,j)=>yL(i)-45+j*45;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ラインと検査員の樹形図。ライン2通りのそれぞれから検査員3通りの枝が出て、枝の先は6本"><text class="stage" x="${x1}" y="16" text-anchor="middle">1段目：ライン（2通り）</text><text class="stage" x="${x2}" y="16" text-anchor="middle">2段目：検査員（3通り）</text>`;
+  const node=(x,y,t,on)=>`<g class="node${on?' on':''}"><rect x="${x-26}" y="${y-14}" width="52" height="28" rx="6"></rect><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text></g>`;
+  LINES.forEach((l,i)=>{const onL=TREE.sel&&TREE.sel[0]===i;
+    s+=`<path class="edge${onL?' on':''}" d="M${x0+14},${H/2} L${x1-26},${yL(i)}"/>`;
+    INSP.forEach((p,j)=>{const on=onL&&TREE.sel[1]===j;s+=`<path class="edge${on?' on':''}" d="M${x1+26},${yL(i)} L${x2-26},${yI(i,j)}"/>`;});});
+  s+=`<g class="node${TREE.sel?' on':''}"><circle cx="${x0}" cy="${H/2}" r="12" style="fill:var(--color-bg-tertiary);stroke:var(--fig-line);stroke-width:1.5"></circle></g>`;
+  LINES.forEach((l,i)=>{s+=node(x1,yL(i),l,TREE.sel&&TREE.sel[0]===i);INSP.forEach((p,j)=>{s+=node(x2,yI(i,j),p,TREE.sel&&TREE.sel[0]===i&&TREE.sel[1]===j);});});
+  s+='</svg>';
+  document.getElementById('tree-plot').innerHTML=s;
+  document.querySelectorAll('#tree-pick button').forEach(b=>b.setAttribute('aria-pressed',String(TREE.sel!==null&&+b.dataset.i===TREE.sel[0]&&+b.dataset.j===TREE.sel[1])));
+  document.getElementById('tree-display').innerHTML=TREE.sel?`選んだ経路：ライン <b>${LINES[TREE.sel[0]]}</b> → 検査員 <b>${INSP[TREE.sel[1]]}</b>（${TREE.sel[0]*3+TREE.sel[1]+1} 本目の枝／全 2 × 3 ＝ 6 本）`:'経路を選ぶと、その組と、全体の何本目の枝かを表示します。枝の先は全部で 2 × 3 ＝ 6 本です。';
+}
+function treeButtons(){document.getElementById('tree-pick').innerHTML=LINES.flatMap((l,i)=>INSP.map((p,j)=>`<button type="button" aria-pressed="false" data-i="${i}" data-j="${j}" onclick="treeSel(${i},${j})">${l}・${p}</button>`)).join('');}
+function treeSel(i,j){TREE.sel=[i,j];treeRender();}
+function treeReset(){TREE.sel=null;treeRender();}
+
+// ---- fig2: enumeration ----
+const F2={n:5,r:2,mode:'perm'};
+const MODES=[['perm','順列（順序を区別）'],['group','組ごとにまとめた順列'],['comb','組合せ（順序を区別しない）'],['rep','くり返しを許す並び']];
+const LIMIT=125;
+const pname=i=>'P-0'+(i+1);
+function perms(n,r){const out=[];const rec=(cur,used)=>{if(cur.length===r){out.push(cur.slice());return;}for(let i=0;i<n;i++){if(used[i])continue;used[i]=1;cur.push(i);rec(cur,used);cur.pop();used[i]=0;}};rec([],[]);return out;}
+function combs(n,r){const out=[];const rec=(st,cur)=>{if(cur.length===r){out.push(cur.slice());return;}for(let i=st;i<n;i++){cur.push(i);rec(i+1,cur);cur.pop();}};rec(0,[]);return out;}
+function reps(n,r,lim){const out=[];const rec=cur=>{if(out.length>=lim)return;if(cur.length===r){out.push(cur.slice());return;}for(let i=0;i<n;i++){cur.push(i);rec(cur);cur.pop();}};rec([]);return out;}
+const lbl=a=>a.length?a.map(pname).join(' → '):'（何も選ばない）';
+const lblSet=a=>a.length?'{'+a.map(pname).join(', ')+'}':'{ }（何も選ばない）';
+function f2Buttons(){
+  document.getElementById('f2-n').innerHTML='<div class="ctl-label">製品の数 n</div>'+[3,4,5].map(n=>`<button type="button" data-v="${n}" onclick="f2Set('n',${n})">n = ${n}</button>`).join('');
+  document.getElementById('f2-mode').innerHTML='<div class="ctl-label">数え方</div>'+MODES.map(([k,t])=>`<button type="button" data-v="${k}" onclick="f2Set('mode','${k}')">${t}</button>`).join('');
+  f2RButtons();
+}
+function f2RButtons(){document.getElementById('f2-r').innerHTML='<div class="ctl-label">選ぶ数 r</div>'+Array.from({length:F2.n+1},(_,r)=>`<button type="button" data-v="${r}" onclick="f2Set('r',${r})">r = ${r}</button>`).join('');}
+function f2Set(k,v){const active=document.activeElement&&document.activeElement.closest('.pick')?document.activeElement.closest('.pick').id:null;F2[k]=v;if(k==='n'){if(F2.r>F2.n)F2.r=F2.n;f2RButtons();}f2Render();if(active){const b=document.querySelector(`#${active} button[data-v="${v}"]`);if(b)b.focus();}}
+function f2Reset(){F2.n=5;F2.r=2;F2.mode='perm';f2RButtons();f2Render();}
+function f2Render(){
+  const {n,r,mode}=F2;
+  [['f2-n','n'],['f2-r','r'],['f2-mode','mode']].forEach(([id,k])=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(F2[k])))));
+  const list=document.getElementById('f2-list');let disp='',html='';
+  if(mode==='perm'){const P=perms(n,r);disp=`順列：${n}P${r} ＝ ${n}! ÷ ${n-r}! ＝ <b>${P.length} 通り</b>`;html=P.map(a=>`<span class="enum-item">${lbl(a)}</span>`).join('');}
+  else if(mode==='comb'){const C=combs(n,r);disp=`組合せ：${n}C${r} ＝ ${n}P${r} ÷ ${r}! ＝ ${nPr(n,r)} ÷ ${fact(r)} ＝ <b>${C.length} 通り</b>`;html=C.map(a=>`<span class="enum-item">${lblSet(a)}</span>`).join('');}
+  else if(mode==='group'){const C=combs(n,r);disp=`${n}P${r} ＝ ${nPr(n,r)} 通りの順列は、${C.length} 個の組（枠）に分かれ、1つの枠に ${r}! ＝ ${fact(r)} 通りずつ入ります。${nPr(n,r)} ÷ ${fact(r)} ＝ <b>${C.length}</b>`;
+    html=C.map(c=>`<span class="enum-group" aria-label="組 ${lblSet(c)}">${perms(r,r).map(p=>`<span class="enum-item grp">${lbl(p.map(i=>c[i]))}</span>`).join('')}</span>`).join('');}
+  else{const tot=Math.pow(n,r);const R=reps(n,r,LIMIT);disp=`くり返しを許す並び：${Array(r).fill(n).join(' × ')||'（段階なし）'} ＝ ${n}<sup>${r}</sup> ＝ <b>${tot} 通り</b>`+(tot>LIMIT?`（表示は先頭の ${LIMIT} 通りまで）`:'');html=R.map(a=>`<span class="enum-item">${lbl(a)}</span>`).join('');}
+  document.getElementById('f2-display').innerHTML=disp;list.innerHTML=html;
+}
+
+// ---- independent exercise (proposal) ----
+// 判断カテゴリ（index の案）：判断1〜3は同じ 8 人・3 人で条件だけを変えた対照事例（順列／組合せ／くり返しありの並び）、判断4は段階ごとに選ぶものが違う積の法則
+const CASES=[
+ {
+  "cat": "数え方の判断",
+  "prompt": "品質会議の出席者 8 人の中から、議長・書記・記録確認の3役を1人ずつ選びます。1人が2役以上を兼ねることはしません。3役の決め方の数として、手順と数の両方が正しいものを選んでください。",
+  "choices": [
+   {
+    "t": "8 人それぞれに 3 つのうちどれかを割り当てる積の法則で、3<sup>8</sup> ＝ 6561 通り",
+    "fb": "この選択肢は、段階を 8 人の一人ひとりにしています。8 人のうち選ばれない人もいるので、各人に1つずつ割り当てる数え方にはなりません。何を1段階とするかを確かめてください。",
+    "refs": [
+     "math-counting#product-rule",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別せずに選ぶ組合せで、8C3 ＝ 56 通り",
+    "fb": "この選択肢は、だれがどの役かを区別していません。3つの役が別の役として区別されるかを、問題文で確かめてください。",
+    "refs": [
+     "math-counting#combination",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別し同じ人もくり返し選べる積の法則で、8<sup>3</sup> ＝ 512 通り",
+    "fb": "この選択肢は、同じ人を2回以上選べるとしています。1人が複数の役を兼ねられるかを、問題文で確かめてください。",
+    "refs": [
+     "math-counting#permutation",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別し同じ人は選ばない順列で、8P3 ＝ 336 通り",
+    "ok": true
+   }
+  ],
+  "steps": [
+   "議長・書記・記録確認は別の役なので、順序（だれがどの役か）を区別します。",
+   "兼任しないので、同じ人をくり返し選べません。",
+   "8P3 ＝ 8 × 7 × 6 ＝ 336 通りです。"
+  ]
+ },
+ {
+  "cat": "数え方の判断",
+  "prompt": "品質会議の出席者 8 人の中から、改善委員を 3 人選びます。3 人の委員の役割と責任は同じで、選ぶ順番は区別しません。委員の選び方の数として、手順と数の両方が正しいものを選んでください。",
+  "choices": [
+   {
+    "t": "8 人それぞれに 3 つのうちどれかを割り当てる積の法則で、3<sup>8</sup> ＝ 6561 通り",
+    "fb": "この選択肢は、段階を 8 人の一人ひとりにしています。8 人のうち選ばれない人もいるので、各人に1つずつ割り当てる数え方にはなりません。何を1段階とするかを確かめてください。",
+    "refs": [
+     "math-counting#product-rule",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別せずに選ぶ組合せで、8C3 ＝ 56 通り",
+    "ok": true
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別し同じ人もくり返し選べる積の法則で、8<sup>3</sup> ＝ 512 通り",
+    "fb": "この選択肢は、選ぶ順番を区別し、同じ人を何度も選べるとしています。委員の役割に違いがあるか、同じ人を2回選べるかを、問題文で確かめてください。",
+    "refs": [
+     "math-counting#combination",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別し同じ人は選ばない順列で、8P3 ＝ 336 通り",
+    "fb": "この選択肢は、選んだ 3 人の順番を区別しています。委員の役割に違いがあるかを、問題文で確かめてください。",
+    "refs": [
+     "math-counting#combination",
+     "math-counting#choosing-method"
+    ]
+   }
+  ],
+  "steps": [
+   "委員の役割は同じで順番も区別しないので、順序を区別しない選び方です。",
+   "同じ人を2回委員に選ぶことはないので、くり返し選べません。",
+   "順序を区別すると 8P3 ＝ 336 通りで、1つの組は 3! ＝ 6 通りずつ重なるので、8C3 ＝ 336 ÷ 6 ＝ 56 通りです。"
+  ]
+ },
+ {
+  "cat": "数え方の判断",
+  "prompt": "品質会議の出席者 8 人の中から、月曜・火曜・水曜の朝点検の当番を1日1人ずつ決めます。同じ人が複数の日の当番になってもかまいません。当番の決め方の数として、手順と数の両方が正しいものを選んでください。",
+  "choices": [
+   {
+    "t": "8 人それぞれに 3 つのうちどれかを割り当てる積の法則で、3<sup>8</sup> ＝ 6561 通り",
+    "fb": "この選択肢は、段階を 8 人の一人ひとりにしています。8 人のうち選ばれない人もいるので、各人に1つずつ割り当てる数え方にはなりません。何を1段階とするかを確かめてください。",
+    "refs": [
+     "math-counting#product-rule",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別せずに選ぶ組合せで、8C3 ＝ 56 通り",
+    "fb": "この選択肢は、曜日ごとの違いを区別せず、同じ人も選べないとしています。月・火・水の当番が区別されるか、同じ人が複数日を担当できるかを、問題文で確かめてください。",
+    "refs": [
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別し同じ人もくり返し選べる積の法則で、8<sup>3</sup> ＝ 512 通り",
+    "ok": true
+   },
+   {
+    "t": "8 人から 3 人を、順番を区別し同じ人は選ばない順列で、8P3 ＝ 336 通り",
+    "fb": "この選択肢は、同じ人を2回以上選べないとしています。同じ人が複数の日の当番になれるかを、問題文で確かめてください。",
+    "refs": [
+     "math-counting#product-rule",
+     "math-counting#choosing-method"
+    ]
+   }
+  ],
+  "steps": [
+   "月曜・火曜・水曜は区別されるので、順序（どの日の当番か）を区別します。",
+   "同じ人が複数日を担当できるので、くり返し選べます。",
+   "各曜日が 8 通りずつなので、積の法則で 8 × 8 × 8 ＝ 8<sup>3</sup> ＝ 512 通りです。"
+  ]
+ },
+ {
+  "cat": "数え方の判断",
+  "prompt": "容器のふたの色を 4 色（赤・青・黄・緑）から、ラベルの書体を 3 種類（明朝・ゴシック・丸）から、それぞれ1つずつ選んで包装の仕様を決めます。どの色とどの書体の組み合わせも作れます。仕様の決め方の数として、手順と数の両方が正しいものを選んでください。",
+  "choices": [
+   {
+    "t": "色と書体の 7 個から 2 個を選ぶ組合せで、7C2 ＝ 21 通り",
+    "fb": "この選択肢は、色と書体を区別せずに 7 個から 2 個を選んでいます。「赤と青」のように色を2つ選ぶ組も数えてしまいます。仕様が何と何の組かを問題文で確かめてください。",
+    "refs": [
+     "math-counting#product-rule",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "色 4 通りのそれぞれに書体 3 通りがある積の法則で、4 × 3 ＝ 12 通り",
+    "ok": true
+   },
+   {
+    "t": "色と書体の 7 個から 2 個を順に選ぶ順列で、7P2 ＝ 42 通り",
+    "fb": "この選択肢は、色と書体を区別せずに 7 個から順に 2 個を選んでいます。段階ごとに選べるものが同じかを確かめてください。",
+    "refs": [
+     "math-counting#product-rule",
+     "math-counting#choosing-method"
+    ]
+   },
+   {
+    "t": "色と書体の 7 個から 2 個をくり返しを許して選ぶ並びで、7<sup>2</sup> ＝ 49 通り",
+    "fb": "この選択肢は、各段階で 7 個のどれでも選べるとしています。段階ごとに選べるものが同じかを確かめてください。",
+    "refs": [
+     "math-counting#product-rule"
+    ]
+   }
+  ],
+  "steps": [
+   "仕様は「色を1つ選ぶ」「書体を1つ選ぶ」の2段階で、段階ごとに選べるものが違います。",
+   "どの色を選んでも、書体は 3 通り選べます。",
+   "積の法則で 4 × 3 ＝ 12 通りです。"
+  ]
+ }
+];
+// 計算カテゴリ（index 生成の案）：問題文から順序の有無を読ませ、順列と組合せを混在させる
+const CALC=[
+ {kind:'perm',n:6,r:4,text:'治具 6 個（<code>J1</code>〜<code>J6</code>）から 4 個を選び、作業台の左から 1 番〜4 番の位置に1個ずつ置きます。同じ治具は1か所にしか置けません。置き方は何通りですか。',label:'置き方 ='},
+ {kind:'comb',n:8,r:3,text:'候補の改善案 8 件から、来月に同時に取り組む 3 件を選びます。選んだ 3 件の順番は区別しません。選び方は何通りですか。',label:'選び方 ='},
+ {kind:'comb',n:7,r:2,text:'試作品 7 個（<code>T1</code>〜<code>T7</code>）から 2 個を選び、2個を突き合わせてはめあいを確かめます。選ぶ順番は区別しません。2個の組の選び方は何通りですか。',label:'選び方 ='},
+ {kind:'perm',n:8,r:2,text:'作業者 8 人から、今日の主担当と副担当を1人ずつ選びます。同じ人が両方を兼ねることはしません。担当の決め方は何通りですか。',label:'決め方 ='}
+];
+CALC.forEach(c=>{c.ans=c.kind==='perm'?nPr(c.n,c.r):nCr(c.n,c.r);});
+const ITEMS=[...CASES.map((c,k)=>({kind:'choice',k})),...CALC.map((c,k)=>({kind:'calc',k}))];
+const ITEM_LABEL=it=>it.kind==='choice'?`判断 ${it.k+1}`:`計算 ${it.k+1}`;
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((it,k)=>`<button type="button" aria-pressed="false" data-k="${k}" onclick="setCase(${k})">${ITEM_LABEL(it)}</button>`).join('');}
+function renderCase(){
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===curCase)));
+  const it=ITEMS[curCase];const ul=document.getElementById('ie-choices');const num=document.getElementById('ie-num');
+  if(it.kind==='choice'){
+    const c=CASES[it.k];document.getElementById('ie-heading').innerHTML=c.prompt;
+    EX.ie={choices:c.choices};num.style.display='none';ul.style.display='';
+    document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、順序の区別とくり返しの可否を判断して数え方を選ぶことを確かめました。</p>';
+    renderChoice('ie');
+  }else{
+    const c=CALC[it.k];document.getElementById('ie-heading').innerHTML=c.text;
+    ul.style.display='none';ul.innerHTML='';num.style.display='';
+    document.getElementById('ie-num-label').textContent=c.label;
+    const inp=document.getElementById('ie-input');inp.value='';inp.classList.remove('input-error');
+    const st=c.kind==='perm'
+      ?[`位置・役が区別されるので順序を区別し、同じものは2回選べないので順列です。`,`${c.n}P${c.r} ＝ ${Array.from({length:c.r},(_,i)=>c.n-i).join(' × ')} ＝ ${c.ans} 通りです。`]
+      :[`選んだものの順番を区別しないので組合せです。同じものは2回選べません。`,`順序を区別すると ${c.n}P${c.r} ＝ ${Array.from({length:c.r},(_,i)=>c.n-i).join(' × ')} ＝ ${nPr(c.n,c.r)} 通りです。`,`1つの組は ${c.r}! ＝ ${fact(c.r)} 通りの順列として数えられているので、${c.n}C${c.r} ＝ ${nPr(c.n,c.r)} ÷ ${fact(c.r)} ＝ ${c.ans} 通りです。`];
+    document.getElementById('ie-solution').innerHTML='<ol>'+st.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、問題文から順序の区別を読み取り、順列または組合せで計算することを確かめました。</p>';
+  }
+}
+function checkIeNum(){
+  const c=CALC[ITEMS[curCase].k];const inp=document.getElementById('ie-input');const v=parseStrictInteger(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice','整数を半角数字で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(v===c.ans){showFeedback('ie','correct','正解です。解説で、順序の判断と計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect','不正解です。選んだものの順番や役を区別するか、同じものを2回選べるかを問題文から確かめ、その判断に合う数え方で計算しているかを見直してください。'+reviewLinks('ie',[S+'choosing-method',c.kind==='perm'?S+'permutation':S+'combination'])+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();}
+
+['ex2b','ex4a','ex4b'].forEach(id=>renderChoice(id));
+treeButtons();treeRender();f2Buttons();f2Render();caseButtons();renderCase();
+</script>
+</body></html>
