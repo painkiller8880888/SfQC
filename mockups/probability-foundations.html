@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v2: 確率の基礎（probability-foundations） #143</title>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0; --control-border: #8a8799;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 図の線・枠（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-line: #6b6a7a;   /* 白地 約5.3:1 */
+    --fig-path: #5b3bd6;   /* 白地 約6.9:1 */
+    --fig-node: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f; --control-border: #8f88a8;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-line: #a29db4;   /* 約6.6:1 */
+    --fig-path: #b9a6ff;   /* 約7.6:1 */
+    --fig-node: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .status-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus, .exercise-prompt:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14.5px; white-space: pre-line; }
+  .mi { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.08em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .95em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+
+  .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .figure-card svg { width: 100%; height: auto; display: block; max-width: 520px; margin: 0 auto; }
+  .tree .edge { stroke: var(--fig-line); stroke-width: 2; fill: none; }
+  .tree .edge.on { stroke: var(--fig-path); stroke-width: 4; }
+  .tree .node rect { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .tree .node.on rect { stroke: var(--fig-path); stroke-width: 3; fill: var(--color-primary-bg); }
+  .tree .node text { fill: var(--fig-node); font-size: 13px; font-family: var(--font-sans); }
+  .tree .stage { fill: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; font-size: 14px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, input:focus-visible, .review-link:focus-visible, .pick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .pick button { border:1px solid var(--control-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pick button[aria-pressed="true"] { color:#15131c; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+  .enum-list { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; max-height: 260px; overflow-y: auto; padding: 4px; }
+  .enum-item { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--control-border); border-radius:6px; padding:2px 7px; background:var(--color-bg-tertiary); }
+  .enum-item.grp { border-color: var(--fig-path); }
+  .enum-group { border:2px solid var(--fig-path); border-radius:8px; padding:4px; display:flex; gap:4px; flex-wrap:wrap; }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--control-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .grid20 { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .tile { border:1.5px solid var(--fig-line); border-radius:6px; padding:4px 2px; text-align:center; font-family:var(--font-mono); font-size:12px; background:var(--color-bg-tertiary); color:var(--fig-node); min-height:46px; }
+  .tile .mk { display:block; font-family:var(--font-sans); font-size:11px; color:var(--color-text-secondary); }
+  .tile.on { border:3px solid var(--fig-path); background:var(--color-primary-bg); font-weight:700; }
+  .tile.out { opacity:.35; border-style:dashed; }
+  @media (max-width: 420px) { .tile { font-size:11px; } }
+  .sim-bars { font-family:var(--font-mono); font-size:13px; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v2</span><span style="margin-left:8px;">Issue #143 新規教材制作 05A：確率の基礎（第1回レビュー R1〜R3 反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ 確率と分布 ・ 確率の基礎</div>
+<h1 class="lesson-title">確率の基礎</h1>
+<div class="lesson-meta">lessonId: <code>probability-foundations</code> ／ 前提: <code>math-ratios-percentages</code> ／ 公式範囲: なし（数学・統計の橋渡し。公式項目IDなし）</div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#sample-space" data-jump="sample-space">試行と事象：何を1つの結果とし、どれも同じ確からしさか</a></li>
+    <li><a href="#complement-addition" data-jump="complement-addition">余事象と和の法則：重なりを二重に数えない</a></li>
+    <li><a href="#conditional" data-jump="conditional">条件付き確率：分母を条件の中だけにする</a></li>
+    <li><a href="#independence" data-jump="independence">独立と排反：条件で確率が変わるか、同時に起こりうるか</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>本日のロットから製品 20 個（<code>P-01</code>〜<code>P-20</code>）を検査しました。製品はライン <code>L1</code> かライン <code>L2</code> のどちらかで作られ、検査で不適合品が 4 個見つかりました。</p>
+  <p>班長は不適合品 4 個のうち 3 個が L2 製だったのを見て、「L2 の製品は 4 個に 3 個が不適合になる」と報告しようとしています。ところが L2 製の製品を数えると 8 個あり、そのうち不適合品は 3 個でした。「4 個に 3 個」と「8 個に 3 個」は、どちらも同じ 3 個から作った比です。何が違うのでしょうか。</p>
+  <table class="data-table">
+    <caption>本日の検査結果（この教材の各節で使う例。数は製品の個数）</caption>
+    <thead><tr><th>ライン</th><th>不適合品</th><th>適合品</th><th>合計</th></tr></thead>
+    <tbody>
+      <tr><th>L1（P-01〜P-12）</th><td class="num">1</td><td class="num">11</td><td class="num">12</td></tr>
+      <tr><th>L2（P-13〜P-20）</th><td class="num">3</td><td class="num">5</td><td class="num">8</td></tr>
+      <tr><th>合計</th><td class="num">4</td><td class="num">16</td><td class="num">20</td></tr>
+    </tbody>
+  </table>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>「20 個から 1 個を無作為に選ぶ」ことを試行とし、結果・標本空間・事象を決める。どの結果も同じ確からしさのときに、確率を個数の比で求める。確率と、実際に観測した割合の違いを確かめる</li>
+      <li>「不適合品でない」確率を余事象から求め、「L2 製または不適合品」の確率を、重なりを二重に数えずに求める（和の法則）</li>
+      <li>「L2 製の中で不適合品である」確率のように、条件で対象を絞ると分母が変わることを確かめ、条件付き確率と積の法則を使う。冒頭の「4 個に 3 個」と「8 個に 3 個」の違いもここで確かめる</li>
+      <li>ラインと不適合が独立かどうかを確率で判断し、独立と排反が別の性質であることを確かめる。戻さずに取り出すと独立でなくなることも扱う</li>
+    </ol>
+    図の操作は保存されません。
+  </div>
+</section>
+
+<!-- ============ SECTION 1 ============ -->
+<section class="lesson-section" id="sample-space">
+  <h2 class="section-title" tabindex="-1">1. 試行と事象：何を1つの結果とし、どれも同じ確からしさか</h2>
+  <p class="section-question">20 個の中から 1 個を選んで再検査するとき、「選んだ製品が不適合品である確率」はいくつと言えるでしょうか？</p>
+  <div class="section-body">
+    <p>確率を考えるときは、まず何をするのかを決めます。ここでは「20 個の製品から 1 個を無作為に選ぶ」ことです。このように、結果が前もって決まっていない操作を<strong>試行</strong>といいます。1 回の試行で起こる1つ1つの結果を<strong>結果</strong>（根元事象）といい、ここでは選ばれた製品番号 <code>P-01</code>〜<code>P-20</code> の 20 通りです。起こりうる結果をすべて集めたものを<strong>標本空間</strong>といい、<i>S</i> で表します。</p>
+    <p>標本空間の中で、注目する結果を集めたものを<strong>事象</strong>といいます。例えば「不適合品を選ぶ」という事象 <i>D</i> は、不適合品 4 個の製品番号を集めたものです。「L2 製を選ぶ」という事象 <i>A</i> は、<code>P-13</code>〜<code>P-20</code> の 8 個の製品番号を集めたものです。</p>
+    <p>無作為に選ぶので、どの製品が選ばれることも<strong>同じ程度に確からしい</strong>（等確率）と考えます。このとき、事象 <i>D</i> の確率 <i>P</i>(<i>D</i>) は、標本空間の結果の数に対する、<i>D</i> に含まれる結果の数の割合です。</p>
+    <div class="formula-block">P(D) ＝（D に含まれる結果の数）÷（標本空間の結果の数）
+P(不適合品) ＝ 4 ÷ 20 ＝ 0.2</div>
+    <p>確率は 0 以上 1 以下の値です。標本空間全体 <i>S</i> の確率は 1 です。1つの結果も含まない事象（空事象）の確率は 0 です。</p>
+
+    <p>確率 0.2 は、「無作為に選ぶ」試行についての値です。実際に1個選んで戻すことをくり返すと、不適合品が出た回数の割合（<strong>観測した割合</strong>、相対度数）は、試行のたびに変わりえます。図1で、戻しながら選ぶことを何回もくり返したとき、割合がどう動くかを観察しましょう。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：20 個から 1 個を無作為に選び、記録して戻すことをくり返したときの、不適合品が出た回数と割合。ボタン（Tab・Enter・Space でも操作可）で回数を追加します。疑似乱数は固定の初期値から作るため、初期状態に戻すと同じ列がくり返されます。</div>
+      <div class="ctl-row">
+        <button class="btn" type="button" onclick="simAdd(10)">10 回追加</button>
+        <button class="btn" type="button" onclick="simAdd(100)">100 回追加</button>
+        <button class="btn" type="button" onclick="simAdd(1000)">1000 回追加</button>
+      </div>
+      <div class="stepper-display" id="sim-display" style="margin-top:12px;"></div>
+      <div id="sim-plot"></div>
+      <table class="data-table" id="sim-table">
+        <caption>これまでの記録（いまの図の値。回数を追加するたびに1行増えます）</caption>
+        <thead><tr><th>回数（回）</th><th>不適合品が出た回数（回）</th><th>観測した割合（割り切れない値は ≒ 小数第4位を四捨五入）</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="simReset()">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>回数が少ないうちは、観測した割合は 0.2 から大きく離れることがあります。回数を増やすと、割合は 0.2 の近くで動くようになっていきます。それでも、ある回数で割合がちょうど 0.2 になるとは限りません。確率は試行そのものの性質で、観測した割合はその試行を有限回行った結果です。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：等確率で数えてよい条件と、観測割合から確率を見積もる場合</summary>
+      <p>個数の比で確率を求めてよいのは、標本空間の各結果が同じ程度に確からしいときだけです。例えば「選んだ製品のラインは L1 か L2 か」を結果にすると、結果は 2 通りですが、L1 が 12 個・L2 が 8 個なので、L2 製の確率は 1 ÷ 2 ではなく 8 ÷ 20 ＝ 0.4 です。結果を数える前に、結果どうしが等確率になるように標本空間を決めます。</p>
+      <p>工程から次に作られる製品が不適合品になる確率のように、等確率の結果を数えられない場合は、多くの観測から割合を求め、確率の見積もりとして使うことがあります。この見積もりは、観測の条件（同じ工程・同じ条件で作られているか）を満たす範囲でだけ意味を持ちます。見積もりの誤差の扱いは、後の推定の単元で扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">計算：等確率の確率</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">部品箱に部品が 25 個入っています。そのうち 6 個に傷があります。箱から部品を 1 個、無作為に取り出します。どの部品も同じ程度に取り出されやすいものとします。取り出した部品に傷がある確率を求めてください。</p>
+      <div class="numeric-row">
+        <label for="ex1a-input">確率 =</label>
+        <input type="text" id="ex1a-input" inputmode="decimal">
+        <span class="unit-suffix">（小数で入力。割り切れる値です）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex1a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>試行は「25 個から 1 個を無作為に取り出す」ことで、結果は 25 通りです。どの部品も同じ程度に取り出されやすいので、等確率です。</li>
+        <li>「傷がある部品を取り出す」事象に含まれる結果は 6 通りです。</li>
+        <li>確率は 6 ÷ 25 ＝ 0.24 です。</li>
+      </ol><p>この問題では、試行・標本空間・事象を決め、等確率のときに確率を結果の数の比で求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex1b-card">
+      <span class="exercise-label">演習 1B<span class="exercise-skill">判断：確率と観測した割合</span></span>
+      <p class="exercise-prompt" id="ex1b-heading" tabindex="-1">硬貨の表・裏が同じ程度に出やすい硬貨を、10 回投げたところ、表が 7 回出ました。この結果について、述べ方と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1b-feedback"></div>
+      <div class="solution-body" id="ex1b-solution"><ol>
+        <li>問題文の条件から、1 回投げて表が出る確率は 0.5 です。これは試行の性質で、10 回の結果では変わりません。</li>
+        <li>10 回のうち表が 7 回なので、観測した割合は 7 ÷ 10 ＝ 0.7 です。有限回の試行では、観測した割合は確率からずれることがあります。</li>
+        <li>したがって「確率は 0.5 のままで、観測した割合 0.7 がずれただけ」と述べるのが正しい述べ方です。</li>
+      </ol><p>この問題では、事象の確率と、有限回の試行で観測した割合を区別することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 2 ============ -->
+<section class="lesson-section" id="complement-addition">
+  <h2 class="section-title" tabindex="-1">2. 余事象と和の法則：重なりを二重に数えない</h2>
+  <p class="section-question">20 個から 1 個を無作為に選ぶとき、「L2 製または不適合品」である確率は、L2 製の確率と不適合品の確率を足せば求められるでしょうか？</p>
+  <div class="section-body">
+    <p>まず、事象「不適合品でない（適合品である）」を考えます。ある事象 <i>D</i> に対して、「<i>D</i> が起こらない」という事象を <i>D</i> の<strong>余事象</strong>といい、<i>D</i><sup>c</sup> と書きます。どの結果も <i>D</i> か <i>D</i><sup>c</sup> のちょうど一方に入るので、確率を足すと 1 です。</p>
+    <div class="formula-block">P(D<sup>c</sup>) ＝ 1 − P(D)
+P(適合品) ＝ 1 − 0.2 ＝ 0.8（16 ÷ 20 と同じ）</div>
+    <p>次に、L2 製の事象を <i>A</i>、不適合品の事象を <i>D</i> とし、「<i>A</i> または <i>D</i>」を考えます。2 つの事象の少なくとも一方が起こる事象を<strong>和事象</strong>といい <i>A</i> ∪ <i>D</i>、両方が同時に起こる事象を<strong>積事象</strong>といい <i>A</i> ∩ <i>D</i> と書きます。図2で、それぞれの事象にどの製品が入るかを見てみましょう。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：製品 20 個を 1 マスずつ並べた図。マスの上段は製品番号、下段はラインと判定（不＝不適合品、適＝適合品）です。ボタン（Tab・Enter・Space でも操作可）で事象を選ぶと、その事象に入る製品のマスが太い枠で強調され、個数と確率が下に表示されます。</div>
+      <div class="pick" role="group" aria-label="事象の選択" id="fig2-ev"></div>
+      <div class="grid20" id="fig2-grid"></div>
+      <div class="stepper-display" id="fig2-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="gridReset('fig2')">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>L2 製は 8 個、不適合品は 4 個です。しかし 8 ＋ 4 ＝ 12 個ではありません。L2 製の不適合品 3 個（<code>P-14</code>・<code>P-17</code>・<code>P-20</code>）は、L2 製としても不適合品としても数えられ、2 回数えられています。重なった 3 個を1回分引くと、<i>A</i> ∪ <i>D</i> は 8 ＋ 4 − 3 ＝ 9 個です。確率でも同じように、重なりの確率を引きます。これを<strong>和の法則</strong>（加法定理）といいます。</p>
+    <div class="formula-block">P(A ∪ D) ＝ P(A) ＋ P(D) − P(A ∩ D)
+　　　　　＝ 8/20 ＋ 4/20 − 3/20 ＝ 9/20 ＝ 0.45</div>
+    <p>2 つの事象に共通する結果が1つもない（同時に起こることがない）とき、2 つの事象は<strong>排反</strong>であるといいます。排反なら <i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ 0 なので、確率をそのまま足せます。L2 製と L1 製は排反で、<i>P</i>(L1 ∪ L2) ＝ 12/20 ＋ 8/20 ＝ 1 です。L2 製と不適合品は排反ではないので、足すだけでは重なりを二重に数えてしまいます。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：3 つ以上の事象と、「少なくとも1つ」の求め方</summary>
+      <p>3 つ以上の事象でも、どの 2 つも排反なら確率をそのまま足せます。排反でない事象が 3 つ以上あるときは、重なりを引いたうえで、引きすぎた3つの重なりを足し戻す必要があり、式が長くなります。</p>
+      <p>「少なくとも1つ起こる」の確率は、余事象「1つも起こらない」の確率を 1 から引くと求めやすいことがあります。この方法は第4節で、独立な工程が続く場合に使います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">計算：和の法則</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">ある日の部品 30 個（<code>Q-01</code>〜<code>Q-30</code>）をすべて検査しました。寸法が規格外の部品が 6 個、表面に傷がある部品が 5 個あり、そのうち 2 個は寸法が規格外で傷もありました。30 個から 1 個を無作為に選ぶとき、選んだ部品が「寸法が規格外、または傷がある」部品である確率を求めてください。</p>
+      <div class="numeric-row">
+        <label for="ex2a-input">確率 =</label>
+        <input type="text" id="ex2a-input" inputmode="decimal">
+        <span class="unit-suffix">（小数で入力。割り切れる値です）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex2a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex2a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li>寸法が規格外の事象を <i>E</i>、傷がある事象を <i>F</i> とします。<i>P</i>(<i>E</i>) ＝ 6/30、<i>P</i>(<i>F</i>) ＝ 5/30、<i>P</i>(<i>E</i> ∩ <i>F</i>) ＝ 2/30 です。</li>
+        <li>両方に当てはまる 2 個は <i>E</i> にも <i>F</i> にも含まれるので、和の法則で重なりを1回分引きます。</li>
+        <li><i>P</i>(<i>E</i> ∪ <i>F</i>) ＝ 6/30 ＋ 5/30 − 2/30 ＝ 9/30 ＝ 0.3 です。</li>
+      </ol><p>この問題では、排反でない 2 つの事象の和事象の確率を、重なりを二重に数えずに求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">判断：確率をそのまま足してよい条件</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">ある工程の製品について、事象 <i>G</i>「重さが規格の下限未満」と事象 <i>H</i>「重さが規格の上限超え」を考えます。1 個の製品の重さは 1 つの値なので、<i>G</i> と <i>H</i> が同時に起こることはありません。<i>P</i>(<i>G</i>) ＝ 0.03、<i>P</i>(<i>H</i>) ＝ 0.02 のとき、「重さが規格外（<i>G</i> または <i>H</i>）」の確率について、値と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>1 個の製品の重さが下限未満と上限超えを同時に満たすことはないので、<i>G</i> と <i>H</i> は排反で、<i>P</i>(<i>G</i> ∩ <i>H</i>) ＝ 0 です。</li>
+        <li>和の法則 <i>P</i>(<i>G</i> ∪ <i>H</i>) ＝ <i>P</i>(<i>G</i>) ＋ <i>P</i>(<i>H</i>) − <i>P</i>(<i>G</i> ∩ <i>H</i>) で、引く項が 0 になります。</li>
+        <li><i>P</i>(<i>G</i> ∪ <i>H</i>) ＝ 0.03 ＋ 0.02 ＝ 0.05 です。</li>
+      </ol><p>この問題では、排反であることを問題文から判断し、確率をそのまま足してよい条件を確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 3 ============ -->
+<section class="lesson-section" id="conditional">
+  <h2 class="section-title" tabindex="-1">3. 条件付き確率：分母を条件の中だけにする</h2>
+  <p class="section-question">班長の「4 個に 3 個」と、L2 製を数えた「8 個に 3 個」は、それぞれ何の確率を表しているのでしょうか？</p>
+  <div class="section-body">
+    <p>選んだ製品が L2 製だと分かったとします。このとき考える対象は、20 個全体ではなく L2 製の 8 個に絞られます。その 8 個のうち不適合品は 3 個なので、「L2 製であるという条件のもとで、不適合品である」確率は 3 ÷ 8 ＝ 0.375 です。これを、事象 <i>A</i>（L2 製）が起こったときの事象 <i>D</i>（不適合品）の<strong>条件付き確率</strong>といい、<i>P</i>(<i>D</i> | <i>A</i>) と書きます。縦線の右が条件、左が確率を求める事象です。</p>
+    <div class="formula-block">P(D | A) ＝ P(A ∩ D) ÷ P(A)　　（P(A) ＞ 0 のとき）
+　　　　 ＝（3/20）÷（8/20）＝ 3 ÷ 8 ＝ 0.375</div>
+    <p>20 で割った確率どうしの比にしても、L2 製の 8 個の中だけで数えても、同じ値になります。分母が全体の 20 から条件に合う 8 に変わる、と読めます。図3で、条件を変えると分母と強調される製品がどう変わるかを見てみましょう。</p>
+
+    <div class="figure-card" id="fig3">
+      <div class="figure-caption">図3（操作できる図）：図2と同じ製品 20 個の図。「条件」で対象を絞ると、条件に合わない製品のマスは点線で薄く表示され、分母から外れます。「事象」で選んだ製品のうち、条件に合うものが太い枠で強調されます。ボタンは Tab・Enter・Space でも操作できます。</div>
+      <div class="pick" role="group" aria-label="条件の選択" id="fig3-cond"></div>
+      <div class="pick" role="group" aria-label="事象の選択" id="fig3-ev"></div>
+      <div class="grid20" id="fig3-grid"></div>
+      <div class="stepper-display" id="fig3-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="gridReset('fig3')">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>条件と事象を入れ替えると、別の確率になります。不適合品であるという条件のもとで L2 製である確率は、不適合品 4 個のうち L2 製が 3 個なので、<i>P</i>(<i>A</i> | <i>D</i>) ＝ 3 ÷ 4 ＝ 0.75 です。班長の「4 個に 3 個」はこちらで、「不適合品のうち L2 製が占める割合」です。「L2 製のうち不適合品が占める割合」は <i>P</i>(<i>D</i> | <i>A</i>) ＝ 0.375 で、0.75 ではありません。2 つの値は、同じ重なり 3 個を、違う分母（不適合品 4 個と L2 製 8 個）で割っています。</p>
+    <table class="data-table">
+      <caption>同じ重なり（L2 製の不適合品 3 個）から作る3つの確率</caption>
+      <thead><tr><th>確率</th><th>対象（分母）</th><th>式</th><th>値</th></tr></thead>
+      <tbody>
+        <tr><th><i>P</i>(<i>A</i> ∩ <i>D</i>)</th><td>製品全体 20 個</td><td>3 ÷ 20</td><td class="num">0.15</td></tr>
+        <tr><th><i>P</i>(<i>D</i> | <i>A</i>)</th><td>L2 製 8 個</td><td>3 ÷ 8</td><td class="num">0.375</td></tr>
+        <tr><th><i>P</i>(<i>A</i> | <i>D</i>)</th><td>不適合品 4 個</td><td>3 ÷ 4</td><td class="num">0.75</td></tr>
+      </tbody>
+    </table>
+    <p>条件付き確率の式の両辺に <i>P</i>(<i>A</i>) を掛けると、積事象の確率を求める式になります。これを確率の<strong>乗法定理</strong>といいます。</p>
+    <div class="formula-block">P(A ∩ D) ＝ P(A) × P(D | A) ＝ 8/20 × 3/8 ＝ 3/20 ＝ 0.15</div>
+    <p>乗法定理は、2 回続けて取り出す場面で使います。例えば、20 個から 1 個目を取り出し、<strong>戻さずに</strong> 2 個目を取り出すとき、2 個とも不適合品である確率は、1 個目が不適合品である確率 4/20 に、1 個目が不適合品だったという条件のもとで 2 個目も不適合品である確率 3/19 を掛けて、4/20 × 3/19 ＝ 12/380 ≒ 0.032 です。1 個目を取り出した後は、残り 19 個のうち不適合品は 3 個になっています。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：条件の確率が 0 のときと、逆向きの条件付き確率（ベイズの考え方）</summary>
+      <p>条件付き確率 <i>P</i>(<i>D</i> | <i>A</i>) は、<i>P</i>(<i>A</i>) ＞ 0 のときだけ定義します。<i>P</i>(<i>A</i>) ＝ 0 のときは割る数が 0 になり、「その条件のもとで」と言える対象がありません。例えば、本日の 20 個に L3 製の製品は1つもないので、「L3 製であるという条件のもとで不適合品である確率」は、この 20 個からは定まりません。0 とも 1 とも決めません。</p>
+      <p><i>P</i>(<i>A</i> | <i>D</i>) を、<i>P</i>(<i>D</i> | <i>A</i>) から求めることもできます。乗法定理で <i>P</i>(<i>A</i> ∩ <i>D</i>) を2通りに書くと、<i>P</i>(<i>A</i>) × <i>P</i>(<i>D</i> | <i>A</i>) ＝ <i>P</i>(<i>D</i>) × <i>P</i>(<i>A</i> | <i>D</i>) なので、</p>
+      <div class="formula-block">P(A | D) ＝ P(A) × P(D | A) ÷ P(D) ＝ 0.4 × 0.375 ÷ 0.2 ＝ 0.75</div>
+      <p>この形をベイズの定理といいます。結果（不適合品だった）から、原因の候補（どのラインか）の確率を見直すときに使います。この教材では、表の個数から直接数えた値と一致することを確かめる範囲で扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：条件付き確率</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">ある週に作った製品 40 個をすべて検査し、作った勤務帯（日勤・夜勤）と判定を記録しました。製品 40 個から 1 個を無作為に選ぶとき、選んだ製品が夜勤で作られたという条件のもとで、不適合品である確率を求めてください。</p>
+      <table class="data-table">
+        <caption>勤務帯と判定ごとの製品の個数（個）</caption>
+        <thead><tr><th>勤務帯</th><th>不適合品</th><th>適合品</th><th>合計</th></tr></thead>
+        <tbody>
+          <tr><th>日勤</th><td class="num">2</td><td class="num">22</td><td class="num">24</td></tr>
+          <tr><th>夜勤</th><td class="num">4</td><td class="num">12</td><td class="num">16</td></tr>
+          <tr><th>合計</th><td class="num">6</td><td class="num">34</td><td class="num">40</td></tr>
+        </tbody>
+      </table>
+      <div class="numeric-row">
+        <label for="ex3a-input">確率 =</label>
+        <input type="text" id="ex3a-input" inputmode="decimal">
+        <span class="unit-suffix">（小数で入力。割り切れる値です）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex3a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex3a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li>条件は「夜勤で作られた」なので、対象を夜勤の 16 個に絞ります。これが分母です。</li>
+        <li>夜勤の 16 個のうち、不適合品は 4 個です。</li>
+        <li><i>P</i>(不適合品 | 夜勤) ＝ 4 ÷ 16 ＝ 0.25 です（確率の比で書くと（4/40）÷（16/40）＝ 0.25）。</li>
+      </ol><p>この問題では、条件で対象を絞り、分母を条件に合う個数にして条件付き確率を求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex3b-card">
+      <span class="exercise-label">演習 3B<span class="exercise-skill">判断：P(A | B) と P(B | A) の区別</span></span>
+      <p class="exercise-prompt" id="ex3b-heading" tabindex="-1">別の週に作った製品 40 個をすべて検査し、作った勤務帯と判定を下の表に記録しました。40 個から 1 個を無作為に選ぶとき、「選んだ製品が不適合品だったという条件のもとで、夜勤で作られた製品である確率」について、計算と値の両方が正しいものを選んでください。値は小数第3位を四捨五入しています。</p>
+      <table class="data-table">
+        <caption>勤務帯と判定ごとの製品の個数（個）</caption>
+        <thead><tr><th>勤務帯</th><th>不適合品</th><th>適合品</th><th>合計</th></tr></thead>
+        <tbody>
+          <tr><th>日勤</th><td class="num">3</td><td class="num">21</td><td class="num">24</td></tr>
+          <tr><th>夜勤</th><td class="num">5</td><td class="num">11</td><td class="num">16</td></tr>
+          <tr><th>合計</th><td class="num">8</td><td class="num">32</td><td class="num">40</td></tr>
+        </tbody>
+      </table>
+      <ul class="choice-list" id="ex3b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3b-feedback"></div>
+      <div class="solution-body" id="ex3b-solution"><ol>
+        <li>条件は「不適合品だった」なので、対象を不適合品の 3 ＋ 5 ＝ 8 個に絞ります。</li>
+        <li>不適合品 8 個のうち、夜勤で作られたものは 5 個です。</li>
+        <li><i>P</i>(夜勤 | 不適合品) ＝ 5 ÷ 8 ＝ 0.625 で、四捨五入して 0.63 です。夜勤を条件にした <i>P</i>(不適合品 | 夜勤) ＝ 5 ÷ 16 ≒ 0.31 とは、分母が違う別の確率です。</li>
+      </ol><p>この問題では、条件と事象を入れ替えると分母が変わり、別の確率になることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECTION 4 ============ -->
+<section class="lesson-section" id="independence">
+  <h2 class="section-title" tabindex="-1">4. 独立と排反：条件で確率が変わるか、同時に起こりうるか</h2>
+  <p class="section-question">本日の 20 個では、ラインが L2 だと分かると、不適合品である確率は変わるでしょうか？</p>
+  <div class="section-body">
+    <p>条件を付けない不適合品の確率は <i>P</i>(<i>D</i>) ＝ 4/20 ＝ 0.2 でした。L2 製という条件を付けると <i>P</i>(<i>D</i> | <i>A</i>) ＝ 0.375 で、確率が変わります。このように、一方の事象が起こったと分かると他方の確率が変わるとき、2 つの事象は独立でない（従属である）といいます。</p>
+    <p>反対に、<i>A</i> が起こったと分かっても <i>D</i> の確率が変わらないとき、つまり <i>P</i>(<i>D</i> | <i>A</i>) ＝ <i>P</i>(<i>D</i>) のとき、<i>A</i> と <i>D</i> は<strong>独立</strong>であるといいます。乗法定理に入れると、独立なら積事象の確率は確率の積になります。</p>
+    <div class="formula-block">A と D が独立 ⇔ P(A ∩ D) ＝ P(A) × P(D)
+本日の 20 個：P(A) × P(D) ＝ 0.4 × 0.2 ＝ 0.08、P(A ∩ D) ＝ 0.15 → 独立でない</div>
+    <p>独立かどうかは、事象の意味から決めつけず、確率で確かめます。ここでの判断は「本日の 20 個から 1 個を等確率で選ぶ」という試行についてのもので、L2 製 8 個・不適合品 4 個という個数（表の合計の行と列）を固定したうえでの判断です。この試行で <i>A</i> と <i>D</i> が独立になるには、L2 製の不適合品が 20 × 0.08 ＝ 1.6 個でなければなりません。個数は整数なので、この 20 個では、L2 製の不適合品が何個であっても独立にはなりません。</p>
+    <p>これは、工程そのもの（L2 で作ると不適合品が出やすいか）を判断したことにはなりません。工程から作られる製品の不適合の起こりやすさがラインによって違うかは、有限個の観測結果がちょうど積の形に一致するかどうかでは判断できません。偶然のばらつきを考えに入れて判断する方法は、後の推定・検定の単元で扱います。</p>
+    <p><strong>排反</strong>（第2節）と<strong>独立</strong>は、別の性質です。排反は「同時に起こらない」、独立は「一方が起こったと分かっても、他方の確率が変わらない」です。確率が 0 でない 2 つの事象が排反なら、一方が起こると他方は確率 0 になるので、独立ではありません。例えば L1 製と L2 製は排反で、L2 製だと分かると L1 製である確率は 0.6 から 0 に変わります。</p>
+    <table class="data-table">
+      <caption>独立と排反の判断の軸</caption>
+      <thead><tr><th>性質</th><th>確かめること</th><th>式</th></tr></thead>
+      <tbody>
+        <tr><th>排反</th><td>2 つが同時に起こりうるか</td><td><i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ 0</td></tr>
+        <tr><th>独立</th><td>一方を条件にすると、他方の確率が変わるか</td><td><i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ <i>P</i>(<i>A</i>) × <i>P</i>(<i>D</i>)</td></tr>
+      </tbody>
+    </table>
+    <p>独立な 2 つの事象では、一方または両方を余事象に替えても独立です。例えば <i>A</i> と <i>D</i> が独立なら、<i>P</i>(<i>A</i> ∩ <i>D</i><sup>c</sup>) ＝ <i>P</i>(<i>A</i>) − <i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ <i>P</i>(<i>A</i>) − <i>P</i>(<i>A</i>)<i>P</i>(<i>D</i>) ＝ <i>P</i>(<i>A</i>) × <i>P</i>(<i>D</i><sup>c</sup>) となり、「起こる」と「起こらない」の組でも確率を掛けられます。</p>
+    <p>独立になる例も見ておきます。表と裏が同じ程度に出やすい硬貨と、1〜6 の目が同じ程度に出やすいさいころを1回ずつ投げると、結果は 2 × 6 ＝ 12 通りで等確率です。「硬貨が表」は 6 通りで確率 6/12 ＝ 1/2、「さいころが 6」は 2 通りで 2/12 ＝ 1/6、両方は 1 通りで 1/12 です。1/2 × 1/6 ＝ 1/12 と一致するので、この 2 つの事象は独立です。余事象どうしの「硬貨が裏」と「さいころが 6 でない」も、両方は 5 通りで 5/12 ＝ 1/2 × 5/6 となり独立です。</p>
+    <p>取り出し方も独立かどうかに関わります。20 個から 1 個取り出して<strong>戻してから</strong>（復元抽出）2 個目を取り出すなら、2 個目も同じ 20 個から選ぶので、1 個目の結果は 2 個目の確率を変えません。2 回とも不適合品の確率は 0.2 × 0.2 ＝ 0.04 です。<strong>戻さずに</strong>（非復元抽出）取り出すと、第3節で見たように 2 個目の確率は 1 個目の結果で変わるので独立ではなく、0.04 ではなく 4/20 × 3/19 ≒ 0.032 です。</p>
+
+    <details class="more-precise">
+      <summary>もっと正確に：独立の定義の形と、工程を独立とみなす場合</summary>
+      <p>独立の定義は <i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ <i>P</i>(<i>A</i>) × <i>P</i>(<i>D</i>) の形で書きます。この形は <i>P</i>(<i>A</i>) ＝ 0 のときにも使えます。<i>P</i>(<i>A</i>) ＞ 0 なら、<i>P</i>(<i>D</i> | <i>A</i>) ＝ <i>P</i>(<i>D</i>) と同じ意味です。</p>
+      <p>別々の工程や装置の不具合を独立とみなして確率を掛けることがあります。これは「一方の結果が他方の起こりやすさに影響しない」という仮定で、同じ原因（同じ材料ロット、同じ停電など）で両方が起こりうるときは成り立たないことがあります。掛ける前に、独立とみなせる理由を確かめます。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4a-card">
+      <span class="exercise-label">演習 4A<span class="exercise-skill">判断：独立と排反の区別</span></span>
+      <p class="exercise-prompt" id="ex4a-heading" tabindex="-1">ある試行の 2 つの事象 <i>J</i> と <i>K</i> は排反で、<i>P</i>(<i>J</i>) ＝ 0.3、<i>P</i>(<i>K</i>) ＝ 0.2 です。<i>J</i> と <i>K</i> は独立かどうかについて、結論と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4a-feedback"></div>
+      <div class="solution-body" id="ex4a-solution"><ol>
+        <li>排反なので、同時に起こる確率は <i>P</i>(<i>J</i> ∩ <i>K</i>) ＝ 0 です。</li>
+        <li>独立なら <i>P</i>(<i>J</i> ∩ <i>K</i>) ＝ <i>P</i>(<i>J</i>) × <i>P</i>(<i>K</i>) ＝ 0.3 × 0.2 ＝ 0.06 のはずです。</li>
+        <li>0 と 0.06 は等しくないので、<i>J</i> と <i>K</i> は独立ではありません。<i>J</i> が起こると分かれば、<i>K</i> の確率は 0.2 から 0 に変わります。</li>
+      </ol><p>この問題では、排反と独立が別の性質で、確率が 0 でない排反な事象は独立にならないことを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex4b-card">
+      <span class="exercise-label">演習 4B<span class="exercise-skill">計算：独立な事象と余事象</span></span>
+      <p class="exercise-prompt" id="ex4b-heading" tabindex="-1">製品は工程 1 と工程 2 を順に通ります。工程 1 で不具合が起こる確率は 0.1、工程 2 で不具合が起こる確率は 0.05 です。2 つの工程の不具合は独立に起こるものとします。1 個の製品が、2 つの工程のどちらでも不具合が起こらずに通る確率を求めてください。</p>
+      <div class="numeric-row">
+        <label for="ex4b-input">確率 =</label>
+        <input type="text" id="ex4b-input" inputmode="decimal">
+        <span class="unit-suffix">（小数で入力。割り切れる値です）</span>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex4b')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex4b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4b-feedback"></div>
+      <div class="solution-body" id="ex4b-solution"><ol>
+        <li>工程 1 で不具合が起こらない確率は、余事象から 1 − 0.1 ＝ 0.9 です。工程 2 では 1 − 0.05 ＝ 0.95 です。</li>
+        <li>2 つの工程の不具合は独立なので、「起こらない」どうしも独立で、確率を掛けられます。</li>
+        <li>0.9 × 0.95 ＝ 0.855 です。</li>
+      </ol><p>この問題では、余事象で「起こらない」確率を求め、独立な事象の積の確率を掛けて求めることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INDEPENDENT EXERCISE (proposal) ============ -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：確率の判断と計算</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「確率の使い分けの判断」（選択式3事例、<code>index</code>。条件付き確率の向き・排反と独立・復元と非復元を、計算手順と値の組で判断する）と「確率の計算」（数値入力。モックでは2問を <code>index</code> で切り替え、本実装では表の個数や確率を変えた <code>seed</code> 生成を想定）の2つです。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <div id="ie-table"></div>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row">
+        <label for="ie-input">確率 =</label>
+        <input type="text" id="ie-input" inputmode="decimal">
+        <span class="unit-suffix">（小数で入力。割り切れる値です）</span>
+      </div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §3.1 “Terminology”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/3-1-terminology" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/3-1-terminology</a>
+      <span class="ref-details">試行・結果・標本空間・事象の定義、等確率のときに結果の数の比で確率を求めること、確率を長期的な相対度数とする見方と、少ない回数では観測結果が確率と一致しないことを照合。例と設問は独自に作成しました。確認日：2026-12-15。</span></li>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §3.2 “Independent and Mutually Exclusive Events”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/3-2-independent-and-mutually-exclusive-events" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/3-2-independent-and-mutually-exclusive-events</a>
+      <span class="ref-details">独立の3つの同値な条件、独立と排反が別の概念であること、復元抽出では独立・非復元抽出では従属とみなすことを照合。例と設問は独自に作成しました。確認日：2026-12-15。</span></li>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §3.3 “Two Basic Rules of Probability”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability</a>
+      <span class="ref-details">乗法定理 P(A ∩ B) ＝ P(B)P(A | B) と条件付き確率の式、加法定理 P(A ∪ B) ＝ P(A) ＋ P(B) − P(A ∩ B) と排反のときの簡約を照合。例と設問は独自に作成しました。確認日：2026-12-15。</span></li>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §3.4 “Contingency Tables”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/3-4-contingency-tables" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/3-4-contingency-tables</a>
+      <span class="ref-details">二元の度数表から同時確率・和事象・条件付き確率を求める方法を照合。表のデータは独自に作成しました。確認日：2026-12-15。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v2）</h3>
+  <ul>
+    <li><strong>学習目標（案）</strong>：試行・結果・標本空間・事象を定め、等確率のときに確率を結果の数の比で求め、確率と観測した割合（相対度数）を区別する。余事象と和の法則で、重なりを二重に数えずに確率を求める。条件付き確率を「分母を条件の中だけにする」と読み、<i>P</i>(<i>A</i> | <i>B</i>) と <i>P</i>(<i>B</i> | <i>A</i>) を区別して乗法定理を使う（条件の確率が 0 の場合を含む）。独立を確率で判断し、排反と区別し、復元・非復元抽出の違いを説明する（registry の plannedLesson「事象・確率・独立・条件付き確率の基本を計算・解釈する。」を具体化）。</li>
+    <li><strong>前提</strong>：<code>math-ratios-percentages</code>（registry・前提マップの既存宣言どおり。変更なし）。確率を比・割合として計算するために使います。本文の復習リンクはすべて本単元内の節を指し、前提の追加・変更はしません。<code>math-counting</code> への依存辺は追加しません（README の方針どおり。本モックは数え上げを個数の表と列挙で行い、順列・組合せを使いません）。公式項目IDは既存宣言どおりなし（数学・統計の橋渡し単元）。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>sample-space</code> / <code>complement-addition</code> / <code>conditional</code> / <code>independence</code> の4節（§2.3 推奨範囲内）。plannedLesson は節未宣言のため、本実装（#144）で <code>declaredSectionIds</code>・前提マップ／curriculum の section anchor・<code>curriculumRevision</code> を扱います。第1節の標本空間と確率を第2節の和事象で、第2節の積事象を第3節の条件付き確率で、第3節の条件付き確率・乗法定理を第4節の独立の判断で使う順に並べました。余事象と和の法則は「全体から分けて数える／重ねて数える」の1つの主要概念（事象の組み合わせ方）として1節にまとめました。</li>
+    <li><strong>共通の例</strong>：本日の製品 20 個（L1 12 個・L2 8 個、不適合品 4 個のうち L2 製 3 個）を全4節で読み直します（§1-2 推奨）。導入の「4 個に 3 個」（<i>P</i>(<i>A</i> | <i>D</i>) ＝ 0.75）と「8 個に 3 個」（<i>P</i>(<i>D</i> | <i>A</i>) ＝ 0.375）の食い違いを第3節で回収し、第4節で <i>P</i>(<i>D</i> | <i>A</i>) ≠ <i>P</i>(<i>D</i>) から独立でないと判断します。不適合品は <code>P-05</code>・<code>P-14</code>・<code>P-17</code>・<code>P-20</code>。</li>
+    <li><strong>Issue の区別事項への対応</strong>：<i>P</i>(<i>A</i> | <i>B</i>) と <i>P</i>(<i>B</i> | <i>A</i>)＝第3節本文の3つの確率の表・演習 3B・独立演習「判断1」。独立と排反＝第4節本文の判断軸の表・演習 4A・独立演習「判断2」。積の法則の条件＝第4節（独立のときだけ確率の積）、第3節（一般には条件付き確率を掛ける）、独立演習「判断3」（非復元）、第4節「もっと正確に」（工程を独立とみなす仮定）。重なりの二重計上＝第2節・演習 2A・独立演習「計算1」。条件事象の確率 0＝第3節「もっと正確に」（L3 製が 0 個の例。0 とも 1 とも決めない）。事象の確率と観測割合＝第1節本文・図1・演習 1B。確率変数・分布は扱わず、後続（#145）へ残します。</li>
+    <li><strong>ベイズの扱い</strong>：第3節「もっと正確に」で、<i>P</i>(<i>A</i> | <i>D</i>) を <i>P</i>(<i>D</i> | <i>A</i>) から求める式を、表から直接数えた 0.75 と一致することの確認として示すにとどめました（Issue「理解を助ける範囲で扱う」）。全確率の公式を使う計算演習は置いていません。</li>
+    <li><strong>節内演習</strong>：各節2枠（計8問）。第1節＝確率の計算（1A・数値）と確率／観測割合の判断（1B・選択）、第2節＝和の法則の計算（2A・数値）と排反なら足してよい判断（2B・選択）、第3節＝条件付き確率の計算（3A・数値）と向きの区別（3B・選択）、第4節＝独立と排反の判断（4A・選択）と独立と余事象の計算（4B・数値）。同じ概念について「計算できる」と「使ってよい条件・向きを判断できる」を別の到達点として確かめるため、各節2枠としました（§2.3）。計算結果そのものを問う4問は数値入力（§2.5）、判断を問う4問は選択式です。初回の正答位置は 1B＝3番目、2B＝1番目、3B＝4番目、4A＝2番目です。</li>
+    <li><strong>数値入力の形式</strong>：確率を小数で入力し、割り切れる値だけを出題し、浮動小数の表現誤差（1e-9 未満）を許容して一致を判定します（丸め指示が不要な設計）。判定方法と説明の一致は、既存の採点契約に合わせて本実装（#144）で扱います。入力形式エラーは「0 以上の数を、半角数字と小数点で入力してください。」のみで、値の例を示しません（§5.2）。分数入力を受け付けるかは本実装で判断したい点です。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「場面を読んで、和・積・条件付き・独立のどれを使うかを判断して計算できること」で、確率変数・二項分布・推定へ進む前に、場面と数値を変えた再演習が必要なため。カテゴリ案は「確率の使い分けの判断」（選択3事例：条件付きの向き、独立の積、非復元の乗法定理。選択肢は「計算手順と値」の観点・順序をそろえた）と「確率の計算」（数値2問：表からの和事象、余事象と独立の組合せ。本実装では表の個数や確率を変えた seed 生成を想定）の2つです。</li>
+    <li><strong>コード描画</strong>：図1（復元抽出のくり返しと観測割合の折れ線、SVG）、図2・図3（製品 20 個のマス目で事象・条件を強調、HTML/CSS）はすべてコード描画です。図1は固定初期値の疑似乱数（mulberry32）で、初期状態に戻すと同じ列を再現します（実装では固定 seed の疑似乱数とする想定）。図2・図3の内容は表示欄の個数・式でも、図1の内容は記録表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。モックでは同一ページ内の移動のみで、入れ子の復習と再読込後の初期化はモック対象外です。</li>
+    <li><strong>出典</strong>：OpenStax Introductory Statistics 2e（Web版）§3.1〜3.4 の各節本文を 2026-12-15 に照合しました。照合内容は「出典」欄に節ごとに記録しています。例・設問・表と図のデータはすべて独自作成で、OpenStax の例題・演習文は転載していません。</li>
+    <li><strong>検算</strong>：本文・演習・選択肢・解説の全数値（0.2、0.45、0.375、0.75、0.15、12/380、0.08、0.24、0.3、0.25、5/8、5/16、5/40、0.855、3/20、3/5、0.05、0.45、0.40、2/90、0.04、0.46、0.28）を Python の分数計算で別に計算して照合しました。本文の例（20 個の表）と演習のデータ（25 個、30 個、40 個×2、50 個×2、硬貨、工程）は重複しません。</li>
+    <li><strong>未検証</strong>：Chrome での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測（担当：所有者）。</li>
+    <li><strong>v2 の変更（第1回レビュー反映）</strong>：R1 演習 2B の誤答選択肢を、記載の手順どおりの値 0.03（0.03 ＋ 0.02 − 0.02）に修正し、全選択式（節内・独立演習）の正答・誤答の手順と値を再照合した。R2 図1〜図3 の確率・割合表示で、割り切れない値は分数を正確な値として残し「≒ 小数（小数第4位を四捨五入）」と表示するようにした（例：1/12 ≒ 0.083）。R3 第4節で、独立の判断が「本日の 20 個から等確率で 1 個選ぶ」試行についてのもの（周辺の個数を固定）であり、工程の独立性は有限の観測が積の形に一致するかでは判断できないことを明記した。改善推奨：独立な事象の余事象どうしも独立であることの説明と、独立になる例（硬貨とさいころ）を第4節本文に追加した（演習 4B の前提）。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新（後続の本実装 #144 で扱う）。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面（班長の「4 個に 3 個」と L2 製の「8 個に 3 個」が食い違う）→疑問の順で問いを立て、全4節の確認事項を予告。共通例の表は3行＋合計。</td></tr>
+      <tr><td>§2.3 節</td><td>4節。各節に1つの主要概念（標本空間と確率／事象の和と余事象／条件付き確率／独立）。全節に演習を2枠置き、複数枠の理由を上に記録。</td></tr>
+      <tr><td>§3.1 定義</td><td>確率を「試行を決め、等確率の結果を数える」順で定義し、表の形に頼らない。独立・排反を「何を確かめるか」の判断軸の表で示した。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>個数の比で求めてよい条件（等確率）、条件付き確率の定義域（<i>P</i>(<i>A</i>) ＞ 0）、独立のときだけ確率を掛けられることを先に書いた。図1は「割合が近づいていく様子を観察する」と書き、「一致する」と書かない。復元・非復元の抽出条件を明記した。</td></tr>
+      <tr><td>§3.3 用語・単位</td><td>「確率」と「観測した割合」、「排反」と「独立」を書き分けた。個数は「個」「本」、回数は「回」。確率は単位なし。識別子（P-01、Q-01、L1、M1 など）は本文・表・選択肢で同じ表記。</td></tr>
+      <tr><td>§4 図</td><td>図1〜3はコード描画。意味のある線（基準線・折れ線・強調枠・軸）は Light/Dark で背景に対し 3:1 以上の色変数を使用（実測は未）。操作・初期化・非保存を明記。図1の値域は 0〜1 で縦軸に収まる。</td></tr>
+      <tr><td>§5.1 前提</td><td>各演習に、無作為・等確率、全数を記録したこと、戻すか戻さないか、独立の仮定、同時に起こりうるかを問題文に書いた。表を使う演習は表を演習内に持たせた。</td></tr>
+      <tr><td>§5.2 正答漏洩</td><td>問題文・表題・形式案内に正答や判断を含めない。誤答時に正答・解説を自動で開かない。誤答説明は誤りの所在と確認箇所だけを示し、正答の値を書かない。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>「値と理由」「計算と値」の観点の数と順序をそろえ、誤答は向きの取り違え、全体を分母にする、条件を使わない、排反と独立の混同、和と積の混同、余事象の答え、非復元を復元として扱う、などの実際の誤りに対応。手順どおりに計算するとその値になることを確認した。</td></tr>
+    </tbody>
+  </table>
+</div>
+<script>
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));if(typeof simRender==='function')simRender();}
+
+// ---- review / return ----
+let pendingReturn=null;
+const SECTION_LABEL={'sample-space':'第1節「試行と事象」','complement-addition':'第2節「余事象と和の法則」',conditional:'第3節「条件付き確率」',independence:'第4節「独立と排反」'};
+const S='probability-foundations#';
+function goReview(exId,sectionId){
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};
+  const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');
+  const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+
+// ---- numeric exercises（小数の厳密比較：小数第4位以下の誤差は許容しない。割り切れる値のみ出題） ----
+function parseStrictDecimal(raw){const t=(raw||'').trim();if(!/^(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t===''||t==='.')return null;return Number(t);}
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+const NUM={
+  ex1a:{ans:0.24,fb:'不正解です。標本空間の結果がいくつあり、そのうち事象に含まれる結果がいくつあるかを確かめ、どちらを分母にしているかを見直してください。',refs:[S+'sample-space']},
+  ex2a:{ans:0.3,fb:'不正解です。2 つの事象に両方当てはまる部品があるかを問題文で確かめ、その部品を何回数えているかを見直してください。',refs:[S+'complement-addition']},
+  ex3a:{ans:0.25,fb:'不正解です。条件は何か、その条件に合う製品は何個かを表で確かめ、分母に何を置いているかを見直してください。',refs:[S+'conditional']},
+  ex4b:{ans:0.855,fb:'不正解です。求めるのは「どちらでも不具合が起こらない」確率です。各工程で不具合が起こらない確率と、独立なときの積事象の確率の求め方を見直してください。',refs:[S+'independence',S+'complement-addition']}
+};
+function checkNum(id){
+  const inp=document.getElementById(id+'-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById(id+'-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback(id,'notice','0 以上の数を、半角数字と小数点で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(near(v,NUM[id].ans)){showFeedback(id,'correct','正解です。解説で、分母と計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='';inp.classList.remove('input-error');clearFeedback(id);}
+
+// ---- choice exercises ----
+const EX={
+ ex1b:{choices:[
+  {t:'表の確率は 0.7 に変わった。10 回の結果から確率を求め直すと 7 ÷ 10 になる',fb:'この選択肢は、10 回で観測した割合を、そのまま表が出る確率としています。問題文で表と裏の出やすさがどう与えられているかと、確率と観測した割合の違いを確かめてください。',refs:[S+'sample-space']},
+  {t:'次の 10 回は裏が多く出る。合計 20 回で表がちょうど 10 回にそろうはずである',fb:'この選択肢は、前の 10 回の結果が次の回の出方に影響するとしています。1 回ごとの表の確率が前の結果で変わるかを確かめてください。',refs:[S+'sample-space',S+'independence']},
+  {t:'確率は 0.5 のままである。観測した割合 0.7 は、有限回の試行でずれただけである',ok:true},
+  {t:'この硬貨は表が出やすい。0.5 から 0.2 離れたので、出やすさの条件が誤りである',fb:'この選択肢は、10 回で観測した割合が確率と違うことから、問題文の条件が誤りだとしています。少ない回数のとき、観測した割合が確率からどのくらい離れることがあるかを、図1で確かめてください。',refs:[S+'sample-space']}]},
+ ex2b:{choices:[
+  {t:'0.05。同時に起こらない（排反な）ので、確率をそのまま足せる',ok:true},
+  {t:'0.0006。両方とも規格外の向きなので、確率を掛けて求める',fb:'この選択肢は、「または」の確率を、確率の積で求めています。積で表せるのは、どのような事象の確率かを確かめてください。',refs:[S+'complement-addition',S+'independence']},
+  {t:'0.03。重なりの分として、小さい方の確率 0.02 を 1 回分引く',fb:'この選択肢は、重なりの確率を小さい方の確率としています。問題文から、2 つの事象が同時に起こることがあるかを確かめ、引く項の値を見直してください。',refs:[S+'complement-addition']},
+  {t:'0.95。規格外でない確率を、余事象の考え方で 1 から求める',fb:'この選択肢は、求める事象の余事象の確率を答えています。求めるのが「規格外である」確率か「規格外でない」確率かを確かめてください。',refs:[S+'complement-addition']}]},
+ ex3b:{choices:[
+  {t:'夜勤 16 個のうちの不適合品 5 個で、5 ÷ 16 ≒ 0.31',fb:'この選択肢は、夜勤を条件にして、その中での不適合品の確率を求めています。問題文で、どちらが条件（分母の対象）かを確かめてください。',refs:[S+'conditional']},
+  {t:'製品全体 40 個のうちの夜勤の不適合品 5 個で、5 ÷ 40 ≒ 0.13',fb:'この選択肢は、製品全体を分母にして、夜勤かつ不適合品の確率を求めています。条件付き確率では、分母を何にするかを確かめてください。',refs:[S+'conditional']},
+  {t:'製品全体 40 個のうちの夜勤 16 個で、16 ÷ 40 ＝ 0.40',fb:'この選択肢は、条件を使わずに、夜勤である確率を求めています。「不適合品だったという条件のもとで」が分母をどう変えるかを確かめてください。',refs:[S+'conditional']},
+  {t:'不適合品 8 個のうちの夜勤 5 個で、5 ÷ 8 ≒ 0.63',ok:true}]},
+ ex4a:{choices:[
+  {t:'独立である。排反なので、一方の結果が他方に影響しないといえる',fb:'この選択肢は、同時に起こらないことを、影響しないことと同じとしています。<i>J</i> が起こったと分かったとき、<i>K</i> の確率がいくつになるかを確かめてください。',refs:[S+'independence']},
+  {t:'独立ではない。同時に起こる確率 0 が、0.3 × 0.2 ＝ 0.06 と一致しない',ok:true},
+  {t:'判断できない。排反の情報だけでは、独立かどうかの式が使えない',fb:'この選択肢は、与えられた情報では独立の式が確かめられないとしています。排反のとき <i>P</i>(<i>J</i> ∩ <i>K</i>) がいくつになるかを確かめ、独立の式に入れてみてください。',refs:[S+'independence',S+'complement-addition']},
+  {t:'独立である。0.3 ＋ 0.2 ＝ 0.5 が 1 以下で、和の法則が成り立つ',fb:'この選択肢は、和の法則が使えることから独立を判断しています。独立かどうかは、和ではなくどの式で確かめるかを見直してください。',refs:[S+'independence']}]}
+};
+const STATE={};
+function renderChoice(id,ex){
+  ex=ex||EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+  if(STATE[id]!==undefined)applyPick(id,STATE[id]);
+}
+function applyPick(id,k){
+  const ex=id==='ie'?ITEMS[curCase].ex:EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- 共通の例：20 個の製品 ----
+const DEFECT=new Set([5,14,17,20]);
+const PRODUCTS=Array.from({length:20},(_,i)=>{const n=i+1;return {id:'P-'+String(n).padStart(2,'0'),line:n<=12?'L1':'L2',def:DEFECT.has(n)};});
+const EVENTS={
+  all:{t:'標本空間 S（全体）',f:p=>true},
+  A:{t:'A：L2 製',f:p=>p.line==='L2'},
+  D:{t:'D：不適合品',f:p=>p.def},
+  AandD:{t:'A ∩ D：L2 製かつ不適合品',f:p=>p.line==='L2'&&p.def},
+  AorD:{t:'A ∪ D：L2 製または不適合品',f:p=>p.line==='L2'||p.def},
+  Dc:{t:'D<sup>c</sup>：適合品',f:p=>!p.def},
+  L1:{t:'L1 製',f:p=>p.line==='L1'}
+};
+const CONDS={none:{t:'条件なし（全体 20 個）',f:p=>true},A:{t:'条件 A：L2 製',f:p=>p.line==='L2'},D:{t:'条件 D：不適合品',f:p=>p.def},L1:{t:'条件：L1 製',f:p=>p.line==='L1'}};
+const G={fig2:{ev:'A',cond:'none'},fig3:{ev:'D',cond:'A'}};
+const G0={fig2:{ev:'A',cond:'none'},fig3:{ev:'D',cond:'A'}};
+const FIG_EVS={fig2:['A','D','AandD','AorD','Dc'],fig3:['D','A','L1']};
+function fr(a,b){return `${a}/${b}`;}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function terminates(a,b){if(a===0)return true;let d=b/gcd(a,b);while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1;}
+// 割り切れる場合は「＝ 小数」、割り切れない場合は「≒ 小数（小数第4位を四捨五入）」
+function dec(a,b){if(terminates(a,b))return '＝ <b>'+String(a/b)+'</b>';return '≒ <b>'+(Math.round(a/b*1000)/1000).toFixed(3)+'</b>（小数第4位を四捨五入）';}
+function gridButtons(fig){
+  document.getElementById(fig+'-ev').innerHTML='<div class="ctl-label">事象</div>'+FIG_EVS[fig].map(k=>`<button type="button" data-v="${k}" onclick="gridSet('${fig}','ev','${k}')">${EVENTS[k].t}</button>`).join('');
+  if(fig==='fig3')document.getElementById('fig3-cond').innerHTML='<div class="ctl-label">条件</div>'+Object.keys(CONDS).map(k=>`<button type="button" data-v="${k}" onclick="gridSet('fig3','cond','${k}')">${CONDS[k].t}</button>`).join('');
+}
+function gridSet(fig,k,v){const act=document.activeElement&&document.activeElement.closest('.pick')?document.activeElement.closest('.pick').id:null;if(G[fig][k]===v){return;}G[fig][k]=v;gridRender(fig);if(act){const b=document.querySelector(`#${act} button[data-v="${v}"]`);if(b)b.focus();}}
+function gridReset(fig){G[fig]={...G0[fig]};gridRender(fig);}
+function gridRender(fig){
+  const st=G[fig];const ev=EVENTS[st.ev];const cd=CONDS[st.cond];
+  document.querySelectorAll(`#${fig}-ev button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.ev)));
+  document.querySelectorAll(`#${fig}-cond button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.cond)));
+  document.getElementById(fig+'-grid').innerHTML=PRODUCTS.map(p=>{const inC=cd.f(p);const on=inC&&ev.f(p);return `<div class="tile${on?' on':''}${inC?'':' out'}">${p.id}<span class="mk">${p.line}・${p.def?'不':'適'}</span></div>`;}).join('');
+  const nC=PRODUCTS.filter(cd.f).length;const nE=PRODUCTS.filter(p=>cd.f(p)&&ev.f(p)).length;
+  let d;
+  if(fig==='fig2'){d=`${ev.t} に入る製品：<b>${nE} 個</b>／全体 20 個　→　確率 ${fr(nE,20)} ${dec(nE,20)}`;
+    if(st.ev==='AorD')d+='<br>8 個（A）＋ 4 個（D）− 3 個（A ∩ D）＝ 9 個';
+    if(st.ev==='Dc')d+='<br>1 − P(D) ＝ 1 − 0.2 ＝ 0.8';}
+  else{
+    d=st.cond==='none'?`条件なし：分母は全体の <b>20 個</b>。そのうち ${ev.t} は <b>${nE} 個</b>　→　${fr(nE,20)} ${dec(nE,20)}`
+      :`${cd.t} の製品だけが対象で、分母は <b>${nC} 個</b>。そのうち ${ev.t} は <b>${nE} 個</b>　→　条件付き確率 ${fr(nE,nC)} ${dec(nE,nC)}`;}
+  document.getElementById(fig+'-display').innerHTML=d;
+}
+
+// ---- fig1: 復元抽出のくり返し（固定初期値の疑似乱数（mulberry32）。乱数の列は毎回同じ） ----
+const SIM={x:20261215,n:0,c:0,hist:[]};
+function rnd(){SIM.x=(SIM.x+0x6D2B79F5)|0;let t=SIM.x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
+function simAdd(k){
+  for(let i=0;i<k;i++){const r=Math.floor(rnd()*20);SIM.n++;if(PRODUCTS[r].def)SIM.c++;SIM.hist.push(SIM.c/SIM.n);}
+  const tb=document.querySelector('#sim-table tbody');tb.insertAdjacentHTML('beforeend',`<tr><td class="num">${SIM.n}</td><td class="num">${SIM.c}</td><td class="num">${ratioText(SIM.c,SIM.n)}</td></tr>`);
+  simRender();
+}
+function ratioText(a,b){return terminates(a,b)?String(a/b):'≒ '+(Math.round(a/b*1000)/1000).toFixed(3);}
+function simReset(){SIM.x=20261215;SIM.n=0;SIM.c=0;SIM.hist=[];document.querySelector('#sim-table tbody').innerHTML='';simRender();}
+function simRender(){
+  const W=480,H=220,L=44,R=12,T=12,B=34;const pw=W-L-R,ph=H-T-B;
+  const n=SIM.hist.length;const xmax=Math.max(10,n);
+  const X=i=>L+pw*(i/xmax), Y=v=>T+ph*(1-v);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="回数に対する観測した割合の折れ線と、確率0.2の基準線">`;
+  s+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${T+ph}" style="stroke:var(--fig-line);stroke-width:1.5"/><line x1="${L}" y1="${T+ph}" x2="${L+pw}" y2="${T+ph}" style="stroke:var(--fig-line);stroke-width:1.5"/>`;
+  [0,0.2,0.4,0.6,0.8,1].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" style="fill:var(--color-text-secondary);font-size:11px">${v.toFixed(1)}</text>`;});
+  s+=`<line x1="${L}" y1="${Y(0.2)}" x2="${L+pw}" y2="${Y(0.2)}" style="stroke:var(--fig-line);stroke-width:1.5;stroke-dasharray:6 4"/><text x="${L+pw}" y="${Y(0.2)-6}" text-anchor="end" style="fill:var(--color-text-secondary);font-size:11px">確率 0.2（基準線）</text>`;
+  s+=`<text x="${L}" y="${H-8}" style="fill:var(--color-text-secondary);font-size:11px">0</text><text x="${L+pw}" y="${H-8}" text-anchor="end" style="fill:var(--color-text-secondary);font-size:11px">${xmax} 回</text><text x="${L+pw/2}" y="${H-8}" text-anchor="middle" style="fill:var(--color-text-secondary);font-size:11px">回数（回）</text>`;
+  if(n>0){const step=Math.max(1,Math.floor(n/400));let d='';for(let i=0;i<n;i+=step){d+=(d?'L':'M')+X(i+1).toFixed(1)+','+Y(SIM.hist[i]).toFixed(1);}d+='L'+X(n).toFixed(1)+','+Y(SIM.hist[n-1]).toFixed(1);s+=`<path d="${d}" style="fill:none;stroke:var(--fig-path);stroke-width:2.5"/>`;}
+  s+='</svg>';
+  document.getElementById('sim-plot').innerHTML=s;
+  document.getElementById('sim-display').innerHTML=n?`${SIM.n} 回のうち不適合品は <b>${SIM.c} 回</b>　→　観測した割合 ${SIM.c} ÷ ${SIM.n} ${dec(SIM.c,SIM.n)}（確率は 0.2 のまま）`:'まだ試行していません。ボタンで回数を追加してください。縦軸は観測した割合、破線は確率 0.2 です。';
+}
+
+// ---- independent exercise (proposal) ----
+const tbl=(cap,head,rows)=>`<table class="data-table"><caption>${cap}</caption><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(c=>`<td class="num">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const ITEMS=[
+ {label:'判断1',cat:'確率の使い分けの判断',
+  prompt:'ある部品の受入検査で、仕入先 X と Y の部品計 50 個をすべて検査しました。50 個から 1 個を無作為に選ぶとき、「選んだ部品が仕入先 Y の部品だったという条件のもとで、不良である確率」について、計算と値の両方が正しいものを選んでください。',
+  table:tbl('仕入先と判定ごとの部品の個数（個）',['仕入先','不良','良','合計'],[['X','2','28','30'],['Y','3','17','20'],['合計','5','45','50']]),
+  ex:{choices:[
+   {t:'不良 5 個のうちの仕入先 Y の 3 個で、3 ÷ 5 ＝ 0.60',fb:'この選択肢は、不良を条件にして、その中で仕入先 Y が占める確率を求めています。問題文で、どちらが条件（分母の対象）かを確かめてください。',refs:[S+'conditional']},
+   {t:'仕入先 Y の 20 個のうちの不良 3 個で、3 ÷ 20 ＝ 0.15',ok:true},
+   {t:'部品全体 50 個のうちの仕入先 Y の不良 3 個で、3 ÷ 50 ＝ 0.06',fb:'この選択肢は、部品全体を分母にして、仕入先 Y かつ不良の確率を求めています。条件付き確率では分母を何にするかを確かめてください。',refs:[S+'conditional']},
+   {t:'部品全体 50 個のうちの不良 5 個で、5 ÷ 50 ＝ 0.10',fb:'この選択肢は、条件を使わずに、不良である確率を求めています。「仕入先 Y の部品だったという条件のもとで」が分母をどう変えるかを確かめてください。',refs:[S+'conditional']}]},
+  steps:['条件は「仕入先 Y の部品だった」なので、対象を仕入先 Y の 20 個に絞ります。','その 20 個のうち、不良は 3 個です。','P(不良 | Y) ＝ 3 ÷ 20 ＝ 0.15 です。不良を条件にした P(Y | 不良) ＝ 3 ÷ 5 ＝ 0.60 とは別の確率です。'],
+  summary:'条件付き確率の向き（どちらが条件か）を問題文から読み取り、分母を決めることを確かめました。'},
+ {label:'判断2',cat:'確率の使い分けの判断',
+  prompt:'ある装置の点検で、事象 <i>U</i>「部品 1 に摩耗がある」の確率は 0.2、事象 <i>V</i>「部品 2 に摩耗がある」の確率は 0.25 です。2 つの部品の摩耗は互いに影響せず、独立に起こるものとします。「部品 1 と部品 2 の両方に摩耗がある」確率について、計算と値の両方が正しいものを選んでください。',
+  table:'',
+  ex:{choices:[
+   {t:'排反として扱い、同時に起こる確率は 0 とみなすので、0',fb:'この選択肢は、独立を排反と同じとして扱っています。2 つの部品の摩耗が同時に起こりうるかを、問題文で確かめてください。',refs:[S+'independence']},
+   {t:'和の法則で確率を足し、重なりは考えないので、0.2 ＋ 0.25 ＝ 0.45',fb:'この選択肢は、「両方」の確率を和で求めています。足して求めるのは、どのような事象の確率かを確かめてください。',refs:[S+'complement-addition',S+'independence']},
+   {t:'独立なので確率を掛け、0.2 × 0.25 ＝ 0.05',ok:true},
+   {t:'和の法則で足してから重なりを引き、0.45 − 0.05 ＝ 0.40',fb:'この選択肢は、「少なくとも一方に摩耗がある」確率を求めています。求めるのが「両方」か「少なくとも一方」かを、問題文で確かめてください。',refs:[S+'complement-addition']}]},
+  steps:['「両方に摩耗がある」は積事象 U ∩ V です。','U と V は独立なので、P(U ∩ V) ＝ P(U) × P(V) です。','0.2 × 0.25 ＝ 0.05 です。同時に起こりうるので排反ではありません。'],
+  summary:'独立と排反を区別し、独立な事象の積事象の確率を掛けて求めることを確かめました。'},
+ {label:'判断3',cat:'確率の使い分けの判断',
+  prompt:'箱に部品が 10 個入っていて、そのうち 2 個が不良です。箱から 1 個を無作為に取り出し、<strong>箱に戻さずに</strong>、残りから 2 個目を無作為に取り出します。2 個とも不良である確率について、計算と値の両方が正しいものを選んでください。値は小数第3位を四捨五入しています。',
+  table:'',
+  ex:{choices:[
+   {t:'1 個目の結果で 2 個目は変わらないとして、2/10 × 2/10 ≒ 0.04',fb:'この選択肢は、1 個目を戻したときと同じ確率で 2 個目を計算しています。1 個目を取り出した後、箱の中の個数と不良の数がどうなっているかを確かめてください。',refs:[S+'independence',S+'conditional']},
+   {t:'不良 2 個を足し合わせる和の法則で、2/10 ＋ 1/9 ≒ 0.31',fb:'この選択肢は、「2 個とも」の確率を和で求めています。2 回続けて起こる確率をどの式で求めるかを確かめてください。',refs:[S+'conditional']},
+   {t:'1 個目の確率だけを使って、1 回分の 2/10 ≒ 0.20',fb:'この選択肢は、1 個目が不良である確率だけを求めています。2 個目も不良であることを、どう計算に入れるかを確かめてください。',refs:[S+'conditional']},
+   {t:'乗法定理で、1 個目の後の残り 9 個を使い、2/10 × 1/9 ≒ 0.02',ok:true}]},
+  steps:['1 個目が不良である確率は 2/10 です。','戻さないので、1 個目が不良だったという条件のもとでは、残り 9 個のうち不良は 1 個で、2 個目が不良の確率は 1/9 です。','乗法定理で 2/10 × 1/9 ＝ 2/90 ≒ 0.022、四捨五入して 0.02 です。'],
+  summary:'非復元抽出では 2 回の取り出しが独立でないことを判断し、乗法定理で条件付き確率を掛けることを確かめました。'},
+ {label:'計算1',cat:'確率の計算',
+  prompt:'ある日に検査したボルト 50 本を、作った機械（M1・M2）と判定ごとに数えました。50 本から 1 本を無作為に選ぶとき、選んだボルトが「機械 M2 で作られた、または不適合品である」確率を求めてください。',
+  table:tbl('機械と判定ごとのボルトの本数（本）',['機械','不適合品','適合品','合計'],[['M1','3','27','30'],['M2','2','18','20'],['合計','5','45','50']]),
+  ans:0.46,fb:'不正解です。M2 製の本数と不適合品の本数のうち、両方に数えられているボルトがあるかを表で確かめ、重なりを何回数えているかを見直してください。',refs:[S+'complement-addition'],
+  steps:['P(M2) ＝ 20/50、P(不適合品) ＝ 5/50、P(M2 ∩ 不適合品) ＝ 2/50 です。','M2 製の不適合品 2 本は両方に数えられているので、和の法則で 1 回分引きます。','20/50 ＋ 5/50 − 2/50 ＝ 23/50 ＝ 0.46 です。'],
+  summary:'表から和事象の確率を、重なりを二重に数えずに求めることを確かめました。'},
+ {label:'計算2',cat:'確率の計算',
+  prompt:'製品は工程 A と工程 B を順に通ります。工程 A で不具合が起こる確率は 0.2、工程 B で不具合が起こる確率は 0.1 で、2 つの工程の不具合は独立に起こるものとします。1 個の製品で、少なくとも一方の工程で不具合が起こる確率を求めてください。',
+  table:'',ans:0.28,fb:'不正解です。「少なくとも一方」の余事象は何かを確かめ、その確率を独立の考え方で求めてから 1 から引いているかを見直してください。',refs:[S+'independence',S+'complement-addition'],
+  steps:['「少なくとも一方で不具合」の余事象は「どちらでも不具合が起こらない」です。','工程の不具合は独立なので、どちらでも起こらない確率は（1 − 0.2）×（1 − 0.1）＝ 0.8 × 0.9 ＝ 0.72 です。','求める確率は 1 − 0.72 ＝ 0.28 です（和の法則でも 0.2 ＋ 0.1 − 0.2 × 0.1 ＝ 0.28）。'],
+  summary:'余事象と独立な事象の積を組み合わせて、「少なくとも一方」の確率を求めることを確かめました。'}
+];
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((c,k)=>`<button type="button" data-v="${k}" onclick="setCase(${k})">${c.label}（${c.cat==='確率の計算'?'計算':'判断'}）</button>`).join('');}
+function renderCase(){
+  const c=ITEMS[curCase];
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===curCase)));
+  document.getElementById('ie-heading').innerHTML=`<span class="exercise-label">${c.cat}</span><br>${c.prompt}`;
+  document.getElementById('ie-table').innerHTML=c.table||'';
+  if(c.ex){document.getElementById('ie-num').style.display='none';renderChoice('ie',c.ex);}
+  else{document.getElementById('ie-choices').innerHTML='';document.getElementById('ie-num').style.display='block';const inp=document.getElementById('ie-input');inp.value='';inp.classList.remove('input-error');}
+  document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、'+c.summary+'</p>';
+}
+function checkIeNum(){
+  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice','0 以上の数を、半角数字と小数点で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(near(v,c.ans)){showFeedback('ie','correct','正解です。解説で、使った法則と計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+
+['ex1b','ex2b','ex3b','ex4a'].forEach(id=>renderChoice(id));
+gridButtons('fig2');gridButtons('fig3');gridRender('fig2');gridRender('fig3');simRender();caseButtons();renderCase();
+</script>
+</body></html>
