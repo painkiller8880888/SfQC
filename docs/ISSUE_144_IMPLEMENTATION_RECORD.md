@@ -9,7 +9,7 @@ This implementation follows the adopted mock in [PR #154](https://github.com/pai
 | Mock in PR #154 | Production implementation in this change |
 |---|---|
 | A standalone HTML mock that does not affect lesson routes or saved learning data | One `included` registry lesson with the existing prerequisite `math-ratios-percentages`, four fixed section anchors, and the shared lesson, review, practice, history, and storage paths |
-| The 20-product L1/L2 story and its table written inside the mock | A single frozen product dataset shared by the lesson table, event grid, conditional-probability grid, simulation, and exercise generators |
+| The 20-product L1/L2 story and its table written inside the mock | A single frozen product dataset shared by the lesson table, event grid, conditional-probability grid, and simulation; the independent-practice cases use separate data to check transfer |
 | Three mock figures: sampling simulation, event grid, and changing conditional denominator | Three code-rendered React figures registered in the normal figure renderer; simulation uses seed `20261215`, supports 10/100/1000 trials, plots a 0–1 vertical scale, and resets to the same sequence |
 | Eight representative embedded questions | Eight fixed catalog questions (two per section) use the common numeric/choice grading and review UI. Section calculations use rounding precision 2, 2, 2, and 3 digits for the requested results `0.24`, `0.30`, `0.25`, and `0.855`. |
 | Two proposed independent-practice categories | `probability-judgment` has three indexed cases; `probability-calculation` has seeded union and independent-stage generators. Numeric response evaluation uses the shared rounding contract. |
