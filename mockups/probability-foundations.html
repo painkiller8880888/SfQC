@@ -2,7 +2,7 @@
 <html lang="ja"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>モックアップ v1: 確率の基礎（probability-foundations） #143</title>
+<title>モックアップ v2: 確率の基礎（probability-foundations） #143</title>
 <style>
   :root {
     --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
@@ -163,7 +163,7 @@
 </head>
 <body>
 <div class="status-bar">
-  <div><span class="tag">MOCKUP v1</span><span style="margin-left:8px;">Issue #143 新規教材制作 05A：確率の基礎（初版・レビュー前）</span></div>
+  <div><span class="tag">MOCKUP v2</span><span style="margin-left:8px;">Issue #143 新規教材制作 05A：確率の基礎（第1回レビュー R1〜R3 反映版）</span></div>
   <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
 </div>
 <div class="shell">
@@ -229,7 +229,7 @@ P(不適合品) ＝ 4 ÷ 20 ＝ 0.2</div>
       <div id="sim-plot"></div>
       <table class="data-table" id="sim-table">
         <caption>これまでの記録（いまの図の値。回数を追加するたびに1行増えます）</caption>
-        <thead><tr><th>回数（回）</th><th>不適合品が出た回数（回）</th><th>観測した割合</th></tr></thead>
+        <thead><tr><th>回数（回）</th><th>不適合品が出た回数（回）</th><th>観測した割合（割り切れない値は ≒ 小数第4位を四捨五入）</th></tr></thead>
         <tbody></tbody>
       </table>
       <div class="ctl-row"><button class="btn ghost" type="button" onclick="simReset()">初期状態に戻す</button></div>
@@ -460,7 +460,8 @@ P(適合品) ＝ 1 − 0.2 ＝ 0.8（16 ÷ 20 と同じ）</div>
     <p>反対に、<i>A</i> が起こったと分かっても <i>D</i> の確率が変わらないとき、つまり <i>P</i>(<i>D</i> | <i>A</i>) ＝ <i>P</i>(<i>D</i>) のとき、<i>A</i> と <i>D</i> は<strong>独立</strong>であるといいます。乗法定理に入れると、独立なら積事象の確率は確率の積になります。</p>
     <div class="formula-block">A と D が独立 ⇔ P(A ∩ D) ＝ P(A) × P(D)
 本日の 20 個：P(A) × P(D) ＝ 0.4 × 0.2 ＝ 0.08、P(A ∩ D) ＝ 0.15 → 独立でない</div>
-    <p>独立かどうかは、事象の意味から決めつけず、確率で確かめます。本日の 20 個で <i>A</i> と <i>D</i> が独立になるには、L2 製の不適合品が 20 × 0.08 ＝ 1.6 個でなければなりません。個数は整数なので、この 20 個の記録では、L2 製の不適合品が何個であっても独立にはなりません。記録した個数から独立かを判断するときは、このように個数の割合が積の形にちょうど一致するかを見ます。</p>
+    <p>独立かどうかは、事象の意味から決めつけず、確率で確かめます。ここでの判断は「本日の 20 個から 1 個を等確率で選ぶ」という試行についてのもので、L2 製 8 個・不適合品 4 個という個数（表の合計の行と列）を固定したうえでの判断です。この試行で <i>A</i> と <i>D</i> が独立になるには、L2 製の不適合品が 20 × 0.08 ＝ 1.6 個でなければなりません。個数は整数なので、この 20 個では、L2 製の不適合品が何個であっても独立にはなりません。</p>
+    <p>これは、工程そのもの（L2 で作ると不適合品が出やすいか）を判断したことにはなりません。工程から作られる製品の不適合の起こりやすさがラインによって違うかは、有限個の観測結果がちょうど積の形に一致するかどうかでは判断できません。偶然のばらつきを考えに入れて判断する方法は、後の推定・検定の単元で扱います。</p>
     <p><strong>排反</strong>（第2節）と<strong>独立</strong>は、別の性質です。排反は「同時に起こらない」、独立は「一方が起こったと分かっても、他方の確率が変わらない」です。確率が 0 でない 2 つの事象が排反なら、一方が起こると他方は確率 0 になるので、独立ではありません。例えば L1 製と L2 製は排反で、L2 製だと分かると L1 製である確率は 0.6 から 0 に変わります。</p>
     <table class="data-table">
       <caption>独立と排反の判断の軸</caption>
@@ -470,6 +471,8 @@ P(適合品) ＝ 1 − 0.2 ＝ 0.8（16 ÷ 20 と同じ）</div>
         <tr><th>独立</th><td>一方を条件にすると、他方の確率が変わるか</td><td><i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ <i>P</i>(<i>A</i>) × <i>P</i>(<i>D</i>)</td></tr>
       </tbody>
     </table>
+    <p>独立な 2 つの事象では、一方または両方を余事象に替えても独立です。例えば <i>A</i> と <i>D</i> が独立なら、<i>P</i>(<i>A</i> ∩ <i>D</i><sup>c</sup>) ＝ <i>P</i>(<i>A</i>) − <i>P</i>(<i>A</i> ∩ <i>D</i>) ＝ <i>P</i>(<i>A</i>) − <i>P</i>(<i>A</i>)<i>P</i>(<i>D</i>) ＝ <i>P</i>(<i>A</i>) × <i>P</i>(<i>D</i><sup>c</sup>) となり、「起こる」と「起こらない」の組でも確率を掛けられます。</p>
+    <p>独立になる例も見ておきます。表と裏が同じ程度に出やすい硬貨と、1〜6 の目が同じ程度に出やすいさいころを1回ずつ投げると、結果は 2 × 6 ＝ 12 通りで等確率です。「硬貨が表」は 6 通りで確率 6/12 ＝ 1/2、「さいころが 6」は 2 通りで 2/12 ＝ 1/6、両方は 1 通りで 1/12 です。1/2 × 1/6 ＝ 1/12 と一致するので、この 2 つの事象は独立です。余事象どうしの「硬貨が裏」と「さいころが 6 でない」も、両方は 5 通りで 5/12 ＝ 1/2 × 5/6 となり独立です。</p>
     <p>取り出し方も独立かどうかに関わります。20 個から 1 個取り出して<strong>戻してから</strong>（復元抽出）2 個目を取り出すなら、2 個目も同じ 20 個から選ぶので、1 個目の結果は 2 個目の確率を変えません。2 回とも不適合品の確率は 0.2 × 0.2 ＝ 0.04 です。<strong>戻さずに</strong>（非復元抽出）取り出すと、第3節で見たように 2 個目の確率は 1 個目の結果で変わるので独立ではなく、0.04 ではなく 4/20 × 3/19 ≒ 0.032 です。</p>
 
     <details class="more-precise">
@@ -563,7 +566,7 @@ P(適合品) ＝ 1 − 0.2 ＝ 0.8（16 ÷ 20 と同じ）</div>
 </div>
 
 <div class="annot">
-  <h3>このモックアップについて（レビュー用メモ・v1）</h3>
+  <h3>このモックアップについて（レビュー用メモ・v2）</h3>
   <ul>
     <li><strong>学習目標（案）</strong>：試行・結果・標本空間・事象を定め、等確率のときに確率を結果の数の比で求め、確率と観測した割合（相対度数）を区別する。余事象と和の法則で、重なりを二重に数えずに確率を求める。条件付き確率を「分母を条件の中だけにする」と読み、<i>P</i>(<i>A</i> | <i>B</i>) と <i>P</i>(<i>B</i> | <i>A</i>) を区別して乗法定理を使う（条件の確率が 0 の場合を含む）。独立を確率で判断し、排反と区別し、復元・非復元抽出の違いを説明する（registry の plannedLesson「事象・確率・独立・条件付き確率の基本を計算・解釈する。」を具体化）。</li>
     <li><strong>前提</strong>：<code>math-ratios-percentages</code>（registry・前提マップの既存宣言どおり。変更なし）。確率を比・割合として計算するために使います。本文の復習リンクはすべて本単元内の節を指し、前提の追加・変更はしません。<code>math-counting</code> への依存辺は追加しません（README の方針どおり。本モックは数え上げを個数の表と列挙で行い、順列・組合せを使いません）。公式項目IDは既存宣言どおりなし（数学・統計の橋渡し単元）。</li>
@@ -572,13 +575,14 @@ P(適合品) ＝ 1 − 0.2 ＝ 0.8（16 ÷ 20 と同じ）</div>
     <li><strong>Issue の区別事項への対応</strong>：<i>P</i>(<i>A</i> | <i>B</i>) と <i>P</i>(<i>B</i> | <i>A</i>)＝第3節本文の3つの確率の表・演習 3B・独立演習「判断1」。独立と排反＝第4節本文の判断軸の表・演習 4A・独立演習「判断2」。積の法則の条件＝第4節（独立のときだけ確率の積）、第3節（一般には条件付き確率を掛ける）、独立演習「判断3」（非復元）、第4節「もっと正確に」（工程を独立とみなす仮定）。重なりの二重計上＝第2節・演習 2A・独立演習「計算1」。条件事象の確率 0＝第3節「もっと正確に」（L3 製が 0 個の例。0 とも 1 とも決めない）。事象の確率と観測割合＝第1節本文・図1・演習 1B。確率変数・分布は扱わず、後続（#145）へ残します。</li>
     <li><strong>ベイズの扱い</strong>：第3節「もっと正確に」で、<i>P</i>(<i>A</i> | <i>D</i>) を <i>P</i>(<i>D</i> | <i>A</i>) から求める式を、表から直接数えた 0.75 と一致することの確認として示すにとどめました（Issue「理解を助ける範囲で扱う」）。全確率の公式を使う計算演習は置いていません。</li>
     <li><strong>節内演習</strong>：各節2枠（計8問）。第1節＝確率の計算（1A・数値）と確率／観測割合の判断（1B・選択）、第2節＝和の法則の計算（2A・数値）と排反なら足してよい判断（2B・選択）、第3節＝条件付き確率の計算（3A・数値）と向きの区別（3B・選択）、第4節＝独立と排反の判断（4A・選択）と独立と余事象の計算（4B・数値）。同じ概念について「計算できる」と「使ってよい条件・向きを判断できる」を別の到達点として確かめるため、各節2枠としました（§2.3）。計算結果そのものを問う4問は数値入力（§2.5）、判断を問う4問は選択式です。初回の正答位置は 1B＝3番目、2B＝1番目、3B＝4番目、4A＝2番目です。</li>
-    <li><strong>数値入力の形式</strong>：確率を小数で入力し、割り切れる値だけを出題して完全一致で採点します（丸め指示が不要な設計）。入力形式エラーは「0 以上の数を、半角数字と小数点で入力してください。」のみで、値の例を示しません（§5.2）。分数入力を受け付けるかは本実装で判断したい点です。</li>
+    <li><strong>数値入力の形式</strong>：確率を小数で入力し、割り切れる値だけを出題し、浮動小数の表現誤差（1e-9 未満）を許容して一致を判定します（丸め指示が不要な設計）。判定方法と説明の一致は、既存の採点契約に合わせて本実装（#144）で扱います。入力形式エラーは「0 以上の数を、半角数字と小数点で入力してください。」のみで、値の例を示しません（§5.2）。分数入力を受け付けるかは本実装で判断したい点です。</li>
     <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「場面を読んで、和・積・条件付き・独立のどれを使うかを判断して計算できること」で、確率変数・二項分布・推定へ進む前に、場面と数値を変えた再演習が必要なため。カテゴリ案は「確率の使い分けの判断」（選択3事例：条件付きの向き、独立の積、非復元の乗法定理。選択肢は「計算手順と値」の観点・順序をそろえた）と「確率の計算」（数値2問：表からの和事象、余事象と独立の組合せ。本実装では表の個数や確率を変えた seed 生成を想定）の2つです。</li>
     <li><strong>コード描画</strong>：図1（復元抽出のくり返しと観測割合の折れ線、SVG）、図2・図3（製品 20 個のマス目で事象・条件を強調、HTML/CSS）はすべてコード描画です。図1は固定初期値の疑似乱数（mulberry32）で、初期状態に戻すと同じ列を再現します（実装では固定 seed の疑似乱数とする想定）。図2・図3の内容は表示欄の個数・式でも、図1の内容は記録表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です。</li>
     <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。モックでは同一ページ内の移動のみで、入れ子の復習と再読込後の初期化はモック対象外です。</li>
     <li><strong>出典</strong>：OpenStax Introductory Statistics 2e（Web版）§3.1〜3.4 の各節本文を 2026-12-15 に照合しました。照合内容は「出典」欄に節ごとに記録しています。例・設問・表と図のデータはすべて独自作成で、OpenStax の例題・演習文は転載していません。</li>
     <li><strong>検算</strong>：本文・演習・選択肢・解説の全数値（0.2、0.45、0.375、0.75、0.15、12/380、0.08、0.24、0.3、0.25、5/8、5/16、5/40、0.855、3/20、3/5、0.05、0.45、0.40、2/90、0.04、0.46、0.28）を Python の分数計算で別に計算して照合しました。本文の例（20 個の表）と演習のデータ（25 個、30 個、40 個×2、50 個×2、硬貨、工程）は重複しません。</li>
     <li><strong>未検証</strong>：Chrome での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測（担当：所有者）。</li>
+    <li><strong>v2 の変更（第1回レビュー反映）</strong>：R1 演習 2B の誤答選択肢を、記載の手順どおりの値 0.03（0.03 ＋ 0.02 − 0.02）に修正し、全選択式（節内・独立演習）の正答・誤答の手順と値を再照合した。R2 図1〜図3 の確率・割合表示で、割り切れない値は分数を正確な値として残し「≒ 小数（小数第4位を四捨五入）」と表示するようにした（例：1/12 ≒ 0.083）。R3 第4節で、独立の判断が「本日の 20 個から等確率で 1 個選ぶ」試行についてのもの（周辺の個数を固定）であり、工程の独立性は有限の観測が積の形に一致するかでは判断できないことを明記した。改善推奨：独立な事象の余事象どうしも独立であることの説明と、独立になる例（硬貨とさいころ）を第4節本文に追加した（演習 4B の前提）。</li>
     <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新（後続の本実装 #144 で扱う）。</li>
   </ul>
 </div>
@@ -653,7 +657,7 @@ const EX={
  ex2b:{choices:[
   {t:'0.05。同時に起こらない（排反な）ので、確率をそのまま足せる',ok:true},
   {t:'0.0006。両方とも規格外の向きなので、確率を掛けて求める',fb:'この選択肢は、「または」の確率を、確率の積で求めています。積で表せるのは、どのような事象の確率かを確かめてください。',refs:[S+'complement-addition',S+'independence']},
-  {t:'0.04。重なりの分として、小さい方の確率 0.02 を 1 回分引く',fb:'この選択肢は、重なりの確率を小さい方の確率としています。問題文から、2 つの事象が同時に起こることがあるかを確かめ、引く項の値を見直してください。',refs:[S+'complement-addition']},
+  {t:'0.03。重なりの分として、小さい方の確率 0.02 を 1 回分引く',fb:'この選択肢は、重なりの確率を小さい方の確率としています。問題文から、2 つの事象が同時に起こることがあるかを確かめ、引く項の値を見直してください。',refs:[S+'complement-addition']},
   {t:'0.95。規格外でない確率を、余事象の考え方で 1 から求める',fb:'この選択肢は、求める事象の余事象の確率を答えています。求めるのが「規格外である」確率か「規格外でない」確率かを確かめてください。',refs:[S+'complement-addition']}]},
  ex3b:{choices:[
   {t:'夜勤 16 個のうちの不適合品 5 個で、5 ÷ 16 ≒ 0.31',fb:'この選択肢は、夜勤を条件にして、その中での不適合品の確率を求めています。問題文で、どちらが条件（分母の対象）かを確かめてください。',refs:[S+'conditional']},
@@ -699,7 +703,10 @@ const G={fig2:{ev:'A',cond:'none'},fig3:{ev:'D',cond:'A'}};
 const G0={fig2:{ev:'A',cond:'none'},fig3:{ev:'D',cond:'A'}};
 const FIG_EVS={fig2:['A','D','AandD','AorD','Dc'],fig3:['D','A','L1']};
 function fr(a,b){return `${a}/${b}`;}
-function dec(a,b){const v=a/b;return (Math.round(v*1000)/1000).toString();}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function terminates(a,b){if(a===0)return true;let d=b/gcd(a,b);while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1;}
+// 割り切れる場合は「＝ 小数」、割り切れない場合は「≒ 小数（小数第4位を四捨五入）」
+function dec(a,b){if(terminates(a,b))return '＝ <b>'+String(a/b)+'</b>';return '≒ <b>'+(Math.round(a/b*1000)/1000).toFixed(3)+'</b>（小数第4位を四捨五入）';}
 function gridButtons(fig){
   document.getElementById(fig+'-ev').innerHTML='<div class="ctl-label">事象</div>'+FIG_EVS[fig].map(k=>`<button type="button" data-v="${k}" onclick="gridSet('${fig}','ev','${k}')">${EVENTS[k].t}</button>`).join('');
   if(fig==='fig3')document.getElementById('fig3-cond').innerHTML='<div class="ctl-label">条件</div>'+Object.keys(CONDS).map(k=>`<button type="button" data-v="${k}" onclick="gridSet('fig3','cond','${k}')">${CONDS[k].t}</button>`).join('');
@@ -713,12 +720,12 @@ function gridRender(fig){
   document.getElementById(fig+'-grid').innerHTML=PRODUCTS.map(p=>{const inC=cd.f(p);const on=inC&&ev.f(p);return `<div class="tile${on?' on':''}${inC?'':' out'}">${p.id}<span class="mk">${p.line}・${p.def?'不':'適'}</span></div>`;}).join('');
   const nC=PRODUCTS.filter(cd.f).length;const nE=PRODUCTS.filter(p=>cd.f(p)&&ev.f(p)).length;
   let d;
-  if(fig==='fig2'){d=`${ev.t} に入る製品：<b>${nE} 個</b>／全体 20 個　→　確率 ${fr(nE,20)} ＝ <b>${dec(nE,20)}</b>`;
+  if(fig==='fig2'){d=`${ev.t} に入る製品：<b>${nE} 個</b>／全体 20 個　→　確率 ${fr(nE,20)} ${dec(nE,20)}`;
     if(st.ev==='AorD')d+='<br>8 個（A）＋ 4 個（D）− 3 個（A ∩ D）＝ 9 個';
     if(st.ev==='Dc')d+='<br>1 − P(D) ＝ 1 − 0.2 ＝ 0.8';}
   else{
-    d=st.cond==='none'?`条件なし：分母は全体の <b>20 個</b>。そのうち ${ev.t} は <b>${nE} 個</b>　→　${fr(nE,20)} ＝ <b>${dec(nE,20)}</b>`
-      :`${cd.t} の製品だけが対象で、分母は <b>${nC} 個</b>。そのうち ${ev.t} は <b>${nE} 個</b>　→　条件付き確率 ${fr(nE,nC)} ＝ <b>${dec(nE,nC)}</b>`;}
+    d=st.cond==='none'?`条件なし：分母は全体の <b>20 個</b>。そのうち ${ev.t} は <b>${nE} 個</b>　→　${fr(nE,20)} ${dec(nE,20)}`
+      :`${cd.t} の製品だけが対象で、分母は <b>${nC} 個</b>。そのうち ${ev.t} は <b>${nE} 個</b>　→　条件付き確率 ${fr(nE,nC)} ${dec(nE,nC)}`;}
   document.getElementById(fig+'-display').innerHTML=d;
 }
 
@@ -727,9 +734,10 @@ const SIM={x:20261215,n:0,c:0,hist:[]};
 function rnd(){SIM.x=(SIM.x+0x6D2B79F5)|0;let t=SIM.x;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
 function simAdd(k){
   for(let i=0;i<k;i++){const r=Math.floor(rnd()*20);SIM.n++;if(PRODUCTS[r].def)SIM.c++;SIM.hist.push(SIM.c/SIM.n);}
-  const tb=document.querySelector('#sim-table tbody');tb.insertAdjacentHTML('beforeend',`<tr><td class="num">${SIM.n}</td><td class="num">${SIM.c}</td><td class="num">${(SIM.c/SIM.n).toFixed(3)}</td></tr>`);
+  const tb=document.querySelector('#sim-table tbody');tb.insertAdjacentHTML('beforeend',`<tr><td class="num">${SIM.n}</td><td class="num">${SIM.c}</td><td class="num">${ratioText(SIM.c,SIM.n)}</td></tr>`);
   simRender();
 }
+function ratioText(a,b){return terminates(a,b)?String(a/b):'≒ '+(Math.round(a/b*1000)/1000).toFixed(3);}
 function simReset(){SIM.x=20261215;SIM.n=0;SIM.c=0;SIM.hist=[];document.querySelector('#sim-table tbody').innerHTML='';simRender();}
 function simRender(){
   const W=480,H=220,L=44,R=12,T=12,B=34;const pw=W-L-R,ph=H-T-B;
@@ -743,7 +751,7 @@ function simRender(){
   if(n>0){const step=Math.max(1,Math.floor(n/400));let d='';for(let i=0;i<n;i+=step){d+=(d?'L':'M')+X(i+1).toFixed(1)+','+Y(SIM.hist[i]).toFixed(1);}d+='L'+X(n).toFixed(1)+','+Y(SIM.hist[n-1]).toFixed(1);s+=`<path d="${d}" style="fill:none;stroke:var(--fig-path);stroke-width:2.5"/>`;}
   s+='</svg>';
   document.getElementById('sim-plot').innerHTML=s;
-  document.getElementById('sim-display').innerHTML=n?`${SIM.n} 回のうち不適合品は <b>${SIM.c} 回</b>　→　観測した割合 ${SIM.c} ÷ ${SIM.n} ＝ <b>${(SIM.c/SIM.n).toFixed(3)}</b>（確率は 0.2 のまま）`:'まだ試行していません。ボタンで回数を追加してください。縦軸は観測した割合、破線は確率 0.2 です。';
+  document.getElementById('sim-display').innerHTML=n?`${SIM.n} 回のうち不適合品は <b>${SIM.c} 回</b>　→　観測した割合 ${SIM.c} ÷ ${SIM.n} ${dec(SIM.c,SIM.n)}（確率は 0.2 のまま）`:'まだ試行していません。ボタンで回数を追加してください。縦軸は観測した割合、破線は確率 0.2 です。';
 }
 
 // ---- independent exercise (proposal) ----
