@@ -6,17 +6,18 @@ import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { getExerciseGradingData, getExerciseQuestionDisplay } from '../src/lesson-contract.mjs'
 import {
   generateProbabilityFoundationsExercise,
-  probabilityFoundationsExerciseInternals,
   probabilityFoundationsFixedExerciseDefinitions,
 } from '../src/probability-foundations-exercises.mjs'
 import {
   conditionalEventDefinitions,
   conditionalProbabilityCounts,
   probabilityConditionDefinitions,
+  probabilityConditionProductIds,
   probabilityEventCount,
   probabilityOverviewRows,
   probabilityProducts,
   probabilitySimulationSeed,
+  formatProbabilityRatio,
   simulateProbabilitySample,
 } from '../src/probability-foundations-data.mjs'
 
@@ -45,8 +46,11 @@ test('probability lesson keeps one canonical twenty-product dataset for all figu
   ]
   const counts = probabilityConditionDefinitions.map(({ id: conditionId }) =>
     conditionalEventDefinitions.map(({ id: eventId }) => conditionalProbabilityCounts(eventId, conditionId)))
+  const conditionProductSets = probabilityConditionDefinitions.map(({ id }) => new Set(probabilityConditionProductIds(id)))
   assert.equal(counts.flat().length, 12)
   assert.deepEqual(counts.map((row) => row.map(({ eventCount, conditionCount }) => [eventCount, conditionCount])), expectedCounts)
+  assert.deepEqual(conditionProductSets.map((members) => members.size), [20, 8, 4, 12])
+  assert.deepEqual(probabilityConditionProductIds('A'), probabilityProducts.filter(({ line }) => line === 'L2').map(({ id }) => id))
 
   const lesson = lessonRegistry.lessons.find(({ lessonId }) => lessonId === 'probability-foundations')
   assert.equal(lesson.availability, 'included')
@@ -60,16 +64,20 @@ test('probability lesson keeps one canonical twenty-product dataset for all figu
   assert.deepEqual(table.rows, probabilityOverviewRows())
 })
 
-test('fixed sample sizes in the simulation reproduce the same sequence from its recorded seed', () => {
+test('simulation adds the requested trials, keeps a deterministic prefix, and formats exact ratios consistently', () => {
   assert.equal(probabilitySimulationSeed, 20261215)
-  for (const trialCount of [0, 10, 100, 1000]) {
+  for (const trialCount of [0, 10, 110, 1110]) {
     const first = simulateProbabilitySample(trialCount)
     const reset = simulateProbabilitySample(trialCount, probabilitySimulationSeed)
     assert.deepEqual(first, reset)
     assert.equal(first.length, trialCount)
     assert.ok(first.every(({ observedRate }) => observedRate >= 0 && observedRate <= 1))
   }
-  for (const invalid of [-1, 1001, 1.5, Number.NaN]) {
+  assert.deepEqual(simulateProbabilitySample(110).slice(0, 10), simulateProbabilitySample(10))
+  assert.deepEqual(simulateProbabilitySample(1110).slice(0, 110), simulateProbabilitySample(110))
+  assert.match(formatProbabilityRatio(1, 12), /^1\/12 ≒ 0\.083（小数第4位を四捨五入）$/u)
+  assert.match(formatProbabilityRatio(55, 110), /^55\/110 ＝ 0\.5$/u)
+  for (const invalid of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
     assert.throws(() => simulateProbabilitySample(invalid), RangeError)
   }
 })
@@ -122,10 +130,23 @@ test('the four sections contain two fixed questions each with the approved initi
     const { evaluation } = getExerciseGradingData(instance)
     return display.response.choices.find(({ id }) => id === evaluation.correctChoiceId).text
   }
-  assert.match(correctChoiceText('sample-space-uniform-pick'), /モデル上の不適合確率は4\/20=0\.20、観測相対度数は23\/100=0\.23/u)
-  assert.match(correctChoiceText('complement-addition-disjoint'), /0\.7/u)
-  assert.match(correctChoiceText('conditional-zero-denominator'), /3\/4.*3\/8/u)
-  assert.match(correctChoiceText('independence-vs-exclusive'), /排反だが、独立ではない/u)
+  assert.match(correctChoiceText('sample-space-uniform-pick'), /表の確率は0\.5のまま.*観測割合0\.7/u)
+  assert.match(correctChoiceText('complement-addition-disjoint'), /0\.05.*排反/u)
+  assert.match(correctChoiceText('conditional-direction'), /5÷8≒0\.63/u)
+  assert.match(correctChoiceText('independence-vs-exclusive'), /P\(J∩K\)=0.*0\.3×0\.2=0\.06/u)
+  const sampleSpaceQuestion = generateLessonExercise('probability-foundations', 'sample-space-equal-outcomes')
+  assert.match(getExerciseQuestionDisplay(sampleSpaceQuestion).prompt, /各回は互いに独立/u)
+  const conditionalQuestion = generateLessonExercise('probability-foundations', 'conditional-direction')
+  assert.deepEqual(getExerciseQuestionDisplay(conditionalQuestion).table, {
+    caption: '勤務帯と判定ごとの製品の個数（個）',
+    rowHeaderLabel: '勤務帯',
+    columnLabels: ['不適合品', '適合品', '合計'],
+    rows: [
+      { label: '日勤', values: ['3', '21', '24'] },
+      { label: '夜勤', values: ['5', '11', '16'] },
+      { label: '合計', values: ['8', '32', '40'] },
+    ],
+  })
 })
 
 test('fixed probability inputs follow the shared decimal rounding rules', () => {
@@ -139,71 +160,90 @@ test('fixed probability inputs follow the shared decimal rounding rules', () => 
 test('the indexed independent-practice category exposes all three distinct decision cases', () => {
   const questions = [0, 1, 2].map((index) => generateProbabilityFoundationsExercise('probability-judgment', index))
   assert.equal(new Set(questions.map(({ prompt }) => prompt)).size, 3)
-  assert.deepEqual(questions.map(({ answer }) => answer), [0, 1, 1])
+  assert.deepEqual(questions.map(({ answer }) => answer), [1, 1, 3])
   assert.ok(questions.every(({ choices, choiceFeedback }) => choices.length === 4 && choiceFeedback.length === 3))
-  assert.match(questions[0].prompt, /条件付き|条件の/u)
+  assert.match(questions[0].prompt, /仕入先Y|条件/u)
+  assert.match(questions[0].prompt, /50個.*Xの30個.*Yの20個/u)
   assert.match(questions[1].solution, /排反/u)
-  assert.match(questions[2].prompt, /戻さず/u)
+  assert.match(questions[2].prompt, /10個.*2個が不良.*戻さず/u)
+  assert.match(questions[2].steps.join(' '), /2\/10.*1\/9.*2\/90/u)
   assert.throws(() => generateProbabilityFoundationsExercise('probability-judgment', -1), RangeError)
   assert.throws(() => generateProbabilityFoundationsExercise('probability-judgment', 3), RangeError)
 })
 
-test('all 65535 union seeds are deterministic, valid, and reach all 232 unique candidates', { timeout: 30000 }, () => {
-  const candidates = probabilityFoundationsExerciseInternals.unionCandidates
-  assert.equal(candidates.length, 232)
-  assert.equal(new Set(candidates.map(({ denominator, equipmentCount, defectiveCount, overlap }) =>
-    `${denominator}|${equipmentCount}|${defectiveCount}|${overlap}`)).size, 232)
-  assert.ok(candidates.every(({ numerator, denominator }) => numerator / denominator !== 0.5))
-  for (const candidate of candidates) {
-    const { denominator, equipmentCount, defectiveCount, overlap, numerator } = candidate
-    const categories = [overlap, equipmentCount - overlap, defectiveCount - overlap,
-      denominator - equipmentCount - defectiveCount + overlap]
-    assert.ok(categories.every((count) => Number.isInteger(count) && count >= 0))
-    assert.equal(categories.reduce((sum, count) => sum + count, 0), denominator)
-    assert.equal(categories[0] + categories[1] + categories[2], numerator)
+test('all 65535 union seeds produce independently checked valid questions and reach every candidate', { timeout: 30000 }, () => {
+  const expectedCandidates = new Set()
+  for (const denominator of [50, 100]) {
+    for (const equipmentCount of [15, 20, 25, 30]) {
+      for (const defectiveCount of [3, 5, 8, 10]) {
+        for (let overlap = 0; overlap <= defectiveCount; overlap += 1) {
+          const numerator = equipmentCount + defectiveCount - overlap
+          const cells = [overlap, equipmentCount - overlap, defectiveCount - overlap,
+            denominator - equipmentCount - defectiveCount + overlap]
+          assert.ok(cells.every((count) => Number.isInteger(count) && count >= 0))
+          assert.equal(cells.reduce((sum, count) => sum + count, 0), denominator)
+          if (numerator / denominator !== 0.5) {
+            expectedCandidates.add(`${denominator}|${equipmentCount}|${defectiveCount}|${overlap}`)
+          }
+        }
+      }
+    }
   }
+  assert.equal(expectedCandidates.size, 232)
 
-  const reachable = new Set()
+  const reachableQuestions = new Set()
   for (let seed = 1; seed <= 65535; seed += 1) {
-    const index = (seed - 1) % candidates.length
-    reachable.add(index)
     const first = generateProbabilityFoundationsExercise('probability-union-calculation', seed)
     const second = generateProbabilityFoundationsExercise('probability-union-calculation', seed)
-    const candidate = candidates[index]
-    const scaled = Math.floor((2 * candidate.numerator * 100 + candidate.denominator) / (2 * candidate.denominator))
-    const expectedAnswer = `${Math.floor(scaled / 100)}.${String(scaled % 100).padStart(2, '0')}`
+    const match = first.prompt.match(/全体(\d+)個.*設備Aの対象は(\d+)個、不適合品は(\d+)個で、両方に当てはまる対象は(\d+)個/u)
+    assert.ok(match, `seed ${seed}: prompt should expose the generated parameters`)
+    const [, denominator, equipmentCount, defectiveCount, overlap] = match.map(Number)
+    const key = `${denominator}|${equipmentCount}|${defectiveCount}|${overlap}`
+    assert.ok(expectedCandidates.has(key), `seed ${seed}: generated candidate must be valid`)
+    reachableQuestions.add(key)
+    const numerator = equipmentCount + defectiveCount - overlap
+    const cells = [overlap, equipmentCount - overlap, defectiveCount - overlap,
+      denominator - equipmentCount - defectiveCount + overlap]
+    assert.ok(cells.every((count) => count >= 0))
+    assert.equal(cells.reduce((sum, count) => sum + count, 0), denominator)
+    const expectedCents = Math.round(100 * numerator / denominator)
     assert.equal(first.type, 'numeric')
     assert.equal(first.answers.length, 1)
-    assert.equal(first.answers[0], expectedAnswer)
+    assert.equal(first.answers[0], (expectedCents / 100).toFixed(2))
     assert.ok(Number(first.answers[0]) >= 0 && Number(first.answers[0]) <= 1)
+    assert.ok(first.steps.join(' ').includes(`${equipmentCount} + ${defectiveCount} − ${overlap}`))
     assert.deepEqual(second, first)
   }
-  assert.equal(reachable.size, 232)
+  assert.deepEqual(reachableQuestions, expectedCandidates)
   assert.throws(() => generateProbabilityFoundationsExercise('probability-union-calculation', 0), RangeError)
   assert.throws(() => generateProbabilityFoundationsExercise('probability-union-calculation', 65536), RangeError)
 })
 
-test('all 65535 independent-stage seeds are deterministic and reach every ordered rate pair', { timeout: 30000 }, () => {
-  const candidates = probabilityFoundationsExerciseInternals.stageCandidates
-  assert.equal(candidates.length, 25)
-  assert.equal(new Set(candidates.map(({ firstRate, secondRate }) => `${firstRate}|${secondRate}`)).size, 25)
-  assert.ok(candidates.some(({ firstRate, secondRate, probabilityTenThousandths }) =>
-    firstRate === 10 && secondRate === 20 && probabilityTenThousandths === 2800))
-  assert.ok(candidates.some(({ firstRate, secondRate }) => firstRate === 5 && secondRate === 5))
-  assert.ok(candidates.some(({ firstRate, secondRate }) => firstRate === 25 && secondRate === 25))
-  assert.ok(candidates.every(({ probabilityTenThousandths }) => probabilityTenThousandths >= 0 && probabilityTenThousandths <= 10000))
+test('all 65535 stage seeds derive checked rates from the actual prompt and reach all ordered pairs', { timeout: 30000 }, () => {
+  const rates = [5, 10, 15, 20, 25]
+  const expectedPairs = new Set(rates.flatMap((first) => rates.map((second) => `${first}|${second}`)))
+  assert.equal(expectedPairs.size, 25)
+  assert.ok(expectedPairs.has('10|20'))
+  assert.ok(expectedPairs.has('5|5'))
+  assert.ok(expectedPairs.has('25|25'))
 
-  const reachable = new Set()
+  const reachablePairs = new Set()
   for (let seed = 1; seed <= 65535; seed += 1) {
-    const index = (seed - 1) % candidates.length
-    reachable.add(index)
     const first = generateProbabilityFoundationsExercise('probability-stage-calculation', seed)
     const second = generateProbabilityFoundationsExercise('probability-stage-calculation', seed)
+    const match = first.prompt.match(/第1段階の不適合確率は(\d+)%、第2段階は(\d+)%/u)
+    assert.ok(match, `seed ${seed}: prompt should expose both generated rates`)
+    const [, firstRate, secondRate] = match.map(Number)
+    const key = `${firstRate}|${secondRate}`
+    assert.ok(expectedPairs.has(key), `seed ${seed}: generated rate pair must be in range`)
+    reachablePairs.add(key)
+    const tenThousandths = 100 * firstRate + 100 * secondRate - firstRate * secondRate
+    assert.ok(tenThousandths >= 0 && tenThousandths <= 10000)
     assert.equal(first.type, 'numeric')
-    assert.equal(Number(first.answers[0]), candidates[index].probabilityTenThousandths / 10000)
+    assert.equal(first.answers[0], (tenThousandths / 10000).toFixed(4))
     assert.deepEqual(second, first)
   }
-  assert.equal(reachable.size, 25)
+  assert.deepEqual(reachablePairs, expectedPairs)
   assert.throws(() => generateProbabilityFoundationsExercise('probability-stage-calculation', -1), RangeError)
   assert.throws(() => generateProbabilityFoundationsExercise('probability-stage-calculation', 65536), RangeError)
 })

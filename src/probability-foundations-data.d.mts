@@ -15,7 +15,8 @@ export const probabilityEventDefinitions: readonly { id: ProbabilityEventId; lab
 export const conditionalEventDefinitions: readonly { id: ConditionalEventId; label: string }[]
 export const probabilityConditionDefinitions: readonly { id: ProbabilityConditionId; label: string }[]
 export function probabilityEventCount(eventId: ProbabilityEventId): number
-export function probabilityEventProductIds(eventId: ProbabilityEventId): string[]
+export function probabilityEventProductIds(eventId: ProbabilityEventId | ConditionalEventId): string[]
+export function probabilityConditionProductIds(conditionId: ProbabilityConditionId): string[]
 export function conditionalProbabilityCounts(eventId: ConditionalEventId, conditionId: ProbabilityConditionId): {
   conditionCount: number
   eventCount: number

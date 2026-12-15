@@ -63,6 +63,11 @@ export function probabilityEventProductIds(eventId) {
   return probabilityProducts.filter(predicate).map(({ id }) => id)
 }
 
+export function probabilityConditionProductIds(conditionId) {
+  const predicate = predicateFor(conditionPredicates, conditionId, 'condition')
+  return probabilityProducts.filter(predicate).map(({ id }) => id)
+}
+
 export function conditionalProbabilityCounts(eventId, conditionId) {
   const event = predicateFor(eventPredicates, eventId, 'event')
   const condition = predicateFor(conditionPredicates, conditionId, 'condition')
@@ -102,8 +107,8 @@ export function formatProbabilityRatio(numerator, denominator) {
 }
 
 export function simulateProbabilitySample(trialCount, seed = probabilitySimulationSeed) {
-  if (!Number.isSafeInteger(trialCount) || trialCount < 0 || trialCount > 1000) {
-    throw new RangeError('Probability simulation trial count must be an integer from 0 to 1000')
+  if (!Number.isSafeInteger(trialCount) || trialCount < 0) {
+    throw new RangeError('Probability simulation trial count must be a non-negative safe integer')
   }
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new RangeError('Probability simulation seed must be an unsigned 32-bit integer')

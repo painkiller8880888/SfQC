@@ -1,7 +1,7 @@
 .probability-figure {
   margin: 1.5rem 0;
   padding: 1rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 0.75rem;
   background: var(--surface-subtle);
 }
@@ -58,7 +58,7 @@
 }
 
 .probability-chart-grid {
-  stroke: var(--border);
+  stroke: var(--control-border);
   stroke-dasharray: 2 5;
   stroke-width: 1;
 }
@@ -151,6 +151,27 @@
   font-weight: 700;
 }
 
+.probability-conditional-product-grid li.is-condition-outside {
+  border-style: dotted;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+
+.probability-conditional-product-grid li.is-condition-only {
+  border: 2px dashed var(--control-border);
+}
+
+.probability-conditional-product-grid li.is-condition-event {
+  border: 3px solid var(--accent);
+  background: var(--surface-selected);
+  font-weight: 700;
+}
+
+.probability-product-status {
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
 .probability-conditional-table {
   width: 100%;
   border-collapse: collapse;
@@ -167,7 +188,7 @@
 .probability-conditional-table td {
   min-width: 4.5rem;
   padding: 0.25rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   text-align: center;
 }
 
@@ -187,6 +208,7 @@
   color: var(--text);
   font: inherit;
   cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 32rem) {

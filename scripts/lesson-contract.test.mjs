@@ -132,7 +132,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       assert.deepEqual(item.sections.map((section) => section.blocks.filter((block) => block.kind === 'exerciseSlot').map((block) => block.exerciseId)), [
         ['sample-space-equal-outcomes', 'sample-space-uniform-pick'],
         ['complement-addition-union', 'complement-addition-disjoint'],
-        ['conditional-denominator', 'conditional-zero-denominator'],
+        ['conditional-denominator', 'conditional-direction'],
         ['independence-vs-exclusive', 'independence-product'],
       ])
     } else if (item.lessonId !== 'descriptive-statistics') {
@@ -152,7 +152,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'product-rule', 'permutation-calculation', 'permutation-zero', 'combination-calculation', 'choosing-method-repetition', 'choosing-method-too-many', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'sample-space-equal-outcomes', 'sample-space-uniform-pick', 'complement-addition-union', 'complement-addition-disjoint', 'conditional-denominator', 'conditional-zero-denominator', 'independence-product', 'independence-vs-exclusive', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity'])
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'product-rule', 'permutation-calculation', 'permutation-zero', 'combination-calculation', 'choosing-method-repetition', 'choosing-method-too-many', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'sample-space-equal-outcomes', 'sample-space-uniform-pick', 'complement-addition-union', 'complement-addition-disjoint', 'conditional-denominator', 'conditional-direction', 'independence-product', 'independence-vs-exclusive', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity'])
   assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 82)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)

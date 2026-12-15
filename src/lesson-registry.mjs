@@ -19,6 +19,7 @@ import {
   probabilityFoundationsFixedExerciseDefinitions,
   probabilityFoundationsGeneratorTypes,
 } from './probability-foundations-exercises.mjs'
+import { probabilityOverviewRows } from './probability-foundations-data.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -1432,7 +1433,7 @@ const lessons = [
     revision: 1,
     overview: [
       probabilityParagraph('確率を使うときは、どの結果を同じ可能性として数えるのか、何を「起きた」とみなすのかを先に決めます。この単元では、A社の2つのラインで作った製品20個から1個を無作為に選ぶ例を共通して使います。'),
-      { kind: 'table', caption: 'A社のロットに含まれる製品', columns: ['ライン', '不適合品', '適合品', '合計'], rows: [['L1', '1', '11', '12'], ['L2', '3', '5', '8'], ['合計', '4', '16', '20']] },
+      { kind: 'table', caption: 'A社のロットに含まれる製品', columns: ['ライン', '不適合品', '適合品', '合計'], rows: probabilityOverviewRows() },
       probabilityParagraph('Aを「L2製」、Dを「不適合品」とします。20個から各製品が同じ確率で選ばれるなら、1個選ぶときのモデル上の確率は該当する製品数を20で割ります。Dなら4/20=0.2です。これは抽出前に定めたモデル上の確率です。'),
       probabilityFormula('P(E) = 事象Eに当てはまる結果の数 ÷ 同様に確からしい全結果の数'),
       probabilityParagraph('実際に何度か抽出すると、観測した不適合品の割合は試行ごとに変わります。有限回の相対度数が必ず0.2になるわけではありません。図1では毎回同じロットに戻して混ぜ、決められたseedで再現できる試行と、モデル上の0.2を見比べます。'),
@@ -1443,7 +1444,7 @@ const lessons = [
         sectionId: 'sample-space',
         title: '標本空間と事象',
         blocks: [
-          probabilityParagraph('確率を考える試行では、結果として起こり得るものを標本空間として定めます。その結果のうち、問いに当てはまるものを事象と呼びます。1から5までの数字が同じ確率で出る円盤を2回回すなら、順序を区別した25組が標本空間です。'),
+          probabilityParagraph('確率を考える試行では、結果として起こり得るものを標本空間として定めます。その結果のうち、問いに当てはまるものを事象と呼びます。1から5までの数字が同じ確率で出る円盤を2回回し、各回の結果が互いに独立だと仮定するなら、順序を区別した25組が標本空間となり、25組は同様に確からしくなります。各回の数字が一様に出ることだけでは、2回の組が等確率とは限りません。'),
           probabilityParagraph('全結果が同様に確からしい場合は、事象に入る結果数を全結果数で割れます。現実の結果が均等でない場合に、単に結果の個数だけを数えて確率とすることはできません。'),
           probabilityParagraph('共通例では、AはL2製品の8個、Dは不適合品の4個です。A∩DはL2製であり不適合品でもある3個、A∪DはL2製または不適合品の9個、Dᶜは適合品の16個です。'),
           { kind: 'figureRef', figureId: 'FIG-PROB-EVENT-GRID' },
@@ -1461,7 +1462,7 @@ const lessons = [
           probabilityParagraph('「AまたはB」は、Aだけ、Bだけ、両方を含む和事象A∪Bです。AとBの確率をそのまま足すと、両方に当てはまる結果を2回数えます。'),
           probabilityFormula('P(A∪B) = P(A) + P(B) − P(A∩B)'),
           probabilityParagraph('共通例では、AがL2製、Dが不適合品です。L2製8個と不適合品4個を足し、重なった3個を1回引くと、A∪Dは9個です。したがってP(A∪D)=8/20+4/20−3/20=9/20=0.45です。交わりがない場合だけ、2つの確率を足す式に簡略化できます。'),
-          probabilityParagraph('排反はAとBが同時に起こらないこと、つまりP(A∩B)=0であることを指します。排反かどうかは、事象の定義と対象の結果から確認します。'),
+          probabilityParagraph('排反とは、AとBが同時に起こらないこと、すなわちAとBが標本空間の結果を共有しない（A∩B=∅）ことです。そのためP(A∩B)=0となります。排反かどうかは事象の定義と対象の結果から確認します。'),
           { kind: 'exerciseSlot', exerciseId: 'complement-addition-union' },
           { kind: 'exerciseSlot', exerciseId: 'complement-addition-disjoint' },
         ],
@@ -1472,18 +1473,21 @@ const lessons = [
         blocks: [
           probabilityParagraph('条件付き確率P(A｜B)は、Bが起きたと分かっているときにAも起きている確率です。最初に全体ではなくBに当てはまる結果へ範囲を絞り、その中にA∩Bがいくつあるかを数えます。'),
           probabilityFormula('P(A｜B) = P(A∩B) ÷ P(B)　（P(B) > 0）'),
+          probabilityParagraph('この定義を整理すると、独立とは限らない場合にも乗法定理 P(A∩B)=P(B)P(A｜B) が成り立ちます（P(B)>0）。同じ共通部分をAの条件から見ると、P(A∩B)=P(A)P(B｜A)（P(A)>0）です。条件付き確率の値は、AやBの起こりやすさに応じて変わります。'),
           probabilityParagraph('共通例では、P(L2製｜不適合品)=3/4=0.75ですが、P(不適合品｜L2製)=3/8=0.375です。条件の向きを入れ替えると分母が変わり、同じ確率にはなりません。'),
+          probabilityParagraph('同じ表から、積事象P(A∩D)=3/20を直接数えられます。また、乗法定理でP(A)P(D｜A)=(8/20)(3/8)=3/20、またはP(D)P(A｜D)=(4/20)(3/4)=3/20と計算できます。どちらも同じ積事象の確率です。'),
           { kind: 'figureRef', figureId: 'FIG-PROB-CONDITIONAL' },
           probabilityParagraph('図3では、4つの条件と3つの事象の組合せを選べます。条件に当てはまる集合の大きさが分母になり、そのうち条件と事象の両方に当てはまる結果が分子になります。P(B)=0のときはこの定義の分母が0になるため、この式で条件付き確率を定義できません。'),
           {
             kind: 'details',
             summary: '必要な場合のベイズの公式',
             blocks: [
-              probabilityParagraph('条件付き確率の定義を整理すると、P(B)>0のときP(A｜B)=P(B｜A)P(A)/P(B)と表せます。Bを観測した後に、Aの可能性を更新する式です。分母P(B)にはAの場合とAでない場合の両方が含まれるため、事象全体を分けて計算します。'),
+              probabilityParagraph('条件付き確率の定義を整理すると、P(A)>0かつP(B)>0のときP(A｜B)=P(B｜A)P(A)/P(B)と表せます。P(A)>0ならP(B｜A)を定義でき、P(B)>0なら左辺と右辺の分母を定義できます。Bを観測した後に、Aの可能性を更新する式です。分母P(B)にはAの場合とAでない場合の両方が含まれるため、事象全体を分けて計算します。'),
+              probabilityParagraph('この表では、P(A｜D)=3/4=0.75を直接数えた値と、ベイズの式 P(A｜D)=P(D｜A)P(A)/P(D)=0.375×0.4/0.2=0.75 が一致します。'),
             ],
           },
           { kind: 'exerciseSlot', exerciseId: 'conditional-denominator' },
-          { kind: 'exerciseSlot', exerciseId: 'conditional-zero-denominator' },
+          { kind: 'exerciseSlot', exerciseId: 'conditional-direction' },
         ],
       },
       {
@@ -1492,7 +1496,11 @@ const lessons = [
         blocks: [
           probabilityParagraph('AとBが独立とは、一方が起きたと知っても、もう一方の確率が変わらないことです。確率で確認する方法はP(A∩B)=P(A)P(B)です。P(B)>0なら、P(A｜B)=P(A)とも表せます。'),
           probabilityFormula('独立なら P(A∩B) = P(A)P(B)'),
+          probabilityParagraph('共通例では、AをL2製、Dを不適合品とします。1個を一様に選ぶ有限ロットのモデルでは、P(D｜A)=3/8=0.375でP(D)=4/20=0.2です。0.375≠0.2なので、このロットから1個を選ぶ試行においてAとDは独立ではありません。積で確かめても、P(A)P(D)=0.4×0.2=0.08に対し、P(A∩D)=3/20=0.15です。'),
+          probabilityParagraph('この結論は、有限ロットの製品20個を標本空間とするモデルについてのものです。製造工程でL2の不適合率が高いかどうかは、有限ロットの個数が積に一致するかだけでは判断できません。工程の変動を含めた判断は、後の推定・検定で扱います。'),
           probabilityParagraph('独立と排反は別の性質です。公平なコインを1回投げるとき、「表」と「裏」は排反です。P(表∩裏)=0ですが、P(表)P(裏)=1/4なので独立ではありません。確率が正の排反事象は独立になりません。'),
+          probabilityParagraph('独立になる例として、公平な硬貨を1回投げ、公平な6面さいころを1回投げる組を考えます。硬貨の表裏とさいころの目の12組がすべて同じ確率だと仮定すると、P(表)=1/2、P(6)=1/6、P(表∩6)=1/12=(1/2)(1/6)で、2事象は独立です。'),
+          probabilityParagraph('余事象どうしも独立です。同じ12組で「裏」と「6以外」が同時に起きる組は5通りなので、P(裏∩6以外)=5/12=(1/2)(5/6)=P(裏)P(6以外)です。'),
           probabilityParagraph('同じ公平なコインを10回投げる問題で独立を仮定するなら、各回が同じ確率で行われ、各回の結果が他の回に影響しない試行として設定します。コインを同じものにすることだけから、数学的な独立性が証明されるわけではありません。'),
           probabilityParagraph('復元抽出で独立な選択を行う例では、毎回20個のロットから1個を一様に選び、次の抽出前に戻して十分に混ぜ、各抽出の乱数選択も独立と仮定します。このとき2回とも不適合品となる確率は(4/20)×(4/20)=0.04です。戻さずに選ぶ場合は、1個目が不適合品なら2回目の確率は3/19となり、(4/20)×(3/19)です。'),
           probabilityParagraph('「戻す」という操作だけで、どのような抽出方法でも独立が保証されるわけではありません。ここで積の式を使えるのは、復元に加えて、各回に同じ確率モデルを適用し、抽出が互いに独立だと仮定したためです。'),
@@ -1516,7 +1524,7 @@ const lessons = [
           { label: '実線', meaning: '固定seedでの不適合品の観測相対度数' },
           { label: '破線', meaning: 'モデル上の不適合確率0.2' },
         ],
-        altText: '横軸0〜1000回、縦軸0〜1のグラフで、固定seedによる不適合品の相対度数とモデル上の確率0.2を比較する。10、100、1000回試行と初期化を操作できる。',
+        altText: '横軸0から現在の試行数まで、縦軸0〜1のグラフで、固定seedによる不適合品の相対度数とモデル上の確率0.2を比較する。10、100、1000回を累積追加し、初期状態に戻せる。',
       },
       {
         kind: 'diagram', figureId: 'FIG-PROB-EVENT-GRID', rendererRef: 'code:probability-event-grid',
@@ -1529,13 +1537,13 @@ const lessons = [
       },
       {
         kind: 'diagram', figureId: 'FIG-PROB-CONDITIONAL', rendererRef: 'code:probability-conditional-grid',
-        educationalPurpose: '4種類の条件と3種類の事象を組み合わせ、条件に応じた分母と同時に当てはまる分子を表示する。',
+        educationalPurpose: '4種類の条件と3種類の事象を組み合わせ、条件内・条件外・条件と事象の両方に当てはまる製品を分け、分母が変わることを確かめる。',
         legend: [
-          { label: '行', meaning: '条件として標本空間にする結果の集合' },
-          { label: '分母', meaning: '条件に当てはまる製品の個数' },
-          { label: '分子', meaning: '条件と求める事象の両方に当てはまる製品の個数' },
+          { label: '点線枠・「条件外」', meaning: '条件に当てはまらず、分母に含まれない製品' },
+          { label: '破線枠・「条件内」', meaning: '条件に当てはまるが、求める事象には当てはまらない製品' },
+          { label: '太い実線枠・「条件内＋事象」', meaning: '条件と求める事象の両方に当てはまり、分子と分母に含まれる製品' },
         ],
-        altText: '全体、L2製、不適合品、L1製の4条件と、不適合品・L2製・L1製の3事象を並べた12個の選択可能なセルで、各条件の分母が変わることを示す。',
+        altText: '全体、L2製、不適合品、L1製の4条件と、不適合品・L2製・L1製の3事象を並べた12個の選択可能なセルで、20製品を条件外・条件内の事象外・条件と事象の両方の3状態に分けて示す。',
       },
     ],
     references: [

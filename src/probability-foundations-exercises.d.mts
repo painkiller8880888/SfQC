@@ -1,19 +1,5 @@
 import type { ExerciseDefinition, ExerciseGeneratorType } from './lesson-contract.mjs'
 
-type ProbabilityUnionCandidate = {
-  denominator: number
-  equipmentCount: number
-  defectiveCount: number
-  overlap: number
-  numerator: number
-}
-
-type ProbabilityStageCandidate = {
-  firstRate: number
-  secondRate: number
-  probabilityTenThousandths: number
-}
-
 type ProbabilityChoiceSource = {
   type: 'choice'
   prompt: string
@@ -37,9 +23,4 @@ type ProbabilityNumericSource = {
 
 export const probabilityFoundationsGeneratorTypes: readonly ExerciseGeneratorType[]
 export const probabilityFoundationsFixedExerciseDefinitions: readonly ExerciseDefinition[]
-export const probabilityFoundationsExerciseInternals: {
-  unionCandidates: readonly ProbabilityUnionCandidate[]
-  stageCandidates: readonly ProbabilityStageCandidate[]
-  judgmentCases: readonly unknown[]
-}
 export function generateProbabilityFoundationsExercise(typeId: string, input: number): ProbabilityChoiceSource | ProbabilityNumericSource
