@@ -1,0 +1,101 @@
+.math-counting-figure {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.math-counting-tree {
+  display: block;
+  width: min(100%, 35rem);
+  height: auto;
+  margin-inline: auto;
+}
+
+.math-counting-edge {
+  fill: none;
+  stroke: var(--control-border);
+  stroke-width: 2;
+}
+
+.math-counting-edge.is-selected {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.math-counting-node {
+  fill: var(--surface);
+  stroke: var(--control-border);
+  stroke-width: 1.5;
+}
+
+rect.math-counting-node.is-selected,
+circle.math-counting-node.is-selected {
+  fill: var(--surface-selected);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.math-counting-node-label,
+.math-counting-stage,
+.math-counting-endpoint {
+  fill: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.math-counting-stage { font-weight: 700; }
+.math-counting-endpoint { font-size: 11px; }
+
+.math-counting-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.math-counting-setting p,
+.math-counting-note,
+.math-counting-readout { margin: 0; }
+.math-counting-setting > p { font-weight: 700; }
+.math-counting-readout { font-weight: 700; overflow-wrap: anywhere; }
+.math-counting-note { color: var(--text-muted); }
+
+.math-counting-enumeration {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.4rem;
+  min-width: 0;
+  max-height: 28rem;
+  overflow: auto;
+  padding: 0.25rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.5rem;
+}
+
+.math-counting-item,
+.math-counting-group {
+  min-width: 0;
+  padding: 0.4rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.4rem;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-counting-group {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.math-counting-group span { padding-inline-start: 0.5rem; }
+
+@media (max-width: 480px) {
+  .math-counting-figure { padding: 0.5rem; }
+  .math-counting-controls .ds-button { max-width: 100%; }
+  .math-counting-enumeration { max-height: 22rem; }
+}

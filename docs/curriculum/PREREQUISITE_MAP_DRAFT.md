@@ -27,7 +27,7 @@
 | math-ratios-percentages | 比較量÷基準量で割合を求め、部分／全体、比、百分率、単位率、逆算と丸めを説明する。 | なし（数学の橋渡し） | math-arithmetic | 比や割合を計算するため。 | 0 数学 |
 | math-powers-roots | 二乗・平方根の値と意味、符号、単位を説明する。 | なし（数学の橋渡し） | math-arithmetic | 二乗・平方根の値と単位を四則計算とつなぐため。 | 0 数学 |
 | math-algebra-sigma | 添字と総和記号を展開し、文字式・二乗と合計の順序・平均偏差の式を読む。 | なし（数学の橋渡し） | math-ratios-percentages; math-powers-roots | 分母・比率を含む式と二乗・平方根を正しく変形するため。 | 0 数学 |
-| math-counting | 積の法則・順列・組合せの基本を数える。 | なし（数学の橋渡し） | math-ratios-percentages | 二項分布で組合せ係数を計算するため。 | 0 数学 |
+| math-counting | 積の法則を小さな場合の列挙から導き、順序・くり返しの可否で順列・組合せを選び、0!・境界を扱う。 | なし（数学の橋渡し） | math-ratios-percentages | 二項分布で組合せ係数を計算するため。 | 0 数学 |
 | data-types | 計量値・計数値、カテゴリ・数値、単位と観測単位を区別する。 | SRC-0001 | — | — | 1 データ |
 | population-sample | 母集団・標本・抽出単位・推定対象を例で区別する。 | SRC-0003 | data-types#observation-unit | 何を数え・測った標本かを定義しないと母集団との対応が定まらないため。 | 1 データ |
 | descriptive-statistics | 平均・範囲・分散・標準偏差を計算し、分布の中心と散らばりを説明する。 | SRC-0005 | data-types#types; math-ratios-percentages; math-powers-roots | 集計前にデータ型を選び、比率・平方・平方根を正しく計算するため。 | 1 データ |
@@ -88,6 +88,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - population-sample: population, sample-unit, parameter-statistic, estimation-target
 - math-arithmetic: operations, units-additive, units-multiplicative
 - math-ratios-percentages: ratio, reverse, comparing, rate-units, rounding-zero
+- math-counting: product-rule, permutation, combination, choosing-method
 - math-powers-roots: powers-roots, square-roots, sign-parens, units
 - descriptive-statistics: mean, deviation, variance, standard-deviation
 - sampling: error, design

@@ -8,6 +8,11 @@ import {
 import { mathArithmeticExerciseDefinitions } from './math-arithmetic-exercises.mjs'
 import { mathPowersRootsExerciseDefinitions } from './math-powers-roots-exercises.mjs'
 import { mathAlgebraSigmaExerciseDefinitions } from './math-algebra-sigma-exercises.mjs'
+import {
+  mathCountingDecisionCount,
+  mathCountingInlineExerciseIds,
+  mathCountingInlineExerciseSectionIds,
+} from './math-counting-exercises.mjs'
 import { populationSampleExerciseIds } from './population-sample-exercises.mjs'
 import { samplingIndependentCategories, samplingInlineExerciseIds } from './sampling-exercises.mjs'
 
@@ -754,7 +759,124 @@ const lessons = [
       { title: 'OpenStax, Prealgebra 2e, §2.3 “Solving Equations Using the Subtraction and Addition Properties of Equality”', url: 'https://openstax.org/books/prealgebra-2e/pages/2-3-solving-equations-using-the-subtraction-and-addition-properties-of-equality', details: '等式の両辺に同じ値を加えて、変数を含む項を分離する説明を照合。例と設問は独自に作成しました。確認日：2026-12-08。' },
     ],
   },
-  plannedLesson('math-counting', 'math-foundations', '数え方の基本', '積の法則・順列・組合せの基本を数える。', [], ['math-ratios-percentages'], []),
+  {
+    availability: 'included',
+    lessonId: 'math-counting',
+    title: '数え方の基本',
+    domain: 'math-foundations',
+    learningObjectives: [
+      '積の法則を小さな場合の列挙から導き、各段階で掛けられる条件を説明する。',
+      '順序を区別するか、同じものをくり返し選ぶかを判断して順列・組合せを選ぶ。',
+      '0!、r=0、r=n、r>nの意味を確認し、場面に合う式で数える。',
+    ],
+    declaredSectionIds: ['product-rule', 'permutation', 'combination', 'choosing-method'],
+    commonPrerequisites: ['math-ratios-percentages'],
+    conditionalPrerequisites: [],
+    optionalReviews: [],
+    sourceItemIds: [],
+    sourceRefs: [],
+    revision: 1,
+    overview: [
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '同じ5個の製品から2個を選んでも、測る順番を決めるか、同時に試験するかで数え方が変わります。Aさんは20通り、Bさんは10通りと考えました。どちらが何を数えているのでしょうか。' }] },
+      { kind: 'table', caption: '5個の製品から2個を選ぶときの見方', columns: ['場面', '数え方', '結果'], rows: [
+        ['1個目・2個目の順番を決める', '5P2', '5 × 4 ＝ 20通り'],
+        ['2個をまとめて選び、順番を区別しない', '5C2', '20 ÷ 2! ＝ 10通り'],
+      ] },
+      { kind: 'paragraph', parts: [{ kind: 'text', text: '4つの節を通して、段階ごとの選び方を掛ける積の法則から順列・組合せへ進み、最後に問題文から使う数え方を判断します。図の操作は保存されません。' }] },
+    ],
+    sections: [
+      {
+        sectionId: 'product-rule',
+        title: '積の法則：段階ごとの選び方を掛ける',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '製品がラインL1・L2のどちらかで作られ、検査員が甲・乙・丙のいずれか1人だとします。「どのラインの製品を、だれが検査するか」は、ラインを選び、続けて検査員を選ぶ2段階です。少数の場合は樹形図で全部を書き出せます。' }] },
+          { kind: 'figureRef', figureId: 'FIG-COUNTING-TREE' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'どのラインを選んでも検査員は3人から選べるので、全体は2 × 3 ＝ 6通りです。段階が3つ以上続く場合も、各段階で何通り選べるかを掛けます。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '全体の数 ＝ 第1段階の数 × 第2段階の数 × …' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'また、製品5個のそれぞれに合格・不合格の2通りを記録すると、結果の並びは2 × 2 × 2 × 2 × 2 ＝ 2⁵ ＝ 32通りです。同じ判定をくり返し使えるため、各段階の候補数は2のままです。' }] },
+          { kind: 'details', summary: 'もっと正確に：積の法則が使える条件', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '積の法則で各段階の数を掛けるには、前の段階で何を選んでも、次の段階の選び方の数が同じである必要があります。選べる内容が変わるのはかまいません。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '例えばラインL1では検査員を3人から選べても、ラインL2では甲だけが検査する決まりなら、枝ごとの数は3と1です。全体は2 × 3ではなく、場合に分けて3 ＋ 1 ＝ 4通りと数えます。枝によって選べる数が異なる場合は、分けて数えて足します。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'product-rule' },
+        ],
+      },
+      {
+        sectionId: 'permutation',
+        title: '順列と階乗：順序を区別して並べる',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '5個の製品から2個を選び、別々の検査工程で1個ずつ測る順序を考えます。最初の工程は5通り、次の工程は残り4通りです。P-01を先に測ってP-02を次に測る結果と、順序を入れ替えた結果は別です。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: '5P2 ＝ 5 × 4 ＝ 20通り\nnPr ＝ n × (n−1) × … × (n−r＋1)\nnPr ＝ n! ÷ (n−r)!' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '1からnまでの整数を掛けた n × (n−1) × … × 1 を階乗といい、n! と書きます。例えば5! ＝ 5 × 4 × 3 × 2 × 1 ＝ 120です。nPrの式では、並べない残りの (n−r)! 通りを取り除いています。' }] },
+          { kind: 'details', summary: 'もっと正確に：0! ＝ 1 と、r＝0・r＝nの場合', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'n個全部を並べる数 nPn は n! です。式 nPr ＝ n! ÷ (n−r)! に r＝n を入れても同じ値になるよう、0! ＝ 1 と定めます。掛けるものが1つもない積（空積）を、掛け算で値を変えない1とする考え方にも対応します。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'r＝0なら nP0 ＝ n! ÷ n! ＝ 1です。「何も並べない」という並べ方が1通りあります。nPrはnとrが0以上の整数で、r≦nの範囲で使います。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'permutation-calculation' },
+          { kind: 'exerciseSlot', exerciseId: 'permutation-zero' },
+        ],
+      },
+      {
+        sectionId: 'combination',
+        title: '組合せ：順序を区別せずに選ぶ',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '5個の製品から2個を選んで順に測ると、5P2 ＝ 20通りです。測るだけで順序を区別しないなら、P-01とP-02の組は、P-01→P-02とP-02→P-01の2回数えられています。どの組も2!通りずつ数えられているため、組の数は20 ÷ 2 ＝ 10通りです。' }] },
+          { kind: 'formula', parts: [{ kind: 'mathText', text: 'nCr ＝ nPr ÷ r! ＝ n! ÷ (r! × (n−r)!)\n5C2 ＝ 5P2 ÷ 2! ＝ 20 ÷ 2 ＝ 10通り' }] },
+          { kind: 'figureRef', figureId: 'FIG-COUNTING-ENUMERATION' },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: 'r＝0なら何も選ばない組が1つ、r＝nなら全部を選ぶ組が1つなので、nC0 ＝ nCn ＝ 1です。また5C2 ＝ 5C3 ＝ 10です。選ぶ2個を決めることと、選ばない3個を決めることは同じだからです。' }] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '5個の製品をそれぞれ合格・不合格に判定した32通りを、不合格の位置の選び方で分けると、不合格が0〜5個の順に1・5・10・10・5・1通りです。合計は32通りになります。二項分布では、ちょうどr回不合格になる位置の選び方 nCr が係数として使われます。' }] },
+          { kind: 'table', caption: '5個の判定結果を不合格の個数で分けた数', columns: ['不合格の個数 r', '0', '1', '2', '3', '4', '5', '合計'], rows: [
+            ['並びの数 5Cr', '1', '5', '10', '10', '5', '1', '32'],
+          ] },
+          { kind: 'details', summary: 'もっと正確に：組合せの数が整数になる理由', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: 'nPr通りの順列は、どれもただ1つの組に属します。どの組にもr!通りの順列があるので、順列を組ごとに同じ大きさのまとまりへ分けられます。したがってnPrはr!で割り切れ、商が組合せの数です。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'combination-calculation' },
+        ],
+      },
+      {
+        sectionId: 'choosing-method',
+        title: '数え方を選ぶ：順序と重複を先に判断する',
+        blocks: [
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '式を選ぶ前に、何を1通りと数えるかを決め、順序を区別するか、同じものをくり返し選べるかを確認します。役や位置、曜日が違う場合は順序を区別します。取り出したら戻さない場合、同じものを再び選べません。' }] },
+          { kind: 'table', caption: '5個から2個を選ぶ数え方', columns: ['順序', 'くり返し', '数え方', '例の数'], rows: [
+            ['区別する', '選べる', '積の法則', '5² ＝ 25通り'],
+            ['区別する', '選べない', '順列', '5P2 ＝ 20通り'],
+            ['区別しない', '選べない', '組合せ', '5C2 ＝ 10通り'],
+          ] },
+          { kind: 'paragraph', parts: [{ kind: 'text', text: '異なるn個からr個を選ぶ順列・組合せでは、r>nのとき選べるものが足りず、選び方は0通りです。例えば4個から異なる6個は選べません。公式に入れると負の階乗が現れるため、式を使う前にr≦nかを確かめます。' }] },
+          { kind: 'details', summary: 'もっと正確に：重複組合せ', blocks: [
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '順序を区別せず、同じものをくり返し選ぶ数え方は重複組合せと呼ばれます。この教材では扱いません。n個からr個を選ぶ順列をr!で割るだけでは求められません。例えば{A,A}は並べ替えても1通りしかないため、重複のない組合せとは同じように割れません。' }] },
+            { kind: 'paragraph', parts: [{ kind: 'text', text: '同じものを含む並びは、同じ結果をまとめる数え方を使います。製品の合格・不合格の並びでは、不合格の位置を選ぶ組合せで数えられます。' }] },
+          ] },
+          { kind: 'exerciseSlot', exerciseId: 'choosing-method-repetition' },
+          { kind: 'exerciseSlot', exerciseId: 'choosing-method-too-many' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'diagram',
+        figureId: 'FIG-COUNTING-TREE', rendererRef: 'code:math-counting-tree',
+        educationalPurpose: 'ラインと検査員を選ぶ小さな場合を列挙し、積の法則と一致させる。',
+        legend: [{ label: '太い線', meaning: '選んだ経路。' }, { label: '番号', meaning: '経路の全体順。' }],
+        altText: 'ライン2種類の各枝から検査員3人へ枝が伸び、終点6つを持つ樹形図。6通りから経路を選んで確認できる。',
+      },
+      {
+        kind: 'diagram',
+        figureId: 'FIG-COUNTING-ENUMERATION', rendererRef: 'code:math-counting-enumeration',
+        educationalPurpose: '順列、組ごとにまとめた順列、組合せ、くり返しありの並びを同じ小さな集合で比較する。',
+        legend: [{ label: '枠', meaning: '同じ組にまとめた順列。' }],
+        altText: 'n=3,4,5とr=0からn、4種類の数え方を切り替え、各順列・組・くり返しありの並びを列挙する。',
+      },
+    ],
+    references: [
+      { title: 'OpenStax, Contemporary Mathematics (Web版), §7.1 “The Multiplication Rule for Counting”', url: 'https://openstax.org/books/contemporary-mathematics/pages/7-1-the-multiplication-rule-for-counting', details: '複数段階の選び方の数を掛ける積の法則と、各位置で同じ記号をくり返せる並びを照合。例と設問は独自に作成しました。確認日：2026-12-11。' },
+      { title: 'OpenStax, Contemporary Mathematics (Web版), §7.2 “Permutations”', url: 'https://openstax.org/books/contemporary-mathematics/pages/7-2-permutations', details: '順列の定義、積の法則からの導出、階乗、0!、r≦nでの nPr ＝ n! ÷ (n−r)! を照合。例と設問は独自に作成しました。確認日：2026-12-11。' },
+      { title: 'OpenStax, Contemporary Mathematics (Web版), §7.3 “Combinations”', url: 'https://openstax.org/books/contemporary-mathematics/pages/7-3-combinations', details: '順序を区別しない組合せの定義、順列をr!で割る導出、nCrの式、場面から順列と組合せを見分ける判断を照合。例と設問は独自に作成しました。確認日：2026-12-11。' },
+    ],
+    credit: '本文の例、設問、図のデータは独自に作成しています。OpenStaxの例題・演習文や画像は使用していません。',
+  },
   {
     availability: 'included',
     lessonId: 'data-types',
@@ -1416,6 +1538,8 @@ const exerciseCatalog = {
       title,
       exerciseIds: [...exerciseIds],
     })),
+    { lessonId: 'math-counting', categoryId: 'counting-judgment', title: '数え方の判断', exerciseIds: ['counting-decision'] },
+    { lessonId: 'math-counting', categoryId: 'counting-calculation', title: '順列・組合せの計算', exerciseIds: ['counting-calculation'] },
     { lessonId: 'population-sample', categoryId: 'role-identification', title: '役割の同定', exerciseIds: ['role-identification'] },
     ...samplingIndependentCategories.map(({ id, title, exerciseIds }) => ({
       lessonId: 'sampling',
@@ -1464,6 +1588,22 @@ const exerciseCatalog = {
         minimum: 0,
         maximum: definition.count - 1,
       })),
+    },
+    {
+      generatorId: 'math-counting-inline',
+      types: mathCountingInlineExerciseIds.map((typeId) => ({
+        typeId,
+        mode: /** @type {'index'} */ ('index'),
+        minimum: 0,
+        maximum: 0,
+      })),
+    },
+    {
+      generatorId: 'math-counting-independent',
+      types: [
+        { typeId: 'counting-decision', mode: /** @type {'index'} */ ('index'), minimum: 0, maximum: mathCountingDecisionCount - 1 },
+        { typeId: 'counting-calculation', mode: /** @type {'seed'} */ ('seed'), minimum: 0, maximum: 0xffffffff },
+      ],
     },
     {
       generatorId: 'math-arithmetic-inline',
@@ -1669,6 +1809,19 @@ const exerciseCatalog = {
         maximum: definition.count - 1,
       },
     })),
+    ...Object.entries(mathCountingInlineExerciseSectionIds).map(([exerciseId, sectionId]) => ({
+      lessonId: 'math-counting',
+      exerciseId,
+      revision: 1,
+      placement: { kind: /** @type {'section'} */ ('section'), sectionId },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'math-counting-inline',
+        typeId: exerciseId,
+        minimum: 0,
+        maximum: 0,
+      },
+    })),
     ...Object.entries(ratiosPercentagesExerciseDefinitions).map(([exerciseId, definition]) => ({
       lessonId: 'math-ratios-percentages',
       exerciseId,
@@ -1736,6 +1889,32 @@ const exerciseCatalog = {
         },
       },
     ]),
+    {
+      lessonId: 'math-counting',
+      exerciseId: 'counting-decision',
+      revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: 'counting-judgment' },
+      generation: {
+        kind: /** @type {'index'} */ ('index'),
+        generatorId: 'math-counting-independent',
+        typeId: 'counting-decision',
+        minimum: 0,
+        maximum: mathCountingDecisionCount - 1,
+      },
+    },
+    {
+      lessonId: 'math-counting',
+      exerciseId: 'counting-calculation',
+      revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: 'counting-calculation' },
+      generation: {
+        kind: /** @type {'seed'} */ ('seed'),
+        generatorId: 'math-counting-independent',
+        typeId: 'counting-calculation',
+        minimum: 0,
+        maximum: 0xffffffff,
+      },
+    },
     ...populationSampleExerciseIds.map((exerciseId) => ({
       lessonId: 'population-sample',
       exerciseId,
@@ -1786,7 +1965,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 10,
+  curriculumRevision: 11,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

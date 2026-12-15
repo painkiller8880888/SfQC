@@ -9,6 +9,7 @@ import { PowerRootsSquareArea } from './power-roots-square-area'
 import { SigmaExpansionStepper, SigmaSquareOrder, SigmaStructure } from './math-algebra-sigma'
 import { PopulationFrameFigure, SampleMeanFigure } from './population-sample'
 import { SamplingDesignFigure, SamplingErrorFigure } from './sampling-figures'
+import { CountingEnumerationFigure, CountingTreeFigure } from './math-counting-figures'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -39,5 +40,7 @@ export function FigureRef({ lesson, figureId }: Props) {
   if (figure.rendererRef === 'code:sample-mean') return <SampleMeanFigure />
   if (figure.rendererRef === 'code:sampling-error') return <SamplingErrorFigure />
   if (figure.rendererRef === 'code:sampling-design') return <SamplingDesignFigure />
+  if (figure.rendererRef === 'code:math-counting-tree') return <CountingTreeFigure />
+  if (figure.rendererRef === 'code:math-counting-enumeration') return <CountingEnumerationFigure />
   return <p>この図はまだ表示できません。</p>
 }

@@ -30,7 +30,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 10)
+  assert.equal(lessonRegistry.curriculumRevision, 11)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -41,6 +41,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
     ['population-sample', ['population', 'sample-unit', 'parameter-statistic', 'estimation-target']],
     ['math-arithmetic', ['operations', 'units-additive', 'units-multiplicative']],
     ['math-ratios-percentages', ['ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero']],
+    ['math-counting', ['product-rule', 'permutation', 'combination', 'choosing-method']],
     ['math-powers-roots', ['powers-roots', 'square-roots', 'sign-parens', 'units']],
     ['math-algebra-sigma', ['sigma', 'expressions', 'square-order', 'descriptive-statistics-bridge']],
     ['descriptive-statistics', ['mean', 'deviation', 'variance', 'standard-deviation']],
@@ -59,6 +60,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       : item.lessonId === 'population-sample' ? 3
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
+          : item.lessonId === 'math-counting' ? 1
           : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
       : item.lessonId === 'math-algebra-sigma' ? 3
         : item.lessonId === 'sampling' ? 1 : 2
@@ -79,6 +81,15 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
     } else if (item.lessonId === 'math-ratios-percentages') {
       assert.ok(item.overview.some((block) => block.kind === 'table'))
       assert.equal(item.references.length, 3)
+    } else if (item.lessonId === 'math-counting') {
+      assert.equal(item.references.length, 3)
+      assert.equal(item.figures.length, 2)
+      assert.deepEqual(item.commonPrerequisites, ['math-ratios-percentages'])
+      assert.deepEqual(item.sourceItemIds, [])
+      assert.deepEqual(item.sections.map((section) => section.blocks.filter((block) => block.kind === 'exerciseSlot').map((block) => block.exerciseId)), [
+        ['product-rule'], ['permutation-calculation', 'permutation-zero'], ['combination-calculation'],
+        ['choosing-method-repetition', 'choosing-method-too-many'],
+      ])
     } else if (item.lessonId === 'math-powers-roots') {
       assert.ok(item.overview.some((block) => block.kind === 'figureRef'))
       assert.equal(item.references.length, 2)
@@ -120,19 +131,24 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
   assert.equal(lessonRegistry.officialSourceItemIds.length, 64)
   assert.deepEqual(lessonRegistry.exerciseCatalog.categories.map(({ categoryId }) => categoryId), [
     'mean-deviation', 'data-transformation', 'unbiased-variance', 'comprehensive', 'variance-standard-deviation',
-    'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'role-identification',
+    'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'counting-judgment',
+    'counting-calculation', 'role-identification',
     'error-cause', 'sampling-method', 'proportional-allocation',
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 63)
+  ['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'product-rule', 'permutation-calculation', 'permutation-zero', 'combination-calculation', 'choosing-method-repetition', 'choosing-method-too-many', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 71)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'math-ratios-percentages-independent').types.length, 10)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'population-sample-cases').types.length, 6)
+  assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
+    generatorId === 'math-counting-inline').types.length, 6)
+  assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
+    generatorId === 'math-counting-independent').types.length, 2)
   assert.deepEqual(lesson(lessonRegistry, 'data-types').sourceRefs, ['jsa-l3', 'jsa-l4'])
   assert.deepEqual(lesson(lessonRegistry, 'data-types').commonPrerequisites, [])
   assert.ok(lessonRegistry.sources.every((source) => source.url.endsWith('.pdf')))

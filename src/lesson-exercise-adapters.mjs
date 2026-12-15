@@ -13,6 +13,7 @@ import {
 import { generateMathArithmeticExercise } from './math-arithmetic-exercises.mjs'
 import { generateMathPowersRootsExercise } from './math-powers-roots-exercises.mjs'
 import { generateMathAlgebraSigmaExercise } from './math-algebra-sigma-exercises.mjs'
+import { generateMathCountingExercise } from './math-counting-exercises.mjs'
 import { generatePopulationSampleExercise } from './population-sample-exercises.mjs'
 import { generateSamplingIndependentExercise, generateSamplingInlineExercise } from './sampling-exercises.mjs'
 
@@ -206,6 +207,14 @@ export const lessonExerciseGenerators = Object.freeze({
   'math-algebra-sigma-inline': (definition, index) => adaptQuestion(
     definition,
     generateMathAlgebraSigmaExercise(definition.generation.typeId, index),
+  ),
+  'math-counting-inline': (definition, index) => adaptQuestion(
+    definition,
+    generateMathCountingExercise(definition.generation.typeId, index),
+  ),
+  'math-counting-independent': (definition, input) => adaptQuestion(
+    definition,
+    generateMathCountingExercise(definition.generation.typeId, input),
   ),
   'math-ratios-percentages-independent': (definition, input) => adaptQuestion(
     definition,

@@ -423,8 +423,8 @@ test('retired legacy URLs stay not-found after a full document load and reload',
   }
 })
 
-test('the other seven included lesson overview and section URLs survive a full document reload', async () => {
-  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 7)
+test('the other eight included lesson overview and section URLs survive a full document reload', async () => {
+  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 8)
   const server = await createAppTestServer()
   try {
     for (const { lesson, sectionId } of otherIncludedLessonRoutes) {
@@ -720,9 +720,9 @@ test('integrated learning map renders all registry lessons in five categories wi
     assert.equal(buttons.length, 34)
     assert.equal(new Set(ids).size, 34)
     assert.deepEqual([...ids].sort(), lessonRegistry.lessons.map((lesson) => lesson.lessonId).sort())
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 8)
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 26)
-    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 26)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 9)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 25)
+    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 25)
     assert.equal(app.host.querySelector('.map-selection').textContent.includes('おすすめの学習順を示しません'), true)
     assert.equal(app.host.querySelectorAll('.map-domain-grid svg').length, 0)
     assert.equal(buttonFor(app.host, '配置編集'), undefined)
@@ -2994,13 +2994,13 @@ test('course practice presents five categories, records one valid judgment, and 
 
     await click(linkFor(app.host, '進捗'))
     const categoryRows = [...app.host.querySelectorAll('.progress-subsection li')]
-    assert.equal(categoryRows.length, 14)
+    assert.equal(categoryRows.length, 16)
     const statisticsRows = categoryRows.filter((row) => /^(平均と偏差|データの変換|不偏分散|総合|分散と標準偏差)：/u.test(row.textContent))
     const ratioRows = categoryRows.filter((row) => /^(分母と比の意味|割合からの逆算|件数と率の比較|単位率と換算|計算条件と報告)：/u.test(row.textContent))
     assert.equal(statisticsRows.length, 5)
     assert.equal(ratioRows.length, 5)
     assert.match(statisticsRows[0].textContent, /0\/1回 · 正答率 0%/u)
-    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 13)
+    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 15)
     assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
       'answering a question must not mark the lesson manually complete')
   } finally {
@@ -3703,7 +3703,7 @@ test('registered ratio and statistics questions save first grades to progress an
     assert.match(progressRows.find((row) => row.startsWith('分母と比の意味：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('件数と率の比較：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('平均と偏差：')), /1\/1回 · 正答率 100%/u)
-    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 11)
+    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 13)
 
     await click(linkFor(app.host, 'データ管理'))
     const originalCreateObjectURL = URL.createObjectURL
@@ -4539,9 +4539,11 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     assert.deepEqual(mapOrder.slice(0, 5).map((row) => row.split('：')[0]), [
       '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
     ])
-    assert.match(mapOrder[5], /^役割の同定/u)
-    assert.match(mapOrder[6], /^平均と偏差/u)
-    assert.match(mapOrder[7], /^データの変換/u)
+    assert.match(mapOrder[5], /^数え方の判断/u)
+    assert.match(mapOrder[6], /^順列・組合せの計算/u)
+    assert.match(mapOrder[7], /^役割の同定/u)
+    assert.match(mapOrder[8], /^平均と偏差/u)
+    assert.match(mapOrder[9], /^データの変換/u)
     assert.deepEqual(mapOrder.slice(-3).map((row) => row.split('：')[0]), ['誤差の原因', '抽出方式', '比例配分'])
     assert.equal(buttonFor(app.host, '学習マップ順').getAttribute('aria-pressed'), 'true')
 
@@ -4552,7 +4554,8 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     assert.match(lowOrder[1], /^データの変換：1\/1回 · 正答率 100%/u)
     assert.deepEqual(lowOrder.slice(2).map((row) => row.split('：')[0]), [
       '不偏分散', '総合', '分散と標準偏差',
-      '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告', '役割の同定',
+      '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
+      '数え方の判断', '順列・組合せの計算', '役割の同定',
       '誤差の原因', '抽出方式', '比例配分',
     ])
 
