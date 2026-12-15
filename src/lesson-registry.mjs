@@ -15,6 +15,10 @@ import {
 } from './math-counting-exercises.mjs'
 import { populationSampleExerciseIds } from './population-sample-exercises.mjs'
 import { samplingIndependentCategories, samplingInlineExerciseIds } from './sampling-exercises.mjs'
+import {
+  probabilityFoundationsFixedExerciseDefinitions,
+  probabilityFoundationsGeneratorTypes,
+} from './probability-foundations-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -207,6 +211,11 @@ function plannedLesson(
     revision: 1,
   }
 }
+
+/** @param {string} text @returns {import('./lesson-contract.mjs').LessonBodyBlock} */
+const probabilityParagraph = (text) => ({ kind: 'paragraph', parts: [{ kind: 'text', text }] })
+/** @param {string} text @returns {import('./lesson-contract.mjs').LessonBodyBlock} */
+const probabilityFormula = (text) => ({ kind: 'formula', parts: [{ kind: 'mathText', text }] })
 
 /** @type {LessonRegistry['lessons']} */
 const lessons = [
@@ -1402,7 +1411,157 @@ const lessons = [
   plannedLesson('new-qc-tools', 'quality-methods', '新QC七つ道具', '新QC七つ道具の用途、基本手順、読み方を説明する。', ['affinity', 'relations', 'tree', 'matrix', 'arrow', 'pdpc', 'matrix-data'], [], ['SRC-0014', 'SRC-0015', 'SRC-0016', 'SRC-0017', 'SRC-0018', 'SRC-0019', 'SRC-0020'], [], [
     { fromRef: 'new-qc-tools', targetRef: 'qc-seven-tools', context: '図表による整理の経験があると手順を理解しやすい場合。必修の順序にはしない。' },
   ]),
-  plannedLesson('probability-foundations', 'probability-distributions', '確率の基礎', '事象・確率・独立・条件付き確率の基本を計算・解釈する。', [], ['math-ratios-percentages'], []),
+  {
+    availability: 'included',
+    lessonId: 'probability-foundations',
+    title: '確率の基礎',
+    domain: 'probability-distributions',
+    learningObjectives: [
+      '標本空間と事象を定め、同様に確からしい結果の個数から確率を求める。',
+      '余事象・和事象の確率を計算し、事象が排反かどうかを確かめる。',
+      '条件付き確率の条件の向きと分母を読み取り、条件付き確率と無条件確率を区別する。',
+      '独立性を積の条件で判定し、復元抽出・非復元抽出や独立な段階の計算に使う。',
+      'モデル上の確率と、有限回の試行で観測した相対度数を区別する。',
+    ],
+    declaredSectionIds: ['sample-space', 'complement-addition', 'conditional', 'independence'],
+    commonPrerequisites: ['math-ratios-percentages'],
+    conditionalPrerequisites: [],
+    optionalReviews: [],
+    sourceItemIds: [],
+    sourceRefs: [],
+    revision: 1,
+    overview: [
+      probabilityParagraph('確率を使うときは、どの結果を同じ可能性として数えるのか、何を「起きた」とみなすのかを先に決めます。この単元では、A社の2つのラインで作った製品20個から1個を無作為に選ぶ例を共通して使います。'),
+      { kind: 'table', caption: 'A社のロットに含まれる製品', columns: ['ライン', '不適合品', '適合品', '合計'], rows: [['L1', '1', '11', '12'], ['L2', '3', '5', '8'], ['合計', '4', '16', '20']] },
+      probabilityParagraph('Aを「L2製」、Dを「不適合品」とします。20個から各製品が同じ確率で選ばれるなら、1個選ぶときのモデル上の確率は該当する製品数を20で割ります。Dなら4/20=0.2です。これは抽出前に定めたモデル上の確率です。'),
+      probabilityFormula('P(E) = 事象Eに当てはまる結果の数 ÷ 同様に確からしい全結果の数'),
+      probabilityParagraph('実際に何度か抽出すると、観測した不適合品の割合は試行ごとに変わります。有限回の相対度数が必ず0.2になるわけではありません。図1では毎回同じロットに戻して混ぜ、決められたseedで再現できる試行と、モデル上の0.2を見比べます。'),
+      { kind: 'figureRef', figureId: 'FIG-PROB-SAMPLING' },
+    ],
+    sections: [
+      {
+        sectionId: 'sample-space',
+        title: '標本空間と事象',
+        blocks: [
+          probabilityParagraph('確率を考える試行では、結果として起こり得るものを標本空間として定めます。その結果のうち、問いに当てはまるものを事象と呼びます。1から5までの数字が同じ確率で出る円盤を2回回すなら、順序を区別した25組が標本空間です。'),
+          probabilityParagraph('全結果が同様に確からしい場合は、事象に入る結果数を全結果数で割れます。現実の結果が均等でない場合に、単に結果の個数だけを数えて確率とすることはできません。'),
+          probabilityParagraph('共通例では、AはL2製品の8個、Dは不適合品の4個です。A∩DはL2製であり不適合品でもある3個、A∪DはL2製または不適合品の9個、Dᶜは適合品の16個です。'),
+          { kind: 'figureRef', figureId: 'FIG-PROB-EVENT-GRID' },
+          probabilityParagraph('図では事象を切り替え、該当する製品を全20個の中から確かめます。A∩Dは2つの条件をともに満たし、A∪Dは少なくとも一方を満たします。'),
+          { kind: 'exerciseSlot', exerciseId: 'sample-space-equal-outcomes' },
+          { kind: 'exerciseSlot', exerciseId: 'sample-space-uniform-pick' },
+        ],
+      },
+      {
+        sectionId: 'complement-addition',
+        title: '余事象と和事象',
+        blocks: [
+          probabilityParagraph('事象Aが起きないことを余事象Aᶜと書きます。AとAᶜは重ならず、全結果を合わせるため、確率の合計は1です。'),
+          probabilityFormula('P(Aᶜ) = 1 − P(A)'),
+          probabilityParagraph('「AまたはB」は、Aだけ、Bだけ、両方を含む和事象A∪Bです。AとBの確率をそのまま足すと、両方に当てはまる結果を2回数えます。'),
+          probabilityFormula('P(A∪B) = P(A) + P(B) − P(A∩B)'),
+          probabilityParagraph('共通例では、AがL2製、Dが不適合品です。L2製8個と不適合品4個を足し、重なった3個を1回引くと、A∪Dは9個です。したがってP(A∪D)=8/20+4/20−3/20=9/20=0.45です。交わりがない場合だけ、2つの確率を足す式に簡略化できます。'),
+          probabilityParagraph('排反はAとBが同時に起こらないこと、つまりP(A∩B)=0であることを指します。排反かどうかは、事象の定義と対象の結果から確認します。'),
+          { kind: 'exerciseSlot', exerciseId: 'complement-addition-union' },
+          { kind: 'exerciseSlot', exerciseId: 'complement-addition-disjoint' },
+        ],
+      },
+      {
+        sectionId: 'conditional',
+        title: '条件付き確率',
+        blocks: [
+          probabilityParagraph('条件付き確率P(A｜B)は、Bが起きたと分かっているときにAも起きている確率です。最初に全体ではなくBに当てはまる結果へ範囲を絞り、その中にA∩Bがいくつあるかを数えます。'),
+          probabilityFormula('P(A｜B) = P(A∩B) ÷ P(B)　（P(B) > 0）'),
+          probabilityParagraph('共通例では、P(L2製｜不適合品)=3/4=0.75ですが、P(不適合品｜L2製)=3/8=0.375です。条件の向きを入れ替えると分母が変わり、同じ確率にはなりません。'),
+          { kind: 'figureRef', figureId: 'FIG-PROB-CONDITIONAL' },
+          probabilityParagraph('図3では、4つの条件と3つの事象の組合せを選べます。条件に当てはまる集合の大きさが分母になり、そのうち条件と事象の両方に当てはまる結果が分子になります。P(B)=0のときはこの定義の分母が0になるため、この式で条件付き確率を定義できません。'),
+          {
+            kind: 'details',
+            summary: '必要な場合のベイズの公式',
+            blocks: [
+              probabilityParagraph('条件付き確率の定義を整理すると、P(B)>0のときP(A｜B)=P(B｜A)P(A)/P(B)と表せます。Bを観測した後に、Aの可能性を更新する式です。分母P(B)にはAの場合とAでない場合の両方が含まれるため、事象全体を分けて計算します。'),
+            ],
+          },
+          { kind: 'exerciseSlot', exerciseId: 'conditional-denominator' },
+          { kind: 'exerciseSlot', exerciseId: 'conditional-zero-denominator' },
+        ],
+      },
+      {
+        sectionId: 'independence',
+        title: '独立と積の法則',
+        blocks: [
+          probabilityParagraph('AとBが独立とは、一方が起きたと知っても、もう一方の確率が変わらないことです。確率で確認する方法はP(A∩B)=P(A)P(B)です。P(B)>0なら、P(A｜B)=P(A)とも表せます。'),
+          probabilityFormula('独立なら P(A∩B) = P(A)P(B)'),
+          probabilityParagraph('独立と排反は別の性質です。公平なコインを1回投げるとき、「表」と「裏」は排反です。P(表∩裏)=0ですが、P(表)P(裏)=1/4なので独立ではありません。確率が正の排反事象は独立になりません。'),
+          probabilityParagraph('同じ公平なコインを10回投げる問題で独立を仮定するなら、各回が同じ確率で行われ、各回の結果が他の回に影響しない試行として設定します。コインを同じものにすることだけから、数学的な独立性が証明されるわけではありません。'),
+          probabilityParagraph('復元抽出で独立な選択を行う例では、毎回20個のロットから1個を一様に選び、次の抽出前に戻して十分に混ぜ、各抽出の乱数選択も独立と仮定します。このとき2回とも不適合品となる確率は(4/20)×(4/20)=0.04です。戻さずに選ぶ場合は、1個目が不適合品なら2回目の確率は3/19となり、(4/20)×(3/19)です。'),
+          probabilityParagraph('「戻す」という操作だけで、どのような抽出方法でも独立が保証されるわけではありません。ここで積の式を使えるのは、復元に加えて、各回に同じ確率モデルを適用し、抽出が互いに独立だと仮定したためです。'),
+          probabilityFormula('P(AまたはB) = 1 − P(Aᶜ)P(Bᶜ)　（AとBが独立のとき）'),
+          probabilityParagraph('独立な2段階の検査で少なくとも一方が不適合となる確率は、両方が適合する確率の余事象として求められます。各段階の不適合率をp、qとすると、1−(1−p)(1−q)=p+q−pqです。少なくとも一方という和事象を、余事象や加法定理で計算した結果です。'),
+          { kind: 'exerciseSlot', exerciseId: 'independence-vs-exclusive' },
+          { kind: 'exerciseSlot', exerciseId: 'independence-product' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'cartesian', figureId: 'FIG-PROB-SAMPLING', rendererRef: 'code:probability-sampling-simulation',
+        educationalPurpose: '復元抽出の決定的シミュレーションで、有限回の観測相対度数とモデル上の不適合確率を比較する。',
+        variables: [{ name: '試行回数', unit: '回' }, { name: '不適合品の相対度数', unit: '割合' }],
+        axes: [
+          { axis: 'x', label: '試行回数（回）', scale: 'linear' },
+          { axis: 'y', label: '不適合品の相対度数（0〜1）', scale: 'linear' },
+        ],
+        legend: [
+          { label: '実線', meaning: '固定seedでの不適合品の観測相対度数' },
+          { label: '破線', meaning: 'モデル上の不適合確率0.2' },
+        ],
+        altText: '横軸0〜1000回、縦軸0〜1のグラフで、固定seedによる不適合品の相対度数とモデル上の確率0.2を比較する。10、100、1000回試行と初期化を操作できる。',
+      },
+      {
+        kind: 'diagram', figureId: 'FIG-PROB-EVENT-GRID', rendererRef: 'code:probability-event-grid',
+        educationalPurpose: '共通例の20製品に対して、A、D、A∩D、A∪D、Dᶜの要素を切り替えながら事象の範囲を確かめる。',
+        legend: [
+          { label: '枠で囲まれた製品', meaning: '選んだ事象に当てはまる製品' },
+          { label: '選ばれた事象の個数', meaning: '同様に確からしい場合に全20個で割る分子' },
+        ],
+        altText: 'AをL2製、Dを不適合品とし、全20個の製品から選んだ事象に含まれる製品を文字と枠で示す。A、D、交わり、和、Dの余事象を切り替える。',
+      },
+      {
+        kind: 'diagram', figureId: 'FIG-PROB-CONDITIONAL', rendererRef: 'code:probability-conditional-grid',
+        educationalPurpose: '4種類の条件と3種類の事象を組み合わせ、条件に応じた分母と同時に当てはまる分子を表示する。',
+        legend: [
+          { label: '行', meaning: '条件として標本空間にする結果の集合' },
+          { label: '分母', meaning: '条件に当てはまる製品の個数' },
+          { label: '分子', meaning: '条件と求める事象の両方に当てはまる製品の個数' },
+        ],
+        altText: '全体、L2製、不適合品、L1製の4条件と、不適合品・L2製・L1製の3事象を並べた12個の選択可能なセルで、各条件の分母が変わることを示す。',
+      },
+    ],
+    references: [
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §3.1 Terminology',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/3-1-terminology',
+        details: '標本空間・事象・確率の用語、同様に確からしい結果の数え方を照合。本文・ロット・演習は独自に作成。確認日：2026-12-15。',
+      },
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §3.2 Independent and Mutually Exclusive Events',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/3-2-independent-and-mutually-exclusive-events',
+        details: '独立性と排反性の区別、独立な事象の積の条件、復元抽出の例を照合。本文・例は独自に作成。確認日：2026-12-15。',
+      },
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §3.3 Two Basic Rules of Probability',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/3-3-two-basic-rules-of-probability',
+        details: '余事象・和事象の加法定理・積の法則と、重複する事象の扱いを照合。本文・例は独自に作成。確認日：2026-12-15。',
+      },
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §3.4 Contingency Tables',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/3-4-contingency-tables',
+        details: '表から条件付き確率を読み取る際の条件側の分母と、条件の向きを照合。本文・表・設問は独自に作成。確認日：2026-12-15。',
+      },
+    ],
+    credit: 'A社のL1・L2の20製品、全ての本文例・固定問題・独立演習・コード描画図とシミュレーションを独自に作成。確率の出典は各OpenStax節を参照。',
+  },
   plannedLesson('random-variables', 'probability-distributions', '確率変数', '離散・連続確率変数、確率分布、期待値・分散を結び付ける。', [], ['probability-foundations', 'math-algebra-sigma'], ['SRC-0025']),
   plannedLesson('normal-distribution', 'probability-distributions', '正規分布', '正規分布を標準化し、条件を確認して確率を計算する。', [], ['random-variables', 'math-powers-roots'], ['SRC-0021']),
   plannedLesson('binomial-distribution', 'probability-distributions', '二項分布', '独立・一定確率の試行回数として二項分布を扱い、確率を計算する。', [], ['random-variables', 'probability-foundations', 'math-counting'], ['SRC-0022']),
@@ -1538,6 +1697,8 @@ const exerciseCatalog = {
       title,
       exerciseIds: [...exerciseIds],
     })),
+    { lessonId: 'probability-foundations', categoryId: 'probability-judgment', title: '確率の使い分けの判断', exerciseIds: ['probability-judgment'] },
+    { lessonId: 'probability-foundations', categoryId: 'probability-calculation', title: '確率の計算', exerciseIds: ['probability-union-calculation', 'probability-stage-calculation'] },
     { lessonId: 'math-counting', categoryId: 'counting-judgment', title: '数え方の判断', exerciseIds: ['counting-decision'] },
     { lessonId: 'math-counting', categoryId: 'counting-calculation', title: '順列・組合せの計算', exerciseIds: ['counting-calculation'] },
     { lessonId: 'population-sample', categoryId: 'role-identification', title: '役割の同定', exerciseIds: ['role-identification'] },
@@ -1635,6 +1796,10 @@ const exerciseCatalog = {
     {
       generatorId: 'math-ratios-percentages-independent',
       types: ratiosPercentagesIndependentGeneratorTypes.map((type) => ({ ...type })),
+    },
+    {
+      generatorId: 'probability-foundations-independent',
+      types: probabilityFoundationsGeneratorTypes.map((type) => ({ ...type })),
     },
     {
       generatorId: 'descriptive-statistics-inline',
@@ -1889,6 +2054,21 @@ const exerciseCatalog = {
         },
       },
     ]),
+    ...probabilityFoundationsFixedExerciseDefinitions,
+    ...probabilityFoundationsGeneratorTypes.map(({ typeId, mode, minimum, maximum }) => ({
+      lessonId: 'probability-foundations',
+      exerciseId: typeId,
+      revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'probability-judgment'
+        ? 'probability-judgment' : 'probability-calculation' },
+      generation: {
+        kind: /** @type {'index' | 'seed'} */ (mode),
+        generatorId: 'probability-foundations-independent',
+        typeId,
+        minimum,
+        maximum,
+      },
+    })),
     {
       lessonId: 'math-counting',
       exerciseId: 'counting-decision',
@@ -1965,7 +2145,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 11,
+  curriculumRevision: 12,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

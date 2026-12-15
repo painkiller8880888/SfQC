@@ -1,0 +1,204 @@
+.probability-figure {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-subtle);
+}
+
+.probability-figure figcaption {
+  margin-bottom: 0.75rem;
+  color: var(--text);
+  font-weight: 750;
+}
+
+.probability-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.probability-controls .ds-button,
+.probability-conditional-cell {
+  min-height: 2.75rem;
+  touch-action: manipulation;
+}
+
+.probability-controls .ds-button[aria-pressed="true"],
+.probability-conditional-cell[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-selected);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.probability-controls button:focus-visible,
+.probability-conditional-cell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.probability-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.probability-chart-scroll,
+.probability-conditional-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.probability-simulation-chart {
+  display: block;
+  width: 100%;
+  min-width: 30rem;
+  height: auto;
+}
+
+.probability-chart-grid {
+  stroke: var(--border);
+  stroke-dasharray: 2 5;
+  stroke-width: 1;
+}
+
+.probability-chart-axis {
+  stroke: var(--control-border);
+  stroke-width: 1.5;
+}
+
+.probability-chart-model {
+  stroke: var(--warning);
+  stroke-dasharray: 7 5;
+  stroke-width: 2.5;
+}
+
+.probability-chart-observed {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.probability-chart-label {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.probability-figure-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.probability-legend-mark {
+  display: inline-block;
+  width: 1.25rem;
+  margin-inline-end: 0.35rem;
+  vertical-align: middle;
+  border-top: 3px solid var(--accent);
+}
+
+.probability-legend-mark.is-model {
+  border-top-color: var(--warning);
+  border-top-style: dashed;
+}
+
+.probability-readout {
+  padding: 0.75rem;
+  border-inline-start: 4px solid var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.probability-figure-note {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.probability-product-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.probability-product-grid li {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+  padding: 0.4rem 0.25rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  text-align: center;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.probability-product-grid li.is-event-member {
+  border: 2px solid var(--accent);
+  background: var(--surface-selected);
+  font-weight: 700;
+}
+
+.probability-conditional-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.probability-conditional-table caption {
+  padding: 0.5rem;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.probability-conditional-table th,
+.probability-conditional-table td {
+  min-width: 4.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.probability-conditional-table th:first-child {
+  min-width: 8.5rem;
+  text-align: left;
+}
+
+.probability-conditional-cell {
+  display: grid;
+  width: 100%;
+  min-width: 3.5rem;
+  padding: 0.3rem;
+  border: 1px solid var(--control-border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 32rem) {
+  .probability-figure {
+    padding: 0.65rem;
+  }
+
+  .probability-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .probability-conditional-table {
+    min-width: 30rem;
+  }
+}
