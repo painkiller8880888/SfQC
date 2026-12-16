@@ -196,6 +196,16 @@ test('random variables is registered as an included four-section lesson with the
     ['random-variables-uniform-density', 'code:random-variables-uniform-density'],
     ['random-variables-process-variance', 'code:random-variables-process-variance'],
   ])
+  assert.deepEqual(lesson?.figures.map(({ kind, variables, axes }) => [kind, variables, axes]), [
+    ['cartesian', [{ name: '加工時間 T', unit: '分' }, { name: '確率密度', unit: '1/分' }], [
+      { axis: 'x', label: '加工時間 T（分）', scale: 'linear' },
+      { axis: 'y', label: '密度（1/分）', scale: 'linear' },
+    ]],
+    ['cartesian', [{ name: '傷の数 X', unit: '件' }, { name: '確率 P(X＝x)', unit: '1' }], [
+      { axis: 'x', label: '傷の数 X（件）', scale: 'linear' },
+      { axis: 'y', label: '確率', scale: 'linear' },
+    ]],
+  ])
 
   const canonicalDistribution = lesson?.overview.find((block) => block.kind === 'table'
     && block.rows.some((row) => row[0] === '確率'))
@@ -204,6 +214,9 @@ test('random variables is registered as an included four-section lesson with the
   assert.deepEqual(canonicalDistribution.rows, [['確率', '0.3', '0.4', '0.2', '0.1']])
 
   const text = allLessonText(lesson)
+  assert.ok(text.some((part) => part.includes('有限個の値をとる離散確率変数')))
+  assert.ok(text.some((part) => part.includes('二乗の期待値が有限の場合')))
+  assert.ok(text.some((part) => part.includes('標本から母分散を推定するための計算')))
   for (const statement of [
     /1\.1件/u,
     /0\.89（件²）/u,
@@ -385,7 +398,7 @@ test('seven inline questions have exact section placement, review destinations, 
   for (const [index, exerciseId] of inlineExerciseIds.entries()) {
     const definition = lessonDefinitions.find((item) => item.exerciseId === exerciseId)
     assert.ok(definition)
-    assert.equal(definition.revision, exerciseId === 'variance-weighted-squared-deviations' ? 2 : 1)
+    assert.equal(definition.revision, ['random-variable-classification', 'variance-weighted-squared-deviations', 'standard-deviation-unit'].includes(exerciseId) ? 2 : 1)
     const input = definition.generation.kind === 'fixed' ? undefined : definition.generation.minimum
     const { display, grading } = question(exerciseId, input)
     assert.deepEqual(display.reviewSectionRefs, expectedInlineReviews[index].map((reference) => `${LESSON}#${reference.split('#')[1]}`))
@@ -421,6 +434,19 @@ test('seven inline questions have exact section placement, review destinations, 
   for (const [answer, digits] of [['0.15', 2], ['1.2', 1], ['0.8', 1]]) {
     assert.deepEqual(gradeDecimalAnswer(answer, answer, digits), { status: 'graded', isCorrect: true })
   }
+})
+
+test('classification compares recorded models and standard deviation feedback describes the mistaken operation', () => {
+  const classification = question('random-variable-classification')
+  const choices = classification.display.response.choices
+  const correct = choices.find(({ id }) => id === classification.grading.evaluation.correctChoiceId)
+  assert.match(correct.text, /丸めない.*連続/u)
+  assert.ok(choices.some(({ text }) => /0\.1 g単位に丸めた/u.test(text)))
+  const deviation = question('standard-deviation-unit')
+  const half = deviation.display.response.choices.find(({ text }) => text.includes('0.32回'))
+  const feedback = deviation.grading.solution.choiceFeedback.find(({ choiceId }) => choiceId === half.id)
+  assert.match(feedback.misconception, /分散を2で割った.*標準偏差の定義/u)
+  assert.doesNotMatch(feedback.misconception, /0\.8/u)
 })
 
 test('fixed variance is independently calculated from the displayed distribution and graded', () => {

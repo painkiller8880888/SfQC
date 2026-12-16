@@ -92,9 +92,13 @@ export function RandomVariablesUniformDensity({ description }: { description: st
           className="rv-density-line-front"
           d={`M ${left} ${bottom} L ${left} ${densityY} L ${right} ${densityY} L ${right} ${bottom}`}
         />
+        <path
+          className="rv-uniform-axis-back"
+          d={`M ${left} ${top} L ${left} ${bottom} L ${right} ${bottom}`}
+        />
         <line className="rv-axis-line" x1={left} y1={bottom} x2={right} y2={bottom} />
         <line className="rv-axis-line" x1={left} y1={top} x2={left} y2={bottom} />
-        <text className="rv-axis-title" x="5" y={top + 4}>密度（1/分）</text>
+        <text className="rv-axis-title" x="5" y="12">密度（1/分）</text>
         <text className="rv-axis-title" x={right} y={height - 5} textAnchor="end">加工時間 T（分）</text>
         {selectedWidth >= 54 && <text
           className="rv-area-label"
@@ -198,7 +202,7 @@ export function RandomVariablesProcessVariance({ description }: { description: s
         <line className="rv-axis-line" x1={left} y1={bottom} x2={right} y2={bottom} />
         <line className="rv-axis-line" x1={left} y1={top} x2={left} y2={bottom} />
         <text className="rv-axis-title" x={right} y={height - 4} textAnchor="end">傷の数 X（件）</text>
-        <text className="rv-axis-title" x="5" y={top + 3}>確率</text>
+        <text className="rv-axis-title" x="5" y="12">確率</text>
       </svg>
     </div>
     <div className="rv-process-controls">
