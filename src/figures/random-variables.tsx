@@ -115,6 +115,7 @@ export function RandomVariablesUniformDensity({ description }: { description: st
           max={UNIFORM_DENSITY_MAX_TICK}
           step="1"
           value={ticks.a}
+          aria-valuetext={`${formatTick(ticks.a)} 分`}
           onChange={(event) => {
             const value = Number(event.currentTarget.value)
             setTicks((current) => ({ ...current, a: value }))
@@ -131,6 +132,7 @@ export function RandomVariablesUniformDensity({ description }: { description: st
           max={UNIFORM_DENSITY_MAX_TICK}
           step="1"
           value={ticks.b}
+          aria-valuetext={`${formatTick(ticks.b)} 分`}
           onChange={(event) => {
             const value = Number(event.currentTarget.value)
             setTicks((current) => ({ ...current, b: value }))
@@ -204,6 +206,7 @@ export function RandomVariablesProcessVariance({ description }: { description: s
         key={item.id}
         className="rv-process-button"
         data-selected={selectedId === item.id}
+        aria-pressed={selectedId === item.id}
         type="button"
         onClick={() => setSelectedId(item.id)}
       >{item.title}</button>)}

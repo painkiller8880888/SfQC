@@ -1780,7 +1780,7 @@ const lessons = [
         legend: [
           { label: '水平線', meaning: '加工時間0〜4分に一様な確率密度0.25（1/分）。' },
           { label: '塗られた長方形', meaning: '端点aとbの間の区間確率。面積は|a−b|×0.25。' },
-          { label: '端点マーカー', meaning: 'スライダーで移動する区間の端点。' },
+          { label: '端点スライダー', meaning: '端点aとbを0〜4分の範囲で0.1分ずつ動かします。' },
         ],
         altText: '横軸0〜4分、縦軸が確率密度（1/分）の図。一様密度0.25の下で、2つの端点a・bの間の面積を示し、端点を動かすと区間確率が変わる。端点が同じなら面積は0。',
       },
@@ -2335,7 +2335,7 @@ const exerciseCatalog = {
     ...randomVariablesGeneratorTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'random-variables',
       exerciseId: typeId,
-      revision: 1,
+      revision: typeId === 'derive-variance' ? 2 : 1,
       placement: {
         kind: /** @type {'category'} */ ('category'),
         categoryId: typeId === 'distribution-judgment' ? 'distribution-judgment' : 'expectation-variance-calculation',

@@ -51,13 +51,13 @@ function numericSource({ prompt, sectionIds, label, unit, answer, roundingDigits
   }
 }
 
-/** @param {string} exerciseId @param {string} sectionId @param {ExerciseSource} source @returns {ExerciseDefinition} */
-function fixedDefinition(exerciseId, sectionId, source) {
+/** @param {string} exerciseId @param {string} sectionId @param {ExerciseSource} source @param {number} [revision] @returns {ExerciseDefinition} */
+function fixedDefinition(exerciseId, sectionId, source, revision = 1) {
   if (source.type === 'choice') {
     return {
       lessonId,
       exerciseId,
-      revision: 1,
+      revision,
       placement: { kind: 'section', sectionId },
       generation: {
         kind: 'fixed',
@@ -93,7 +93,7 @@ function fixedDefinition(exerciseId, sectionId, source) {
   return {
     lessonId,
     exerciseId,
-    revision: 1,
+    revision,
     placement: { kind: 'section', sectionId },
     generation: {
       kind: 'fixed',
@@ -213,14 +213,14 @@ const inlineExercises = [
       columnLabels: ['0', '1', '2', '3', '4'],
       rows: [{ label: '確率', values: ['0.1', '0.2', '0.4', '0.2', '0.1'] }],
     },
-    label: 'V[U]', unit: '個²', answer: '0.4', roundingDigits: 2,
+    label: 'V[U]', unit: '個²', answer: '1.2', roundingDigits: 2,
     steps: [
       '期待値2個からのずれは −2, −1, 0, 1, 2個で、その二乗は4, 1, 0, 1, 4個²です。',
-      '二乗したずれに確率を掛けると、4×0.1＋1×0.2＋0×0.4＋1×0.2＋4×0.1＝0.4個²です。',
-      'したがって V[U]＝0.4個²です。',
+      '二乗したずれに確率を掛けると、4×0.1＋1×0.2＋0×0.4＋1×0.2＋4×0.1＝1.2個²です。',
+      'したがって V[U]＝1.2個²です。',
     ],
     solution: '分散は、期待値からのずれを二乗し、その二乗に各値の確率を掛けて足したものです。二乗しているため単位も二乗になります。',
-  })),
+  }), 2),
   fixedDefinition('standard-deviation-unit', 'variance', choiceSource({
     sectionIds: ['variance'],
     prompt: '1台の検査機が1時間に出す誤警報の回数 R（回）の分散は0.64回²です。Rの標準偏差について、値と単位の両方が正しいものを選んでください。',
@@ -468,9 +468,9 @@ function generateDerivedVariance(input) {
     `(${value}−${meanText})²×${probabilities[index].toFixed(1)}`).join('＋')
   const secondMoment = (a + 4 * c) / 10
   return numericIndependent({
-    prompt: 'ある検査で1箱から見つかる軽微な汚れの数 G（件）の確率分布は次の表のとおりです。期待値を自分で求めてから、Gの分散を求め、小数第3位を四捨五入して小数第2位まで答えてください。',
+    prompt: 'ある充填工程で、充填量の基準からの差 G（g）の確率分布は次の表のとおりです。期待値を自分で求めてから、Gの分散を求め、小数第3位を四捨五入して小数第2位まで答えてください。',
     table: {
-      caption: '1箱の汚れの数 G（件）と確率',
+      caption: '充填量の基準からの差 G（g）と確率',
       rowHeaderLabel: '値',
       columnLabels: ['−1', '0', '2'],
       rows: [{ label: '確率', values: probabilities.map((value) => value.toFixed(1)) }],
@@ -478,11 +478,11 @@ function generateDerivedVariance(input) {
     answer,
     roundingDigits: 2,
     sectionIds: ['expectation', 'variance'],
-    label: 'V[G]', unit: '件²',
+    label: 'V[G]', unit: 'g²',
     steps: [
-      `期待値はE[G]＝(−1)×${probabilities[0].toFixed(1)}＋0×${probabilities[1].toFixed(1)}＋2×${probabilities[2].toFixed(1)}＝${meanText}件です。`,
-      `期待値からのずれの二乗に確率を掛けると${terms}＝${answer}件²です。`,
-      `検算するとE[G²]＝${secondMoment.toFixed(1)}件²、E[G]²＝${(expected * expected).toFixed(2)}件²なので、E[G²]−E[G]²＝${answer}件²です。`,
+      `期待値はE[G]＝(−1)×${probabilities[0].toFixed(1)}＋0×${probabilities[1].toFixed(1)}＋2×${probabilities[2].toFixed(1)}＝${meanText} gです。`,
+      `期待値からのずれの二乗に確率を掛けると${terms}＝${answer} g²です。`,
+      `検算するとE[G²]＝${secondMoment.toFixed(1)} g²、E[G]²＝${(expected * expected).toFixed(2)} g²なので、E[G²]−E[G]²＝${answer} g²です。`,
     ],
     solution: 'まず各値に確率を掛けて期待値を求めます。次に期待値からのずれを二乗し、確率を掛けて足します。期待値と分散を求める二段階の計算です。',
   })

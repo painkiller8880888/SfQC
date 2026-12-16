@@ -171,7 +171,7 @@ function expectedGeneratedCandidates(typeId) {
         probabilities: [a / 10, b / 10, c / 10],
         answer: (varianceNumerator / 100).toFixed(2),
         digits: 2,
-        unit: '件²',
+        unit: 'g²',
       }
     })
   }
@@ -290,7 +290,7 @@ test('uniform density sliders update consecutively without losing their event ta
 
   let root
   try {
-    const { RandomVariablesUniformDensity } = await server.ssrLoadModule('/src/figures/random-variables.tsx')
+    const { RandomVariablesUniformDensity, RandomVariablesProcessVariance } = await server.ssrLoadModule('/src/figures/random-variables.tsx')
     const { createRoot } = await import('react-dom/client')
     const host = dom.window.document.getElementById('root')
     root = createRoot(host)
@@ -303,6 +303,8 @@ test('uniform density sliders update consecutively without losing their event ta
     const result = () => host.querySelector('.rv-current-result').textContent
     assert.equal(outputs[0].textContent, '1.0 分')
     assert.equal(outputs[1].textContent, '3.0 分')
+    assert.equal(sliderA.getAttribute('aria-valuetext'), '1.0 分')
+    assert.equal(sliderB.getAttribute('aria-valuetext'), '3.0 分')
     assert.match(result(), /P\(1\.0 ≦ T ≦ 3\.0\).*＝ 0\.5/u)
 
     const changeSlider = async (slider, value) => act(async () => {
@@ -314,6 +316,7 @@ test('uniform density sliders update consecutively without losing their event ta
     await changeSlider(sliderA, 20)
     assert.equal(sliderA.value, '20')
     assert.equal(outputs[0].textContent, '2.0 分')
+    assert.equal(sliderA.getAttribute('aria-valuetext'), '2.0 分')
     assert.equal(outputs[1].textContent, '3.0 分')
     assert.match(result(), /P\(2\.0 ≦ T ≦ 3\.0\).*＝ 0\.25/u)
 
@@ -322,7 +325,14 @@ test('uniform density sliders update consecutively without losing their event ta
     assert.equal(sliderB.value, '35')
     assert.equal(outputs[0].textContent, '2.0 分')
     assert.equal(outputs[1].textContent, '3.5 分')
+    assert.equal(sliderB.getAttribute('aria-valuetext'), '3.5 分')
     assert.match(result(), /P\(2\.0 ≦ T ≦ 3\.5\).*＝ 0\.375/u)
+
+    await act(async () => root.render(createElement(RandomVariablesProcessVariance, { description: '工程比較' })))
+    const buttons = [...host.querySelectorAll('.rv-process-button')]
+    assert.deepEqual(buttons.map((button) => button.getAttribute('aria-pressed')), ['true', 'false', 'false'])
+    await act(async () => buttons[1].click())
+    assert.deepEqual(buttons.map((button) => button.getAttribute('aria-pressed')), ['false', 'true', 'false'])
   } finally {
     if (root) await act(async () => root.unmount())
     await server.close()
@@ -369,13 +379,13 @@ test('seven inline questions have exact section placement, review destinations, 
   const expectedAnswers = new Map([
     ['distribution-total-probability', { expected: '0.15', roundingDigits: 2, unit: '' }],
     ['expectation-weighted-sum', { expected: '1.2', roundingDigits: 1, unit: '個' }],
-    ['variance-weighted-squared-deviations', { expected: '0.4', roundingDigits: 2, unit: '個²' }],
+    ['variance-weighted-squared-deviations', { expected: '1.2', roundingDigits: 2, unit: '個²' }],
   ])
 
   for (const [index, exerciseId] of inlineExerciseIds.entries()) {
     const definition = lessonDefinitions.find((item) => item.exerciseId === exerciseId)
     assert.ok(definition)
-    assert.equal(definition.revision, 1)
+    assert.equal(definition.revision, exerciseId === 'variance-weighted-squared-deviations' ? 2 : 1)
     const input = definition.generation.kind === 'fixed' ? undefined : definition.generation.minimum
     const { display, grading } = question(exerciseId, input)
     assert.deepEqual(display.reviewSectionRefs, expectedInlineReviews[index].map((reference) => `${LESSON}#${reference.split('#')[1]}`))
@@ -408,9 +418,25 @@ test('seven inline questions have exact section placement, review destinations, 
     }
   }
 
-  for (const [answer, digits] of [['0.15', 2], ['1.2', 1], ['0.4', 1], ['0.8', 1]]) {
+  for (const [answer, digits] of [['0.15', 2], ['1.2', 1], ['0.8', 1]]) {
     assert.deepEqual(gradeDecimalAnswer(answer, answer, digits), { status: 'graded', isCorrect: true })
   }
+})
+
+test('fixed variance is independently calculated from the displayed distribution and graded', () => {
+  const { display, grading } = question('variance-weighted-squared-deviations')
+  const { values, probabilities } = distributionFromQuestion(display)
+  const { expectation, variance } = weightedMoments(values, probabilities)
+  const secondMoment = values.reduce((sum, value, index) => sum + value ** 2 * probabilities[index], 0)
+  assert.ok(Math.abs(expectation - 2) < 1e-12)
+  assert.ok(Math.abs(variance - (secondMoment - expectation ** 2)) < 1e-12)
+  assert.ok(Math.abs(variance - 1.2) < 1e-12)
+  const { expected, roundingDigits } = grading.evaluation.answers[0]
+  assert.equal(Number(expected), Number(variance.toFixed(roundingDigits)))
+  assert.deepEqual(gradeDecimalAnswer('1.2', expected, roundingDigits), { status: 'graded', isCorrect: true })
+  assert.deepEqual(gradeDecimalAnswer('0.4', expected, roundingDigits), { status: 'graded', isCorrect: false })
+  assert.ok(grading.solution.steps.some((step) => step.includes('＝1.2個²')))
+  assert.ok(!collectKeys(display).some((key) => ['evaluation', 'solution', 'expected', 'steps'].includes(key)))
 })
 
 test('independent categories expose the three decision cases and clear feedback without leaking answers', () => {
@@ -494,7 +520,7 @@ test('all three calculation types independently verify their candidate tables, m
 
     const definition = lessonDefinitions.find((item) => item.exerciseId === typeId)
     assert.ok(definition)
-    assert.equal(definition.revision, 1)
+    assert.equal(definition.revision, typeId === 'derive-variance' ? 2 : 1)
     assert.equal(definition.placement.kind, 'category')
     assert.equal(definition.generation.kind, 'seed')
     assert.equal(definition.generation.minimum, 1)
@@ -549,6 +575,12 @@ test('all three calculation types independently verify their candidate tables, m
           'evaluation', 'solution', 'expected', 'correctChoiceId', 'explanation', 'steps',
         ].includes(name)), `${typeId} candidate ${seed} display does not leak grading data`)
         assert.deepEqual(display.reviewSectionRefs, source.reviewSectionRefs)
+        if (typeId === 'derive-variance') {
+          assert.match(display.prompt, /充填量の基準からの差 G（g）/u)
+          assert.match(display.table.caption, /充填量の基準からの差 G（g）/u)
+          assert.ok(source.steps[0].includes(' gです'))
+          assert.ok(source.steps.slice(1).every((step) => step.includes(' g²')))
+        }
       }
       reachedCandidates.add(key)
     }
@@ -563,6 +595,10 @@ test('all three calculation types independently verify their candidate tables, m
     }
   }
 
+  const negativeMean = generateRandomVariablesExercise('derive-variance', 36)
+  assert.match(negativeMean.steps[0], /＝−0\.6 gです/u)
+  const zeroVariance = generateRandomVariablesExercise('derive-variance', 37)
+  assert.equal(zeroVariance.answers[0], '0.00')
   const baseline = question('known-mean-variance', 25)
   assert.equal(baseline.grading.evaluation.answers[0].expected, '0.50')
   const evaluate = (answer) => gradeDecimalAnswer(answer, '0.50', 2)
