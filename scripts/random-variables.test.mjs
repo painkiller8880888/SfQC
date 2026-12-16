@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { act, createElement } from 'react'
+import { JSDOM } from 'jsdom'
+import { createServer } from 'vite'
 import { gradeDecimalAnswer } from '../src/question-grading.mjs'
 import {
   calculateProcessStatistics,
@@ -253,6 +256,83 @@ test('uniform density figure calculation and displayed area agree for all 1681 e
   assert.throws(() => getUniformDensityIntervalResult('0', 4), TypeError)
   assert.throws(() => formatUniformProbability(1.5), RangeError)
   assert.throws(() => formatUniformProbability(41), RangeError)
+})
+
+test('uniform density sliders update consecutively without losing their event targets', async () => {
+  const server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+  })
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { pretendToBeVisual: true })
+  const globalKeys = [
+    'window', 'document', 'navigator', 'Element', 'HTMLElement', 'Node', 'Event', 'MouseEvent',
+    'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'IS_REACT_ACT_ENVIRONMENT',
+  ]
+  const previousGlobals = new Map(globalKeys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
+  const globals = {
+    window: dom.window,
+    document: dom.window.document,
+    navigator: dom.window.navigator,
+    Element: dom.window.Element,
+    HTMLElement: dom.window.HTMLElement,
+    Node: dom.window.Node,
+    Event: dom.window.Event,
+    MouseEvent: dom.window.MouseEvent,
+    requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window),
+    cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window),
+    getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+    IS_REACT_ACT_ENVIRONMENT: true,
+  }
+  for (const [key, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true })
+  }
+
+  let root
+  try {
+    const { RandomVariablesUniformDensity } = await server.ssrLoadModule('/src/figures/random-variables.tsx')
+    const { createRoot } = await import('react-dom/client')
+    const host = dom.window.document.getElementById('root')
+    root = createRoot(host)
+    await act(async () => root.render(createElement(RandomVariablesUniformDensity, { description: '一様密度の区間面積' })))
+
+    const [sliderA, sliderB] = host.querySelectorAll('.rv-range-slider')
+    assert.ok(sliderA)
+    assert.ok(sliderB)
+    const outputs = [...host.querySelectorAll('.rv-range-control output')]
+    const result = () => host.querySelector('.rv-current-result').textContent
+    assert.equal(outputs[0].textContent, '1.0 分')
+    assert.equal(outputs[1].textContent, '3.0 分')
+    assert.match(result(), /P\(1\.0 ≦ T ≦ 3\.0\).*＝ 0\.5/u)
+
+    const changeSlider = async (slider, value) => act(async () => {
+      Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value').set.call(slider, String(value))
+      slider.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+      slider.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    })
+
+    await changeSlider(sliderA, 20)
+    assert.equal(sliderA.value, '20')
+    assert.equal(outputs[0].textContent, '2.0 分')
+    assert.equal(outputs[1].textContent, '3.0 分')
+    assert.match(result(), /P\(2\.0 ≦ T ≦ 3\.0\).*＝ 0\.25/u)
+
+    await changeSlider(sliderB, 35)
+    assert.equal(sliderA.value, '20')
+    assert.equal(sliderB.value, '35')
+    assert.equal(outputs[0].textContent, '2.0 分')
+    assert.equal(outputs[1].textContent, '3.5 分')
+    assert.match(result(), /P\(2\.0 ≦ T ≦ 3\.5\).*＝ 0\.375/u)
+  } finally {
+    if (root) await act(async () => root.unmount())
+    await server.close()
+    dom.window.close()
+    for (const key of globalKeys) {
+      const descriptor = previousGlobals.get(key)
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else delete globalThis[key]
+    }
+  }
 })
 
 test('three process distributions share expectation 1.1 and have independently checked variances', () => {

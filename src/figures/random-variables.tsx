@@ -115,7 +115,10 @@ export function RandomVariablesUniformDensity({ description }: { description: st
           max={UNIFORM_DENSITY_MAX_TICK}
           step="1"
           value={ticks.a}
-          onChange={(event) => setTicks((current) => ({ ...current, a: Number(event.currentTarget.value) }))}
+          onChange={(event) => {
+            const value = Number(event.currentTarget.value)
+            setTicks((current) => ({ ...current, a: value }))
+          }}
         />
       </div>
       <div className="rv-range-control">
@@ -128,7 +131,10 @@ export function RandomVariablesUniformDensity({ description }: { description: st
           max={UNIFORM_DENSITY_MAX_TICK}
           step="1"
           value={ticks.b}
-          onChange={(event) => setTicks((current) => ({ ...current, b: Number(event.currentTarget.value) }))}
+          onChange={(event) => {
+            const value = Number(event.currentTarget.value)
+            setTicks((current) => ({ ...current, b: value }))
+          }}
         />
       </div>
     </div>
