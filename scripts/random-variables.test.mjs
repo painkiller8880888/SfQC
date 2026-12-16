@@ -398,7 +398,8 @@ test('seven inline questions have exact section placement, review destinations, 
   for (const [index, exerciseId] of inlineExerciseIds.entries()) {
     const definition = lessonDefinitions.find((item) => item.exerciseId === exerciseId)
     assert.ok(definition)
-    assert.equal(definition.revision, ['random-variable-classification', 'variance-weighted-squared-deviations', 'standard-deviation-unit'].includes(exerciseId) ? 2 : 1)
+    assert.equal(definition.revision, exerciseId === 'random-variable-classification' ? 3
+      : ['variance-weighted-squared-deviations', 'standard-deviation-unit'].includes(exerciseId) ? 2 : 1)
     const input = definition.generation.kind === 'fixed' ? undefined : definition.generation.minimum
     const { display, grading } = question(exerciseId, input)
     assert.deepEqual(display.reviewSectionRefs, expectedInlineReviews[index].map((reference) => `${LESSON}#${reference.split('#')[1]}`))
@@ -440,7 +441,7 @@ test('classification compares recorded models and standard deviation feedback de
   const classification = question('random-variable-classification')
   const choices = classification.display.response.choices
   const correct = choices.find(({ id }) => id === classification.grading.evaluation.correctChoiceId)
-  assert.match(correct.text, /丸めない.*5〜6 gの区間内のすべての実数.*数え上げられず連続/u)
+  assert.match(correct.text, /丸めない.*5〜6 gの全実数.*数え上げられないので連続/u)
   assert.ok(choices.some(({ text }) => /0\.1 g単位に丸めた/u.test(text)))
   const deviation = question('standard-deviation-unit')
   const half = deviation.display.response.choices.find(({ text }) => text.includes('0.32回'))
