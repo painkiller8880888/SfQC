@@ -7,7 +7,7 @@ SfQC の解説と演習は、このガイドラインに沿って作成・改稿
 **適用条件と検証範囲**
 - 本ガイドラインの正式適用は、#118の所有者受入後、これを含むPR #134がマージされた時点からとする。受入・マージ前は#118の受入候補として扱う。
 - #118の横断評価に基づく確定版の根拠は[#118](https://github.com/painkiller8880888/SfQC/issues/118)、[#124](https://github.com/painkiller8880888/SfQC/pull/124)・[#125](https://github.com/painkiller8880888/SfQC/pull/125)、[#127](https://github.com/painkiller8880888/SfQC/pull/127)・[#130](https://github.com/painkiller8880888/SfQC/pull/130)、[#131](https://github.com/painkiller8880888/SfQC/pull/131)・[#132](https://github.com/painkiller8880888/SfQC/pull/132)・[#133](https://github.com/painkiller8880888/SfQC/pull/133)、基本統計量の復習復帰を確認した[#129](https://github.com/painkiller8880888/SfQC/pull/129)である。v0からv1への経緯は[#108の決定](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)と[#113の適用結果](https://github.com/painkiller8880888/SfQC/issues/113#issuecomment-7153818148)を参照する。
-- 確定時に内容を照合した範囲は、収録済みの6単元（`descriptive-statistics`、`data-types`、`math-ratios-percentages`、`math-arithmetic`、`math-powers-roots`、`math-algebra-sigma`）である。未収録単元で現れる例外や新しい課題は、制作・改稿時に根拠と影響を検証し、必要に応じてこのガイドラインを改訂する。未収録単元まで実証済みとは扱わない。
+- 確定時に内容を照合した範囲は、収録済みの6単元（`descriptive-statistics`、`data-types`、`math-ratios-percentages`、`math-arithmetic`、`math-powers-roots`、`math-algebra-sigma`）である。今回の5単元（population-sample、sampling、math-counting、probability-foundations、random-variables）への適用結果は付録Dに記録する。今後の未収録単元で現れる例外や新しい課題は、制作・改稿時に根拠と影響を検証し、必要に応じてこのガイドラインを改訂する。未収録単元まで実証済みとは扱わない。
 - 各 Issue の目的・許可範囲・受入条件と、既に確定した設計契約は引き続きそれぞれの正本に従う。このガイドラインとの衝突を解消できない場合は、AGENTS.md に従って該当する変更を止め、影響と必要な判断を求める。
 
 計算中心・分類中心・数学前提型の例を含む6単元で確定版を照合した。実装や見本は規則そのものではなく、付録 C にある現行監査の状態を確認する。見本と規則が食い違うときは規則を優先する。
@@ -471,3 +471,52 @@ v0 のどの書き方が旧解説（PR #123 時点）の問題につながった
 | 指数と平方根 | 主平方根と方程式の ± の解、0 の場合、解答前・誤答直後の正答露出、生成値の重複 | 0 の主平方根と方程式の解の違いを、`−0` と `0` を別解とする誤りを判定する選択問題にした。単位の問題では、偏差平方が `0 mm²` と `9 mm²` の場合の元偏差候補数（1個・2個）を整数入力で問う。本文データとの重複指摘はこの2問で解消し、`square-roots-check` と `units-review-check` の演習revisionを2に更新した。`scripts/math-powers-roots-exercises.test.mjs` で候補、独立計算した期待値、2欄採点、revisionを確認する。数値・単位の表記替えによる重複も5.1節の規則に従う。 |
 
 静的計算・コード照合、production previewの一般表示、個別の図や操作の実測は別の証拠として記録する。平均 ± s 図と2つの復習往復の実操作は、記載したSHA・画面条件に限る。比率図の4条件実測は `c178d0c` 時点の当時調査として保持し、後続SHAでの画面実測とは扱わない。確認していない別単元のフォーカスリング、物理タッチ操作などは受入前の未確認事項として残す。#129と現行テストは回帰契約の証拠であり、実操作の証拠とは分けて記録する。未収録単元での例外・新しい課題は、実際に制作するときにこの付録と9章のチェック項目に追記・反映する。
+
+## 付録 D. #147 新規5単元の適用評価
+
+[#147](https://github.com/painkiller8880888/SfQC/issues/147) の横断評価。モック採用と実装レビューは各欄の記録を参照する。採用後の修正は実装レビューの指摘に従う。規則の維持判断は、具体例が既存の規則で説明できることに基づく。
+
+| 単元 | 採用・実装の根拠 | 原因と具体例 | 規則の判断と影響 | 残課題 |
+|---|---|---|---|---|
+| 母集団と標本 | [#137 採用](https://github.com/painkiller8880888/SfQC/issues/137#issuecomment-7544022381)、[#138 受入](https://github.com/painkiller8880888/SfQC/issues/138#issuecomment-7577557493)、[PR #149 再レビュー](https://github.com/painkiller8880888/SfQC/pull/149#issuecomment-7573546993) | 教材制作。母数の定義と全数測定による計算可能性、未測定値と説明用データを混同した。 | §3.1を維持。母集団と変量で母数を定義し、母集団図は20本すべてを示し、直径の数値は測定した4本だけに表示する。比較図では説明用に全数を把握した設定を先に示し、20本の値を表示する。目的により同じ標本の推定対象が変わる事例を採用。既存教材の契約変更なし。 | 母分散・抽出条件を後続単元と照合する。 |
+| 標本抽出と誤差 | [#139 採用](https://github.com/painkiller8880888/SfQC/issues/139#issuecomment-7576757006)、[#140](https://github.com/painkiller8880888/SfQC/issues/140)、[PR #151 再レビュー](https://github.com/painkiller8880888/SfQC/pull/151#issuecomment-7607771183) | 教材制作。集落サイズが異なるときの包含確率と平均の偏り、反復測定の誤差条件を混同。図の色対も修正。 | §3の条件・反例と§4の図の基準を維持。40 mmが2本、50 mmが8本のトレイ2枚から1枚を等確率で選び、選んだトレイを全数測定する。各個体の包含確率1/2、標本平均の期待値45 mm、個体平均48 mm。独立な平均0の偶然誤差と共通のずれを区別。 | 二段抽出や重み付き推定への一般化は、後続教材の制作担当がそのIssueの範囲で判断する。 |
+| 数え方の基本 | [#141 採用](https://github.com/painkiller8880888/SfQC/issues/141#issuecomment-7608804604)、[#142](https://github.com/painkiller8880888/SfQC/issues/142)、[PR #153 最終レビュー](https://github.com/painkiller8880888/SfQC/pull/153#pullrequestreview-6342737188) | 教材制作。誤答の式の説明、組合せの対称性、0個選ぶ場合の正答露出を点検。 | §5の単独成立・誤答案内を維持。誤式の意味を説明し、未採点・誤答時に正答値を先出ししない。確率の基礎への必須前提は追加しない。 | 追加Chrome確認は既存共通テストを代替とする[#142の承認](https://github.com/painkiller8880888/SfQC/issues/142#issuecomment-7763054305)を適用。 |
+| 確率の基礎 | [#143 採用](https://github.com/painkiller8880888/SfQC/issues/143#issuecomment-7721149576)、[#144](https://github.com/painkiller8880888/SfQC/issues/144)、[PR #155 再レビュー](https://github.com/painkiller8880888/SfQC/pull/155#issuecomment-7753889672)、[所有者許可](https://github.com/painkiller8880888/SfQC/pull/155#issuecomment-7754413073) | 教材制作。条件の向きを取り違える誤答には、表の分母の変化を示す復習先が必要。 | §3・§5の判断手順と誤答別案内を維持。夜勤を条件とした5/16と、不適合を条件とした5/8を区別する。独立と排反を別の判断として扱う。 | 数値だけでは誤因を特定できない場合の共通案内は、共通基盤の担当が [#147](https://github.com/painkiller8880888/SfQC/issues/147) の復習復帰回帰で確認する。 |
+| 確率変数 | [PR #156 v2再レビュー・引継ぎ](https://github.com/painkiller8880888/SfQC/pull/156#issuecomment-7755886404)、[採用](https://github.com/painkiller8880888/SfQC/pull/156#issuecomment-7756221355)、[#146](https://github.com/painkiller8880888/SfQC/issues/146)、[PR #157 再レビュー](https://github.com/painkiller8880888/SfQC/pull/157#issuecomment-7762602133)、[所有者代替](https://github.com/painkiller8880888/SfQC/pull/157#issuecomment-7762674006) | 教材制作。分散の加重和を0.4と誤算し、テストも同じ値を期待していた。共通案内の数値例は正答を示しうる。 | §5の独立検算・正答露出防止を維持。0〜4の表から期待値2、分散1.2を独立計算。共通案内から数値例を除き、問題別復習先へ案内。 | モックの数値誤答時の個別即時ヒントに比べ、共通案内から問題別の復習先を開く操作が加わる。[PR #157](https://github.com/painkiller8880888/SfQC/pull/157) の引継ぎに従い、共通案内と問題別復習先を採用し、個別即時ヒントは見送る。共通基盤の担当が [#147](https://github.com/painkiller8880888/SfQC/issues/147) で通常導線の代表再学習を確認する。保存・採点契約は維持する。 |
+
+### 横断照合と規則の判断
+
+母数は対象の母集団と変量で定まり、標本統計量は抽出結果で変わりうる。基本統計量の標本内分散と不偏分散の区別を維持する。有限母集団N個の分散を偏差平方和のN割りで定義する。2≤n≤Nの単純無作為非復元抽出では、分母n−1の標本分散の期待値は N/(N−1) 倍の母分散となる。独立同分布で有限分散を持つn≥2の観測では、分母n−1の標本分散は母分散の不偏推定量となる。
+
+数え方は順序・重複の判断を列挙と式に結び付ける。確率の基礎では等確率の仮定、条件付き確率の分母、独立と排反を区別する。確率変数では試行結果と数値の対応、離散確率の和と連続密度の面積を区別する。連続変数の一点の確率は0であり、密度の高さを確率として扱わない。期待値・分散はモデルの量として説明し、観測統計量との区別と文字式・総和記号への復習を維持する。
+
+各PRの指摘は教材制作上の定義・条件・計算・説明の不備が中心で、§3〜5と§9の照合手順で対応できた。共通基盤では解説の自動開示と復習復帰の動作を既存契約に照らして確認する。規則を追加すると全教材の制作・レビューに影響するため、今回の事例からは規則本文の改訂を採用しない。次の制作で反復する不足があれば、制作担当が具体例と影響を [#147](https://github.com/painkiller8880888/SfQC/issues/147) の評価から引き継ぎ、所有者または指定担当が規則改訂の要否を判断する。
+
+### 独立照合の根拠
+
+| 単元 | 照合内容と証拠 | 出典・公式対応 |
+|---|---|---|
+| 母集団と標本 | 20本中の測定4本と全数説明を区別。10選択式の独立期待表と6事例を scripts/population-sample.test.mjs と [PR #149 再レビュー](https://github.com/painkiller8880888/SfQC/pull/149#issuecomment-7572290758) で照合。 | JSA L3/L4 p.1、OpenStax Introductory Statistics 2e §1.1。SRC-0003。 |
+| 標本抽出と誤差 | 5設計、整数丸め、12条件を scripts/sampling-figures.test.mjs と scripts/sampling.test.mjs で照合。各段で単純無作為非復元抽出を行う場合、集落K個からm個を選ぶ一段抽出の包含確率は m/K。選択集落jのNj個体から同数r個ずつ選ぶ二段抽出では (m/K)(r/Nj) となる。[PR #151 再レビュー対応](https://github.com/painkiller8880888/SfQC/pull/151#issuecomment-7604044944) を参照。 | JSA L3/L2 p.1、OpenStax 2e §1.2。SRC-0004、SRC-0006。 |
+| 数え方の基本 | 積の法則・階乗・順列・組合せを列挙と照合。図60状態、32候補、最大seed、4判断事例は scripts/math-counting-exercises.test.mjs を参照。 | OpenStax Contemporary Mathematics §§7.1–7.3。数学の橋渡し単元として公式項目IDなし。 |
+| 確率の基礎 | P(D given A)=3/8、P(A∩D)=3/20、P(A)P(D)=0.08 の例で条件付きと同時、独立を区別。固定8問と65535 seed × 2の独立検算は scripts/probability-foundations.test.mjs を参照。 | OpenStax 2e §§3.1–3.4。数学の橋渡し単元として公式項目IDなし。 |
+| 確率変数 | 期待値1.1、分散0.89を照合。固定問の分散1.2個²の修正、計算3型の80・83・37候補と各65,535 seed、密度図の1,681端点組は scripts/random-variables.test.mjs と [PR #157 再レビュー](https://github.com/painkiller8880888/SfQC/pull/157#issuecomment-7762602133) を参照。 | JSA L2 p.1、OpenStax 2e §§4.1、4.2、5.1。SRC-0025 は期待値・分散の節。 |
+
+出典の版・参照節・確認日・クレジットは registry の references と [公式範囲対応表](curriculum/SYLLABUS_MAPPING_DRAFT.md) で追跡する。公式資料の対応は JSA の範囲と教材独自の例を区別する。
+
+### 親 #135 の受入条件との対応
+
+| 条件 | 確認対象と証拠 |
+|---|---|
+| モック採用・実装レビュー・収録 | 上表の各 Issue と PR。採用版の判断と実装のレビューを分けて追跡する。scripts/lesson-contract.test.mjs で34単元・11 included・23 planned・curriculumRevision 13を確認。マップ表示は scripts/practice-app.test.mjs の統合マップ検証、前提・公式項目・節の整合は scripts/lesson-curriculum.test.mjs を参照。 |
+| 目標・公式範囲・独自例・出典 | 上表の出典、registry の references、公式範囲対応表。数え方と確率の基礎は橋渡しとして扱う。 |
+| 数理・生成・採点 | 上表の独立検算、境界、誤答説明を確認。生成入力の再現性と解答前の正答露出を関連テストおよび各 PR のレビューで照合。 |
+| 独立演習・復習・保存 | 共通の practice-app、practice-results、route-history のテストと各 PR の検証記録を照合。初回有効判定、直近25件、教材間分離、手動完了との独立、保存・バックアップを確認対象とする。 |
+| 既存6単元・revision | 共通回帰と curriculum 契約を確認。本文・演習出力・構造の変更に応じた revision は §8.2 に従って各実装 PR で更新された。 |
+| check・build・Chrome | 対象SHAの実行結果と画面条件は PR の検証記録で追跡する。実機タッチとエミュレーション、共通テストと実画面を区別する。 |
+| ガイドライン評価 | 本付録の単元別評価と規則維持の理由を参照。 |
+| 最終受入 | 所有者または指定担当の判断を Issue / PR に記録する。未取得の判断は保留とする。 |
+
+### PR #134 の追跡
+
+[所有者の後続報告](https://github.com/painkiller8880888/SfQC/pull/134#issuecomment-7539690340) は #113・#116・#117 の実機タッチ、基本統計量の独立演習起点リンクの可視フォーカス、独立演習の画面異常系・保存・バックアップの確認完了を記録している。[PR #148](https://github.com/painkiller8880888/SfQC/pull/148) の引継ぎと今回の対象SHAの回帰結果は、それぞれの確認範囲で扱う。実機タッチの報告を今回の全画面の実機検証に広げない。
