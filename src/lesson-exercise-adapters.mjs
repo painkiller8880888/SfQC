@@ -16,6 +16,7 @@ import { generateMathAlgebraSigmaExercise } from './math-algebra-sigma-exercises
 import { generateMathCountingExercise } from './math-counting-exercises.mjs'
 import { generatePopulationSampleExercise } from './population-sample-exercises.mjs'
 import { generateSamplingIndependentExercise, generateSamplingInlineExercise } from './sampling-exercises.mjs'
+import { generateProbabilityFoundationsExercise } from './probability-foundations-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -219,6 +220,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'math-ratios-percentages-independent': (definition, input) => adaptQuestion(
     definition,
     generateRatiosPercentagesIndependentExercise(definition, input),
+  ),
+  'probability-foundations-independent': (definition, input) => adaptQuestion(
+    definition,
+    generateProbabilityFoundationsExercise(definition.generation.typeId, input),
   ),
   'data-types-cases': (definition, index) => adaptQuestion(
     definition,

@@ -92,6 +92,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - math-powers-roots: powers-roots, square-roots, sign-parens, units
 - descriptive-statistics: mean, deviation, variance, standard-deviation
 - sampling: error, design
+- probability-foundations: sample-space, complement-addition, conditional, independence
 - qc-seven-tools: pareto, cause-effect, check-sheet, histogram, scatter, graphs, stratification
 - new-qc-tools: affinity, relations, tree, matrix, arrow, pdpc, matrix-data
 - sampling-distributions: common, t, chi-square, f
