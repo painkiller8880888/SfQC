@@ -65,7 +65,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
           : item.lessonId === 'math-counting' ? 1
           : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
       : item.lessonId === 'math-algebra-sigma' ? 3
-      : item.lessonId === 'sampling' || item.lessonId === 'probability-foundations' || item.lessonId === 'random-variables' ? 1 : 2
+      : item.lessonId === 'sampling' || item.lessonId === 'probability-foundations' ? 1 : 2
     assert.equal(item.revision, expectedRevision)
     assert.deepEqual(item.declaredSectionIds, sectionIds)
     assert.equal(item.sections.length, sectionIds.length)
