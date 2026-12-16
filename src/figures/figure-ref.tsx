@@ -11,6 +11,7 @@ import { PopulationFrameFigure, SampleMeanFigure } from './population-sample'
 import { SamplingDesignFigure, SamplingErrorFigure } from './sampling-figures'
 import { CountingEnumerationFigure, CountingTreeFigure } from './math-counting-figures'
 import { ProbabilityConditionalGrid, ProbabilityEventGrid, ProbabilitySamplingSimulation } from './probability-foundations'
+import { RandomVariablesProcessVariance, RandomVariablesUniformDensity } from './random-variables'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -46,5 +47,11 @@ export function FigureRef({ lesson, figureId }: Props) {
   if (figure.rendererRef === 'code:probability-sampling-simulation') return <ProbabilitySamplingSimulation />
   if (figure.rendererRef === 'code:probability-event-grid') return <ProbabilityEventGrid />
   if (figure.rendererRef === 'code:probability-conditional-grid') return <ProbabilityConditionalGrid />
+  if (figure.rendererRef === 'code:random-variables-uniform-density') {
+    return <RandomVariablesUniformDensity description={figure.altText} />
+  }
+  if (figure.rendererRef === 'code:random-variables-process-variance') {
+    return <RandomVariablesProcessVariance description={figure.altText} />
+  }
   return <p>この図はまだ表示できません。</p>
 }

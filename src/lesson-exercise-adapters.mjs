@@ -17,6 +17,7 @@ import { generateMathCountingExercise } from './math-counting-exercises.mjs'
 import { generatePopulationSampleExercise } from './population-sample-exercises.mjs'
 import { generateSamplingIndependentExercise, generateSamplingInlineExercise } from './sampling-exercises.mjs'
 import { generateProbabilityFoundationsExercise } from './probability-foundations-exercises.mjs'
+import { generateRandomVariablesExercise } from './random-variables-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -224,6 +225,10 @@ export const lessonExerciseGenerators = Object.freeze({
   'probability-foundations-independent': (definition, input) => adaptQuestion(
     definition,
     generateProbabilityFoundationsExercise(definition.generation.typeId, input),
+  ),
+  'random-variables-independent': (definition, input) => adaptQuestion(
+    definition,
+    generateRandomVariablesExercise(definition.generation.typeId, input),
   ),
   'data-types-cases': (definition, index) => adaptQuestion(
     definition,

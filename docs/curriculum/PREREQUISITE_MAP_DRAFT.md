@@ -36,7 +36,7 @@
 | qc-seven-tools | 七つ道具を目的に応じて選び、作成・読取り・結論の限界を説明する。 | SRC-0007; SRC-0008; SRC-0009; SRC-0010; SRC-0011; SRC-0012; SRC-0013 | data-types#types | 何の値・分類を可視化するかを定めるため。詳細な統計量は各図の理解を助けるが、全ツールの必須条件にはしない。 | 1 データ |
 | new-qc-tools | 新QC七つ道具の用途、基本手順、読み方を説明する。 | SRC-0014; SRC-0015; SRC-0016; SRC-0017; SRC-0018; SRC-0019; SRC-0020 | — | 公式資料上は各道具の定義・基本の理解が独立目標で、統計計算を前提にしない。 | 4 QC手法 |
 | probability-foundations | 事象・確率・独立・条件付き確率の基本を計算・解釈する。 | なし（数学・統計の橋渡し単元） | math-ratios-percentages | 確率を比として計算し、具体的な試行例から条件付き確率を理解するため。 | 2 確率 |
-| random-variables | 離散・連続確率変数、確率分布、期待値・分散を結び付ける。 | SRC-0025 | probability-foundations; math-algebra-sigma | 確率変数の値と確率を定め、期待値・分散の和を式で表すため。 | 2 確率 |
+| random-variables | 試行結果に数値を対応させ、離散・連続、確率分布、期待値・分散を計算・解釈する。 | SRC-0025 | probability-foundations; math-algebra-sigma | 試行結果と確率を結び付け、期待値・分散の和を式で表すため。 | 2 確率 |
 | normal-distribution | 正規分布を標準化し、条件を確認して確率を計算する。 | SRC-0021 | random-variables; math-powers-roots | 分布と確率変数の意味を持ち、標準偏差で尺度を変換するため。 | 2 確率 |
 | binomial-distribution | 独立・一定確率の試行回数として二項分布を扱い、確率を計算する。 | SRC-0022 | random-variables; probability-foundations; math-counting | 試行モデル、各試行の確率、組合せ数のすべてが式に現れるため。 | 2 確率 |
 | poisson-distribution | 一定の機会・曝露に対する計数モデルとしてポアソン分布を扱う。 | SRC-0023 | random-variables; probability-foundations | 計数値の確率モデルと確率変数の意味を理解するため。 | 2 確率 |
@@ -73,6 +73,8 @@
 | simple-regression | qc-seven-tools#scatter | 回帰式を読む前に散布図で関係・外れ値候補を確認する場合。 |
 | descriptive-statistics#variance | math-algebra-sigma#sigma | 平均節で意味を説明したΣを分散の最初の公式でも使う。必要ならその近くのリンクから総和記号を復習できる。 |
 | population-sample#parameter-statistic | descriptive-statistics#variance | 母数と標本統計量の分散を区別する例を読み直す場合。 |
+| random-variables#expectation | descriptive-statistics#mean | 確率分布の期待値と記録したデータの平均を比べる場合。 |
+| random-variables#variance | descriptive-statistics#variance | 確率分布の分散と記録したデータの分散を比べる場合。 |
 
 ### 前提がない項目と保留項目
 
@@ -93,6 +95,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - descriptive-statistics: mean, deviation, variance, standard-deviation
 - sampling: error, design
 - probability-foundations: sample-space, complement-addition, conditional, independence
+- random-variables: random-variable, distribution, expectation, variance
 - qc-seven-tools: pareto, cause-effect, check-sheet, histogram, scatter, graphs, stratification
 - new-qc-tools: affinity, relations, tree, matrix, arrow, pdpc, matrix-data
 - sampling-distributions: common, t, chi-square, f

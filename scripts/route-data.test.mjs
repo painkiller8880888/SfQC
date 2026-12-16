@@ -14,6 +14,28 @@ test('included lesson and section routes resolve from the lesson registry', () =
   if (overview.status === 'lesson') assert.equal(overview.section, null)
 })
 
+test('random variables and its four section routes are included in the formal lesson route', () => {
+  const overview = resolveRouteData({ kind: 'lesson-id', lessonId: 'random-variables', sectionId: null })
+  assert.equal(overview.status, 'lesson')
+  if (overview.status === 'lesson') {
+    assert.equal(overview.lesson.lessonId, 'random-variables')
+    assert.equal(overview.lesson.availability, 'included')
+    assert.equal(overview.section, null)
+  }
+
+  for (const sectionId of ['random-variable', 'distribution', 'expectation', 'variance']) {
+    const result = resolveRouteData({ kind: 'lesson-id', lessonId: 'random-variables', sectionId })
+    assert.equal(result.status, 'lesson', sectionId)
+    if (result.status === 'lesson') assert.equal(result.section?.sectionId, sectionId)
+
+    const courseResult = resolveRouteData({ kind: 'course-lesson', courseId: 'random-variables', sectionId })
+    assert.equal(courseResult.status, 'lesson', `course route ${sectionId}`)
+    if (courseResult.status === 'lesson') assert.equal(courseResult.section?.sectionId, sectionId)
+  }
+
+  assert.equal(resolveRouteData({ kind: 'course-practice', courseId: 'random-variables' }).status, 'course-practice')
+})
+
 test('course routes resolve the new lesson and independent practice pages', () => {
   const lesson = resolveRouteData({ kind: 'course-lesson', courseId: 'descriptive-statistics', sectionId: 'variance' })
   assert.equal(lesson.status, 'lesson')
