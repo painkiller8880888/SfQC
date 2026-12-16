@@ -187,7 +187,7 @@ function formatIndependentProbability(widthTicks) {
 
 test('random variables is registered as an included four-section lesson with the approved curriculum links', () => {
   assert.equal(lesson?.availability, 'included')
-  assert.equal(lesson?.revision, 1)
+  assert.equal(lesson?.revision, 2)
   assert.deepEqual(lesson?.declaredSectionIds, sectionIds)
   assert.deepEqual(lesson?.commonPrerequisites, ['probability-foundations', 'math-algebra-sigma'])
   assert.deepEqual(lesson?.sourceItemIds, ['SRC-0025'])
@@ -440,7 +440,7 @@ test('classification compares recorded models and standard deviation feedback de
   const classification = question('random-variable-classification')
   const choices = classification.display.response.choices
   const correct = choices.find(({ id }) => id === classification.grading.evaluation.correctChoiceId)
-  assert.match(correct.text, /丸めない.*連続/u)
+  assert.match(correct.text, /丸めない.*5〜6 gの区間内のすべての実数.*数え上げられず連続/u)
   assert.ok(choices.some(({ text }) => /0\.1 g単位に丸めた/u.test(text)))
   const deviation = question('standard-deviation-unit')
   const half = deviation.display.response.choices.find(({ text }) => text.includes('0.32回'))

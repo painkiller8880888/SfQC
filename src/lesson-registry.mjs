@@ -1603,7 +1603,7 @@ const lessons = [
     ],
     sourceItemIds: ['SRC-0025'],
     sourceRefs: sourceRefsFor(['SRC-0025']),
-    revision: 1,
+    revision: 2,
     overview: [
       probabilityParagraph('ある工程で作った製品を1個取り出し、表面の傷の数を調べます。過去の記録から、1個あたりの傷の数は次の確率で起こると見積もられ、この教材ではその確率を正しい値として扱います。'),
       {
