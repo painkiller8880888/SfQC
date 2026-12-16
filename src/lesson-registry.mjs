@@ -20,6 +20,11 @@ import {
   probabilityFoundationsGeneratorTypes,
 } from './probability-foundations-exercises.mjs'
 import { probabilityOverviewRows } from './probability-foundations-data.mjs'
+import {
+  randomVariablesInlineExerciseDefinitions,
+  randomVariablesIndependentCategories,
+  randomVariablesGeneratorTypes,
+} from './random-variables-exercises.mjs'
 
 /** @typedef {import('./lesson-contract.mjs').ConditionalPrerequisite} ConditionalPrerequisite */
 /** @typedef {import('./lesson-contract.mjs').LessonDomain} LessonDomain */
@@ -1570,7 +1575,257 @@ const lessons = [
     ],
     credit: 'A社のL1・L2の20製品、全ての本文例・固定問題・独立演習・コード描画図とシミュレーションを独自に作成。確率の出典は各OpenStax節を参照。',
   },
-  plannedLesson('random-variables', 'probability-distributions', '確率変数', '離散・連続確率変数、確率分布、期待値・分散を結び付ける。', [], ['probability-foundations', 'math-algebra-sigma'], ['SRC-0025']),
+  {
+    availability: 'included',
+    lessonId: 'random-variables',
+    title: '確率変数',
+    domain: 'probability-distributions',
+    learningObjectives: [
+      '試行結果に数値を対応させ、モデルでとりうる値から離散・連続を判断する。',
+      '離散確率分布の条件と、連続確率変数の密度・区間面積・一点確率の関係を説明する。',
+      '離散確率変数の期待値を計算し、確率分布の期待値と有限個の観測データの平均を区別する。',
+      '離散確率変数の分散・標準偏差を計算し、単位と観測データの分散との関係を説明する。',
+    ],
+    declaredSectionIds: ['random-variable', 'distribution', 'expectation', 'variance'],
+    commonPrerequisites: ['probability-foundations', 'math-algebra-sigma'],
+    conditionalPrerequisites: [],
+    optionalReviews: [
+      {
+        fromRef: 'random-variables#expectation',
+        targetRef: 'descriptive-statistics#mean',
+        context: '確率分布の期待値と記録したデータの平均を比べる場合。',
+      },
+      {
+        fromRef: 'random-variables#variance',
+        targetRef: 'descriptive-statistics#variance',
+        context: '確率分布の分散と記録したデータの分散を比べる場合。',
+      },
+    ],
+    sourceItemIds: ['SRC-0025'],
+    sourceRefs: sourceRefsFor(['SRC-0025']),
+    revision: 2,
+    overview: [
+      probabilityParagraph('ある工程で作った製品を1個取り出し、表面の傷の数を調べます。過去の記録から、1個あたりの傷の数は次の確率で起こると見積もられ、この教材ではその確率を正しい値として扱います。'),
+      {
+        kind: 'table',
+        caption: '製品1個あたりの傷の数と、その確率',
+        columns: ['傷の数（件）', '0', '1', '2', '3'],
+        rows: [['確率', '0.3', '0.4', '0.2', '0.1']],
+      },
+      probabilityParagraph('係長は「明日の1個目の製品の傷は、平均すると1.1件になる」と言いました。しかし傷の数は0、1、2、3件のどれかで、1.1件の製品はありません。昨日検査した20個の平均は1.15件でした。1.1件は何を表すのでしょうか。'),
+      probabilityParagraph('第1節では試行結果に数値を対応させ、モデルのとりうる値から離散・連続を判断します。第2節では離散分布の確率の条件と、連続分布の密度・面積を確かめます。第3節では確率を重みとする平均を求め、観測データの平均と比べます。第4節では期待値からの散らばりを分散と標準偏差で表し、基本統計量の分散と比べます。'),
+      probabilityParagraph('連続分布は、積分を使わずに面積で読める一様分布の例で説明します。正規分布・二項分布・ポアソン分布と標本分布の詳細は、それぞれの後続単元で扱います。図の操作結果は保存されません。'),
+    ],
+    sections: [
+      {
+        sectionId: 'random-variable',
+        title: '確率変数：試行結果を数値に対応させる',
+        blocks: [
+          probabilityParagraph('「製品を1個取り出す」試行の結果は製品そのものです。傷の数を確率で扱うには何をすればよいでしょうか。確率の基礎では、試行結果を集めた標本空間と事象を考えました。ここでは結果の1つ1つに、注目する数値を1つずつ対応させます。'),
+          probabilityParagraph('製品を1個取り出すたびに、その製品の傷の数が1つに決まります。このように、試行の結果に応じて値が決まり、その値に確率が定まっているものを確率変数といい、大文字のXなどで表します。Xが実際にとった値は小文字のxで表します。'),
+          probabilityFormula('X = 取り出した製品1個の傷の数（件）'),
+          probabilityParagraph('確率変数を使うと、「傷が2件以上ある」という事象を「X ≥ 2」と数値の条件で表せます。確率の基礎で学んだ和の法則をそのまま使います。'),
+          probabilityFormula('P(X ≥ 2) = P(X = 2) + P(X = 3) = 0.2 + 0.1 = 0.3'),
+          probabilityParagraph('確率変数は、確率を考えるモデルでとりうる値の形から、離散と連続に分けます。この教材では、値を1つずつ並べて確率を与える離散分布と、区間上の値を密度で扱う連続分布を説明します。判断の基準は「モデルでとりうる値を1つずつ並べられるか」です。'),
+          {
+            kind: 'table',
+            caption: '離散と連続を判断するときの見方',
+            columns: ['確認点', '離散確率変数', '連続確率変数'],
+            rows: [
+              ['モデルでとりうる値', '有限個、または0, 1, 2, …と並べられる', '区間上の実数をとり、並べきれない'],
+              ['例の目安', '傷の数、不適合品の数', '区間上で扱う長さ、重さ、時間'],
+              ['確率の与え方', '値ごとに確率を与える', '区間の確率を密度の面積で表す'],
+            ],
+          },
+          probabilityParagraph('「数える量は離散、測る量は連続」は目安で、判断の基準はモデルでとりうる値です。例えば長さを0.1 mm刻みの値だけをとるものとしてモデル化すれば、測定値でも離散確率変数として扱えます。確率変数は、これから行う試行でどの値がどの確率で出るかを表すもので、すでに記録したデータそのものとは区別します。'),
+          {
+            kind: 'details',
+            summary: 'もっと正確に：丸めた測定値、混合分布、0/1の確率変数',
+            blocks: [
+              probabilityParagraph('直径を0.1 mm単位に丸めた値をとるとモデル化すれば離散確率変数です。丸める前の直径を区間上の値としてモデル化すれば連続確率変数です。同じ量でもモデルの決め方で扱いが変わります。'),
+              probabilityParagraph('離散でも密度をもつ連続分布でもない分布や、離散部分と連続部分が混ざった分布もあります。この教材では扱いません。'),
+              probabilityParagraph('「不適合品なら1、適合品なら0」のように、2つの結果に0と1を対応させた確率変数も離散です。0と1は結果を表す数値として対応させており、値1となる確率は不適合品となる確率です。'),
+            ],
+          },
+          { kind: 'exerciseSlot', exerciseId: 'random-variable-classification' },
+        ],
+      },
+      {
+        sectionId: 'distribution',
+        title: '確率分布：離散は確率の表、連続は密度と面積',
+        blocks: [
+          probabilityParagraph('導入の表は、どんな条件を満たせば「確率変数Xの確率の表」として使えるでしょうか。長さのような連続な量でも同じ表を作れるでしょうか。確率分布は、確率変数がとる値の範囲と、その範囲に入る確率との対応です。'),
+          probabilityParagraph('離散確率変数では、範囲に入る値ごとの確率を足せば、その範囲の確率を求められます。値ごとに確率を並べた表または式で分布を表せます。p(x) = P(X = x) とすると、各確率は0以上で、すべての値の確率を足すと1になります。'),
+          probabilityFormula('0 ≤ p(x) ≤ 1;　Σ p(x) = 1'),
+          probabilityFormula('導入の例：0.3 + 0.4 + 0.2 + 0.1 = 1'),
+          probabilityParagraph('導入のXは0、1、2、3のどれか1つの値に必ずなります。これらは互いに排反で、合わせると標本空間全体を覆うため、確率の和は1です。Σは総和記号の節で学んだとおり、とりうる値すべてについて足すことを表します。'),
+          probabilityParagraph('連続確率変数では、値を1つずつ並べきれません。密度をもつ連続分布では、値ごとの確率の代わりに確率密度f(x)を使います。密度は負にならず、グラフ全体の面積は1です。「Xが区間aからbに入る確率」は、その区間で密度のグラフと横軸に挟まれた面積です。'),
+          probabilityParagraph('図1は導入とは別の例で、製品1個の加工時間T（分）が0〜4分のどこでも同じように起こる一様分布を使います。密度の高さは0.25（1/分）で一定です。区間の確率は長方形の面積「幅×高さ」で求まります。図の端点aとbはどちらが左でもよく、同じ値にすると幅と面積が0になります。'),
+          { kind: 'figureRef', figureId: 'random-variables-uniform-density' },
+          probabilityFormula('0 ≤ a, b ≤ 4 のとき、P(min(a,b) ≤ T ≤ max(a,b)) = |a − b| × 0.25'),
+          probabilityParagraph('密度の高さ0.25は確率ではなく単位は1/分です。幅（分）を掛けて初めて確率になります。連続確率変数でちょうど1つの値をとる確率は、幅0の面積なので0です。これはその値が起こらないという意味ではなく、確率を点ではなく区間に対して考えるという意味です。したがって、一様分布のこの例ではP(1 ≤ T ≤ 3)とP(1 < T < 3)は同じ値になります。'),
+          probabilityParagraph('「密度×幅」で確率が求まるのは、区間内で密度が一定のときです。例えば0〜0.5 mmに一様なずれの密度は2（1/mm）で、1を超えますが、区間全体の面積は2×0.5=1です。'),
+          {
+            kind: 'details',
+            summary: 'もっと正確に：一様でない密度と積分',
+            blocks: [
+              probabilityParagraph('密度のグラフが曲線の場合も確率は区間の面積ですが、高さが一定でないので「密度×幅」では求まりません。曲線の下の面積を計算する積分はこの教材では扱いません。後の正規分布では、面積を表やソフトウェアで求めます。ここでは「確率は面積」「密度は確率ではない」「1点の確率は0」を押さえます。'),
+            ],
+          },
+          { kind: 'exerciseSlot', exerciseId: 'distribution-total-probability' },
+          { kind: 'exerciseSlot', exerciseId: 'distribution-point-probability' },
+        ],
+      },
+      {
+        sectionId: 'expectation',
+        title: '期待値：確率を重みとする和',
+        blocks: [
+          probabilityParagraph('係長の「平均すると1.1件」は、導入の確率の表からどう計算できるでしょうか。基本統計量の平均は、記録した値を足してデータ数で割ります。同じ値が何度も記録されているときは「値×その値の割合」を足して求めることもできます。確率変数では、その割合の代わりに確率を使います。'),
+          probabilityParagraph('この教材で計算する有限個の値をとる離散確率変数では、値に確率を掛けて足した値を期待値といい、E[X]またはμで表します。確率を重みとする平均です。'),
+          probabilityFormula('E[X] = Σ x p(x)'),
+          probabilityFormula('0×0.3 + 1×0.4 + 2×0.2 + 3×0.1 = 0 + 0.4 + 0.4 + 0.3 = 1.1（件）'),
+          probabilityParagraph('係長の1.1件はこの期待値です。確率が大きい値ほど重く数えた平均なので、1件寄りの値になります。期待値は1個の製品に実際にある傷の数ではないため、とりうる値0、1、2、3件のどれとも一致しなくてかまいません。期待値の単位はXと同じ件です。'),
+          probabilityParagraph('図2では、期待値が同じでも確率の分かれ方が異なる工程A、B、Cを比べます。棒の高さが確率、破線が期待値の位置です。分散と標準偏差は次の節で扱います。'),
+          { kind: 'figureRef', figureId: 'random-variables-process-variance' },
+          probabilityParagraph('3つの工程の期待値はどれも1.1件ですが、分布の形は異なります。期待値は分布の中心を表す1つの値で、散らばり方までは表しません。'),
+          probabilityParagraph('昨日検査した20個では、傷の数の度数が0件は5個、1件は9個、2件は4個、3件は2個でした。'),
+          {
+            kind: 'table',
+            caption: '昨日検査した製品20個の傷の数',
+            columns: ['傷の数（件）', '0', '1', '2', '3', '合計'],
+            rows: [
+              ['度数（個）', '5', '9', '4', '2', '20'],
+              ['割合', '0.25', '0.45', '0.2', '0.1', '1'],
+            ],
+          },
+          probabilityFormula('データの平均 = (0×5 + 1×9 + 2×4 + 3×2) ÷ 20 = 23 ÷ 20 = 1.15（件）'),
+          {
+            kind: 'table',
+            caption: 'データの平均と確率変数の期待値',
+            columns: ['比較点', 'データの平均', '確率変数の期待値'],
+            rows: [
+              ['重み', '記録した値の割合（度数÷個数）', '値の確率'],
+              ['対象', 'すでに記録した20個', 'これから行う試行（確率分布）'],
+              ['値の変化', '標本を取り直すと変わりうる（今回は1.15件）', '確率分布が同じなら変わらない（今回は1.1件）'],
+            ],
+          },
+          probabilityParagraph('割合と確率が近ければ、データの平均と期待値も近くなります。しかし有限個のデータでは割合が確率からずれることがあり、データの平均が期待値と一致するとは限りません。差があるだけで確率分布が誤りとは判断できません。'),
+          { kind: 'lessonRef', label: '記録したデータの平均を復習する', targetRef: 'descriptive-statistics#mean' },
+          {
+            kind: 'details',
+            summary: 'もっと正確に：期待値を長期的な平均として読む場合と、連続確率変数',
+            blocks: [
+              probabilityParagraph('同じ確率分布から独立に試行を繰り返し、期待値が有限なら、結果の平均は期待値に近づいていく性質があります（大数の法則。後の単元で条件とともに扱います）。何回繰り返しても標本平均が期待値にちょうど一致する、という意味ではありません。'),
+              probabilityParagraph('連続確率変数の期待値も、値を密度で重み付けする考え方で定義します。図1のように密度が0〜4分で一様なら、期待値は区間の中央の2分です。一般の場合の計算はこの教材では扱いません。'),
+            ],
+          },
+          { kind: 'exerciseSlot', exerciseId: 'expectation-weighted-sum' },
+          { kind: 'exerciseSlot', exerciseId: 'expectation-vs-sample-mean' },
+        ],
+      },
+      {
+        sectionId: 'variance',
+        title: '分散と標準偏差：期待値からの散らばり',
+        blocks: [
+          probabilityParagraph('図2の工程A・B・Cは期待値がどれも1.1件でした。散らばりの違いをどう数値で表せばよいでしょうか。基本統計量では、データの平均からの偏差を二乗して平均し、分散を求めました。ここで扱う有限個の値をとる離散確率変数でも同じ考え方で、期待値μからのずれx−μを二乗し、確率を重みとして足します。これを分散といい、V[X]またはσ²で表します。分散の平方根（0以上）を標準偏差σといいます。'),
+          probabilityFormula('V[X] = Σ (x − μ)² p(x),　μ = E[X] = 1.1'),
+          probabilityFormula('(0−1.1)²×0.3 + (1−1.1)²×0.4 + (2−1.1)²×0.2 + (3−1.1)²×0.1'),
+          probabilityFormula('= 1.21×0.3 + 0.01×0.4 + 0.81×0.2 + 3.61×0.1'),
+          probabilityFormula('= 0.363 + 0.004 + 0.162 + 0.361 = 0.89（件²）'),
+          probabilityFormula('σ = √0.89 ≈ 0.94（件、小数第3位を四捨五入）'),
+          probabilityParagraph('分散は0以上なので、標準偏差も0以上です。確率1で1つの値だけが出ると、期待値からのずれはいつも0で、分散と標準偏差はどちらも0になります。散らばりがない分布も扱えます。'),
+          probabilityParagraph('偏差を二乗するため、分散の単位はXの単位の二乗（件²）です。標準偏差は平方根をとって元の単位（件）に戻るため、期待値と同じ単位で散らばりの大きさを比べられます。図2では期待値が1.1件のまま、工程Aの分散は0.89件²、Bは0.29件²、Cは1.49件²です。期待値から遠い値に確率が多く配分されたCほど、分散が大きくなります。'),
+          {
+            kind: 'table',
+            caption: '期待値が1.1件の3工程の確率と分散',
+            columns: ['工程', 'P(X=0)', 'P(X=1)', 'P(X=2)', 'P(X=3)', '期待値（件）', '分散（件²）'],
+            rows: [
+              ['A', '0.3', '0.4', '0.2', '0.1', '1.1', '0.89'],
+              ['B', '0.1', '0.7', '0.2', '0', '1.1', '0.29'],
+              ['C', '0.5', '0.1', '0.2', '0.2', '1.1', '1.49'],
+            ],
+          },
+          {
+            kind: 'table',
+            caption: '記録したデータの分散と確率分布の分散',
+            columns: ['量', '中心', '式', '値（件²）'],
+            rows: [
+              ['データの分散（nで割る）', 'データの平均1.15件', '16.55 ÷ 20', '0.8275'],
+              ['不偏分散（n−1で割る）', 'データの平均1.15件', '16.55 ÷ 19', '約0.8711'],
+              ['確率分布の分散', '期待値1.1件', 'Σ(x−1.1)² p(x)', '0.89'],
+            ],
+          },
+          probabilityParagraph('記録したn個の値そのものの散らばりを表す分散は、平均からの偏差平方和をnで割ります。これは偏差平方に、記録した値の割合を掛けて足した値です。一方、確率変数の分散は確率分布で決まる期待値を中心に、確率を重みにして求めます。昨日の20個ではデータの分散は16.55÷20=0.8275件²で、確率分布の分散0.89件²とは一致しません。'),
+          probabilityParagraph('母分散を標本から推定する目的では、標本平均を中心に使うことによる偏りを補うため、偏差平方和をn−1で割る不偏分散を使うことがあります。昨日の20個では16.55÷19≒0.8711件²です。分散の定義と、標本から母分散を推定するための計算を区別します。'),
+          { kind: 'lessonRef', label: '記録したデータの分散を復習する', targetRef: 'descriptive-statistics#variance' },
+          {
+            kind: 'details',
+            summary: 'もっと正確に：分散の別の計算式と不偏分散の条件',
+            blocks: [
+              probabilityParagraph('二乗の期待値が有限の場合、分散は「二乗の期待値−期待値の二乗」でも求められます。V[X] = E[X²] − μ² です。導入の例ではE[X²] = 0×0.3 + 1×0.4 + 4×0.2 + 9×0.1 = 2.1なので、2.1−1.1²=2.1−1.21=0.89件²となり、偏差平方の加重和と一致します。途中で丸めず、最後に丸めます。'),
+              probabilityParagraph('不偏分散が母分散の不偏推定量となるのは、n≥2の独立同分布の標本で、母分散が有限の場合です。記録したデータの偏差平方和をn−1で割ること自体を、どのデータにも当てはまる分散の定義とはしません。'),
+            ],
+          },
+          { kind: 'exerciseSlot', exerciseId: 'variance-weighted-squared-deviations' },
+          { kind: 'exerciseSlot', exerciseId: 'standard-deviation-unit' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'cartesian',
+        figureId: 'random-variables-uniform-density',
+        rendererRef: 'code:random-variables-uniform-density',
+        educationalPurpose: '一様分布の密度の高さと区間確率を面積として読み、区間幅・端点・一点確率0を確かめる。',
+        variables: [{ name: '加工時間 T', unit: '分' }, { name: '確率密度', unit: '1/分' }],
+        axes: [
+          { axis: 'x', label: '加工時間 T（分）', scale: 'linear' },
+          { axis: 'y', label: '密度（1/分）', scale: 'linear' },
+        ],
+        legend: [
+          { label: '水平線', meaning: '加工時間0〜4分に一様な確率密度0.25（1/分）。' },
+          { label: '塗られた長方形', meaning: '端点aとbの間の区間確率。面積は|a−b|×0.25。' },
+          { label: '端点スライダー', meaning: '端点aとbを0〜4分の範囲で0.1分ずつ動かします。' },
+        ],
+        altText: '横軸0〜4分、縦軸が確率密度（1/分）の図。一様密度0.25の下で、2つの端点a・bの間の面積を示し、端点を動かすと区間確率が変わる。端点が同じなら面積は0。',
+      },
+      {
+        kind: 'cartesian',
+        figureId: 'random-variables-process-variance',
+        rendererRef: 'code:random-variables-process-variance',
+        educationalPurpose: '期待値が同じ3つの確率分布を切り替え、確率の配分と分散の大きさを比較する。',
+        variables: [{ name: '傷の数 X', unit: '件' }, { name: '確率 P(X＝x)', unit: '1' }],
+        axes: [
+          { axis: 'x', label: '傷の数 X（件）', scale: 'linear' },
+          { axis: 'y', label: '確率', scale: 'linear' },
+        ],
+        legend: [
+          { label: '棒', meaning: '傷の数0〜3件がとる確率。' },
+          { label: '破線', meaning: '3工程で共通の期待値1.1件。' },
+          { label: '分散の表示', meaning: '期待値からのずれの二乗を確率で重み付けした値（件²）。' },
+        ],
+        altText: '傷の数0〜3件を横軸、確率を縦軸にした棒グラフ。工程A、B、Cを切り替えて確率分布を比較する。すべての期待値は1.1件で、分散はAが0.89件²、Bが0.29件²、Cが1.49件²。',
+      },
+    ],
+    references: [
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §4.1 “Probability Distribution Function (PDF) for a Discrete Random Variable”',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/4-1-probability-distribution-function-pdf-for-a-discrete-random-variable',
+        details: '著者 Barbara Illowsky・Susan Dean。第2版（2023-12-13刊行）の、離散確率分布で確率が0以上1以下となることと総和が1となることを照合。原文・例題・設問は転載せず、本文・例・図・演習は独自に作成。確認日：2026-12-16。',
+      },
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §4.2 “Mean or Expected Value and Standard Deviation”',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation',
+        details: '著者 Barbara Illowsky・Susan Dean。第2版（2023-12-13刊行）の期待値を値と確率の積の和で求めること、標準偏差が分散の平方根であること、長期的平均の読み方を照合。原文・例題・設問は転載せず、本文・例・図・演習は独自に作成。確認日：2026-12-16。',
+      },
+      {
+        title: 'OpenStax, Introductory Statistics 2e, §5.1 “Continuous Probability Functions”',
+        url: 'https://openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions',
+        details: '著者 Barbara Illowsky・Susan Dean。第2版（2023-12-13刊行）の、密度の下の面積が確率に対応すること、全体の面積が1であること、連続分布の一点確率が0であることを照合。原文・図・例題・設問は転載せず、本文・例・図・演習は独自に作成。確認日：2026-12-16。',
+      },
+    ],
+    credit: '主要な例、数値、図、演習は独自に作成。OpenStaxの参照は概念の確認に限る。',
+  },
   plannedLesson('normal-distribution', 'probability-distributions', '正規分布', '正規分布を標準化し、条件を確認して確率を計算する。', [], ['random-variables', 'math-powers-roots'], ['SRC-0021']),
   plannedLesson('binomial-distribution', 'probability-distributions', '二項分布', '独立・一定確率の試行回数として二項分布を扱い、確率を計算する。', [], ['random-variables', 'probability-foundations', 'math-counting'], ['SRC-0022']),
   plannedLesson('poisson-distribution', 'probability-distributions', 'ポアソン分布', '一定の機会・曝露に対する計数モデルとしてポアソン分布を扱う。', [], ['random-variables', 'probability-foundations'], ['SRC-0023']),
@@ -1716,6 +1971,12 @@ const exerciseCatalog = {
       title,
       exerciseIds: [...exerciseIds],
     })),
+    ...randomVariablesIndependentCategories.map(({ id: categoryId, title, exerciseIds }) => ({
+      lessonId: 'random-variables',
+      categoryId,
+      title,
+      exerciseIds: [...exerciseIds],
+    })),
   ],
   generators: [
     {
@@ -1808,6 +2069,10 @@ const exerciseCatalog = {
     {
       generatorId: 'probability-foundations-independent',
       types: probabilityFoundationsGeneratorTypes.map((type) => ({ ...type })),
+    },
+    {
+      generatorId: 'random-variables-independent',
+      types: randomVariablesGeneratorTypes.map((type) => ({ ...type })),
     },
     {
       generatorId: 'descriptive-statistics-inline',
@@ -2077,6 +2342,22 @@ const exerciseCatalog = {
         maximum,
       },
     })),
+    ...randomVariablesGeneratorTypes.map(({ typeId, mode, minimum, maximum }) => ({
+      lessonId: 'random-variables',
+      exerciseId: typeId,
+      revision: typeId === 'derive-variance' ? 2 : 1,
+      placement: {
+        kind: /** @type {'category'} */ ('category'),
+        categoryId: typeId === 'distribution-judgment' ? 'distribution-judgment' : 'expectation-variance-calculation',
+      },
+      generation: {
+        kind: /** @type {'index' | 'seed'} */ (mode),
+        generatorId: 'random-variables-independent',
+        typeId,
+        minimum,
+        maximum,
+      },
+    })),
     {
       lessonId: 'math-counting',
       exerciseId: 'counting-decision',
@@ -2135,6 +2416,7 @@ const exerciseCatalog = {
         maximum: 0,
       },
     })),
+    ...randomVariablesInlineExerciseDefinitions,
     ...samplingIndependentCategories.map(({ id: categoryId, exerciseIds, typeId }) => ({
       lessonId: 'sampling',
       exerciseId: exerciseIds[0],
@@ -2153,7 +2435,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 12,
+  curriculumRevision: 13,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

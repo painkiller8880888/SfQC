@@ -178,7 +178,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
         closeAutomaticallyOpenedSolution()
         const formatMessage = display.response.fields.every((field) => field.integer === true)
           ? '整数を入力してください。入力形式の誤りは採点していません。'
-          : '入力形式を確認し、未回答の欄を埋めてください（例：12、−2、0.5）。'
+          : '入力形式を確認し、未回答の欄を埋めてください。'
         setFeedback({ kind: result.reason === 'invalid-grading-definition' ? 'error' : 'ng', text: result.reason === 'invalid-grading-definition'
           ? 'この問題を採点できません。' : formatMessage })
         return

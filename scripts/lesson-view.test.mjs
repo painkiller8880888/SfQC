@@ -475,10 +475,10 @@ test('lesson exercise slots advance past a failed input and reset after regenera
         return {
           display: {
             prompt: `入力 ${input} の問題`,
-            response: { type: 'numeric', fields: [{ id: 'answer', label: '答え', unit: '', roundingDigits: 0 }] },
+            response: { type: 'numeric', fields: [{ id: 'answer', label: '答え', unit: '', roundingDigits: 2 }] },
             reviewSectionRefs: ['fixture-generating-lesson#fixture-section'],
           },
-          evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: String(input), roundingDigits: 0 }] },
+          evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: String(input), roundingDigits: 2 }] },
           solution: { explanation: `入力 ${input} の解説` },
         }
       },
@@ -524,7 +524,9 @@ test('lesson exercise slots advance past a failed input and reset after regenera
     assert.equal(card.querySelector('details').open, true)
     await fillAnswer('not a number')
     await submitAnswer()
-    assert.match(card.querySelector('.ds-exercise-feedback').textContent, /入力形式/u)
+    assert.equal(card.querySelector('.ds-exercise-feedback').textContent,
+      '入力形式を確認し、未回答の欄を埋めてください。')
+    assert.doesNotMatch(card.querySelector('.ds-exercise-feedback').textContent, /例：|0\.5|−2/u)
     assert.match(card.querySelector('.ds-exercise-latest-grade').textContent, /正解/u)
     assert.equal(card.querySelector('details').open, false, 'a format error closes a solution that grading opened automatically')
 

@@ -14,7 +14,7 @@ test('lesson graph keeps all registry relationships and the independent five-dom
   assert.equal(graph.nodes.length, 34)
   assert.equal(graph.commonPrerequisiteEdges.length, 64)
   assert.equal(graph.conditionalPrerequisiteEdges.length, 37)
-  assert.equal(graph.optionalReviewEdges.length, 9)
+  assert.equal(graph.optionalReviewEdges.length, 11)
   assert.deepEqual(lessonDomains, {
     'math-foundations': '数学の基礎',
     'data-description': 'データ・記述統計',
@@ -99,6 +99,18 @@ test('lesson graph keeps all registry relationships and the independent five-dom
     'conditional-prerequisite', conditional.target, conditional.conditionId,
     conditional.sourceRef, conditional.targetRef,
   ]))
+
+  assert.deepEqual(graph.commonPrerequisiteEdges
+    .filter(({ target }) => target === 'random-variables')
+    .map(({ sourceRef }) => sourceRef).sort(), [
+    'math-algebra-sigma', 'probability-foundations',
+  ])
+  assert.deepEqual(graph.optionalReviewEdges
+    .filter(({ source }) => source === 'random-variables')
+    .map(({ sourceRef, targetRef }) => [sourceRef, targetRef]).sort(), [
+    ['random-variables#expectation', 'descriptive-statistics#mean'],
+    ['random-variables#variance', 'descriptive-statistics#variance'],
+  ])
 
   const optional = graph.optionalReviewEdges.find((edge) => edge.sourceRef.includes('#') && edge.targetRef.includes('#'))
   assert.ok(optional)
