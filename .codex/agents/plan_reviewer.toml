@@ -4,8 +4,6 @@ description = "実装計画を独立した視点からレビューし、欠陥�
 model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 
-sandbox_mode = "read-only"
-
 developer_instructions = """
 Orchestrator が作成した実装計画をレビューする。
 計画上の欠陥、考慮漏れ、要件や方針の矛盾、不要な作業、実装時のリスクを確認する。

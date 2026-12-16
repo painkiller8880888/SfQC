@@ -26,3 +26,11 @@ config_file = "./agents/worker.toml"
 [agents.plan_reviewer]
 description = "実装開始前に、Orchestrator が作成した計画を独立した視点からレビューするエージェント。"
 config_file = "./agents/plan_reviewer.toml"
+
+[agents.sol_reviewer]
+description = "実装変更のメインレビュアー。受入条件、既存契約、回帰、テスト、利用経路を確認する。"
+config_file = "./agents/sol_reviewer.toml"
+
+[agents.astra_advisor]
+description = "条件に該当する教材・統計上の変更を独立して検討し、反例や別解を探す助言役。"
+config_file = "./agents/astra_advisor.toml"
