@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v1: 確率変数（random-variables） #145</title>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0; --control-border: #8a8799;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 図の線・枠（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-line: #6b6a7a;   /* 白地 約5.3:1 */
+    --fig-path: #5b3bd6;   /* 白地 約6.9:1 */
+    --fig-node: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f; --control-border: #8f88a8;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-line: #a29db4;   /* 約6.6:1 */
+    --fig-path: #b9a6ff;   /* 約7.6:1 */
+    --fig-node: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .status-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus, .exercise-prompt:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14.5px; white-space: pre-line; }
+  .mi { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.08em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .95em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+
+  .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .figure-card svg { width: 100%; height: auto; display: block; max-width: 520px; margin: 0 auto; }
+  .tree .edge { stroke: var(--fig-line); stroke-width: 2; fill: none; }
+  .tree .edge.on { stroke: var(--fig-path); stroke-width: 4; }
+  .tree .node rect { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .tree .node.on rect { stroke: var(--fig-path); stroke-width: 3; fill: var(--color-primary-bg); }
+  .tree .node text { fill: var(--fig-node); font-size: 13px; font-family: var(--font-sans); }
+  .tree .stage { fill: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; font-size: 14px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, input:focus-visible, .review-link:focus-visible, .pick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .pick button { border:1px solid var(--control-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pick button[aria-pressed="true"] { color:#15131c; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+  .enum-list { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; max-height: 260px; overflow-y: auto; padding: 4px; }
+  .enum-item { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--control-border); border-radius:6px; padding:2px 7px; background:var(--color-bg-tertiary); }
+  .enum-item.grp { border-color: var(--fig-path); }
+  .enum-group { border:2px solid var(--fig-path); border-radius:8px; padding:4px; display:flex; gap:4px; flex-wrap:wrap; }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--control-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .grid20 { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .tile { border:1.5px solid var(--fig-line); border-radius:6px; padding:4px 2px; text-align:center; font-family:var(--font-mono); font-size:12px; background:var(--color-bg-tertiary); color:var(--fig-node); min-height:46px; }
+  .tile .mk { display:block; font-family:var(--font-sans); font-size:11px; color:var(--color-text-secondary); }
+  .tile.on { border:3px solid var(--fig-path); background:var(--color-primary-bg); font-weight:700; }
+  .tile.out { opacity:.35; border-style:dashed; }
+  @media (max-width: 420px) { .tile { font-size:11px; } }
+  .sim-bars { font-family:var(--font-mono); font-size:13px; }
+
+  .bars text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .bars .bar { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .bar.on { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 3; }
+  .bars .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .mean { stroke: var(--fig-path); stroke-width: 2.5; stroke-dasharray: 6 4; }
+  .dens .curve { fill: none; stroke: var(--fig-path); stroke-width: 2.5; }
+  .dens .area { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .dens .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .dens text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .range-row { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13.5px; margin-top:8px; }
+  .range-row input[type=range] { width: min(240px, 60vw); }
+  .range-row input[type=range]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v1</span><span style="margin-left:8px;">Issue #145 新規教材制作 06A：確率変数</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ 確率と分布 ・ 確率変数</div>
+<h1 class="lesson-title">確率変数</h1>
+<div class="lesson-meta">lessonId: <code>random-variables</code> ／ 前提: <code>probability-foundations</code>・<code>math-algebra-sigma</code> ／ 公式範囲: <code>SRC-0025</code>（期待値と分散）</div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#random-variable" data-jump="random-variable">確率変数：試行の結果を数値に対応させる</a></li>
+    <li><a href="#distribution" data-jump="distribution">確率分布：離散は確率の表、連続は密度と面積</a></li>
+    <li><a href="#expectation" data-jump="expectation">期待値：確率を重みとする和</a></li>
+    <li><a href="#variance" data-jump="variance">分散と標準偏差：期待値からの散らばり</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>ある工程で作った製品を 1 個取り出し、表面の傷を数えます。過去の大量の記録から、1 個あたりの傷の数は次の確率で起こると見積もられています（この教材では、この確率を正しい値として扱います）。</p>
+  <table class="data-table">
+    <caption>製品 1 個あたりの傷の数と、その確率（この教材の各節で使う例）</caption>
+    <thead><tr><th>傷の数（件）</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead>
+    <tbody><tr><th>確率</th><td class="num">0.3</td><td class="num">0.4</td><td class="num">0.2</td><td class="num">0.1</td></tr></tbody>
+  </table>
+  <p>係長は「明日の 1 個目の製品の傷は、平均すると 1.1 件になる」と言いました。ところが傷の数は 0, 1, 2, 3 件のどれかで、1.1 件の製品は 1 個もありません。また、昨日検査した 20 個の傷の平均は 1.15 件で、1.1 件ではありませんでした。1.1 件という値は、何を表しているのでしょうか。</p>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>「製品 1 個を取り出す」試行の結果に、傷の数という数値を対応させる考え方（確率変数）と、離散・連続の区別を確かめる</li>
+      <li>確率変数がとる値と確率の対応（確率分布）を確かめる。離散では確率が 0 以上で総和が 1 になること、連続では確率が密度の下の面積で表され、1 点の確率が 0 になることを扱う</li>
+      <li>確率を重みとして値を足し合わせた期待値を求め、係長の「1.1 件」の意味と、データの平均 1.15 件との違いを確かめる</li>
+      <li>期待値からのずれの二乗を確率で重み付けした分散と標準偏差を求め、単位と、基本統計量の分散との対応・違いを確かめる</li>
+    </ol>
+    図の操作は保存されません。
+  </div>
+</section>
+
+<!-- SECTION 1 -->
+<section class="lesson-section" id="random-variable">
+  <h2 class="section-title" tabindex="-1">1. 確率変数：試行の結果を数値に対応させる</h2>
+  <p class="section-question">「製品を 1 個取り出す」試行の結果は製品そのものです。傷の数を確率で扱うには、何をすればよいでしょうか？</p>
+  <div class="section-body">
+    <p>確率の基礎では、試行の結果を集めた標本空間と、その中の事象を考えました。ここでは、試行の結果の 1 つ 1 つに、注目する<strong>数値</strong>を 1 つずつ対応させます。製品を 1 個取り出すたびに、その製品の傷の数が 1 つに決まります。このように、試行の結果に応じて値が決まり、どの値になるかに確率が定まっているものを<strong>確率変数</strong>といい、大文字の <i>X</i> などで表します。<i>X</i> が実際にとった値は小文字の <i>x</i> で表します。</p>
+    <p>確率変数を使うと、「傷が 2 件以上ある」のような事象を「<i>X</i> ≧ 2」と数値の条件で書けます。確率の基礎で学んだ事象の確率の規則は、そのまま使えます。</p>
+    <div class="formula-block">X ＝ 取り出した製品 1 個の傷の数（件）
+事象「傷が 2 件以上」＝「X ≧ 2」
+P(X ≧ 2) ＝ P(X ＝ 2) ＋ P(X ＝ 3) ＝ 0.2 ＋ 0.1 ＝ 0.3</div>
+    <p>確率変数は、とりうる値の種類で 2 つに分けます。判断の手順は次のとおりです。</p>
+    <table class="data-table">
+      <caption>離散と連続の判断の軸</caption>
+      <thead><tr><th>確かめること</th><th>離散確率変数</th><th>連続確率変数</th></tr></thead>
+      <tbody>
+        <tr><th>値は数えて決まるか、測って決まるか</th><td>数えて決まる（傷の数、不適合品の数）</td><td>測って決まる（長さ、重さ、時間）</td></tr>
+        <tr><th>とりうる値を 1 つずつ並べられるか</th><td>0, 1, 2, … と並べられる</td><td>ある範囲のすべての実数で、並べきれない</td></tr>
+        <tr><th>確率をどう与えるか</th><td>1 つの値ごとに確率を与える（第2節）</td><td>値の区間ごとに確率を与える（第2節）</td></tr>
+      </tbody>
+    </table>
+    <p>データの種類で学んだ計数値・計量値と同じ区別です。ただし確率変数は「これから行う試行で、どの値がどれだけの確率で出るか」を表すもので、すでに記録したデータの値そのものではありません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：測定値を丸めて記録した場合と、0/1 の確率変数</summary>
+      <p>直径を 0.1 mm 単位に丸めて記録すると、記録される値は 1 つずつ並べられます。この教材では、丸める前の「測って決まる量」を連続確率変数として扱い、丸めた記録の扱いは扱いません。</p>
+      <p>「不適合品なら 1、適合品なら 0」のように、2 つの結果に 0 と 1 を対応させた確率変数も離散確率変数です。0/1 は種類を表すコードですが、確率変数としては値 1 の確率が不適合品の確率になります。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：離散と連続</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">ある工程で、次の 4 つの量を確率変数として扱います。この中で<strong>連続</strong>確率変数として扱うものと、その理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>値が数えて決まるか、測って決まるかを確かめます。</li>
+        <li>1 日の不適合品の個数、1 枚のシートの気泡の数、合否を表す 0/1 は、数えて決まり、値を 1 つずつ並べられるので離散です。</li>
+        <li>部品 1 個の重さ（g）は測って決まり、ある範囲のすべての実数をとりうるので連続です。</li>
+      </ol><p>この問題では、値の決まり方から離散と連続を判断することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section class="lesson-section" id="distribution">
+  <h2 class="section-title" tabindex="-1">2. 確率分布：離散は確率の表、連続は密度と面積</h2>
+  <p class="section-question">導入の表は、どんな条件を満たしていれば「確率変数 <i>X</i> の確率の表」として使えるでしょうか？ 長さのような連続な量でも、同じ表を作れるでしょうか？</p>
+  <div class="section-body">
+    <p>確率変数がとる値と、その値をとる確率の対応を<strong>確率分布</strong>といいます。離散確率変数では、値ごとに確率を並べた表（または式）で確率分布を表します。<i>X</i> ＝ <i>x</i> となる確率を <i>p</i>(<i>x</i>) と書くと、確率の性質から次の 2 つが必要です。</p>
+    <div class="formula-block">① どの値でも 0 ≦ p(x) ≦ 1（確率は負にならない）
+② すべての値について足すと Σ p(x) ＝ 1（どれか 1 つの値には必ずなる）
+導入の例：0.3 ＋ 0.4 ＋ 0.2 ＋ 0.1 ＝ 1</div>
+    <p>② は、<i>X</i> ＝ 0, 1, 2, 3 が互いに排反で、合わせると標本空間全体になることから出てきます（確率の基礎の和の法則）。Σ の読み方は総和記号の節で学んだとおりで、ここでは「とりうる値すべてについて足す」という意味です。</p>
+    <p>長さ・時間のような連続確率変数では、値を並べきれないので、値ごとの確率の表は作れません。代わりに<strong>確率密度</strong>（密度関数）<i>f</i>(<i>x</i>) のグラフを使い、「<i>X</i> が区間 a〜b に入る確率」を、その区間でグラフと横軸に挟まれた部分の<strong>面積</strong>で表します。グラフ全体の面積は 1 です。図1で、区間を動かして面積がどう変わるかを見てみましょう。図1は導入とは別の例（加工時間）を使います。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：製品 1 個の加工時間 <i>T</i>（分）が 0〜4 分のどこにも同じように起こりやすい（一様）と仮定したときの確率密度。密度の高さは 0.25（1/分）で一定です。スライダー（矢印キーでも操作可）で区間の左端 a と右端 b を選ぶと、区間の面積（確率）が塗られ、下に式が表示されます。</div>
+      <div id="dens-plot" class="dens"></div>
+      <div class="range-row"><label for="dens-a">左端 a</label><input type="range" id="dens-a" min="0" max="4" step="0.5" value="1"><span id="dens-a-v"></span></div>
+      <div class="range-row"><label for="dens-b">右端 b</label><input type="range" id="dens-b" min="0" max="4" step="0.5" value="3"><span id="dens-b-v"></span></div>
+      <div class="stepper-display" id="dens-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="densReset()">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>a と b を同じ値にすると、区間の幅が 0 になり、面積も 0 になります。連続確率変数では、<strong>ちょうど 1 つの値をとる確率は 0</strong> です。これは「その値が起こらない」という意味ではなく、確率を 1 点ではなく区間に対して考える、という意味です。そのため連続確率変数では、P(1 ≦ <i>T</i> ≦ 3) と P(1 ＜ <i>T</i> ＜ 3) は同じ値になります。</p>
+    <p>密度の高さ 0.25 は確率ではありません。単位は「1/分」で、幅（分）を掛けて初めて確率になります。例えば 0〜0.5 mm に一様に起こるずれの密度は 2（1/mm）で、1 を超えますが、幅 0.5 mm を掛けた全体の面積は 1 です。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：一様でない密度と積分</summary>
+      <p>密度のグラフが曲線の場合も、確率は区間の面積です。曲線の下の面積を求める計算（積分）はこの教材では扱いません。後の正規分布の単元では、面積は表やソフトウェアで求めます。ここでは「確率＝面積」「1 点の確率は 0」「密度そのものは確率ではない」の 3 点を押さえます。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">計算：総和が 1 になる条件</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">ある包装ラインで、1 箱に入る欠品の数 <i>Y</i>（個）は 0, 1, 2, 3 個のどれかで、それ以外の値はとらないものとします。P(<i>Y</i> ＝ 0) ＝ 0.55、P(<i>Y</i> ＝ 1) ＝ 0.25、P(<i>Y</i> ＝ 2) ＝ 0.05 と分かっています。<i>Y</i> の確率分布が成り立つための P(<i>Y</i> ＝ 3) を求めてください。</p>
+      <div class="numeric-row"><label for="ex2a-input">P(Y ＝ 3) =</label><input type="text" id="ex2a-input" inputmode="decimal"><span class="unit-suffix">（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex2a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex2a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li><i>Y</i> は 0〜3 個のどれか 1 つの値に必ずなるので、4 つの確率の総和は 1 です。</li>
+        <li>P(<i>Y</i> ＝ 3) ＝ 1 − (0.55 ＋ 0.25 ＋ 0.05) ＝ 1 − 0.85 ＝ 0.15 です。</li>
+        <li>0.15 は 0 以上 1 以下なので、確率分布の条件も満たします。</li>
+      </ol><p>この問題では、離散確率分布の確率の総和が 1 になることから、欠けた確率を求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">判断：連続確率変数の 1 点の確率</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">ある設備の段取り替えにかかる時間 <i>W</i>（分）は、0〜5 分のどこにも同じように起こりやすい（一様）連続確率変数とします。密度の高さは 0.2（1/分）です。P(<i>W</i> ＝ 2) について、値と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>連続確率変数の確率は、密度のグラフの下の面積で表します。</li>
+        <li>「<i>W</i> ＝ 2」は幅 0 の区間なので、面積は 0.2 × 0 ＝ 0 です。</li>
+        <li>密度の高さ 0.2 は確率ではなく、幅を掛けて初めて確率になります。</li>
+      </ol><p>この問題では、連続確率変数では 1 点の確率が 0 になり、密度と確率が別のものであることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section class="lesson-section" id="expectation">
+  <h2 class="section-title" tabindex="-1">3. 期待値：確率を重みとする和</h2>
+  <p class="section-question">係長の「平均すると 1.1 件」は、導入の確率の表からどう計算した値でしょうか？</p>
+  <div class="section-body">
+    <p>基本統計量の平均は、データの値を足してデータの個数で割りました。同じ値が何回も出るデータなら、「値 × その値の個数」を足して個数で割っても同じです。これは「値 × その値の<strong>割合</strong>」を足すことと同じです。確率変数では、この割合の代わりに確率を使います。値に確率を掛けて足した値を<strong>期待値</strong>といい、<i>E</i>[<i>X</i>] または μ で表します。</p>
+    <div class="formula-block">E[X] ＝ Σ x × p(x)
+＝ 0 × 0.3 ＋ 1 × 0.4 ＋ 2 × 0.2 ＋ 3 × 0.1
+＝ 0 ＋ 0.4 ＋ 0.4 ＋ 0.3 ＝ 1.1（件）</div>
+    <p>係長の 1.1 件は、この期待値です。確率の大きい値ほど重く数えた「重み付きの平均」なので、1 件寄りの 1.1 件になります。期待値は 1 個の製品の傷の数ではないので、とりうる値（0, 1, 2, 3 件）のどれとも一致しなくてかまいません。期待値の単位は、<i>X</i> の単位（件）と同じです。図2で、期待値が同じでも分布が違う 3 つの例を見てみましょう。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：傷の数の確率分布の棒グラフ。棒の高さが確率、破線が期待値の位置です。ボタン（Tab・Enter・Space でも操作可）で工程 A（導入の例）・工程 B・工程 C を切り替えると、表と期待値・分散・標準偏差が更新されます。分散・標準偏差は第4節で扱います。</div>
+      <div class="pick" role="group" aria-label="工程の選択" id="fig2-pick"></div>
+      <div id="bar-plot" class="bars"></div>
+      <div id="bar-table"></div>
+      <div class="stepper-display" id="bar-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="barSet('A')">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>3 つの工程の期待値はどれも 1.1 件ですが、確率の分かれ方は違います。期待値は分布の中心の位置を表す 1 つの値で、分布の形までは表しません。散らばりの違いは第4節で数値にします。</p>
+    <p>では、昨日の 20 個のデータの平均 1.15 件とはどう違うのでしょうか。データの平均は、実際に検査した 20 個の結果です。導入と同じ傷の数の度数を数えると次のようになり、平均は (0 × 5 ＋ 1 × 9 ＋ 2 × 4 ＋ 3 × 2) ÷ 20 ＝ 23 ÷ 20 ＝ 1.15 件です。</p>
+    <table class="data-table">
+      <caption>昨日検査した製品 20 個の傷の数（度数は製品の個数）</caption>
+      <thead><tr><th>傷の数（件）</th><th>0</th><th>1</th><th>2</th><th>3</th><th>合計</th></tr></thead>
+      <tbody>
+        <tr><th>度数（個）</th><td class="num">5</td><td class="num">9</td><td class="num">4</td><td class="num">2</td><td class="num">20</td></tr>
+        <tr><th>割合</th><td class="num">0.25</td><td class="num">0.45</td><td class="num">0.2</td><td class="num">0.1</td><td class="num">1</td></tr>
+      </tbody>
+    </table>
+    <table class="data-table">
+      <caption>データの平均と確率変数の期待値の対応と違い</caption>
+      <thead><tr><th></th><th>データの平均（基本統計量）</th><th>確率変数の期待値</th></tr></thead>
+      <tbody>
+        <tr><th>重み</th><td>記録した値の割合（度数 ÷ 個数）</td><td>値の確率</td></tr>
+        <tr><th>何についての値か</th><td>すでに記録した 20 個</td><td>これから行う試行（確率分布）</td></tr>
+        <tr><th>取り直すと</th><td>標本ごとに変わりうる（今回は 1.15 件）</td><td>確率分布が同じなら変わらない（1.1 件）</td></tr>
+      </tbody>
+    </table>
+    <p>割合と確率が近ければ、データの平均と期待値も近くなります。しかし有限個のデータでは、割合は確率からずれることがあり、データの平均が期待値とちょうど一致するとは限りません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：期待値の「長い目で見た平均」という読み方と、連続確率変数の期待値</summary>
+      <p>同じ条件で独立に試行をくり返したとき、結果の平均は期待値の近くに集まっていく傾向があります（大数の法則。後の単元で条件とともに扱います）。そのため期待値を「長い目で見た平均」と読むことがあります。ただし、何回くり返しても平均が期待値にちょうど一致するという意味ではありません。</p>
+      <p>連続確率変数の期待値は、密度を重みとして値を足し合わせる考え方（積分）で定義します。図1のように密度が一様で左右対称なら、期待値は区間の中央（0〜4 分なら 2 分）です。一般の場合の計算はこの教材では扱いません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：期待値</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">ある検査工程で、1 ロットから見つかる不適合品の数 <i>Z</i>（個）の確率分布は次の表のとおりです。<i>Z</i> の期待値を求めてください。</p>
+      <table class="data-table">
+        <caption>1 ロットの不適合品の数 Z の確率分布</caption>
+        <thead><tr><th>不適合品の数（個）</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead>
+        <tbody><tr><th>確率</th><td class="num">0.2</td><td class="num">0.5</td><td class="num">0.2</td><td class="num">0.1</td></tr></tbody>
+      </table>
+      <div class="numeric-row"><label for="ex3a-input">E[Z] =</label><input type="text" id="ex3a-input" inputmode="decimal"><span class="unit-suffix">個（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex3a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex3a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li>各値に確率を掛けます：0 × 0.2 ＝ 0、1 × 0.5 ＝ 0.5、2 × 0.2 ＝ 0.4、3 × 0.1 ＝ 0.3。</li>
+        <li>足すと 0 ＋ 0.5 ＋ 0.4 ＋ 0.3 ＝ 1.2 です。</li>
+        <li>E[<i>Z</i>] ＝ 1.2 個です。値の単純な平均 (0 ＋ 1 ＋ 2 ＋ 3) ÷ 4 ＝ 1.5 とは違い、確率を重みにしています。</li>
+      </ol><p>この問題では、確率を重みとして値を足し合わせ、期待値を求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex3b-card">
+      <span class="exercise-label">演習 3B<span class="exercise-skill">判断：期待値とデータの平均</span></span>
+      <p class="exercise-prompt" id="ex3b-heading" tabindex="-1">1 枚の鋼板の表面の傷の数 <i>V</i>（件）の期待値は、確率分布から 0.8 件と計算されています。ある日に 10 枚を検査すると、傷の数の平均は 1.0 件でした。この結果についての述べ方と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex3b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3b-feedback"></div>
+      <div class="solution-body" id="ex3b-solution"><ol>
+        <li>期待値 0.8 件は、確率分布から決まる値で、10 枚の検査結果では変わりません。</li>
+        <li>平均 1.0 件は、検査した 10 枚という有限個のデータの平均で、検査する標本によって変わりえます。</li>
+        <li>したがって「期待値は 0.8 件のままで、10 枚のデータの平均が 1.0 件になった」と述べるのが正しい述べ方です。この差だけから確率分布が誤りだとは判断できません。</li>
+      </ol><p>この問題では、確率変数の期待値と、有限個のデータの平均を区別することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section class="lesson-section" id="variance">
+  <h2 class="section-title" tabindex="-1">4. 分散と標準偏差：期待値からの散らばり</h2>
+  <p class="section-question">図2の工程 A・B・C は、期待値がどれも 1.1 件でした。散らばりの違いは、どう数値で表せばよいでしょうか？</p>
+  <div class="section-body">
+    <p>基本統計量では、偏差（値 − 平均）の二乗を平均して分散を求めました。確率変数でも同じように、期待値 μ からのずれ <i>x</i> − μ を二乗し、確率を重みとして足します。これを確率変数の<strong>分散</strong>といい、<i>V</i>[<i>X</i>] または σ² で表します。分散の正の平方根を<strong>標準偏差</strong> σ といいます。</p>
+    <div class="formula-block">V[X] ＝ Σ (x − μ)² × p(x)　　（μ ＝ E[X] ＝ 1.1）
+＝ (0 − 1.1)² × 0.3 ＋ (1 − 1.1)² × 0.4 ＋ (2 − 1.1)² × 0.2 ＋ (3 − 1.1)² × 0.1
+＝ 1.21 × 0.3 ＋ 0.01 × 0.4 ＋ 0.81 × 0.2 ＋ 3.61 × 0.1
+＝ 0.363 ＋ 0.004 ＋ 0.162 ＋ 0.361 ＝ 0.89（件²）
+σ ＝ √0.89 ≒ 0.94（件）（小数第3位を四捨五入）</div>
+    <p>ずれを二乗しているので、分散の単位は <i>X</i> の単位の二乗（件²）です。標準偏差は平方根をとって元の単位（件）に戻した値なので、期待値と同じ単位で散らばりの大きさを比べられます。図2で工程を切り替えると、期待値は 1.1 件のまま、分散は A が 0.89 件²、B が 0.29 件²、C が 1.49 件² に変わります。確率が期待値から遠い値に多く分かれている工程 C ほど、分散は大きくなります。</p>
+    <table class="data-table">
+      <caption>データの分散と確率変数の分散の対応と違い</caption>
+      <thead><tr><th></th><th>データの分散（基本統計量）</th><th>確率変数の分散</th></tr></thead>
+      <tbody>
+        <tr><th>中心</th><td>データの平均</td><td>期待値 μ</td></tr>
+        <tr><th>重み・割る数</th><td>偏差の二乗の和を n − 1（または n）で割る</td><td>偏差の二乗に確率を掛けて足す（割る数はない）</td></tr>
+        <tr><th>単位</th><td>データの単位の二乗</td><td>X の単位の二乗</td></tr>
+      </tbody>
+    </table>
+    <p>基本統計量で、標本から母集団の分散を推し量るときに n − 1 で割ったのは、標本の平均を中心に使うためでした。確率変数の分散では、中心の期待値も重みの確率も確率分布から決まっているので、そのような調整は入りません。昨日の 20 個のデータを n − 1 で割った分散は約 0.87 件² で、確率分布の分散 0.89 件² とは一致しません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：分散のもう一つの計算式</summary>
+      <p>分散は「二乗の期待値 − 期待値の二乗」でも求められます。<i>V</i>[<i>X</i>] ＝ <i>E</i>[<i>X</i>²] − μ² です。導入の例では <i>E</i>[<i>X</i>²] ＝ 0 × 0.3 ＋ 1 × 0.4 ＋ 4 × 0.2 ＋ 9 × 0.1 ＝ 2.1 なので、2.1 − 1.1² ＝ 2.1 − 1.21 ＝ 0.89 件² となり、上の計算と一致します。途中で四捨五入した値を使うと誤差が大きくなりやすいので、どちらの式でも丸めは最後に行います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4a-card">
+      <span class="exercise-label">演習 4A<span class="exercise-skill">計算：分散</span></span>
+      <p class="exercise-prompt" id="ex4a-heading" tabindex="-1">ある部品箱に入る予備部品の数 <i>U</i>（個）の確率分布は次の表のとおりで、期待値は 2 個です。<i>U</i> の分散を求めてください。</p>
+      <table class="data-table">
+        <caption>部品箱の予備部品の数 U の確率分布</caption>
+        <thead><tr><th>予備部品の数（個）</th><th>1</th><th>2</th><th>3</th></tr></thead>
+        <tbody><tr><th>確率</th><td class="num">0.2</td><td class="num">0.6</td><td class="num">0.2</td></tr></tbody>
+      </table>
+      <div class="numeric-row"><label for="ex4a-input">V[U] =</label><input type="text" id="ex4a-input" inputmode="decimal"><span class="unit-suffix">個²（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex4a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex4a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4a-feedback"></div>
+      <div class="solution-body" id="ex4a-solution"><ol>
+        <li>期待値 μ ＝ 2 個からのずれは、1 − 2 ＝ −1、2 − 2 ＝ 0、3 − 2 ＝ 1（個）です。</li>
+        <li>ずれの二乗に確率を掛けます：1 × 0.2 ＝ 0.2、0 × 0.6 ＝ 0、1 × 0.2 ＝ 0.2（個²）。</li>
+        <li>足すと <i>V</i>[<i>U</i>] ＝ 0.4 個² です。</li>
+      </ol><p>この問題では、期待値からのずれの二乗を確率で重み付けして、分散を求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex4b-card">
+      <span class="exercise-label">演習 4B<span class="exercise-skill">判断：標準偏差と単位</span></span>
+      <p class="exercise-prompt" id="ex4b-heading" tabindex="-1">1 台の検査機が 1 時間に出す誤警報の回数 <i>R</i>（回）の分散は 0.64 回² です。<i>R</i> の標準偏差について、値と単位の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4b-feedback"></div>
+      <div class="solution-body" id="ex4b-solution"><ol>
+        <li>標準偏差は分散の正の平方根です：√0.64 ＝ 0.8。</li>
+        <li>分散の単位は回²なので、平方根をとると単位は回に戻ります。</li>
+        <li>標準偏差は 0.8 回です。</li>
+      </ol><p>この問題では、分散から標準偏差を求め、単位を元の単位に戻すことを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDEPENDENT -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：確率分布の判断と期待値・分散の計算</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「確率分布の判断」（選択式、<code>index</code>。分布として成り立つか・離散と連続の確率の与え方・期待値の解釈を判断する）と「期待値・分散の計算」（数値入力。モックでは 2 問を <code>index</code> で切り替え、本実装では値と確率を変えた <code>seed</code> 生成を想定）の 2 つです。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <div id="ie-table"></div>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row"><label for="ie-input" id="ie-label">値 =</label><input type="text" id="ie-input" inputmode="decimal"><span class="unit-suffix" id="ie-unit"></span></div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §4.1 “Probability Distribution Function (PDF) for a Discrete Random Variable”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-1-probability-distribution-function-pdf-for-a-discrete-random-variable" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/4-1-probability-distribution-function-pdf-for-a-discrete-random-variable</a>
+      <span class="ref-details">離散確率分布の 2 条件（各確率が 0 以上 1 以下、総和が 1）を照合。例と設問は独自に作成しました。確認日：2026-12-16。</span></li>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §4.2 “Mean or Expected Value and Standard Deviation”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation</a>
+      <span class="ref-details">期待値を値と確率の積の和として求めること、長期的な平均としての読み方と大数の法則、標準偏差を分散の平方根とすることを照合。例と設問は独自に作成しました。確認日：2026-12-16。</span></li>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §5.1 “Continuous Probability Functions”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/5-1-continuous-probability-functions</a>
+      <span class="ref-details">連続分布では確率を密度の下の面積で表し全体の面積が 1 であること、1 点の確率が 0 であることを、一様な密度の長方形の面積で照合。例と設問は独自に作成しました。確認日：2026-12-16。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v1）</h3>
+  <ul>
+    <li><strong>学習目標（案）</strong>：試行の結果に数値を対応させる確率変数を定め、離散と連続を区別する。離散確率分布の条件（非負・総和 1）を確かめ、連続分布では確率を密度の下の面積で読み、1 点の確率が 0 であること・密度は確率でないことを説明する。期待値を確率を重みとする和として求め、データの平均との対応と違いを説明する。分散・標準偏差を求め、単位と基本統計量の分散との違いを説明する（registry の plannedLesson「離散・連続確率変数、確率分布、期待値・分散を結び付ける。」と SRC-0025「期待値と分散」を具体化）。</li>
+    <li><strong>前提</strong>：<code>probability-foundations</code>（事象・和の法則・排反）と <code>math-algebra-sigma</code>（Σ の読み方）。registry・前提マップの既存宣言どおりで変更なし。本文の復習リンクは本単元内の節のみ。前提単元・<code>descriptive-statistics</code> への参照は本文の言及に留め、前提の追加はしません（基本統計量との対応は Issue の要求で本文に置くが、前提辺を増やすかはレビューで判断したい点）。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>random-variable</code> / <code>distribution</code> / <code>expectation</code> / <code>variance</code> の4節（§2.3 推奨範囲内）。plannedLesson は節未宣言のため、本実装で <code>declaredSectionIds</code>・curriculum anchor・<code>curriculumRevision</code> を扱います。第1節の確率変数を第2節の分布で、第2節の確率の表を第3節の重み付き和で、第3節の期待値を第4節の中心として使う順に並べました。</li>
+    <li><strong>共通の例</strong>：製品 1 個の傷の数 <i>X</i>（0〜3 件、確率 0.3/0.4/0.2/0.1、期待値 1.1 件、分散 0.89 件²）。導入の「1.1 件の製品はない」「データの平均は 1.15 件」を第3節で回収し、第4節で散らばりを数値化します。連続分布は、別の例（加工時間 0〜4 分の一様分布）に切り替えることを図1の前に本文で示しました（§1-2 許容）。</li>
+    <li><strong>Issue の確認事項への対応</strong>：非負性・総和1＝第2節本文・演習 2A・独立演習「判断1」。期待値・分散の独立検算＝下記「検算」。分散の単位＝第4節本文（件²→件）・演習 4A（個²）・4B。確率と密度の相違＝第2節本文（密度 2 /mm の例）・演習 2B の誤答。連続で一点の確率が 0 の意味＝第2節本文（「起こらない」ではない）・図1（a ＝ b）・演習 2B。積分は必須前提にせず、一様密度の長方形の面積だけで扱い、一般の密度は「もっと正確に」で範囲外と明示。基本統計量との対応と相違＝第3節・第4節の対応表、昨日の 20 個のデータ（平均 1.15 件、n − 1 の分散約 0.87 件²）。正規・二項・ポアソン分布、標本分布、大数の法則の詳細は扱いません（大数の法則は「もっと正確に」で後続単元へ）。</li>
+    <li><strong>節内演習</strong>：計7問。第1節＝1A（離散と連続の判断・選択）の1枠。第2節＝2A（総和1の計算・数値）と 2B（1点の確率と密度の判断・選択）。第3節＝3A（期待値の計算・数値）と 3B（期待値とデータ平均の区別・選択）。第4節＝4A（分散の計算・数値）と 4B（標準偏差と単位・選択）。第2〜4節は「計算できる」と「意味・使い方を判断できる」を別の到達点として確かめるため2枠、第1節は判断の手順が1つのため1枠としました（§2.3。図や問題数を一律にそろえない）。正解位置は 1A＝3番目、2B＝1番目、3B＝4番目、4B＝2番目。</li>
+    <li><strong>数値入力の形式</strong>：既存モックと同じく小数で入力し、割り切れる値だけを出題、浮動小数の表現誤差（1e-9 未満）のみ許容。入力形式エラーは「0 以上の数を、半角数字と小数点で入力してください。」のみで、値の例を示しません（§5.2）。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「分布の表を読んで期待値・分散を計算でき、その意味（1 回ごとの値ではない、密度は確率でない）を判断できること」で、正規・二項分布や標本分布へ進む前に、値と確率を変えた再演習が必要なため。カテゴリ案は「確率分布の判断」（選択 2 事例）と「期待値・分散の計算」（数値 2 問、本実装では seed 生成を想定）です。</li>
+    <li><strong>コード描画</strong>：図1（一様密度と区間の面積、SVG、スライダー）、図2（3 工程の確率分布の棒グラフと期待値線、SVG）はすべてコード描画です。図の内容は表示欄の式・表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です。図1は a ＞ b のとき左右を入れ替えて区間として扱います。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。モックでは同一ページ内の移動のみで、入れ子の復習と再読込後の初期化はモック対象外です。</li>
+    <li><strong>出典</strong>：OpenStax Introductory Statistics 2e（Web版）§4.1・§4.2・§5.1 を 2026-12-16 に照合しました。例・設問・表と図のデータはすべて独自作成で、OpenStax の例題・演習文は転載していません。</li>
+    <li><strong>検算</strong>：本文・演習・図・選択肢・解説の全数値（期待値 1.1、分散 0.89／0.29／1.49、標準偏差 ≒0.94／0.54／1.22、P(X ≧ 2) ＝ 0.3、E[X²] ＝ 2.1、データ平均 1.15、データ分散（n − 1）≒0.87、0.15、1.2、0.4、0.8、独立演習の 1.7・0.5、図1の面積）を Python の分数計算で別に計算して照合しました。本文の例（傷の数 0.3/0.4/0.2/0.1、昨日の 20 個、加工時間 0〜4 分）と演習のデータ（欠品・段取り時間・不適合品・鋼板・予備部品・誤警報・独立演習）は重複しません。</li>
+    <li><strong>未検証</strong>：Chrome での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測（担当：所有者）。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新（後続の本実装で扱う）。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面（係長の「平均すると 1.1 件」、1.1 件の製品はない、データ平均は 1.15 件）→疑問の順で問いを立て、全4節の確認事項を予告。共通例の表は1行。</td></tr>
+      <tr><td>§2.3 節</td><td>4節。各節に1つの主要概念。第1節1枠・第2〜4節2枠で、複数枠の理由を上に記録。</td></tr>
+      <tr><td>§2.5 計算と判断</td><td>期待値・分散・欠けた確率は数値入力、離散/連続・密度・データ平均との区別・単位は選択式。</td></tr>
+      <tr><td>§3.1 定義</td><td>確率変数を「試行の結果に数値を対応させる」と先に定義し、表の形に頼らない。離散/連続は判断の軸の表で示した。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>「1 点の確率は 0」を「起こらない」と区別。データ平均が期待値に「一致するとは限らない」「変わりうる」と書き、大数の法則も「近くに集まっていく傾向」とした。</td></tr>
+      <tr><td>§3.3 用語・単位</td><td>傷は「件」、製品・部品は「個」、時間は「分」。分散は二乗の単位（件²・個²・回²）、標準偏差は元の単位。密度の単位（1/分、1/mm）を明記。</td></tr>
+      <tr><td>§4 図</td><td>図1・図2はコード描画。意味のある線（軸・密度線・棒の枠・期待値線）は既存モックと同じ 3:1 以上の色変数を使用（実測は未）。操作・初期化・非保存を明記。棒は 0〜0.6 の縦軸に、区間は 0〜4 分の横軸に収まる。</td></tr>
+      <tr><td>§5.1 前提</td><td>各演習の問題文に、とりうる値の範囲・一様の仮定・期待値の値など解くための前提を書いた。表を使う演習は表を演習内に持たせた。</td></tr>
+      <tr><td>§5.2 正解漏洩</td><td>問題文・表題・形式案内に正答や判断を含めない。誤答時に正答・解説を自動で開かない。誤答説明は誤りの所在と確認箇所だけを示す。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>「値と理由」「値と単位」の観点の数と順序をそろえ、誤答は密度を確率と誤認、離散として値を数える、単純平均、期待値とデータ平均の混同、二乗単位のまま、平方根をとらない、などの実際の誤りに対応。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));}
+let pendingReturn=null;
+const SECTION_LABEL={'random-variable':'第1節「確率変数」',distribution:'第2節「確率分布」',expectation:'第3節「期待値」',variance:'第4節「分散と標準偏差」'};
+const S='random-variables#';
+function goReview(exId,sectionId){
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+
+function parseStrictDecimal(raw){const t=(raw||'').trim();if(!/^(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t===''||t==='.')return null;return Number(t);}
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+const NUM={
+  ex2a:{ans:0.15,fb:'不正解です。Y がとりうる値をすべて挙げ、それぞれの確率を足すといくつになる必要があるかを確かめ、与えられた確率の足し方を見直してください。',refs:[S+'distribution']},
+  ex3a:{ans:1.2,fb:'不正解です。各値に掛けているのがその値の確率か、値を何で割っているかを確かめ、確率を重みとする和の手順を見直してください。',refs:[S+'expectation']},
+  ex4a:{ans:0.4,fb:'不正解です。期待値からのずれを二乗しているか、二乗したずれにそれぞれの確率を掛けて足しているかを見直してください。',refs:[S+'variance',S+'expectation']}
+};
+function checkNum(id){
+  const inp=document.getElementById(id+'-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById(id+'-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback(id,'notice','0 以上の数を、半角数字と小数点で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(near(v,NUM[id].ans)){showFeedback(id,'correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='';inp.classList.remove('input-error');clearFeedback(id);}
+
+const EX={
+ ex1a:{choices:[
+  {t:'1 日の不適合品の個数。工程の記録で大量に集まり、値の種類が多い',fb:'この選択肢は、記録の量や値の種類の多さで連続と判断しています。不適合品の個数が数えて決まるか測って決まるか、値を 1 つずつ並べられるかを確かめてください。',refs:[S+'random-variable']},
+  {t:'1 枚のシートの気泡の数。0 個にも多数にもなり、上限が決まっていない',fb:'この選択肢は、上限がないことを連続の理由にしています。上限がなくても、0, 1, 2, … と 1 つずつ並べられるかを確かめてください。',refs:[S+'random-variable']},
+  {t:'部品 1 個の重さ（g）。測って決まり、ある範囲のすべての実数をとりうる',ok:true},
+  {t:'合否を表す 0/1。不適合品の確率が 0 から 1 までの実数で与えられる',fb:'この選択肢は、確率が実数であることを、確率変数の値が連続である理由にしています。確率変数がとる値そのもの（0 と 1）を並べられるかを確かめてください。',refs:[S+'random-variable']}]},
+ ex2b:{choices:[
+  {t:'0。幅 0 の区間の面積なので、密度 0.2 に幅 0 を掛けて 0 になる',ok:true},
+  {t:'0.2。W ＝ 2 の位置の密度の高さが、その値をとる確率になる',fb:'この選択肢は、密度の高さを確率としています。連続確率変数で確率を表すのはグラフのどこか、密度の単位が何かを確かめてください。',refs:[S+'distribution']},
+  {t:'0.4。2 分までの区間 0〜2 分の面積を、W ＝ 2 の確率とする',fb:'この選択肢は、「W ≦ 2」の確率を「W ＝ 2」の確率としています。問われている事象がどの区間に当たるかを確かめてください。',refs:[S+'distribution']},
+  {t:'1/6。0〜5 分を 0, 1, …, 5 の 6 通りとし、等確率で数える',fb:'この選択肢は、連続確率変数を整数の値だけをとる離散確率変数として数えています。W がとりうる値を 1 つずつ並べられるかを確かめてください。',refs:[S+'random-variable',S+'distribution']}]},
+ ex3b:{choices:[
+  {t:'期待値は 1.0 件に変わった。今日の 10 枚から期待値を求め直すと平均になる',fb:'この選択肢は、10 枚のデータの平均を、そのまま確率変数の期待値としています。期待値が何から決まる値かを確かめてください。',refs:[S+'expectation']},
+  {t:'確率分布が誤りである。期待値とデータの平均は、正しい分布なら必ず一致する',fb:'この選択肢は、有限個のデータの平均が期待値と必ず一致するとしています。取り直すとデータの平均がどうなりうるかを確かめてください。',refs:[S+'expectation']},
+  {t:'今後の鋼板では傷が減る。平均が期待値より大きかったので、次は小さくなる',fb:'この選択肢は、前の結果が次の結果を期待値に引き戻すとしています。期待値が試行ごとの結果をどう決めるかを確かめてください。',refs:[S+'expectation']},
+  {t:'期待値は 0.8 件のままである。10 枚の平均は有限個のデータで、期待値からずれうる',ok:true}]},
+ ex4b:{choices:[
+  {t:'0.32 回。分散の半分を、散らばりの大きさとして使う',fb:'この選択肢は、分散を 2 で割っています。標準偏差を分散からどう求めるかを確かめてください。',refs:[S+'variance']},
+  {t:'0.8 回。分散の平方根をとり、単位も回²から回に戻る',ok:true},
+  {t:'0.64 回。分散の値をそのまま、元の単位で読む',fb:'この選択肢は、分散の値をそのまま標準偏差とし、単位だけを変えています。分散の単位が何か、標準偏差を求める操作は何かを確かめてください。',refs:[S+'variance']},
+  {t:'0.8 回²。分散の平方根をとり、単位は分散と同じにする',fb:'この選択肢は、値は平方根をとっていますが、単位は二乗のままにしています。平方根をとると単位がどうなるかを確かめてください。',refs:[S+'variance']}]}
+};
+const STATE={};
+function renderChoice(id,ex){
+  ex=ex||EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+}
+function applyPick(id,k){
+  const ex=id==='ie'?ITEMS[curCase].ex:EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- 図1：一様密度と区間の面積 ----
+const DENS={a:1,b:3};const DENS0={a:1,b:3};const H0=0.25;
+function densRender(){
+  const ia=document.getElementById('dens-a'),ib=document.getElementById('dens-b');
+  ia.value=DENS.a;ib.value=DENS.b;
+  document.getElementById('dens-a-v').textContent=DENS.a.toFixed(1)+' 分';document.getElementById('dens-b-v').textContent=DENS.b.toFixed(1)+' 分';
+  const lo=Math.min(DENS.a,DENS.b),hi=Math.max(DENS.a,DENS.b);
+  const W=480,H=200,L=48,R=14,T=14,B=34,pw=W-L-R,ph=H-T-B;const X=x=>L+pw*((x+0.5)/5),Y=y=>T+ph*(1-y/0.4);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="加工時間0〜4分の一様な確率密度と、選んだ区間の面積">`;
+  s+=`<rect class="area" x="${X(lo)}" y="${Y(H0)}" width="${Math.max(0,X(hi)-X(lo))}" height="${Y(0)-Y(H0)}"/>`;
+  s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
+  s+=`<path class="curve" d="M${X(-0.5)},${Y(0)} L${X(0)},${Y(0)} L${X(0)},${Y(H0)} L${X(4)},${Y(H0)} L${X(4)},${Y(0)} L${X(4.5)},${Y(0)}"/>`;
+  [0,0.1,0.2,0.3,0.4].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
+  [0,1,2,3,4].forEach(v=>{s+=`<text x="${X(v)}" y="${Y(0)+15}" text-anchor="middle">${v}</text>`;});
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">加工時間 T（分）</text><text x="${L+4}" y="${T+8}">密度（1/分）</text>`;
+  if(hi>lo)s+=`<text x="${(X(lo)+X(hi))/2}" y="${Y(H0/2)+4}" text-anchor="middle" style="font-weight:700;fill:var(--color-text)">面積</text>`;
+  s+='</svg>';document.getElementById('dens-plot').innerHTML=s;
+  const p=(hi-lo)*H0;
+  document.getElementById('dens-display').innerHTML=hi>lo?`P(${lo.toFixed(1)} ≦ T ≦ ${hi.toFixed(1)}) ＝ 幅 ${(hi-lo).toFixed(1)} 分 × 高さ 0.25（1/分）＝ <b>${p}</b>`:`a ＝ b ＝ ${lo.toFixed(1)} 分：幅 0 分 × 高さ 0.25（1/分）＝ <b>0</b>（P(T ＝ ${lo.toFixed(1)}) ＝ 0）`;
+}
+function densReset(){DENS.a=DENS0.a;DENS.b=DENS0.b;densRender();}
+document.getElementById('dens-a').addEventListener('input',e=>{DENS.a=+e.target.value;densRender();});
+document.getElementById('dens-b').addEventListener('input',e=>{DENS.b=+e.target.value;densRender();});
+
+// ---- 図2：3工程の確率分布 ----
+const DISTS={A:{t:'工程 A（導入の例）',p:[0.3,0.4,0.2,0.1]},B:{t:'工程 B',p:[0.1,0.7,0.2,0]},C:{t:'工程 C',p:[0.5,0.1,0.2,0.2]}};
+let curDist='A';
+function stats(p){const m=p.reduce((s,q,x)=>s+x*q,0);const v=p.reduce((s,q,x)=>s+(x-m)**2*q,0);return {m,v,sd:Math.sqrt(v)};}
+const r3=x=>Math.round(x*1000)/1000;
+function barSet(k){const act=document.activeElement&&document.activeElement.closest('#fig2-pick');curDist=k;barRender();if(act){const b=document.querySelector(`#fig2-pick button[data-v="${k}"]`);if(b)b.focus();}}
+function barRender(){
+  document.querySelectorAll('#fig2-pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===curDist)));
+  const d=DISTS[curDist],st=stats(d.p);
+  const W=480,H=220,L=44,R=14,T=14,B=36,pw=W-L-R,ph=H-T-B;const X=x=>L+pw*((x+0.5)/4),Y=y=>T+ph*(1-y/0.8),bw=pw/4*0.55;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.t}の傷の数の確率分布の棒グラフと期待値の位置">`;
+  d.p.forEach((q,x)=>{s+=`<rect class="bar on" x="${X(x)-bw/2}" y="${Y(q)}" width="${bw}" height="${Y(0)-Y(q)}"/><text x="${X(x)}" y="${Y(q)-5}" text-anchor="middle">${q}</text><text x="${X(x)}" y="${Y(0)+15}" text-anchor="middle">${x}</text>`;});
+  s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
+  [0,0.2,0.4,0.6,0.8].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
+  s+=`<line class="mean" x1="${X(st.m)}" y1="${T}" x2="${X(st.m)}" y2="${Y(0)}"/><text x="${X(st.m)+6}" y="${T+10}">期待値 ${r3(st.m)} 件</text>`;
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">傷の数（件）</text></svg>`;
+  document.getElementById('bar-plot').innerHTML=s;
+  document.getElementById('bar-table').innerHTML=`<table class="data-table"><caption>${d.t}の確率分布（いまの図の値）</caption><thead><tr><th>傷の数（件）</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><th>確率</th>${d.p.map(q=>`<td class="num">${q}</td>`).join('')}</tr></tbody></table>`;
+  document.getElementById('bar-display').innerHTML=`期待値 E[X] ＝ <b>${r3(st.m)} 件</b>　分散 V[X] ＝ <b>${r3(st.v)} 件²</b>　標準偏差 ≒ <b>${st.sd.toFixed(2)} 件</b>（小数第3位を四捨五入）`;
+}
+document.getElementById('fig2-pick').innerHTML=Object.keys(DISTS).map(k=>`<button type="button" data-v="${k}" onclick="barSet('${k}')">${DISTS[k].t}</button>`).join('');
+
+// ---- 独立演習（案） ----
+const tbl=(cap,head,rows)=>`<table class="data-table"><caption>${cap}</caption><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(c=>`<td class="num">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const ITEMS=[
+ {label:'判断1',cat:'確率分布の判断',
+  prompt:'ある検査員が、1 日に見つける異常の件数 <i>N</i>（件、0〜3 件のどれか）について、次の表を確率分布として作りました。この表が確率分布として使えるかどうかについて、結論と理由の両方が正しいものを選んでください。',
+  table:tbl('異常の件数 N と、検査員が書いた確率',['異常の件数（件）','0','1','2','3'],[['確率','0.4','0.3','0.2','0.2']]),
+  ex:{choices:[
+   {t:'使える。どの確率も 0 以上 1 以下に収まっている',fb:'この選択肢は、各確率が 0 以上 1 以下であることだけを確かめています。確率分布に必要なもう 1 つの条件を確かめてください。',refs:[S+'distribution']},
+   {t:'使える。確率が値の大きい方ほど小さくなっている',fb:'この選択肢は、確率の大小の並び方を条件にしています。確率分布として必要な条件は何かを確かめてください。',refs:[S+'distribution']},
+   {t:'使えない。確率の総和が 1.1 で、1 になっていない',ok:true},
+   {t:'使えない。2 件と 3 件の確率が同じ 0.2 になっている',fb:'この選択肢は、異なる値の確率が等しいことを問題にしています。値ごとの確率が等しくてもよいか、確率分布の条件を確かめてください。',refs:[S+'distribution']}]},
+  steps:['確率分布の条件は、①どの確率も 0 以上 1 以下、②総和が 1 の 2 つです。','① は満たしますが、総和は 0.4 ＋ 0.3 ＋ 0.2 ＋ 0.2 ＝ 1.1 です。','② を満たさないので、この表は確率分布として使えません。'],
+  summary:'確率分布の 2 つの条件をどちらも確かめて、表が分布として成り立つかを判断することを確かめました。'},
+ {label:'判断2',cat:'確率分布の判断',
+  prompt:'ある部品の長さ <i>L</i>（mm）は、10.0〜10.5 mm のどこにも同じように起こりやすい（一様）連続確率変数とします。密度の高さは 2（1/mm）です。この密度の高さ 2 についての述べ方と理由の両方が正しいものを選んでください。',
+  table:'',
+  ex:{choices:[
+   {t:'誤りである。確率は 1 を超えないので、密度も 1 以下でなければならない',fb:'この選択肢は、密度の高さを確率と同じものとして扱っています。全体の面積がいくつになるか、密度に何を掛けると確率になるかを確かめてください。',refs:[S+'distribution']},
+   {t:'正しい。密度は確率ではなく、幅 0.5 mm を掛けた全体の面積が 1 になる',ok:true},
+   {t:'正しい。L ＝ 10.2 のような 1 つの値をとる確率が 2 であることを表す',fb:'この選択肢は、密度の高さを 1 点の確率としています。連続確率変数で 1 つの値をとる確率がいくつかを確かめてください。',refs:[S+'distribution']},
+   {t:'誤りである。区間の長さが 0.5 mm なので、密度は 0.5 になる',fb:'この選択肢は、区間の幅を密度の高さとしています。幅と高さを掛けた全体の面積がいくつになる必要があるかを確かめてください。',refs:[S+'distribution']}]},
+  steps:['連続確率変数の確率は、密度のグラフの下の面積です。','全体の面積は 幅 0.5 mm × 高さ 2（1/mm）＝ 1 で、条件を満たします。','密度は確率ではないので、1 を超えてもかまいません。'],
+  summary:'密度と確率を区別し、全体の面積が 1 になることで密度の値を判断することを確かめました。'},
+ {label:'計算1',cat:'期待値・分散の計算',
+  prompt:'ある工程で 1 時間に停止する回数 <i>K</i>（回）の確率分布は次の表のとおりです。<i>K</i> の期待値を求めてください。',
+  table:tbl('1 時間の停止回数 K の確率分布',['停止回数（回）','0','1','2','3'],[['確率','0.1','0.3','0.4','0.2']]),
+  label2:'E[K] =',unit:'回（小数で入力。割り切れる値です）',ans:1.7,
+  fb:'不正解です。各値に掛けているのがその値の確率か、値を何で割っているかを確かめ、確率を重みとする和の手順を見直してください。',refs:[S+'expectation'],
+  steps:['各値に確率を掛けます：0 × 0.1 ＝ 0、1 × 0.3 ＝ 0.3、2 × 0.4 ＝ 0.8、3 × 0.2 ＝ 0.6。','足すと 0 ＋ 0.3 ＋ 0.8 ＋ 0.6 ＝ 1.7 です。','E[K] ＝ 1.7 回です。'],
+  summary:'表から確率を重みとして値を足し合わせ、期待値を求めることを確かめました。'},
+ {label:'計算2',cat:'期待値・分散の計算',
+  prompt:'ある部品の寸法の、基準からのずれ <i>D</i>（mm）は −1, 0, 1 mm のどれかで、確率はそれぞれ 0.25, 0.5, 0.25 です。期待値は 0 mm です。<i>D</i> の分散を求めてください。',
+  table:'',label2:'V[D] =',unit:'mm²（小数で入力。割り切れる値です）',ans:0.5,
+  fb:'不正解です。期待値からのずれを二乗しているか、二乗したずれにそれぞれの確率を掛けて足しているかを見直してください。',refs:[S+'variance'],
+  steps:['期待値 0 mm からのずれは −1, 0, 1 mm で、二乗すると 1, 0, 1 mm² です。','確率を掛けると 1 × 0.25 ＝ 0.25、0 × 0.5 ＝ 0、1 × 0.25 ＝ 0.25（mm²）です。','足すと V[D] ＝ 0.5 mm² です。'],
+  summary:'負の値を含む確率変数でも、ずれを二乗して確率で重み付けし、分散を求めることを確かめました。'}
+];
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((c,k)=>`<button type="button" data-v="${k}" onclick="setCase(${k})">${c.label}（${c.cat==='期待値・分散の計算'?'計算':'判断'}）</button>`).join('');}
+function renderCase(){
+  const c=ITEMS[curCase];
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===curCase)));
+  document.getElementById('ie-heading').innerHTML=`<span class="exercise-label">${c.cat}</span><br>${c.prompt}`;
+  document.getElementById('ie-table').innerHTML=c.table||'';
+  if(c.ex){document.getElementById('ie-num').style.display='none';renderChoice('ie',c.ex);}
+  else{document.getElementById('ie-choices').innerHTML='';document.getElementById('ie-num').style.display='block';document.getElementById('ie-label').textContent=c.label2;document.getElementById('ie-unit').textContent=c.unit;const inp=document.getElementById('ie-input');inp.value='';inp.classList.remove('input-error');}
+  document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、'+c.summary+'</p>';
+}
+function checkIeNum(){
+  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice','0 以上の数を、半角数字と小数点で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(near(v,c.ans)){showFeedback('ie','correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+
+['ex1a','ex2b','ex3b','ex4b'].forEach(id=>renderChoice(id));
+densRender();barRender();caseButtons();renderCase();
+</script>
+</body></html>
