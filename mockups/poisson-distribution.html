@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v3: ポアソン分布（poisson-distribution） #165</title>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0; --control-border: #8a8799;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 図の線・枠（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-line: #6b6a7a;   /* 白地 約5.3:1 */
+    --fig-path: #5b3bd6;   /* 白地 約6.9:1 */
+    --fig-node: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f; --control-border: #8f88a8;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-line: #a29db4;   /* 約6.6:1 */
+    --fig-path: #b9a6ff;   /* 約7.6:1 */
+    --fig-node: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .status-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus, .exercise-prompt:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14.5px; white-space: pre-line; }
+  .mi { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.08em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .95em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+
+  .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .figure-card svg { width: 100%; height: auto; display: block; max-width: 520px; margin: 0 auto; }
+  .tree .edge { stroke: var(--fig-line); stroke-width: 2; fill: none; }
+  .tree .edge.on { stroke: var(--fig-path); stroke-width: 4; }
+  .tree .node rect { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .tree .node.on rect { stroke: var(--fig-path); stroke-width: 3; fill: var(--color-primary-bg); }
+  .tree .node text { fill: var(--fig-node); font-size: 13px; font-family: var(--font-sans); }
+  .tree .stage { fill: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; font-size: 14px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, input:focus-visible, .review-link:focus-visible, .pick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .pick button { border:1px solid var(--control-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pick button[aria-pressed="true"] { color:#15131c; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+  .enum-list { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; max-height: 260px; overflow-y: auto; padding: 4px; }
+  .enum-item { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--control-border); border-radius:6px; padding:2px 7px; background:var(--color-bg-tertiary); }
+  .enum-item.grp { border-color: var(--fig-path); }
+  .enum-group { border:2px solid var(--fig-path); border-radius:8px; padding:4px; display:flex; gap:4px; flex-wrap:wrap; }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--control-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .grid20 { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .tile { border:1.5px solid var(--fig-line); border-radius:6px; padding:4px 2px; text-align:center; font-family:var(--font-mono); font-size:12px; background:var(--color-bg-tertiary); color:var(--fig-node); min-height:46px; }
+  .tile .mk { display:block; font-family:var(--font-sans); font-size:11px; color:var(--color-text-secondary); }
+  .tile.on { border:3px solid var(--fig-path); background:var(--color-primary-bg); font-weight:700; }
+  .tile.out { opacity:.35; border-style:dashed; }
+  @media (max-width: 420px) { .tile { font-size:11px; } }
+  .sim-bars { font-family:var(--font-mono); font-size:13px; }
+
+  .bars text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .bars .bar { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .bar.on { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 3; }
+  .bars .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .mean { stroke: var(--fig-path); stroke-width: 2.5; stroke-dasharray: 6 4; }
+  .dens .curve { fill: none; stroke: var(--fig-path); stroke-width: 2.5; }
+  .dens .area { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .dens .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .dens text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .range-row { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13.5px; margin-top:8px; }
+  .range-row input[type=range] { width: min(240px, 60vw); }
+  .range-row input[type=range]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .seq-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .review-ext { display:inline-block; margin-top:6px; font-size:13px; }
+</style>
+<style>
+  .bars .bar.alt { fill: var(--color-bg-secondary); stroke: var(--fig-line); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .bars .bar.tail { fill: none; stroke: var(--fig-line); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .bars .bar.tail.on { stroke: var(--fig-path); stroke-width: 3; }
+  .legend-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; font-size:12.5px; color:var(--color-text-secondary); margin-top:6px; }
+  .sw { display:inline-block; width:14px; height:12px; vertical-align:middle; margin-right:4px; border:1.5px solid var(--fig-line); }
+  .sw.p { background:var(--color-primary-bg); border:3px solid var(--fig-path); }
+  .sw.b { background:var(--color-bg-secondary); border-style:dashed; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v3</span><span style="margin-left:8px;">Issue #165 新規教材制作 第2期 03A：ポアソン分布（第2回レビュー反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ 確率と分布 ・ ポアソン分布</div>
+<h1 class="lesson-title">ポアソン分布</h1>
+<div class="lesson-meta">lessonId: <code>poisson-distribution</code> ／ 前提: <code>random-variables</code>・<code>probability-foundations</code> ／ 公式範囲: <code>SRC-0023</code>（ポアソン分布〔確率計算を含む〕） ／ 比較・任意復習: <code>binomial-distribution</code></div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#poisson-model" data-jump="poisson-model">件数のモデル：発生率・曝露量・平均件数 λ と、使える条件</a></li>
+    <li><a href="#point-probability" data-jump="point-probability">点確率：ちょうど k 件になる確率</a></li>
+    <li><a href="#cumulative" data-jump="cumulative">累積確率と余事象：以下・以上と、表に載らない裾</a></li>
+    <li><a href="#mean-variance" data-jump="mean-variance">期待値と分散：どちらも λ</a></li>
+    <li><a href="#binomial-approximation" data-jump="binomial-approximation">二項分布からの近似：n が大きく p が小さいとき</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>ある塗装工程では、塗装面にピンホール（小さな穴）が出ることがあります。これまでの記録から、工程が安定しているときは塗装面 1 m² あたり平均 0.5 件のピンホールが出ると見積もられています（この教材では、この 0.5 件/m² を正しい値として扱います）。今日の検査では、面積 4 m² のパネルを 1 枚、全面検査します。</p>
+  <p>班長は「1 m² で 0.5 件なら、4 m² ではちょうど 2 件出るはずだ。0 件なら検査の見落としだろう」と言いました。しかし、ピンホールは決まった数だけ出るわけではありません。このパネルでピンホールが 0 件になる確率、3 件以上になる確率はいくつでしょうか。また、ピンホールが 3 件見つかったとき、不適合品は何個と数えればよいでしょうか。</p>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>数えるものが「件数」か「不適合品の個数」かを区別し、発生率（件/m²）と曝露量（m²）から平均件数 λ を求める。ポアソン分布が使える条件（率が一定、重ならない区間の件数が独立、同じ瞬間に 2 件以上起きない）を確かめる</li>
+      <li>「ちょうど k 件」の確率を式で求め、e<sup>−λ</sup> が「0 件の確率」であることを確かめる</li>
+      <li>「k 件以下」「k 件以上」の確率を求め、表に載っていない大きな k の確率（裾）を余事象で扱う</li>
+      <li>期待値と分散がどちらも λ になることを確かめ、導入の「ちょうど 2 件出るはず」に答える</li>
+      <li>二項分布 B(n, p) と、平均を合わせたポアソン分布を比べ、近似の誤差が n と p でどう変わるかを確かめる</li>
+    </ol>
+    図の操作は保存されません。
+  </div>
+</section>
+
+<!-- SECTION 1 -->
+<section class="lesson-section" id="poisson-model">
+  <h2 class="section-title" tabindex="-1">1. 件数のモデル：発生率・曝露量・平均件数 λ と、使える条件</h2>
+  <p class="section-question">「4 m² のパネルのピンホールの件数」を確率で扱うには、何を数え、どんな量を決めればよいでしょうか？</p>
+  <div class="section-body">
+    <p>まず、何を数えるかを決めます。ここで数えるのは<strong>ピンホールの件数</strong>（件）です。パネル 1 枚にピンホールが 3 件あっても、ピンホールが 1 件以上あるパネルを不適合品とする規則なら、不適合品は 1 個です。件数は「1 つの観測対象の中で起きた出来事の数」、不適合品の個数は「基準を満たさない観測対象の数」で、数える対象が違います。</p>
+    <p>次に、どれだけの範囲を観測したかを決めます。この範囲の大きさ（面積・時間・長さ・機会の数など）を<strong>曝露量</strong>といいます。1 単位の曝露量あたりの平均件数が<strong>発生率</strong>です。発生率と曝露量を掛けると、その範囲の平均件数 λ（ラムダ）が求まります。</p>
+    <div class="formula-block">λ ＝ 発生率 × 曝露量
+導入の例：λ ＝ 0.5 件/m² × 4 m² ＝ 2 件
+（発生率は「件/m²」、曝露量は「m²」、λ は「件」。単位も掛け算で約分される）</div>
+    <p>次の 3 つが成り立つとみなせるとき、ある範囲の件数 <i>X</i> は平均 λ の<strong>ポアソン分布</strong>に従う、といい、Po(λ) と書きます。λ はこの分布の<strong>母数</strong>です。</p>
+    <div class="formula-block">① 発生率が観測範囲の中で一定（どの 1 m² も同じ起こりやすさ）
+② 重ならない範囲の件数は互いに独立（ある部分に何件あったと分かっても、別の部分の件数の確率は変わらない）
+③ ごく小さな範囲に 2 件以上が同時に起きることは、ほとんどない
+→ X ＝ その範囲の件数。とりうる値は k ＝ 0, 1, 2, …（上限は決めない）
+以下の一般的な説明は λ ＞ 0 の場合。λ ＝ 0 のときは確率 1 で X ＝ 0（「もっと正確に」参照）</div>
+    <p>二項分布では回数 <i>n</i> が決まっていて、<i>X</i> は 0〜<i>n</i> の値しかとりませんでした。ポアソン分布では「何回の試行か」を数えず、件数に上限を置きません。①と②は別の条件です。発生率が平均として一定でも、1 件のピンホールの原因（例えばスプレーの詰まり）が近くに続けてピンホールを作る工程では、ある部分の件数が分かると隣の件数の確率が変わり、②を満たしません。</p>
+    <p>曝露量が変われば λ も変わります。同じ工程で 2 m² のパネルを調べれば λ ＝ 1 件、6 m² なら λ ＝ 3 件です。発生率 0.5 件/m² そのものを λ として使うと、曝露量の違いを無視することになります。</p>
+    <table class="data-table">
+      <caption>ポアソン分布が使えるかの判断（対照の例）</caption>
+      <thead><tr><th>確かめること</th><th>安定した工程の 4 m² パネルのピンホールの件数</th><th>ピンホールが 1 件以上ある不適合パネルの個数（10 枚中）</th></tr></thead>
+      <tbody>
+        <tr><th>数える対象</th><td>1 枚の中の出来事（件）</td><td>基準を満たさないパネル（個）</td></tr>
+        <tr><th>上限</th><td>決めない</td><td>10 個（調べた枚数）</td></tr>
+        <tr><th>①〜③</th><td>一定率・独立・同時に起きないと仮定する</td><td>—（決まった回数の二値の試行）</td></tr>
+        <tr><th>モデル</th><td>Po(2) を使う</td><td>条件を確かめて二項分布を検討する</td></tr>
+      </tbody>
+    </table>
+    <details class="more-precise">
+      <summary>もっと正確に：λ ＝ 0 と、条件が「仮定」であること</summary>
+      <p>λ ＝ 0 なら、確率 1 で <i>X</i> ＝ 0 です。発生率が 0 の工程、または曝露量が 0 の場合に当たります。λ は負になりません。</p>
+      <p>①〜③は、現実の工程で厳密に確かめられることはまれで、記録や工程の知識から「そうみなせるか」を判断します。ばらつきが Po(λ) より明らかに大きい（件数が集中して出る）ときは、②や①が成り立っていない可能性を疑います。この教材ではその検定は扱いません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：件数と不適合品数</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">ある成形工程では、安定した状態で、1 本の長さ 20 m のホースに外観の傷が平均 0.6 件出ます。傷が 1 件以上あるホースを不適合品とします。今日作った 5 本のホースを全長検査したところ、傷は 1 本目に 2 件、3 本目に 1 件、5 本目に 1 件見つかり、2 本目と 4 本目には見つかりませんでした。傷の件数と不適合品の個数の組合せについて、数と数え方の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>傷の件数は、見つかった傷をすべて足して 2 ＋ 1 ＋ 1 ＝ 4 件です。</li>
+        <li>不適合品は傷が 1 件以上あるホースなので、1 本目・3 本目・5 本目の 3 個です。1 本目は傷が 2 件でも 1 個と数えます。</li>
+        <li>平均 0.6 件/本は発生率で、今日の件数や不適合品数を直接決める値ではありません。</li>
+      </ol><p>この問題では、出来事の件数と、基準を満たさない観測対象の個数を区別することを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex1b-card">
+      <span class="exercise-label">演習 1B<span class="exercise-skill">計算：曝露量から λ を求める</span></span>
+      <p class="exercise-prompt" id="ex1b-heading" tabindex="-1">ある包装ラインでは、安定した状態で 1 時間あたり平均 0.3 回の短時間停止（チョコ停）が起きます。停止はポアソン分布の条件を満たすとみなせます。このラインを 5 時間運転したときの停止回数 <i>Y</i>（回）が従うポアソン分布の母数 λ を求めてください。</p>
+      <div class="numeric-row"><label for="ex1b-input">λ =</label><input type="text" id="ex1b-input" inputmode="decimal"><span class="unit-suffix">回（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex1b')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex1b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1b-feedback"></div>
+      <div class="solution-body" id="ex1b-solution"><ol>
+        <li>発生率は 0.3 回/時間、曝露量は 5 時間です。</li>
+        <li>λ ＝ 0.3 回/時間 × 5 時間 ＝ 1.5 回です。</li>
+      </ol><p>この問題では、発生率と曝露量を掛けて、観測範囲の平均件数 λ を求めることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section class="lesson-section" id="point-probability">
+  <h2 class="section-title" tabindex="-1">2. 点確率：ちょうど k 件になる確率</h2>
+  <p class="section-question">平均 2 件の 4 m² パネルで、ピンホールが<strong>ちょうど 0 件</strong>、<strong>ちょうど 2 件</strong>になる確率は、どう計算すればよいでしょうか？</p>
+  <div class="section-body">
+    <p>ポアソン分布 Po(λ) の点確率は次の式で求めます。</p>
+    <div class="formula-block">P(X ＝ k) ＝ e^(−λ) × λ^k ÷ k!　　（λ ＞ 0、k ＝ 0, 1, 2, …）
+　e^(−λ)：e ≒ 2.71828 の −λ 乗。k ＝ 0 のときの確率そのもの（λ^0 ＝ 1、0! ＝ 1）
+　λ^k ÷ k!：0 件の確率を何倍すると k 件の確率になるか
+導入の例（λ ＝ 2、e^(−2) ≒ 0.135335）
+　P(X ＝ 0) ＝ 0.135335 × 1 ÷ 1 ≒ 0.1353
+　P(X ＝ 2) ＝ 0.135335 × 4 ÷ 2 ≒ 0.2707</div>
+    <p><strong>e<sup>−λ</sup></strong> は、電卓の「e<sup>x</sup>」キーや表で求める数です。この教材で必要な性質は 2 つだけです。λ ＝ 0 なら e<sup>0</sup> ＝ 1、λ が大きくなるほど e<sup>−λ</sup> は小さくなり 0 に近づきます（0 にはなりません）。λ ＞ 0 のとき、式で k ＝ 0 とおくと λ<sup>0</sup> ＝ 1、0! ＝ 1 なので P(<i>X</i> ＝ 0) ＝ e<sup>−λ</sup> です。λ ＝ 0 の場合は式に頼らず、「1 件も起きない」ので P(<i>X</i> ＝ 0) ＝ 1、k ≧ 1 では P(<i>X</i> ＝ k) ＝ 0 と別に扱います（e<sup>0</sup> ＝ 1 と一致します）。つまり e<sup>−λ</sup> は「平均 λ 件のとき、1 件も起きない確率」です。</p>
+    <p>導入の班長は「ちょうど 2 件出るはず」と言いましたが、P(<i>X</i> ＝ 2) は約 0.27 で、0 件になる確率も約 0.14 あります。0 件だったことだけから、見落としと決めることはできません。</p>
+    <table class="data-table">
+      <caption>Po(2) の点確率（4 m² パネルのピンホールの件数 X。小数第5位を四捨五入）</caption>
+      <thead><tr><th>件数 k（件）</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+      <tbody><tr><th>P(X ＝ k)</th><td class="num">0.1353</td><td class="num">0.2707</td><td class="num">0.2707</td><td class="num">0.1804</td><td class="num">0.0902</td><td class="num">0.0361</td><td class="num">0.0120</td><td class="num">0.0034</td></tr></tbody>
+    </table>
+    <p>k を 1 つ増やすと、確率は λ ÷ k 倍になります。式で書くと P(X ＝ k) ＝ P(X ＝ k − 1) × λ ÷ k（k ≧ 1）です。λ ＝ 2 では k ＝ 1 から 2 で 2 ÷ 2 ＝ 1 倍なので、P(<i>X</i> ＝ 1) と P(<i>X</i> ＝ 2) は等しくなります。k が λ を超えると倍率が 1 未満になり、確率は小さくなっていきます。図1で曝露量を変えて、確率の形がどう変わるかを見てみましょう。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：ポアソン分布 Po(λ) の点確率の棒グラフ。λ ＝ 発生率 × 面積 です。ボタン（Tab・Enter・Space でも操作可）で発生率を、スライダー（矢印キーでも操作可）で面積と境界 k を選び、「ちょうど／以下／以上」を選ぶと、足す棒が太枠で強調され、足した確率・余事象の確率が表示されます。棒は k ＝ 0〜12 を表示し、右端の点線の枠は「13 件以上」をまとめた確率（表示外の裾）です。確率は丸める前の値で計算し、小数第5位を四捨五入して第4位まで表示します（丸めた値には「≈」、0 ではないが 0.0001 未満の値は「&lt; 0.0001」と表示します）。</div>
+      <div class="ctl-label">発生率</div>
+      <div class="pick" role="group" aria-label="発生率の選択" id="fig1-rate"></div>
+      <div class="ctl-label">求める確率</div>
+      <div class="pick" role="group" aria-label="ちょうど・以下・以上の選択" id="fig1-mode"></div>
+      <div class="range-row"><label for="p-a">面積</label><input type="range" id="p-a" min="0" max="8" step="1" value="4"><span id="p-a-v"></span></div>
+      <div class="range-row"><label for="p-k">境界 k</label><input type="range" id="p-k" min="0" max="12" step="1" value="3"><span id="p-k-v"></span></div>
+      <div id="pois-plot" class="bars"></div>
+      <div class="stepper-display" id="pois-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="poisReset()">初期状態に戻す</button></div>
+      <div class="fig-note">縦軸は 0〜1 で、どの棒も範囲に収まります。図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p>面積を 0 にすると λ ＝ 0 になり、k ＝ 0 の棒だけが高さ 1 になります。面積を大きくすると λ が大きくなり、山の位置が右へ移って低く広がります。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：e^(−λ) の丸めと、k! の大きさ</summary>
+      <p>e<sup>−λ</sup> を途中で 0.14 のように粗く丸めてから掛けると、最後の値がずれることがあります。この教材の演習では、問題文で e<sup>−λ</sup> の値を小数第6位まで与え、答えの丸めの桁を指定します。丸めは最後に 1 回だけ行います。</p>
+      <p>k! は k が大きくなると急に大きくなるので、λ<sup>k</sup> が大きくても、十分大きな k の確率は 0 に近づきます。どの k でも確率は 0 より大きく、0 にはなりません（λ ＞ 0 のとき）。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">計算：点確率</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">ある工程では、1 巻のフィルムに含まれる異物の件数 <i>W</i>（件）が、平均 1.5 件のポアソン分布 Po(1.5) に従うとみなせます。異物が<strong>ちょうど 2 件</strong>になる確率を求めてください。e<sup>−1.5</sup> ＝ 0.223130 を使い、答えは小数第5位を四捨五入して小数第4位まで入力してください。</p>
+      <div class="numeric-row"><label for="ex2a-input">P(W ＝ 2) =</label><input type="text" id="ex2a-input" inputmode="decimal"><span class="unit-suffix">（小数第4位まで）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex2a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex2a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li>P(<i>W</i> ＝ 2) ＝ e<sup>−1.5</sup> × 1.5² ÷ 2! です。</li>
+        <li>1.5² ＝ 2.25、2! ＝ 2 なので、2.25 ÷ 2 ＝ 1.125 です。</li>
+        <li>0.223130 × 1.125 ＝ 0.25102… なので、小数第5位を四捨五入して 0.2510 です。</li>
+      </ol><p>この問題では、0 件の確率 e<sup>−λ</sup> に λ<sup>k</sup> ÷ k! を掛けて点確率を求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">診断：誤った計算の段階</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">ある窓口では、安定した状態で 1 時間あたり平均 1.5 件の問い合わせがあり、件数はポアソン分布の条件を満たすとみなせます。2 時間でちょうど 2 件の問い合わせがある確率を、ある人が次のように計算しました（e<sup>−3</sup> ＝ 0.049787）。前の段階の値を使ったものとして、<strong>最初に誤った段階</strong>を選んでください。</p>
+      <div class="formula-block">段階1：2 時間の平均件数は λ ＝ 1.5 × 2 ＝ 3 件
+段階2：0 件の確率は e^(−3) ＝ 0.049787
+段階3：λ^k ＝ 3² ＝ 9 を掛けて 0.049787 × 9 ＝ 0.448083
+段階4：これで「ちょうど 2 件」の確率は 0.4481</div>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>段階1：発生率 1.5 件/時間 × 2 時間 ＝ 3 件で正しい λ です。</li>
+        <li>段階2：k ＝ 0 の確率は e<sup>−λ</sup> で正しい値です。</li>
+        <li>段階3：0.049787 × 9 ＝ 0.448083 は掛け算として正しく、ここまでは式の途中です。</li>
+        <li>段階4：k! ＝ 2! ＝ 2 で割らずに答えにしています。ここが最初の誤りで、正しくは 0.448083 ÷ 2 ≒ 0.2240 です。</li>
+      </ol><p>この問題では、点確率の式の各部分が何を表すかを使って、計算の抜けを見つけることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section class="lesson-section" id="cumulative">
+  <h2 class="section-title" tabindex="-1">3. 累積確率と余事象：以下・以上と、表に載らない裾</h2>
+  <p class="section-question">4 m² のパネルでピンホールが<strong>3 件以上</strong>になる確率は、件数に上限がないのに、どう求めればよいでしょうか？</p>
+  <div class="section-body">
+    <p>「3 件以上」は 3, 4, 5, … 件のどれかが起きることで、上限がありません。点確率を 1 つずつ足していくと終わりません。そこで余事象を使います。<i>X</i> ＝ 0, 1, 2, … はどれか 1 つが必ず起き、互いに排反なので、すべての点確率の和は 1 です。「3 件以上」の余事象は「2 件以下」です。</p>
+    <div class="formula-block">P(X ≧ 3) ＝ 1 − P(X ≦ 2) ＝ 1 − {P(X ＝ 0) ＋ P(X ＝ 1) ＋ P(X ＝ 2)}
+導入の例（λ ＝ 2）：1 − e^(−2) × (1 ＋ 2 ＋ 2) ＝ 1 − 5 × e^(−2) ≒ 1 − 0.676676 ≒ 0.3233
+（e^(−2) を丸めずに使う。点確率 3 つを小数第6位に丸めてから足すと 0.676677 になり、途中の丸めでずれる）</div>
+    <p>「以下」は境界を含めて小さい側の点確率を足し、有限個で終わります。「以上」は境界を含めて大きい側で、余事象から求めます。言葉と式の対応は二項分布と同じです。</p>
+    <table class="data-table">
+      <caption>言葉と式の対応（λ ＝ 2 の例）</caption>
+      <thead><tr><th>言葉</th><th>式</th><th>足す点確率</th><th>求め方</th></tr></thead>
+      <tbody>
+        <tr><th>2 件以下</th><td>X ≦ 2</td><td>k ＝ 0, 1, 2</td><td>そのまま足す</td></tr>
+        <tr><th>3 件以上</th><td>X ≧ 3</td><td>k ＝ 3, 4, 5, …</td><td>1 − P(X ≦ 2)</td></tr>
+        <tr><th>3 件未満</th><td>X ≦ 2</td><td>k ＝ 0, 1, 2</td><td>そのまま足す</td></tr>
+        <tr><th>1 件以上</th><td>X ≧ 1</td><td>k ＝ 1, 2, 3, …</td><td>1 − P(X ＝ 0) ＝ 1 − e^(−λ)</td></tr>
+      </tbody>
+    </table>
+    <p>2 節の表は k ＝ 0〜7 までしか載せていません。表の値を全部足しても 1 になりません（丸めた値の和は 0.9988、丸める前の和は約 0.9989）。残りの約 0.0011 は、表に載っていない「8 件以上」の確率です。表や図で裾を打ち切ったとき、λ ＞ 0 なら、打ち切った先の確率は 0 ではなく、<strong>1 −（表示した範囲の和）</strong>として残ります（λ ＝ 0 なら裾も 0 です）。図1の右端の点線の枠がこの「残りの確率」です。図1で「k 件以上」を選び、k を動かして確かめましょう。</p>
+    <p>k を大きくすると「k 件以下」の確率は減ることがなく、λ ＞ 0 なら 1 に近づきます（1 にはなりません）。「k 件以上」の確率は増えることがなく、k ＝ 0 のときは 1 です。λ ＝ 0 では、どの k ≧ 0 でも「k 件以下」は 1、k ≧ 1 の「k 件以上」は 0 です（図1で面積を 0 にして確かめられます）。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：表示の丸めと和</summary>
+      <p>丸めた点確率を足すと、丸めの誤差が積み重なります。図1の「足した確率」と「余事象の確率」は、丸める前の値で計算してから最後に丸めています。表の値を手で足して余事象を作るときも、できるだけ丸める前の値（e<sup>−λ</sup> を 6 桁など）を使います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：余事象を使う累積確率</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">ある織物工程では、反物 1 反あたりの織りむらの件数 <i>V</i>（件）が Po(2.5) に従うとみなせます。織りむらが<strong>2 件以上</strong>になる確率を求めてください。e<sup>−2.5</sup> ＝ 0.082085 を使い、答えは小数第5位を四捨五入して小数第4位まで入力してください。</p>
+      <div class="numeric-row"><label for="ex3a-input">P(V ≧ 2) =</label><input type="text" id="ex3a-input" inputmode="decimal"><span class="unit-suffix">（小数第4位まで）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex3a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex3a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li>「2 件以上」の余事象は「1 件以下」、つまり <i>V</i> ＝ 0, 1 です。</li>
+        <li>P(<i>V</i> ＝ 0) ＝ 0.082085、P(<i>V</i> ＝ 1) ＝ 0.082085 × 2.5 ＝ 0.205213 です（丸める前は 0.2052125）。</li>
+        <li>P(<i>V</i> ≦ 1) ＝ 0.082085 × (1 ＋ 2.5) ＝ 0.2872975 です。</li>
+        <li>P(<i>V</i> ≧ 2) ＝ 1 − 0.2872975 ＝ 0.7127025 なので、0.7127 です。</li>
+      </ol><p>この問題では、上限のない「以上」の確率を、有限個の点確率の和の余事象として求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex3b-card">
+      <span class="exercise-label">演習 3B<span class="exercise-skill">判断：表に載らない裾</span></span>
+      <p class="exercise-prompt" id="ex3b-heading" tabindex="-1">ある工程の件数 <i>X</i> が Po(4) に従うとします。手元の確率表には k ＝ 0〜9 の点確率だけが載っていて、その合計は 0.9919 です。「10 件以上」の確率 P(<i>X</i> ≧ 10) について、扱い方と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex3b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3b-feedback"></div>
+      <div class="solution-body" id="ex3b-solution"><ol>
+        <li>ポアソン分布の件数に上限はなく、λ ＞ 0 ならどの k の確率も 0 より大きくなります。</li>
+        <li>「10 件以上」の余事象は「9 件以下」で、その確率が表の合計 0.9919 です。</li>
+        <li>したがって P(<i>X</i> ≧ 10) ＝ 1 − P(<i>X</i> ≦ 9) ＝ 1 − 0.9919 ＝ 0.0081 です。</li>
+      </ol><p>この問題では、表や図で打ち切った裾の確率を余事象で扱い、0 としないことを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section class="lesson-section" id="mean-variance">
+  <h2 class="section-title" tabindex="-1">4. 期待値と分散：どちらも λ</h2>
+  <p class="section-question">導入の「4 m² ならちょうど 2 件出るはず」の 2 件は、何を表す値でしょうか？ 件数の散らばりはどのくらいでしょうか？</p>
+  <div class="section-body">
+    <p>確率変数の単元では、期待値を「値 × 確率」の和で求めました。ポアソン分布ではこの和が λ になります。λ は「その範囲で平均して何件起きるか」として決めた値なので、期待値が λ になるのは定義と合っています。さらに、ポアソン分布では分散も λ になります。</p>
+    <div class="formula-block">X が Po(λ) に従うとき
+期待値　E[X] ＝ λ　　　（単位は X と同じ：件）
+分散　　V[X] ＝ λ　　　（単位は X の単位の二乗：件²）
+標準偏差 σ ＝ √λ　　　（単位は X と同じ：件）
+導入の例：E[X] ＝ 2 件、V[X] ＝ 2 件²、σ ＝ √2 ≒ 1.41 件</div>
+    <p>期待値と分散の数値は同じでも、単位が違う別の量です。「平均 2 件、分散 2 件²」と書き分けます。</p>
+    <p>期待値 2 件は、同じ条件の 4 m² パネルを多数検査したときの件数の平均の位置を表します。1 枚のパネルの件数がちょうど 2 件になる確率は約 0.27 しかなく、0 件・1 件・3 件以上もふつうに起きます。導入の「ちょうど 2 件出るはず」は、期待値を 1 回の結果と取り違えた言い方です。</p>
+    <p>λ は整数でなくてもかまいません。演習 1B の λ ＝ 1.5 回のように、件数そのものがとらない値でも、期待値として意味を持ちます。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：分散が平均と等しいことの使いみち</summary>
+      <p>二項分布の分散 np(1 − p) は、n ≧ 1・p ＞ 0 の通常の場合は期待値 np より小さく（p ＝ 0 ではどちらも 0）、ポアソン分布では等しくなります。実際の件数の記録で、分散が平均より明らかに大きい場合は、①一定率や②独立の条件が成り立っていない（件数が集中して出る）可能性があります。どのくらいの差なら「明らかに」かを決める方法は、この教材では扱いません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4a-card">
+      <span class="exercise-label">演習 4A<span class="exercise-skill">計算：曝露量を変えた分散</span></span>
+      <p class="exercise-prompt" id="ex4a-heading" tabindex="-1">ある設備では、安定した状態で 1 日あたり平均 0.8 回のアラームが鳴り、回数はポアソン分布の条件を満たすとみなせます。5 日間のアラームの回数 <i>A</i>（回）の分散を求めてください。</p>
+      <div class="numeric-row"><label for="ex4a-input">V[A] =</label><input type="text" id="ex4a-input" inputmode="decimal"><span class="unit-suffix">回²（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex4a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex4a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4a-feedback"></div>
+      <div class="solution-body" id="ex4a-solution"><ol>
+        <li>5 日間の平均回数は λ ＝ 0.8 回/日 × 5 日 ＝ 4 回です。</li>
+        <li><i>A</i> は Po(4) に従うので、V[<i>A</i>] ＝ λ ＝ 4 回² です。</li>
+      </ol><p>この問題では、曝露量に合わせて λ を求めてから、ポアソン分布の分散が λ であることを使いました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex4b-card">
+      <span class="exercise-label">演習 4B<span class="exercise-skill">判断：期待値・分散・標準偏差の意味</span></span>
+      <p class="exercise-prompt" id="ex4b-heading" tabindex="-1">ある工程の 1 ロットあたりの打痕の件数 <i>D</i>（件）が Po(9) に従うとします。この分布についての述べ方と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4b-feedback"></div>
+      <div class="solution-body" id="ex4b-solution"><ol>
+        <li>Po(9) の期待値は 9 件、分散は 9 件²、標準偏差は √9 ＝ 3 件です。</li>
+        <li>期待値は多数のロットの件数の平均の位置で、1 ロットの件数を決める値ではありません。</li>
+        <li>分散と標準偏差は単位が違い、散らばりを件で表すのは標準偏差 3 件です。</li>
+      </ol><p>この問題では、ポアソン分布の期待値・分散・標準偏差を、単位と意味を区別して読むことを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5 -->
+<section class="lesson-section" id="binomial-approximation">
+  <h2 class="section-title" tabindex="-1">5. 二項分布からの近似：n が大きく p が小さいとき</h2>
+  <p class="section-question">「多数の製品のうち、まれに起きる不適合品の個数」は二項分布ですが、ポアソン分布で計算してもよいのはどんなときでしょうか？</p>
+  <div class="section-body">
+    <p>ここからは、例を「ピンホールの件数」から「多数の製品の中の不適合品の個数」に切り替えます。二項分布 B(<i>n</i>, <i>p</i>) との関係を見るためです。数えるものは不適合品の<strong>個数</strong>で、上限は <i>n</i> 個です。ここでは、各製品の不適合が互いに独立で、どの製品も共通の確率 <i>p</i> で不適合になる（二項分布の条件を満たす）とします。1 節のピンホールの件数とは違うものを数えていることに注意してください。</p>
+    <p>不適合品の確率 <i>p</i> が小さく、調べる個数 <i>n</i> が大きいとき、B(<i>n</i>, <i>p</i>) の点確率は、平均を合わせた Po(<i>np</i>) の点確率に近くなります。<i>n</i> 個のうち不適合品が出る「まれな出来事」を、多数の小さな機会の中の件数とみなせるからです。</p>
+    <div class="formula-block">B(n, p) の点確率 ≒ Po(λ) の点確率　ただし λ ＝ np（平均を合わせる）
+例：B(200, 0.01) は λ ＝ 2 の Po(2) で近似できる
+　P(X ＝ 0)：二項 0.99^200 ≒ 0.1340、ポアソン e^(−2) ≒ 0.1353</div>
+    <p>近似はあくまで近似で、誤差があります。図2で、平均 <i>np</i> ＝ 2 を保ったまま <i>n</i> を変え、二項分布とポアソン分布の点確率を比べましょう。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：二項分布 B(n, 2/n)（点線の枠の棒）と、平均を合わせたポアソン分布 Po(2)（太枠の棒）の点確率の比較。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、k ＝ 0〜8 の棒と、全ての k についての点確率の差の最大値が表示されます。確率は小数第5位を四捨五入して第4位まで表示します。</div>
+      <div class="ctl-label">二項分布の回数 n（p ＝ 2 / n）</div>
+      <div class="pick" role="group" aria-label="二項分布の回数 n の選択" id="fig2-n"></div>
+      <div id="apx-plot" class="bars"></div>
+      <div class="legend-row"><span><span class="sw p"></span>Po(2)</span><span><span class="sw b"></span>B(n, 2/n)</span></div>
+      <div class="stepper-display" id="apx-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="apxSet(10)">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <table class="data-table">
+      <caption>平均を 2 に合わせたときの、点確率の差の最大値（全ての k について。小数第5位を四捨五入）</caption>
+      <thead><tr><th>二項分布</th><th>B(10, 0.2)</th><th>B(50, 0.04)</th><th>B(200, 0.01)</th></tr></thead>
+      <tbody><tr><th>|二項 − ポアソン| の最大</th><td class="num">0.0313</td><td class="num">0.0056</td><td class="num">0.0014</td></tr></tbody>
+    </table>
+    <p><i>n</i> が大きく <i>p</i> が小さいほど、差は小さくなります。ただし「<i>n</i> がいくつ以上なら使ってよい」という、どんな目的にも通用する境目はありません。差の最大 0.03 で困らない目的もあれば、0.001 でも困る目的もあります。近似を使うときは、二項分布で計算できるならその値と比べるか、目的に照らして誤差を見積もります。この教材では、近似を使ってよいかの一律の基準は設けません。</p>
+    <p>表の「点確率の差の最大」は、累積確率や裾の確率の誤差の上限ではありません。品質管理の判定で「k 件以上」などの裾の確率を使う場合は、実際に求める確率どうしの差を比べます。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：近似は「平均を合わせる」ことと、分散の違い</summary>
+      <p>近似では期待値 <i>np</i> を λ に合わせます。分散は二項分布が <i>np</i>(1 − <i>p</i>)、ポアソン分布が <i>np</i> で、<i>p</i> が小さいほど 1 − <i>p</i> が 1 に近づき、両者が近くなります。<i>p</i> が大きいと、平均を合わせても分散がずれ、近似は悪くなります。</p>
+      <p>二項分布は 0〜<i>n</i> の値しかとりませんが、ポアソン分布は <i>n</i> より大きい値にもわずかな確率を与えます。<i>n</i> が小さいと、この違いも誤差の一部になります。</p>
+    </details>
+
+    <div class="exercise-card" id="ex5a-card">
+      <span class="exercise-label">演習 5A<span class="exercise-skill">判断：近似の誤差と目的</span></span>
+      <p class="exercise-prompt" id="ex5a-heading" tabindex="-1">平均を 3 に合わせて、二項分布をポアソン分布 Po(3) で近似します。全ての k についての点確率の差の最大値は、次の表のとおりでした。この表からの判断について、述べ方と理由の両方が正しいものを選んでください。</p>
+      <div id="ex5a-table"><table class="data-table"><caption>平均 3 の二項分布と Po(3) の点確率の差の最大値（小数第5位を四捨五入）</caption><thead><tr><th>二項分布</th><th>B(15, 0.2)</th><th>B(300, 0.01)</th></tr></thead><tbody><tr><th>|二項 − ポアソン| の最大</th><td class="num">0.0261</td><td class="num">0.0011</td></tr></tbody></table></div>
+      <ul class="choice-list" id="ex5a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex5a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex5a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex5a-feedback"></div>
+      <div class="solution-body" id="ex5a-solution"><ol>
+        <li>平均は両方とも 3 ですが、<i>n</i> が大きく <i>p</i> が小さい B(300, 0.01) の方が、差の最大値が小さくなっています。</li>
+        <li>平均を合わせても近似の良さは同じではなく、<i>n</i> と <i>p</i> によって変わります。</li>
+        <li>どちらの差なら許されるかは、計算の目的と必要な精度で決まります。表だけから一律の境目は決まりません。</li>
+      </ol><p>この問題では、二項分布のポアソン近似の誤差を比べ、一律の基準ではなく目的に照らして判断することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDEPENDENT -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：ポアソンモデルの判断とポアソン分布の計算</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「ポアソンモデルの判断」（選択式、<code>index</code>。件数と不適合品数の区別、曝露量と λ、条件、裾と余事象、近似を判断する）と「ポアソン分布の計算」（数値入力。モックでは 4 問を <code>index</code> で切り替え、本実装では λ・k・曝露量を変えた <code>seed</code> 生成を想定。出題範囲は λ の算出、点確率、「以下」「以上」の累積確率、期待値・分散）の 2 つです。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <div id="ie-table"></div>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row"><label for="ie-input" id="ie-label">値 =</label><input type="text" id="ie-input" inputmode="decimal"><span class="unit-suffix" id="ie-unit"></span></div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §4.6 “Poisson Distribution”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-6-poisson-distribution" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/4-6-poisson-distribution</a>
+      <span class="ref-details">Barbara Illowsky・Susan Dean、第2版。ポアソン実験の特徴（一定の区間の件数、既知の平均率、前の出来事からの時間に依存しない発生）、区間の長さに合わせた平均の換算、p が小さく n が大きいときの二項分布の近似を照合。例・設問・表と図のデータは独自に作成しました。確認日：2026-12-17。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v3）</h3>
+  <ul>
+    <li><strong>v3 の変更（第2回レビュー反映、PR #178 コメント）</strong>：判断3の追加解説を「パネル間の件数が独立とみなせない場合、各パネルが Po(1.2) に従うことだけでは N が二項分布に従うとはいえない」に限定（独立でないと二項分布にならない、という断定を削除）。第3節の 0.676677 が点確率を小数第6位に丸めた場合であることを明記。seed 生成の先出し除外条件を k ＝ 0 に限らず「与えた指数値の丸めと採点値の一致」の全候補検査として #166 の受入条件に引継ぎ。</li>
+    <li><strong>v2 の変更（第1回レビュー反映、PR #178 コメント）</strong>：(1) 独立演習「計算1」を P(B ＝ 0) から P(B ＝ 1)（正答 0.3033）に変更し、与えた e<sup>−0.5</sup> が正答そのものにならないようにした。seed 生成でも同じ組合せを除外する方針を明記。(2) λ ＝ 0 との整合：点確率の一般式・裾が残る・「以下」が 1 に近づく（1 にならない）を λ ＞ 0 に限定し、λ ＝ 0 は P(X ＝ 0) ＝ 1 として 0<sup>0</sup> に依存せず別記。(3) 判断3の問題文と正答にパネル間の独立を追加し、独立でない場合に二項分布にならないことを解説に追記。第5節の導入に二項分布の条件（各製品が独立・共通の p）を補った。(4) 判断2の誤答「100 件」を「100 m あたりの率を 1 m あたりと誤認して 250 × 0.4」に揃え、フィードバックも合わせた。軽微：第3節の途中式を 1 − 5e<sup>−2</sup> とし丸めた点確率の和 0.676677 とのずれを注記、二項分布の分散が期待値より小さい条件（n ≧ 1・p ＞ 0）を限定、漸化式 P(X ＝ k) ＝ P(X ＝ k − 1)λ/k（k ≧ 1）を明記、点確率の差の最大が累積・裾の誤差の上限ではない旨を第5節に追加。</li>
+    <li><strong>学習目標（案）</strong>：(1) 一定の時間・面積・機会あたりの出来事の件数を、件数と不適合品数・発生率と平均件数 λ を区別して捉え、λ ＝ 発生率 × 曝露量 を求め、一定率・独立増分・同時発生なしの条件を確かめてからポアソン分布 Po(λ) を選ぶ。(2) 点確率 e<sup>−λ</sup>λ<sup>k</sup>/k! と、以下・以上・裾の余事象から累積確率を求める。(3) 期待値・分散がともに λ であることを単位とともに説明し、二項分布からの近似の誤差を n・p と目的に照らして判断する（registry の plannedLesson「一定の機会・曝露に対する計数モデルとしてポアソン分布を扱う。」と SRC-0023、シラバス対応表の「計数モデルの条件を確認し、確率計算と近似の限界を説明する。」を具体化）。</li>
+    <li><strong>前提</strong>：registry・前提マップの既存宣言どおり <code>random-variables</code>・<code>probability-foundations</code> の単元前提で変更なし。本文で使う既存節は <code>probability-foundations#independence</code>・<code>#complement-addition</code>、<code>random-variables#expectation</code>・<code>#variance</code>。<code>binomial-distribution</code> は Issue の指定どおり第5節の比較と任意復習（<code>optionalReviews</code> の候補）に留め、必須前提にはしていません。第5節の誤答の復習先に <code>binomial-distribution#mean-variance</code> を任意復習として表示します。前提・任意復習の宣言変更は本実装（#166）で §2.4・§8.2 に沿って registry・前提マップ・curriculumRevision と照合して扱います（モックでは宣言を変更しません）。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>poisson-model</code> / <code>point-probability</code> / <code>cumulative</code> / <code>mean-variance</code> / <code>binomial-approximation</code> の5節。§2.3 推奨（2〜4節）から外れる理由：Issue の扱う範囲（モデル条件と曝露量、点確率、累積確率と裾、期待値と分散、二項分布からの近似）が独立した5つの概念で、近似を他の節に入れると「1節1概念」に反するため（#114 の5節の前例に倣う）。第1節の λ を第2節の式で、第2節の点確率を第3節の和と裾で、第3・4節の Po(2) を第5節の比較で使う順です。</li>
+    <li><strong>共通の例と切り替え</strong>：第1〜4節は「4 m² パネルのピンホール、0.5 件/m²、λ ＝ 2」。第5節だけは二項分布との関係を示すため「多数の製品の不適合品の個数」に切り替え、切り替える理由と、数える対象（件数→個数）が違うことを本文に書きました（§1-2 許容）。平均は同じ 2 に合わせ、第3・4節の Po(2) の値をそのまま比較に使います。導入の「ちょうど 2 件出るはず」「0 件なら見落とし」を第2節（0 件の確率約 0.14）と第4節（期待値と 1 回の結果の区別）で回収し、「3 件以上」を第3節（約 0.32）、「不適合品は何個」を第1節で回収します。</li>
+    <li><strong>Issue の数理・検証上の重点への対応</strong>：λ ≧ 0 と λ ＝ 0 ＝第1節「もっと正確に」・図1の面積 0。k は非負整数で上限なし＝第1節の式と二項分布との対比。曝露量と率の単位＝第1節の式（件/m² × m² ＝ 件）・演習 1B・4A。裾の打切りと残存確率＝第3節本文（表の和 0.9988 と残り約 0.0011）・図1の「13 件以上」の点線枠・演習 3B。累積単調性・補集合＝第3節本文と表・図1の余事象表示。既知値または独立計算法＝下記「検算」。近似＝第5節で n 大・p 小・np 対応の条件で誤差を比較し、「一律の境目はない」と明記（万能な閾値を設けない）。指数関数＝第2節本文で e<sup>−λ</sup> の必要な意味（e<sup>0</sup> ＝ 1、λ 増で 0 に近づくが 0 にならない、P(X ＝ 0) ＝ e<sup>−λ</sup>）だけを局所説明。</li>
+    <li><strong>節内演習</strong>：計9問。第1節＝1A（件数と不適合品数・選択）と 1B（曝露量から λ・数値）。第2節＝2A（点確率・数値）と 2B（k! の割り忘れの診断・選択）。第3節＝3A（余事象の累積・数値）と 3B（表に載らない裾・選択）。第4節＝4A（曝露量を変えた分散・数値）と 4B（期待値・分散・標準偏差の意味・選択）。第5節＝5A（近似の誤差の判断・選択）の1枠（近似は計算手順ではなく判断が到達点のため）。第1〜4節は「計算できる」と「意味・使い方を判断できる」を別の到達点として確かめるため2枠です（§2.3）。正解位置は 1A＝3番目、2B＝4番目、3B＝2番目、4B＝1番目、5A＝4番目。</li>
+    <li><strong>数値入力と誤答ヒント</strong>：e<sup>−λ</sup> を問題文で小数第6位まで与え（材料の提示で答えではない。§5.2）、答えは「小数第5位を四捨五入して第4位まで」または「割り切れる値」と指定。モックでは指定桁に丸めた正答と一致（浮動小数の表現誤差 1e-9 未満のみ許容）で採点し、本実装では既存 <code>question-grading</code> の丸め桁で採点する想定です。丸め境界の採点テストは本実装で追加します。入力形式エラーは「0 以上の数を、半角数字と小数点で入力してください。」のみで値の例を示しません。有効な数値誤答では #159 の <code>numericErrorHint</code> 契約を使う想定で、問題別の中立な確認箇所（曝露量を掛けたか、k! で割ったか、余事象の境界、期待値と分散の取り違え）と復習先を示し、正答・完成した途中式は自動表示しません。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：到達点が「条件と曝露量を確かめて λ を決める」と「λ・k を変えても点確率・累積確率・期待値・分散を計算できる」で、後続の管理図（c 管理図・u 管理図）や欠点数の推定の条件付き前提として、値を変えた再演習が必要なため。カテゴリ案は「ポアソンモデルの判断」（選択 4 事例：条件②の独立が崩れる場面／曝露量の換算／不適合品数をポアソン分布で数える誤り／近似の一律基準）と「ポアソン分布の計算」（数値 4 問：点確率、「以上」の累積、「以下」の累積、曝露量からの期待値）。本実装の seed 生成では、λ を 0.5 刻み・k を小さい範囲に限り、e<sup>−λ</sup> を問題文で与え、与えた e<sup>−λ</sup> を指定桁に丸めた値が正答の採点値と一致する候補（P(X ＝ 0)、P(X ≦ 0)、λ ＝ 1 かつ k ＝ 1 の P(X ＝ 1) など。λ ＝ 0 を含める場合も同様）を全生成候補の検査で除外するか問題形式を変え（#166 の受入条件として引継ぎ）、本文・節内演習の (λ, k, 問い) と重複しないことを全入力の列挙で検証する想定です。</li>
+    <li><strong>コード描画</strong>：図1（Po(λ) の棒グラフ、SVG。曝露量で λ を変え、ちょうど／以下／以上と裾を表示）と図2（B(n, 2/n) と Po(2) の比較、SVG）はすべてコード描画です。図の内容は表示欄の式・本文の表でも分かります。棒は 0〜1 の縦軸に収まり、k ＞ 12 は「13 件以上」の点線枠にまとめて軸の範囲を超えないようにしました。本実装では <code>src/figures/</code> にレンダラーを置く想定です（registry の figure 定義案：<code>poisson-exposure</code>・<code>poisson-binomial-approximation</code>、kind: 'cartesian'）。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。モックでは同一ページ内の移動のみで、「演習に戻る」は元の問題の見出しへフォーカスを戻す簡略化です。他単元の前提（独立・余事象・期待値・分散）と任意復習（二項分布）への復習はリンク表示のみで、本実装で共通基盤の単元間移動・入れ子の復帰を確認します。</li>
+    <li><strong>出典</strong>：OpenStax Introductory Statistics 2e（Web版）§4.6 を 2026-12-17 に照合しました。例・設問・表と図のデータはすべて独自作成で、OpenStax の例題・演習文は転載していません。公式範囲は SRC-0023（シラバス対応表 L2 p.1「統計的方法の基礎」）と照合しました。</li>
+    <li><strong>検算</strong>：本文・演習・図・選択肢・解説の全数値（Po(2) の 0.1353／0.2707／0.2707／0.1804／0.0902／0.0361／0.0120／0.0034、表の和 0.9988 と 8 件以上 0.0011、P(X ≧ 3) ＝ 0.3233、σ ≒ 1.41、B(200, 0.01) の P(X ＝ 0) ≒ 0.1340、差の最大 0.0313／0.0056／0.0014（平均 2）と 0.0261／0.0011（平均 3）、1B の 1.5、2A の 0.2510、2B の 0.2240、3A の 0.7127、3B の 0.0081、4A の 4、独立演習の 0.3033・0.9817・0.9197・6）を Python で、e<sup>−λ</sup> と階乗・二項係数の有理数計算により図のコードとは別に計算して照合しました。ただし 3B の表の合計 0.9919 は Po(4) の P(X ≦ 9) ＝ 0.99187 の丸めです。本文の例（λ ＝ 2、平均 2 の二項比較）と演習のデータ（λ ＝ 1.5, 1.5×2, 2.5, 4, 0.8×5, 9, 平均 3、独立演習 (0.5, k＝1), 4, 1, 曝露量換算）は (λ, k, 問い) の組として重複しません。</li>
+    <li><strong>未検証</strong>：Chrome / Browser Use での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測、図1・図2の 480 幅 SVG 内 11px 文字の 320px での可読性と横スクロール、ローカルの build/test（担当：所有者または指定担当。対象：このモックのコミット SHA、1280/320px × Light/Dark、初期化・境界（面積 0・k ＝ 12・13 件以上）・採点・復習復帰・可視フォーカス）。本モックはモック作成者がコード上で確認したのみで、実画面は未確認です。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新、前提・任意復習の宣言変更、正規分布による近似・c/u 管理図（後続単元）。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面（安定した塗装工程・0.5 件/m²・4 m² パネル）→班長の「ちょうど 2 件出るはず」「0 件なら見落とし」→疑問の順。全5節の確認事項を予告。</td></tr>
+      <tr><td>§2.3 節</td><td>5節（推奨から外れる理由を上に記録）。各節に1つの主要概念。第1〜4節2枠・第5節1枠で、複数枠と1枠の理由を上に記録。</td></tr>
+      <tr><td>§2.5 計算と判断</td><td>λ・点確率・累積・分散は数値入力、件数と個数の区別・計算の誤り診断・裾の扱い・期待値の意味・近似の判断は選択式。</td></tr>
+      <tr><td>§3.1 定義</td><td>先に数える対象（件数）と曝露量を決め、その結果として λ と Po(λ) を定義。件数と不適合品数を「数える対象が違う」で区別。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>「どの k の確率も 0 より大きい（λ ＞ 0 のとき）」「1 に近づく（1 にはならない）」と条件付きで記述。条件①〜③は「みなせるとき」と仮定として書き、近似は「一律の境目はない」と限定。条件を式より先に書いた。</td></tr>
+      <tr><td>§3.3 用語・単位</td><td>ピンホール・傷・異物・むら・打痕は「件」、停止・アラームは「回」、不適合品は「個」。発生率は「件/m²」「回/時間」、λ・期待値・標準偏差は件（回）、分散は件²（回²）。確率には単位を付けない。</td></tr>
+      <tr><td>§4 図</td><td>図1・図2はコード描画。意味のある線・枠（軸・棒の枠・強調枠・裾の点線枠）は既存モックと同じ 3:1 以上の色変数を使用（実測は未）。操作・初期化・非保存を明記。棒は 0〜1 の縦軸に収まり、範囲外の k は「13 件以上」にまとめた。</td></tr>
+      <tr><td>§5.1 前提</td><td>各演習の問題文に、観測範囲・発生率・条件を満たすとみなせること・e<sup>−λ</sup> の値・丸めの桁を書いた。本文の表を「上の表」と参照しない（5A・3B は問題内に表・合計を持つ）。</td></tr>
+      <tr><td>§5.2 正解漏洩</td><td>問題文・形式案内に正答や判断を含めない。e<sup>−λ</sup> は k ≧ 1 の点確率・累積確率の材料としてのみ提示し、k ＝ 0 の確率を問う数値問題では与えない（v2 で計算1を k ＝ 1 に変更）。誤答時に正答・解説を自動で開かない。2B の段階表示は誤りを含む計算過程として与える材料（§5.2 で許容）。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>「数と数え方」「扱い方と理由」「述べ方と理由」の観点の数と順序をそろえ、誤答は件数と個数の取り違え・発生率と λ の取り違え・裾を 0 とする・期待値を 1 回の結果とする・分散と標準偏差の単位の取り違え・一律の基準など実際の誤りに対応。2B は「最初に誤った段階」と数え方を問題文に明記。</td></tr>
+      <tr><td>規則で迷った点</td><td>(1) e<sup>−λ</sup> の値を問題文で与えることが §5.2 の「求める結果」に当たるか：学習目標は e<sup>−λ</sup> の計算ではなく式の組み立てなので、k ≧ 1 では解くための材料と判断した。ただし v1 の独立演習「計算1」は P(X ＝ 0) を問いつつ e<sup>−0.5</sup> を与えており、材料が求める結果そのものになっていた（レビュー指摘）。k ＝ 0 に限らない「計算材料が答えそのものになる条件」（λ ＝ 1, k ＝ 1 なども含む）の適用事例として #173 に記録する。(2) 第5節の例の切り替えで、数える対象が件数から個数に変わる点：§1-2 許容の切り替えとして理由を本文に書いた。(3) 5節構成：§2.3 の例外として理由を記録。いずれも #173 に適用事例として記録する候補で、規則の追加は不要と判断。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));poisRender();apxRender();}
+let pendingReturn=null;
+const SECTION_LABEL={'poisson-model':'第1節「件数のモデル」','point-probability':'第2節「点確率」',cumulative:'第3節「累積確率と余事象」','mean-variance':'第4節「期待値と分散」','binomial-approximation':'第5節「二項分布からの近似」'};
+const EXT_LABEL={'probability-foundations#independence':'前提「確率の基礎：独立」','probability-foundations#complement-addition':'前提「確率の基礎：余事象と和の法則」','random-variables#expectation':'前提「確率変数：期待値」','random-variables#variance':'前提「確率変数：分散と標準偏差」','binomial-distribution#mean-variance':'任意復習「二項分布：期待値と分散」','binomial-distribution#binomial-model':'任意復習「二項分布を使う条件」'};
+const S='poisson-distribution#';
+function goReview(exId,sectionId){
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では該当単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+function parseStrictDecimal(raw){const t=(raw||'').trim();if(!/^(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t===''||t==='.')return null;return Number(t);}
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+const FMT_ERR='0 以上の数を、半角数字と小数点で入力してください。';
+// 数値誤答ヒント（#159 numericErrorHint 相当：中立な確認箇所。原因を断定せず、正答・完成した途中式を示さない）
+const NUM={
+  ex1b:{ans:1.5,fb:'不正解です。発生率の単位（回/時間）と運転した時間を確かめ、両方を使って平均回数を求めたかを確かめてください。',refs:[S+'poisson-model']},
+  ex2a:{ans:0.2510,fb:'不正解です。点確率の式の 3 つの部分（0 件の確率、λ の k 乗、k の階乗）をすべて使ったか、丸めを最後に 1 回だけ行ったかを確かめてください。',refs:[S+'point-probability']},
+  ex3a:{ans:0.7127,fb:'不正解です。「2 件以上」の余事象に入る件数をすべて挙げたか、余事象の確率を 1 から引いたかを確かめてください。',refs:[S+'cumulative','probability-foundations#complement-addition']},
+  ex4a:{ans:4,fb:'不正解です。5 日間の平均回数を先に求めたか、求めているのが期待値・分散・標準偏差のどれかを確かめてください。',refs:[S+'mean-variance',S+'poisson-model']}
+};
+function checkNum(id){
+  const inp=document.getElementById(id+'-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById(id+'-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback(id,'notice',FMT_ERR);return;}
+  inp.classList.remove('input-error');
+  if(near(v,NUM[id].ans)){showFeedback(id,'correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='';inp.classList.remove('input-error');clearFeedback(id);}
+
+const EX={
+ ex1a:{choices:[
+  {t:'傷 4 件・不適合品 4 個。傷 1 件ごとに不適合品を 1 個と数える',fb:'この選択肢は、傷の件数をそのまま不適合品の個数としています。1 本のホースに傷が 2 件あるとき、不適合品を何個と数えるかを確かめてください。',refs:[S+'poisson-model']},
+  {t:'傷 3 件・不適合品 3 個。傷のあるホースごとに傷を 1 件と数える',fb:'この選択肢は、傷の件数を、傷のあるホースの本数で数えています。1 本目のホースの傷が何件あったかを確かめてください。',refs:[S+'poisson-model']},
+  {t:'傷 4 件・不適合品 3 個。傷は全部を足し、不適合品は傷のあるホースを数える',ok:true},
+  {t:'傷 3 件・不適合品 3 個。平均 0.6 件/本の 5 本分で、傷は 0.6 × 5 ＝ 3 件と数える',fb:'この選択肢は、発生率から求めた平均の件数を、今日見つかった件数としています。平均と、実際に数えた件数の違いを確かめてください。',refs:[S+'poisson-model',S+'mean-variance']}]},
+ ex2b:{choices:[
+  {t:'段階1',fb:'この選択肢は、λ の求め方を誤りとしています。発生率と曝露量（時間）を掛けた値になっているかを確かめてください。',refs:[S+'poisson-model']},
+  {t:'段階2',fb:'この選択肢は、0 件の確率の値を誤りとしています。k ＝ 0 のとき、点確率の式が何になるかを確かめてください。',refs:[S+'point-probability']},
+  {t:'段階3',fb:'この選択肢は、λ の k 乗を掛けた段階を誤りとしています。この段階の掛け算の値と、まだ式の途中であることを確かめてください。',refs:[S+'point-probability']},
+  {t:'段階4',ok:true}]},
+ ex3b:{choices:[
+  {t:'0 とする。表に載っていない件数は起こらないので、確率も 0 である',fb:'この選択肢は、表に載っていないことを、起こらないこととしています。ポアソン分布の件数に上限があるかを確かめてください。',refs:[S+'cumulative']},
+  {t:'0.0081 とする。「10 件以上」の余事象は「9 件以下」なので、1 − 0.9919 である',ok:true},
+  {t:'0.9919 とする。表の合計が「10 件以上」まで含めた確率の和である',fb:'この選択肢は、表の合計を「10 件以上」の確率としています。表の合計がどの件数の確率の和かを確かめてください。',refs:[S+'cumulative','probability-foundations#complement-addition']},
+  {t:'求められない。上限のない件数の確率は、すべて足さないと分からない',fb:'この選択肢は、「以上」の確率を点確率の足し算だけで求めようとしています。すべての点確率の和が 1 であることと余事象を使えるかを確かめてください。',refs:[S+'cumulative','probability-foundations#complement-addition']}]},
+ ex4b:{choices:[
+  {t:'散らばりを件で表すと 3 件である。分散が 9 件² なので、標準偏差は √9 ＝ 3 件になる',ok:true},
+  {t:'散らばりを件で表すと 9 件である。ポアソン分布では分散と期待値が等しく、どちらも件で表す',fb:'この選択肢は、分散の単位を件としています。分散と標準偏差の単位がそれぞれ何かを確かめてください。',refs:[S+'mean-variance','random-variables#variance']},
+  {t:'どのロットも件数は 9 件である。期待値が 9 件なので、各ロットはその件数になる',fb:'この選択肢は、期待値を 1 ロットの結果としています。期待値が何を表す値かと、9 件以外の件数の確率を確かめてください。',refs:[S+'mean-variance','random-variables#expectation']},
+  {t:'散らばりはない。期待値と分散が等しいので、件数は期待値の前後に散らばらない',fb:'この選択肢は、期待値と分散が等しいことを、散らばりがないこととしています。分散が 0 になるのはどんな場合かを確かめてください。',refs:[S+'mean-variance']}]},
+ ex5a:{choices:[
+  {t:'どちらも同じ精度である。平均が 3 で等しいので、近似の誤差も等しくなる',fb:'この選択肢は、平均が同じなら近似の誤差も同じとしています。表の 2 つの差の最大値を比べてください。',refs:[S+'binomial-approximation']},
+  {t:'B(15, 0.2) の方が近似に向く。n が小さいほど計算が少なく、誤差も小さい',fb:'この選択肢は、計算の手間と誤差の大きさを結び付けています。表で差の最大値が小さいのはどちらかを確かめてください。',refs:[S+'binomial-approximation']},
+  {t:'B(15, 0.2) では使えない。差の最大値が 0.01 を超えたら近似は必ず使えない',fb:'この選択肢は、一律の境目で近似の可否を決めています。必要な精度が何で決まるかを確かめてください。',refs:[S+'binomial-approximation']},
+  {t:'B(300, 0.01) の方が誤差は小さい。ただし許される誤差は目的で決まり、一律には決まらない',ok:true}]}
+};
+const STATE={};
+function renderChoice(id,ex){
+  ex=ex||EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+}
+function applyPick(id,k){
+  const ex=id==='ie'?ITEMS[curCase].ex:EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- 共通：確率の計算（対数で計算して最後に戻す） ----
+function lfact(k){let s=0;for(let i=2;i<=k;i++)s+=Math.log(i);return s;}
+function ppmf(l,k){if(l===0)return k===0?1:0;return Math.exp(-l+k*Math.log(l)-lfact(k));}
+function lcomb(n,k){return lfact(n)-lfact(k)-lfact(n-k);}
+function bpmf(n,p,k){if(k<0||k>n)return 0;if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(lcomb(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p));}
+// 表示：厳密な 0/1（λ ＝ 0 のときなど）はそのまま。それ以外は小数第5位を四捨五入して第4位まで（≈）
+function fmt(x,exact){if(exact){if(x===0)return '0';if(x===1)return '1';}if(x<0.0001)return '&lt; 0.0001';if(x>0.9999)return '&gt; 0.9999';return '≈ '+(Math.round(x*10000)/10000).toFixed(4);}
+
+// ---- 図1：Po(λ)、λ ＝ 発生率 × 面積 ----
+const KMAX=12;const P0={rate:0.5,area:4,k:3,mode:'ge'};const PO={...P0};
+const RATES=[0.5,1];const MODES={eq:'ちょうど k 件',le:'k 件以下',ge:'k 件以上'};
+function inSetP(x){return PO.mode==='eq'?x===PO.k:PO.mode==='le'?x<=PO.k:x>=PO.k;}
+function poisRender(){
+  const {rate,area,k,mode}=PO;const l=rate*area;const zero=(l===0);
+  document.getElementById('p-a').value=area;document.getElementById('p-a-v').textContent=`${area} m²（λ ＝ ${rate} × ${area} ＝ ${+l.toFixed(2)} 件）`;
+  document.getElementById('p-k').value=k;document.getElementById('p-k-v').textContent=k+' 件';
+  document.querySelectorAll('#fig1-rate button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===rate)));
+  document.querySelectorAll('#fig1-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===mode)));
+  const ps=[];for(let x=0;x<=KMAX;x++)ps.push(ppmf(l,x));
+  const shown=ps.reduce((t,q)=>t+q,0);const tail=zero?0:Math.max(0,1-shown);
+  const W=480,H=230,L=44,R=14,T=16,Bm=36,pw=W-L-R,ph=H-T-Bm,N=KMAX+2;const X=x=>L+pw*((x+0.5)/N),Y=y=>T+ph*(1-y),bw=Math.min(24,pw/N*0.6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ポアソン分布 Po(${+l.toFixed(2)}) の点確率の棒グラフ。${MODES[mode].replace('k',k)}に当たる棒を強調">`;
+  ps.forEach((q,x)=>{const on=inSetP(x);s+=`<rect class="bar ${on?'on':''}" x="${X(x)-bw/2}" y="${Y(q)}" width="${bw}" height="${Math.max(0,Y(0)-Y(q))}"/>`;s+=`<text x="${X(x)}" y="${Y(0)+15}" text-anchor="middle">${x}</text>`;});
+  const tOn=mode==='ge';s+=`<rect class="bar tail ${tOn?'on':''}" x="${X(KMAX+1)-bw/2}" y="${Y(tail)}" width="${bw}" height="${Math.max(0,Y(0)-Y(tail))}"/><text x="${X(KMAX+1)}" y="${Y(0)+15}" text-anchor="middle">13+</text>`;
+  s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
+  [0,0.2,0.4,0.6,0.8,1].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">件数 k（件）</text><text x="${L+4}" y="${T-4}">確率</text></svg>`;
+  document.getElementById('pois-plot').innerHTML=s;
+  let inP,lab,idxTxt,comp;
+  if(mode==='eq'){inP=ps[k];lab=`P(X ＝ ${k})`;idxTxt=`k ＝ ${k} の棒`;comp=`余事象（X ≠ ${k}）の確率 ${fmt(1-inP,zero)}`;}
+  else if(mode==='le'){inP=ps.slice(0,k+1).reduce((t,q)=>t+q,0);lab=`P(X ≦ ${k})`;idxTxt=`k ＝ 0〜${k} の棒の和`;comp=`余事象（${k+1} 件以上。表示外の 13 件以上を含む）の確率 ＝ 1 − ${lab} ${fmt(1-inP,zero)}`;}
+  else{const below=ps.slice(0,k).reduce((t,q)=>t+q,0);inP=k===0?1:1-below;lab=`P(X ≧ ${k})`;idxTxt=k===0?'すべての件数（確率 1）':`1 − P(X ≦ ${k-1})（${k}〜12 の棒と 13 件以上の枠）`;comp=k===0?'余事象は起こりえない事象（確率 0）。1 − 0 ＝ 1':`余事象（X ＝ 0〜${k-1}）の確率 ${fmt(below,zero)}`;}
+  document.getElementById('pois-display').innerHTML=`Po(${+l.toFixed(2)})：${lab} ＝ ${idxTxt} ＝ <b>${fmt(inP,zero||(mode==='ge'&&k===0))}</b><br>${comp}<br>表示した k ＝ 0〜12 の和 ${fmt(shown,zero)}、13 件以上（表示外の裾）${zero?'0':fmt(tail,false)}　期待値 λ ＝ ${+l.toFixed(2)} 件　分散 λ ＝ ${+l.toFixed(2)} 件²`;
+}
+function poisReset(){Object.assign(PO,P0);poisRender();}
+document.getElementById('fig1-rate').innerHTML=RATES.map(v=>`<button type="button" data-v="${v}" onclick="poisSet('rate',${v})">${v} 件/m²</button>`).join('');
+document.getElementById('fig1-mode').innerHTML=Object.keys(MODES).map(m=>`<button type="button" data-v="${m}" onclick="poisSet('mode','${m}')">${MODES[m]}</button>`).join('');
+function poisSet(key,v){const grp=key==='rate'?'#fig1-rate':'#fig1-mode';const act=document.activeElement&&document.activeElement.closest(grp);PO[key]=v;poisRender();if(act){const b=document.querySelector(`${grp} button[data-v="${v}"]`);if(b)b.focus();}}
+document.getElementById('p-a').addEventListener('input',e=>{PO.area=+e.target.value;poisRender();});
+document.getElementById('p-k').addEventListener('input',e=>{PO.k=+e.target.value;poisRender();});
+
+// ---- 図2：B(n, 2/n) と Po(2) ----
+const NS=[4,5,10,20,50,200];let apxN=10;
+function apxSet(n){const act=document.activeElement&&document.activeElement.closest('#fig2-n');apxN=n;apxRender();if(act){const b=document.querySelector(`#fig2-n button[data-v="${n}"]`);if(b)b.focus();}}
+function apxRender(){
+  const n=apxN,p=2/n,KM=8;document.querySelectorAll('#fig2-n button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===n)));
+  const W=480,H=230,L=44,R=14,T=16,Bm=36,pw=W-L-R,ph=H-T-Bm,N=KM+1;const sc=0.5;const X=x=>L+pw*((x+0.5)/N),Y=y=>T+ph*(1-y/sc),bw=Math.min(16,pw/N*0.3);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="二項分布 B(${n}, ${+p.toFixed(4)}) とポアソン分布 Po(2) の点確率の比較">`;
+  for(let x=0;x<=KM;x++){const b=bpmf(n,p,x),q=ppmf(2,x);
+    s+=`<rect class="bar alt" x="${X(x)-bw-1}" y="${Y(b)}" width="${bw}" height="${Math.max(0,Y(0)-Y(b))}"/>`;
+    s+=`<rect class="bar on" x="${X(x)+1}" y="${Y(q)}" width="${bw}" height="${Math.max(0,Y(0)-Y(q))}"/>`;
+    s+=`<text x="${X(x)}" y="${Y(0)+15}" text-anchor="middle">${x}</text>`;}
+  s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
+  [0,0.1,0.2,0.3,0.4,0.5].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">個数・件数 k</text><text x="${L+4}" y="${T-4}">確率（縦軸 0〜0.5）</text></svg>`;
+  document.getElementById('apx-plot').innerHTML=s;
+  let mx=0,at=0;for(let x=0;x<=Math.max(n,30);x++){const d=Math.abs(bpmf(n,p,x)-ppmf(2,x));if(d>mx){mx=d;at=x;}}
+  document.getElementById('apx-display').innerHTML=`B(${n}, ${+p.toFixed(4)})（期待値 np ＝ 2 個、分散 np(1 − p) ＝ ${+(2*(1-p)).toFixed(4)} 個²）と Po(2)（期待値 2、分散 2）<br>k ＝ 0：二項 ${fmt(bpmf(n,p,0),true)}、ポアソン ${fmt(ppmf(2,0),false)}<br>全ての k についての点確率の差の最大 <b>${fmt(mx,true)}</b>（k ＝ ${at}）`;
+}
+document.getElementById('fig2-n').innerHTML=NS.map(n=>`<button type="button" data-v="${n}" onclick="apxSet(${n})">n ＝ ${n}</button>`).join('');
+
+// ---- 独立演習（案） ----
+const ITEMS=[
+ {label:'判断1',cat:'ポアソンモデルの判断',
+  prompt:'次の 4 つの場面のうち、数える件数をポアソン分布で表すときの条件②（重ならない範囲の件数は互いに独立）が<strong>成り立たないと考えられる</strong>ものについて、場面と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'1 時間ごとの来客数。来客の平均は時間帯によらず一定で、1 人ずつ別々に来店する',fb:'この選択肢は、率が一定で別々に起きる場面を選んでいます。ある時間の件数が分かると、別の時間の件数の確率が変わるかを確かめてください。',refs:[S+'poisson-model']},
+   {t:'1 m² あたりの気泡の数。気泡は 1 つずつ別々の原因で生じ、面のどこでも同じ起こりやすさである',fb:'この選択肢は、条件①〜③を満たすとみなせる場面を選んでいます。ある部分の件数が別の部分の件数に影響する場面かを確かめてください。',refs:[S+'poisson-model']},
+   {t:'1 日あたりの装置の停止回数。停止は互いに無関係に起き、1 日の中で平均は一定である',fb:'この選択肢は、停止が互いに無関係に起きる場面を選んでいます。条件②が崩れるのは、どんな起こり方のときかを確かめてください。',refs:[S+'poisson-model']},
+   {t:'1 m あたりのほつれの数。1 か所がほつれると、そこから近くに続けてほつれが広がりやすい',ok:true}]},
+  steps:['条件②は、ある範囲に何件あったと分かっても、重ならない別の範囲の件数の確率が変わらないことです。','ほつれが近くに続けて広がる場面では、ある部分にほつれがあると隣の部分のほつれが起きやすくなり、②が成り立ちません。','他の 3 つは、率が一定で別々に起きるとみなせる場面です。'],
+  summary:'ポアソン分布の条件のうち、独立が崩れる場面を見分けました。'},
+ {label:'判断2',cat:'ポアソンモデルの判断',
+  prompt:'ある工程では、長さ 100 m あたり平均 0.4 件の被覆の傷が出て、件数はポアソン分布の条件を満たすとみなせます。長さ 250 m の電線 1 巻の傷の件数を Po(λ) で表すとき、λ の決め方と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'λ ＝ 0.4 件。発生率は工程の性質なので、電線の長さによらず同じ値を使う',fb:'この選択肢は、発生率をそのまま λ としています。λ が「どの範囲の平均件数」かを確かめてください。',refs:[S+'poisson-model']},
+   {t:'λ ＝ 1 件。長さが 2.5 倍なので、平均件数も 0.4 件の 2.5 倍になる',ok:true},
+   {t:'λ ＝ 100 件。発生率 0.4 件を 1 m あたりとみなし、250 m × 0.4 件で平均件数にする',fb:'この選択肢は、100 m あたりの発生率を 1 m あたりの発生率として掛けています。発生率の単位がどの長さあたりかを確かめてください。',refs:[S+'poisson-model']},
+   {t:'λ ＝ 2.5 件。電線の長さは 100 m の 2.5 倍なので、その倍率を平均件数にする',fb:'この選択肢は、曝露量の倍率だけを λ としています。倍率に何を掛けると平均件数になるかを確かめてください。',refs:[S+'poisson-model']}]},
+  steps:['発生率は 0.4 件/100 m、曝露量は 250 m で、100 m の 2.5 倍です。','λ ＝ 0.4 件 × 2.5 ＝ 1 件です。'],
+  summary:'発生率と曝露量から、観測範囲の平均件数 λ を決めました。'},
+ {label:'判断3',cat:'ポアソンモデルの判断',
+  prompt:'塗装面のピンホールの件数が、1 枚あたり Po(1.2) に従うとします。ピンホールが 1 件以上あるパネルを不適合品とします。各パネルのピンホールの件数は互いに独立とみなせます。パネルを 10 枚検査したときの不適合品の個数 <i>N</i>（個）について、モデルの選び方と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'N は Po(12) に従う。1 枚あたり 1.2 件なので、10 枚では平均 12 個の不適合品になる',fb:'この選択肢は、ピンホールの件数の平均を、不適合品の個数の平均としています。1 枚に何件あっても不適合品は何個と数えるかを確かめてください。',refs:[S+'poisson-model']},
+   {t:'N は Po(1.2) に従う。ピンホールが Po(1.2) なら、不適合品の個数も同じ分布になる',fb:'この選択肢は、件数の分布を個数の分布にそのまま当てはめています。N がとりうる値の上限を確かめてください。',refs:[S+'poisson-model']},
+   {t:'N は上限 10 個の二項分布で考える。パネル間は独立で、各パネルが不適合になる確率 1 − e^(−1.2) を使う',ok:true},
+   {t:'N は求められない。不適合品の個数は件数ではないので、確率分布で表せない',fb:'この選択肢は、件数でない量は確率分布で表せないとしています。決まった枚数の二値の結果を数える分布を確かめてください。',refs:[S+'poisson-model','binomial-distribution#binomial-model']}]},
+  steps:['N は 10 枚のうち不適合になった枚数で、0〜10 個の値をとります。','各パネルが不適合品になる確率は「1 件以上」の確率 1 − e<sup>−1.2</sup> で、問題文のとおりパネル間が独立なので N は二項分布 B(10, 1 − e<sup>−1.2</sup>) に従います。','パネル間の件数が独立とみなせない場合、各パネルが Po(1.2) に従うことだけでは N が二項分布に従うとはいえません。','件数の Po(1.2) をそのまま個数に使うことはできません。'],
+  summary:'件数のモデルと、不適合品の個数のモデルを区別しました。'},
+ {label:'判断4',cat:'ポアソンモデルの判断',
+  prompt:'ある人が「二項分布をポアソン分布で近似してよいのは n ≧ 100 のときで、それ以外では使えない」と言いました。この発言についての判断と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'正しい。n ≧ 100 なら、p の大きさによらず近似の誤差は十分小さくなる',fb:'この選択肢は、n だけで近似の良さが決まるとしています。p が大きいとき、平均を合わせても分散がどうずれるかを確かめてください。',refs:[S+'binomial-approximation']},
+   {t:'正しい。n ＜ 100 では、どんな目的でも近似の誤差は許されない大きさになる',fb:'この選択肢は、一律の境目で近似の可否を決めています。許される誤差が何で決まるかを確かめてください。',refs:[S+'binomial-approximation']},
+   {t:'誤りである。近似の良さは n と p で変わり、許される誤差は目的で決まる',ok:true},
+   {t:'誤りである。平均 np を合わせれば、n と p によらず近似の誤差は 0 になる',fb:'この選択肢は、平均を合わせれば誤差がなくなるとしています。第5節の表で、平均が同じでも差の最大値がどう変わるかを確かめてください。',refs:[S+'binomial-approximation']}]},
+  steps:['平均 np を合わせても、近似の誤差は n と p によって変わります。','n が大きく p が小さいほど誤差は小さくなりますが、どこまで許されるかは目的と必要な精度で決まり、一律の境目はありません。'],
+  summary:'二項分布のポアソン近似に一律の基準がないことを判断しました。'},
+ {label:'計算1',cat:'ポアソン分布の計算',
+  prompt:'ある工程では、1 枚の基板のはんだ不良の件数 <i>B</i>（件）が Po(0.5) に従うとみなせます。はんだ不良が<strong>ちょうど 1 件</strong>になる確率を求めてください。e<sup>−0.5</sup> ＝ 0.606531 を使い、答えは小数第5位を四捨五入して小数第4位まで入力してください。',
+  label2:'P(B ＝ 1) =',unit:'（小数第4位まで）',ans:0.3033,
+  fb:'不正解です。点確率の式の 3 つの部分（0 件の確率、λ の k 乗、k の階乗）をすべて使ったか、丸めの桁を確かめてください。',refs:[S+'point-probability'],
+  steps:['P(<i>B</i> ＝ 1) ＝ e<sup>−0.5</sup> × 0.5<sup>1</sup> ÷ 1! です。','0.606531 × 0.5 ＝ 0.3032655 なので、小数第5位を四捨五入して 0.3033 です。'],
+  summary:'0 件の確率 e<sup>−λ</sup> に λ<sup>k</sup> ÷ k! を掛けて点確率を求めました。'},
+ {label:'計算2',cat:'ポアソン分布の計算',
+  prompt:'ある倉庫では、1 週間あたりの荷崩れの件数 <i>C</i>（件）が Po(4) に従うとみなせます。荷崩れが<strong>1 件以上</strong>起きる確率を求めてください。e<sup>−4</sup> ＝ 0.018316 を使い、答えは小数第5位を四捨五入して小数第4位まで入力してください。',
+  label2:'P(C ≧ 1) =',unit:'（小数第4位まで）',ans:0.9817,
+  fb:'不正解です。「1 件以上」の余事象がどの件数か、その確率を 1 から引いたかを確かめてください。',refs:[S+'cumulative'],
+  steps:['「1 件以上」の余事象は「0 件」です。','P(<i>C</i> ≧ 1) ＝ 1 − e<sup>−4</sup> ＝ 1 − 0.018316 ＝ 0.981684 なので、0.9817 です。'],
+  summary:'上限のない「以上」の確率を余事象から求めました。'},
+ {label:'計算3',cat:'ポアソン分布の計算',
+  prompt:'ある工程では、1 ロットあたりの寸法外れの件数 <i>E</i>（件）が Po(1) に従うとみなせます。寸法外れが<strong>2 件以下</strong>になる確率を求めてください。e<sup>−1</sup> ＝ 0.367879 を使い、答えは小数第5位を四捨五入して小数第4位まで入力してください。',
+  label2:'P(E ≦ 2) =',unit:'（小数第4位まで）',ans:0.9197,
+  fb:'不正解です。「2 件以下」に当てはまる件数をすべて挙げたか、それぞれの点確率で k! で割ったかを確かめてください。',refs:[S+'cumulative',S+'point-probability'],
+  steps:['「2 件以下」は <i>E</i> ＝ 0, 1, 2 です。','λ ＝ 1 なので、点確率は e<sup>−1</sup> × (1 ＋ 1 ＋ 1/2) ＝ 0.367879 × 2.5 ＝ 0.9196975 です。','小数第5位を四捨五入して 0.9197 です。'],
+  summary:'「以下」の累積確率を、境界を含む点確率の和として求めました。'},
+ {label:'計算4',cat:'ポアソン分布の計算',
+  prompt:'ある設備では、安定した状態で 1 時間あたり平均 0.25 回の警告が出て、回数はポアソン分布の条件を満たすとみなせます。24 時間の警告の回数 <i>G</i>（回）の期待値を求めてください。',
+  label2:'E[G] =',unit:'回（小数で入力。割り切れる値です）',ans:6,
+  fb:'不正解です。発生率と観測した時間を両方使ったか、求めているのが期待値かを確かめてください。',refs:[S+'mean-variance',S+'poisson-model'],
+  steps:['λ ＝ 0.25 回/時間 × 24 時間 ＝ 6 回です。','ポアソン分布の期待値は λ なので、E[<i>G</i>] ＝ 6 回です。'],
+  summary:'曝露量から λ を求め、期待値が λ であることを使いました。'}
+];
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((c,k)=>`<button type="button" data-v="${k}" onclick="setCase(${k})">${c.label}（${c.cat==='ポアソン分布の計算'?'計算':'判断'}）</button>`).join('');}
+function renderCase(){
+  const c=ITEMS[curCase];
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===curCase)));
+  document.getElementById('ie-heading').innerHTML=`<span class="exercise-label">${c.cat}</span><br>${c.prompt}`;
+  document.getElementById('ie-table').innerHTML=c.table||'';
+  if(c.ex){document.getElementById('ie-num').style.display='none';renderChoice('ie',c.ex);}
+  else{document.getElementById('ie-choices').innerHTML='';document.getElementById('ie-num').style.display='block';document.getElementById('ie-label').textContent=c.label2;document.getElementById('ie-unit').textContent=c.unit;const inp=document.getElementById('ie-input');inp.value='';inp.classList.remove('input-error');}
+  document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、'+c.summary+'</p>';
+}
+function checkIeNum(){
+  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice',FMT_ERR);return;}
+  inp.classList.remove('input-error');
+  if(near(v,c.ans)){showFeedback('ie','correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+
+['ex1a','ex2b','ex3b','ex4b','ex5a'].forEach(id=>renderChoice(id));
+poisRender();apxRender();caseButtons();renderCase();
+</script>
+</body></html>
