@@ -11,7 +11,9 @@ import {
   validateLessonRegistry,
 } from '../src/lesson-contract.mjs'
 import { lessonRegistryFixture } from './lesson-contract.fixture.mjs'
-import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
+import { adaptQuestion, generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
+import { generateRandomVariablesExercise } from '../src/random-variables-exercises.mjs'
+import { generateProbabilityFoundationsExercise } from '../src/probability-foundations-exercises.mjs'
 
 const copy = (value) => structuredClone(value)
 const lesson = (registry, lessonId) => registry.lessons.find((item) => item.lessonId === lessonId)
@@ -870,4 +872,58 @@ test('independent practice categories use lesson-scoped IDs and require an inclu
   assert.equal(validateLessonRegistry(plannedCategory), false)
   assert.ok(getExerciseCatalogErrors(plannedCategory.exerciseCatalog, plannedCategory.lessons)
     .some((error) => error.includes('must resolve to an included lesson')))
+})
+
+test('numeric error hints belong to solutions and validate only for numeric questions', () => {
+  const registry = copy(lessonRegistry)
+  const definition = registry.exerciseCatalog.definitions.find(({ lessonId, exerciseId }) =>
+    lessonId === 'probability-foundations' && exerciseId === 'conditional-denominator')
+  for (const hint of ['', '  ', null, 1]) {
+    definition.generation.question.solution.numericErrorHint = hint
+    assert.equal(validateLessonRegistry(registry), false)
+  }
+  definition.generation.question.solution.numericErrorHint = 'Check the condition.'
+  assert.equal(validateLessonRegistry(registry), true)
+  const choice = registry.exerciseCatalog.definitions.find(({ lessonId, exerciseId }) =>
+    lessonId === 'probability-foundations' && exerciseId === 'conditional-direction')
+  choice.generation.question.solution.numericErrorHint = 'Check the condition.'
+  assert.equal(validateLessonRegistry(registry), false)
+
+  for (const [lessonId, exerciseId, input] of [
+    ['probability-foundations', 'conditional-denominator', undefined],
+    ['probability-foundations', 'probability-union-calculation', 1],
+    ['probability-foundations', 'probability-stage-calculation', 65535],
+    ['random-variables', 'variance-weighted-squared-deviations', undefined],
+    ['random-variables', 'known-mean-variance', 1],
+    ['random-variables', 'derive-variance', 65535],
+  ]) {
+    const instance = generateLessonExercise(lessonId, exerciseId, input)
+    const display = getExerciseQuestionDisplay(instance)
+    const { solution } = getExerciseGradingData(instance)
+    assert.equal(display.response.type, 'numeric')
+    assert.ok(solution.numericErrorHint?.trim())
+    assert.equal(Object.hasOwn(display, 'numericErrorHint'), false)
+  }
+  const plain = generateLessonExercise('probability-foundations', 'sample-space-equal-outcomes')
+  assert.equal(getExerciseGradingData(plain).solution.numericErrorHint, undefined)
+})
+
+test('generated numeric hints preserve invalid values for contract validation', () => {
+  for (const [lessonId, exerciseId, generatorId, generate] of [
+    ['probability-foundations', 'probability-union-calculation', 'probability-foundations-independent', generateProbabilityFoundationsExercise],
+    ['random-variables', 'known-mean-variance', 'random-variables-independent', generateRandomVariablesExercise],
+  ]) {
+    const instanceWithHint = (numericErrorHint) => generateExerciseInstance(lessonRegistry, lessonId, exerciseId, 1, {
+      [generatorId]: (definition, input) => {
+        const source = generate(exerciseId, input)
+        return adaptQuestion(definition, { ...source, numericErrorHint })
+      },
+    })
+
+    for (const hint of ['', '  ', null, 0, false]) {
+      assert.throws(() => instanceWithHint(hint), /Invalid generated exercise.*solution/u)
+    }
+    assert.equal(getExerciseGradingData(instanceWithHint(undefined)).solution.numericErrorHint, undefined)
+    assert.equal(getExerciseGradingData(instanceWithHint('Check the condition.')).solution.numericErrorHint, 'Check the condition.')
+  }
 })

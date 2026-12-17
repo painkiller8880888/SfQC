@@ -4591,3 +4591,89 @@ test('course section links update the hash and browser back and forward restore 
     await app.close()
   }
 })
+
+test('numeric hints survive review and reset on regeneration without changing first saved judgments', async () => {
+  const app = await createHarness()
+  const { window } = app.dom
+  const originalRandom = Math.random
+  Math.random = () => 0.2
+  try {
+    for (const lessonId of ['probability-foundations', 'random-variables']) {
+      await app.remountAt(`#/course/${lessonId}/practice`)
+      const cardFor = () => app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+      const questionFor = () => {
+        const card = cardFor()
+        return generateLessonExercise(lessonId, card.dataset.exerciseId, Number(card.dataset.practiceSeed))
+      }
+      for (let count = 0; count < 4 && !getExerciseGradingData(questionFor()).solution.numericErrorHint; count += 1) {
+        await click(buttonFor(cardFor(), 'この問題を入れ替える'))
+      }
+      const grading = getExerciseGradingData(questionFor())
+      assert.ok(grading.solution.numericErrorHint)
+      const hint = grading.solution.numericErrorHint
+      const expected = Number(grading.evaluation.answers[0].expected)
+      const submit = async () => act(async () => cardFor().querySelector('form').dispatchEvent(
+        new window.Event('submit', { bubbles: true, cancelable: true }),
+      ))
+      const answer = async (value) => {
+        await changeTextInput(window, cardFor().querySelector('input[type="text"]'), value)
+        await submit()
+      }
+      await submit()
+      assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
+      await answer('invalid')
+      assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
+      const before = JSON.parse(window.localStorage.getItem(PRACTICE_RESULTS_KEY) ?? '{"attempts":[]}')
+      await answer(String(expected + 10))
+      assert.equal(cardFor().querySelector('.ds-exercise-misconception').textContent, hint)
+      const saved = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+      const results = JSON.parse(saved)
+      const attempts = results.attempts
+      const backup = parseLearningBackup(serializeLearningBackup({ schemaVersion: 2, lessons: {} }, results, lessonRegistry), lessonRegistry)
+      assert.deepEqual(backup.practiceResults, results)
+      assert.equal(attempts.length, before.attempts.length + 1)
+      assert.equal(attempts.at(-1).isCorrect, false)
+      const review = cardFor().querySelector('a[data-nav-intent="review"]')
+      assert.ok(review)
+      await click(review)
+      await settleEffects(window)
+      const back = app.host.querySelector('a[data-nav-intent="return"]')
+      assert.ok(back)
+      await click(back)
+      await settleEffects(window)
+      assert.equal(cardFor().querySelector('input[type="text"]').value, String(expected + 10))
+      assert.equal(cardFor().querySelector('.ds-exercise-misconception').textContent, hint)
+      await answer('invalid')
+      assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
+      await answer(String(expected))
+      assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
+      assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+      for (const bulk of [false, true]) {
+        for (let count = 0; count < 4 && !getExerciseGradingData(questionFor()).solution.numericErrorHint; count += 1) {
+          await click(buttonFor(cardFor(), 'この問題を入れ替える'))
+        }
+        const current = getExerciseGradingData(questionFor())
+        assert.ok(current.solution.numericErrorHint)
+        await answer(String(Number(current.evaluation.answers[0].expected) + 10))
+        assert.equal(cardFor().querySelector('.ds-exercise-misconception').textContent, current.solution.numericErrorHint)
+        const identity = [cardFor().dataset.exerciseId, cardFor().dataset.practiceSeed]
+        const prompt = cardFor().querySelector('.ds-practice-prompt').textContent
+        const history = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+        if (bulk) {
+          await click(buttonFor(app.host, '別の問題にする（すべて）'))
+        } else {
+          await click(buttonFor(cardFor(), 'この問題を入れ替える'))
+        }
+        assert.notDeepEqual([cardFor().dataset.exerciseId, cardFor().dataset.practiceSeed], identity)
+        assert.notEqual(cardFor().querySelector('.ds-practice-prompt').textContent, prompt)
+        assert.equal(cardFor().querySelector('input[type="text"]').value, '')
+        assert.equal(cardFor().querySelector('.ds-exercise-feedback').textContent, '')
+        assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
+        assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), history)
+      }
+    }
+  } finally {
+    Math.random = originalRandom
+    await app.close()
+  }
+})

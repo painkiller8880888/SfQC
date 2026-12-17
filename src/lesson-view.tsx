@@ -247,6 +247,8 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
     </form>
     <p className={`ds-exercise-feedback ${feedback?.kind ?? (latestGrade === null ? '' : latestGrade ? 'ok' : 'ng')}`} role="status" aria-live="polite">{statusText}</p>
     {feedback && latestGrade !== null && <p className="ds-exercise-latest-grade">最新の有効判定：{latestGrade ? '正解' : '不正解'}</p>}
+    {!feedback && latestGrade === false && display.response.type === 'numeric' && grading.solution.numericErrorHint &&
+      <p className="ds-exercise-misconception"><MathText text={grading.solution.numericErrorHint} /></p>}
     {choiceFeedback && <>
       <p className="ds-exercise-misconception"><MathText text={choiceFeedback.misconception} /></p>
       {choiceFeedback.reviewSectionRefs?.length ? <p className="ds-exercise-review-links">復習先：{choiceFeedback.reviewSectionRefs.map((targetRef, index) => <span key={`${targetRef}-${index}`}>

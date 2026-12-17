@@ -36,7 +36,7 @@ function formatUnionAnswer(numerator, denominator) {
   return `${Math.floor(scaled / 100)}.${String(scaled % 100).padStart(2, '0')}`
 }
 
-function makeNumericQuestion(prompt, answer, roundingDigits, reviewSectionRefs, steps, explanation) {
+function makeNumericQuestion(prompt, answer, roundingDigits, reviewSectionRefs, steps, explanation, numericErrorHint) {
   return {
     type: 'numeric',
     prompt,
@@ -45,6 +45,7 @@ function makeNumericQuestion(prompt, answer, roundingDigits, reviewSectionRefs, 
     answers: [answer],
     steps,
     solution: explanation,
+    ...(numericErrorHint !== undefined ? { numericErrorHint } : {}),
   }
 }
 
@@ -143,6 +144,7 @@ export function generateProbabilityFoundationsExercise(typeId, input) {
         `確率は ${probability} です。小数第3位を四捨五入して ${answer} とします。`,
       ],
       'AまたはDのいずれかを含む個数は、設備Aの個数と不適合品の個数を足し、両方に含まれる個数を1回差し引いて求めます。',
+      '両方に当てはまる対象が重複して数えられていないか確認しましょう。',
     )
   }
 
@@ -162,15 +164,16 @@ export function generateProbabilityFoundationsExercise(typeId, input) {
         'これは 2つの不適合事象の和集合です。両方不適合となる場合を重複して数えない式になっています。',
       ],
       '少なくとも一方が不適合となる確率は、両方とも適合する確率の余事象です。各段階の独立性があるため、両方適合する確率を積で計算できます。',
+      '両段階とも適合する場合と、少なくとも一方が不適合となる場合の関係を確認しましょう。',
     )
   }
 
   throw new RangeError(`Unknown probability-foundations exercise type: ${typeId}`)
 }
 
-function fixedNumericDefinition(exerciseId, sectionId, prompt, expected, roundingDigits, steps, explanation) {
+function fixedNumericDefinition(exerciseId, sectionId, prompt, expected, roundingDigits, steps, explanation, numericErrorHint, revision = 1) {
   return {
-    lessonId: 'probability-foundations', exerciseId, revision: 1,
+    lessonId: 'probability-foundations', exerciseId, revision,
     placement: { kind: 'section', sectionId },
     generation: { kind: 'fixed', question: {
       display: {
@@ -179,7 +182,7 @@ function fixedNumericDefinition(exerciseId, sectionId, prompt, expected, roundin
         reviewSectionRefs: [`probability-foundations#${sectionId}`],
       },
       evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected, roundingDigits }] },
-      solution: { steps, explanation },
+      solution: { steps, explanation, ...(numericErrorHint !== undefined ? { numericErrorHint } : {}) },
     } },
   }
 }
@@ -232,7 +235,8 @@ export const probabilityFoundationsFixedExerciseDefinitions = Object.freeze([
   fixedNumericDefinition('conditional-denominator', 'conditional',
     'ある週の注文100件をすべて確認し、急ぎの注文20件のうち5件が不適合でした。100件から1件を一様に選ぶとき、急ぎの注文だったという条件のもとで不適合である確率を求め、小数第3位を四捨五入して小数第2位まで答えてください。',
     '0.25', 2, ['条件は「急ぎの注文」です。分母は急ぎの20件です。', '5/20=0.25 です。'],
-    '条件付き確率 P(不適合｜急ぎ) は、条件に当てはまる20件に標本空間を絞り、その中の不適合5件を数えます。'),
+    '条件付き確率 P(不適合｜急ぎ) は、条件に当てはまる20件に標本空間を絞り、その中の不適合5件を数えます。',
+    '条件に当てはまる注文の範囲を確認しましょう。', 2),
   fixedChoiceDefinition('conditional-direction', 'conditional',
     'ある週に作った製品40個をすべて検査し、勤務帯と判定を下の表に記録しました。40個から1個を一様に選ぶとき、不適合品だったという条件のもとで夜勤製である確率について、計算と値の両方が正しいものを選んでください。値は小数第3位を四捨五入しています。',
     ['夜勤16個のうちの不適合品5個で、5÷16≒0.31。', '製品全体40個のうちの夜勤の不適合品5個で、5÷40≒0.13。', '製品全体40個のうちの夜勤16個で、16÷40=0.40。', '不適合品8個のうちの夜勤5個で、5÷8≒0.63。'], 3,

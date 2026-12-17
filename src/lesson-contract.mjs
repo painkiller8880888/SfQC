@@ -468,7 +468,8 @@ function isExerciseQuestion(value, path, lessonsById, errors) {
   }
 
   if (response.type === 'numeric'
-    && (!hasOnlyKeys(solution, ['explanation', 'steps']) || !hasKeys(solution, ['explanation']))) {
+    && (!hasOnlyKeys(solution, ['explanation', 'steps', 'numericErrorHint']) || !hasKeys(solution, ['explanation'])
+      || (Object.hasOwn(solution, 'numericErrorHint') && !isText(solution.numericErrorHint)))) {
     errors.push(`${path}.solution is invalid`)
     valid = false
   }

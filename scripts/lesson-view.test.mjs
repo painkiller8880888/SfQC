@@ -479,7 +479,7 @@ test('lesson exercise slots advance past a failed input and reset after regenera
             reviewSectionRefs: ['fixture-generating-lesson#fixture-section'],
           },
           evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected: String(input), roundingDigits: 2 }] },
-          solution: { explanation: `入力 ${input} の解説` },
+          solution: { explanation: `入力 ${input} の解説`, numericErrorHint: '確認する範囲を見直しましょう。' },
         }
       },
     }
@@ -517,15 +517,22 @@ test('lesson exercise slots advance past a failed input and reset after regenera
     await fillAnswer('1')
     await submitAnswer()
     assert.match(card.querySelector('.ds-exercise-feedback').textContent, /違います/u)
+    assert.match(card.querySelector('.ds-exercise-misconception').textContent, /確認する範囲/u)
     assert.equal(card.querySelector('details').open, false, 'a later wrong answer closes a solution that grading opened automatically')
 
+    await fillAnswer('not a number')
+    await submitAnswer()
+    assert.equal(card.querySelector('.ds-exercise-misconception'), null, 'invalid resubmission hides the hint')
+    assert.match(card.querySelector('.ds-exercise-latest-grade').textContent, /不正解/u)
     await fillAnswer('0')
     await submitAnswer()
+    assert.equal(card.querySelector('.ds-exercise-misconception'), null)
     assert.equal(card.querySelector('details').open, true)
     await fillAnswer('not a number')
     await submitAnswer()
     assert.equal(card.querySelector('.ds-exercise-feedback').textContent,
       '入力形式を確認し、未回答の欄を埋めてください。')
+    assert.equal(card.querySelector('.ds-exercise-misconception'), null)
     assert.doesNotMatch(card.querySelector('.ds-exercise-feedback').textContent, /例：|0\.5|−2/u)
     assert.match(card.querySelector('.ds-exercise-latest-grade').textContent, /正解/u)
     assert.equal(card.querySelector('details').open, false, 'a format error closes a solution that grading opened automatically')
