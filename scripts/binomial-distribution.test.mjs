@@ -155,7 +155,7 @@ test('binomial choice feedback identifies each selected misconception', () => {
   const feedbackTopics = [
     ['残りの構成', '各回の確率', '試行回数'],
     ['積の計算', '位置を選ぶ数'],
-    ['境界', '0、1、2'],
+    ['境界', '重なる整数'],
     ['観測値', '期待値が変わる'],
     ['周辺確率', '独立性'],
     ['平均の確率', '二値'],
