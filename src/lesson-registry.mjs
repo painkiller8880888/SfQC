@@ -2331,7 +2331,7 @@ const exerciseCatalog = {
     ...probabilityFoundationsGeneratorTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'probability-foundations',
       exerciseId: typeId,
-      revision: 1,
+      revision: typeId === 'probability-judgment' ? 1 : 2,
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'probability-judgment'
         ? 'probability-judgment' : 'probability-calculation' },
       generation: {
@@ -2345,7 +2345,7 @@ const exerciseCatalog = {
     ...randomVariablesGeneratorTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'random-variables',
       exerciseId: typeId,
-      revision: typeId === 'derive-variance' ? 2 : 1,
+      revision: typeId === 'derive-variance' ? 3 : typeId === 'known-mean-variance' ? 2 : 1,
       placement: {
         kind: /** @type {'category'} */ ('category'),
         categoryId: typeId === 'distribution-judgment' ? 'distribution-judgment' : 'expectation-variance-calculation',

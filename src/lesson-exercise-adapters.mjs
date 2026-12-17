@@ -82,6 +82,7 @@ function adaptQuestion(definition, source) {
   return { display, evaluation, solution: {
     ...(source.steps ? { steps: source.steps } : {}),
     explanation: source.solution ?? source.explanation,
+    ...(source.numericErrorHint ? { numericErrorHint: source.numericErrorHint } : {}),
   } }
 }
 

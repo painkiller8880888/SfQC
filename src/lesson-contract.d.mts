@@ -139,6 +139,7 @@ export type ExerciseQuestion = {
   solution: {
     explanation: string
     steps?: string[]
+    numericErrorHint?: string
     choiceFeedback?: Array<{ choiceId: string; misconception: string; reviewSectionRefs?: LessonRef[] }>
   }
 }

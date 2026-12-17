@@ -871,3 +871,37 @@ test('independent practice categories use lesson-scoped IDs and require an inclu
   assert.ok(getExerciseCatalogErrors(plannedCategory.exerciseCatalog, plannedCategory.lessons)
     .some((error) => error.includes('must resolve to an included lesson')))
 })
+
+test('numeric error hints belong to solutions and validate only for numeric questions', () => {
+  const registry = copy(lessonRegistry)
+  const definition = registry.exerciseCatalog.definitions.find(({ lessonId, exerciseId }) =>
+    lessonId === 'probability-foundations' && exerciseId === 'conditional-denominator')
+  for (const hint of ['', '  ', null, 1]) {
+    definition.generation.question.solution.numericErrorHint = hint
+    assert.equal(validateLessonRegistry(registry), false)
+  }
+  definition.generation.question.solution.numericErrorHint = 'Check the condition.'
+  assert.equal(validateLessonRegistry(registry), true)
+  const choice = registry.exerciseCatalog.definitions.find(({ lessonId, exerciseId }) =>
+    lessonId === 'probability-foundations' && exerciseId === 'conditional-direction')
+  choice.generation.question.solution.numericErrorHint = 'Check the condition.'
+  assert.equal(validateLessonRegistry(registry), false)
+
+  for (const [lessonId, exerciseId, input] of [
+    ['probability-foundations', 'conditional-denominator', undefined],
+    ['probability-foundations', 'probability-union-calculation', 1],
+    ['probability-foundations', 'probability-stage-calculation', 65535],
+    ['random-variables', 'variance-weighted-squared-deviations', undefined],
+    ['random-variables', 'known-mean-variance', 1],
+    ['random-variables', 'derive-variance', 65535],
+  ]) {
+    const instance = generateLessonExercise(lessonId, exerciseId, input)
+    const display = getExerciseQuestionDisplay(instance)
+    const { solution } = getExerciseGradingData(instance)
+    assert.equal(display.response.type, 'numeric')
+    assert.ok(solution.numericErrorHint?.trim())
+    assert.equal(Object.hasOwn(display, 'numericErrorHint'), false)
+  }
+  const plain = generateLessonExercise('probability-foundations', 'sample-space-equal-outcomes')
+  assert.equal(getExerciseGradingData(plain).solution.numericErrorHint, undefined)
+})

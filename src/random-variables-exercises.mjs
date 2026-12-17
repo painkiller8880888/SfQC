@@ -5,8 +5,8 @@
 /** @typedef {{ text: string, misconception: string }} ChoiceOption */
 /** @typedef {{ prompt: string, sectionIds: string[], choices: ChoiceOption[], answer: number, steps: string[], solution: string, table?: ExerciseTable }} ChoiceSourceInput */
 /** @typedef {{ type: 'choice', prompt: string, table?: ExerciseTable, choices: string[], answer: number, reviewSectionRefs: string[], steps: string[], solution: string, choiceFeedback: Array<{ choiceIndex: number, misconception: string, reviewSectionRefs: string[] }> }} ChoiceSource */
-/** @typedef {{ prompt: string, sectionIds: string[], label: string, unit: string, answer: string, roundingDigits: number, steps: string[], solution: string, table?: ExerciseTable }} NumericSourceInput */
-/** @typedef {{ type: 'numeric', prompt: string, table?: ExerciseTable, reviewSectionRefs: string[], fields: Array<{ label: string, unit: string, roundingDigits: number }>, answers: string[], steps: string[], solution: string }} NumericSource */
+/** @typedef {{ prompt: string, sectionIds: string[], label: string, unit: string, answer: string, roundingDigits: number, steps: string[], solution: string, table?: ExerciseTable, numericErrorHint?: string }} NumericSourceInput */
+/** @typedef {{ type: 'numeric', prompt: string, table?: ExerciseTable, reviewSectionRefs: string[], fields: Array<{ label: string, unit: string, roundingDigits: number }>, answers: string[], steps: string[], solution: string, numericErrorHint?: string }} NumericSource */
 /** @typedef {ChoiceSource | NumericSource} ExerciseSource */
 /** @typedef {{ values: number[], probabilities: number[], divisor: number, varianceHundredths: number }} KnownMeanVarianceCandidate */
 
@@ -38,10 +38,11 @@ function choiceSource({ prompt, sectionIds, choices, answer, steps, solution, ta
 }
 
 /** @param {NumericSourceInput} source @returns {NumericSource} */
-function numericSource({ prompt, sectionIds, label, unit, answer, roundingDigits, steps, solution, table }) {
+function numericSource({ prompt, sectionIds, label, unit, answer, roundingDigits, steps, solution, table, numericErrorHint }) {
   return {
     type: 'numeric',
     prompt,
+    ...(numericErrorHint ? { numericErrorHint } : {}),
     ...(table ? { table } : {}),
     reviewSectionRefs: sectionIds.map(reviewRef),
     fields: [{ label, unit, roundingDigits }],
@@ -112,7 +113,8 @@ function fixedDefinition(exerciseId, sectionId, source, revision = 1) {
             roundingDigits: fields[index].roundingDigits,
           })),
         },
-        solution: { explanation: source.solution, steps: source.steps },
+        solution: { explanation: source.solution, steps: source.steps,
+          ...(source.numericErrorHint ? { numericErrorHint: source.numericErrorHint } : {}) },
       },
     },
   }
@@ -206,6 +208,7 @@ const inlineExercises = [
   })),
   fixedDefinition('variance-weighted-squared-deviations', 'variance', numericSource({
     sectionIds: ['variance'],
+    numericErrorHint: '期待値からのずれを二乗し、それぞれの確率を重みとして使っているか確認しましょう。',
     prompt: 'ある部品箱に入る予備部品の数 U（個）の確率分布は次の表のとおりで、期待値は2個です。Uの分散を求めてください。',
     table: {
       caption: '予備部品の数 U（個）と確率',
@@ -220,7 +223,7 @@ const inlineExercises = [
       'したがって V[U]＝1.2個²です。',
     ],
     solution: '分散は、期待値からのずれを二乗し、その二乗に各値の確率を掛けて足したものです。二乗しているため単位も二乗になります。',
-  }), 2),
+  }), 3),
   fixedDefinition('standard-deviation-unit', 'variance', choiceSource({
     sectionIds: ['variance'],
     prompt: '1台の検査機が1時間に出す誤警報の回数 R（回）の分散は0.64回²です。Rの標準偏差について、値と単位の両方が正しいものを選んでください。',
@@ -378,10 +381,11 @@ function formatTenths(value) {
 }
 
 /** @param {NumericSourceInput} source @returns {NumericSource} */
-function numericIndependent({ prompt, answer, roundingDigits, sectionIds, label, unit, steps, solution, table }) {
+function numericIndependent({ prompt, answer, roundingDigits, sectionIds, label, unit, steps, solution, table, numericErrorHint }) {
   return {
     type: 'numeric',
     prompt,
+    ...(numericErrorHint ? { numericErrorHint } : {}),
     ...(table ? { table } : {}),
     reviewSectionRefs: sectionIds.map(reviewRef),
     fields: [{ label, unit, roundingDigits }],
@@ -445,6 +449,7 @@ function generateKnownMeanVariance(input) {
     answer,
     roundingDigits: 2,
     sectionIds: ['variance'],
+    numericErrorHint: '期待値からのずれを二乗し、それぞれの確率を重みとして使っているか確認しましょう。',
     label: 'V[D]', unit: 'mm²',
     steps: [
       `確率の総和は${probabilities.map((value) => value.toFixed(2)).join('＋')}＝1で、期待値は0 mmです。`,
@@ -478,6 +483,7 @@ function generateDerivedVariance(input) {
     answer,
     roundingDigits: 2,
     sectionIds: ['expectation', 'variance'],
+    numericErrorHint: '期待値からのずれを二乗し、それぞれの確率を重みとして使っているか確認しましょう。',
     label: 'V[G]', unit: 'g²',
     steps: [
       `期待値はE[G]＝(−1)×${probabilities[0].toFixed(1)}＋0×${probabilities[1].toFixed(1)}＋2×${probabilities[2].toFixed(1)}＝${meanText} gです。`,

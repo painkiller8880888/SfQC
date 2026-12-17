@@ -89,7 +89,7 @@ test('the four sections contain two fixed questions each with the approved initi
     const ids = sectionExercises.get(definition.placement.sectionId) ?? []
     ids.push(definition.exerciseId)
     sectionExercises.set(definition.placement.sectionId, ids)
-    assert.equal(definition.revision, 1)
+    assert.equal(definition.revision, definition.exerciseId === 'conditional-denominator' ? 2 : 1)
     const instance = generateLessonExercise('probability-foundations', definition.exerciseId)
     const display = getExerciseQuestionDisplay(instance)
     const grading = getExerciseGradingData(instance)

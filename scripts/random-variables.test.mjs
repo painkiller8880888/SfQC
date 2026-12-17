@@ -398,7 +398,7 @@ test('seven inline questions have exact section placement, review destinations, 
   for (const [index, exerciseId] of inlineExerciseIds.entries()) {
     const definition = lessonDefinitions.find((item) => item.exerciseId === exerciseId)
     assert.ok(definition)
-    assert.equal(definition.revision, exerciseId === 'random-variable-classification' ? 3
+    assert.equal(definition.revision, exerciseId === 'variance-weighted-squared-deviations' ? 3 : exerciseId === 'random-variable-classification' ? 3
       : ['variance-weighted-squared-deviations', 'standard-deviation-unit'].includes(exerciseId) ? 2 : 1)
     const input = definition.generation.kind === 'fixed' ? undefined : definition.generation.minimum
     const { display, grading } = question(exerciseId, input)
@@ -547,7 +547,7 @@ test('all three calculation types independently verify their candidate tables, m
 
     const definition = lessonDefinitions.find((item) => item.exerciseId === typeId)
     assert.ok(definition)
-    assert.equal(definition.revision, typeId === 'derive-variance' ? 2 : 1)
+    assert.equal(definition.revision, typeId === 'derive-variance' ? 3 : typeId === 'known-mean-variance' ? 2 : 1)
     assert.equal(definition.placement.kind, 'category')
     assert.equal(definition.generation.kind, 'seed')
     assert.equal(definition.generation.minimum, 1)
