@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v3: 二項分布（binomial-distribution） #163</title>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0; --control-border: #8a8799;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    /* 図の線・枠（背景 --color-bg-secondary に対して 3:1 以上） */
+    --fig-line: #6b6a7a;   /* 白地 約5.3:1 */
+    --fig-path: #5b3bd6;   /* 白地 約6.9:1 */
+    --fig-node: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f; --control-border: #8f88a8;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    /* #1d1a27 地に対して */
+    --fig-line: #a29db4;   /* 約6.6:1 */
+    --fig-path: #b9a6ff;   /* 約7.6:1 */
+    --fig-node: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .status-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus, .exercise-prompt:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14.5px; white-space: pre-line; }
+  .mi { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.08em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .95em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+
+  .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .figure-card svg { width: 100%; height: auto; display: block; max-width: 520px; margin: 0 auto; }
+  .tree .edge { stroke: var(--fig-line); stroke-width: 2; fill: none; }
+  .tree .edge.on { stroke: var(--fig-path); stroke-width: 4; }
+  .tree .node rect { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .tree .node.on rect { stroke: var(--fig-path); stroke-width: 3; fill: var(--color-primary-bg); }
+  .tree .node text { fill: var(--fig-node); font-size: 13px; font-family: var(--font-sans); }
+  .tree .stage { fill: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; font-size: 14px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, input:focus-visible, .review-link:focus-visible, .pick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .pick button { border:1px solid var(--control-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pick button[aria-pressed="true"] { color:#15131c; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+  .enum-list { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:12px; max-height: 260px; overflow-y: auto; padding: 4px; }
+  .enum-item { font-family:var(--font-mono); font-size:12px; border:1.5px solid var(--control-border); border-radius:6px; padding:2px 7px; background:var(--color-bg-tertiary); }
+  .enum-item.grp { border-color: var(--fig-path); }
+  .enum-group { border:2px solid var(--fig-path); border-radius:8px; padding:4px; display:flex; gap:4px; flex-wrap:wrap; }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--control-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .grid20 { display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .tile { border:1.5px solid var(--fig-line); border-radius:6px; padding:4px 2px; text-align:center; font-family:var(--font-mono); font-size:12px; background:var(--color-bg-tertiary); color:var(--fig-node); min-height:46px; }
+  .tile .mk { display:block; font-family:var(--font-sans); font-size:11px; color:var(--color-text-secondary); }
+  .tile.on { border:3px solid var(--fig-path); background:var(--color-primary-bg); font-weight:700; }
+  .tile.out { opacity:.35; border-style:dashed; }
+  @media (max-width: 420px) { .tile { font-size:11px; } }
+  .sim-bars { font-family:var(--font-mono); font-size:13px; }
+
+  .bars text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .bars .bar { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .bar.on { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 3; }
+  .bars .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .mean { stroke: var(--fig-path); stroke-width: 2.5; stroke-dasharray: 6 4; }
+  .dens .curve { fill: none; stroke: var(--fig-path); stroke-width: 2.5; }
+  .dens .area { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .dens .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .dens text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .range-row { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13.5px; margin-top:8px; }
+  .range-row input[type=range] { width: min(240px, 60vw); }
+  .range-row input[type=range]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .seq-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:6px; max-width:520px; margin:0 auto; }
+  .review-ext { display:inline-block; margin-top:6px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v3</span><span style="margin-left:8px;">Issue #163 新規教材制作 第2期 02A：二項分布（第2回レビュー反映版）</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ 確率と分布 ・ 二項分布</div>
+<h1 class="lesson-title">二項分布</h1>
+<div class="lesson-meta">lessonId: <code>binomial-distribution</code> ／ 前提: <code>random-variables</code>・<code>probability-foundations</code>・<code>math-counting</code> ／ 公式範囲: <code>SRC-0022</code>（二項分布〔確率計算を含む〕）</div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#binomial-model" data-jump="binomial-model">二項分布のモデル：回数 n・確率 p・個数 k と、独立・一定確率の条件</a></li>
+    <li><a href="#point-probability" data-jump="point-probability">点確率：並び方の数 × 1 つの並び方の確率</a></li>
+    <li><a href="#cumulative" data-jump="cumulative">累積確率と余事象：ちょうど・以下・以上を区別する</a></li>
+    <li><a href="#mean-variance" data-jump="mean-variance">期待値 np と分散 np(1 − p)</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>ある成形工程は安定していて、作った製品の 10% が不適合品になると見積もられています（この教材では、この 10% を正しい値として扱います）。出荷前の検査で、流れてくる製品から 4 個を取り出して調べます。各製品が不適合品になるかどうかは、互いに独立であると仮定します（この仮定が何を意味し、どんなときに成り立たないかは第1節で扱います）。</p>
+  <p>新人の検査員は「1 個あたり 10% だから、4 個のうち 1 個でも不適合品が混じる確率は 10% × 4 ＝ 40% ですね」と言いました。同じ考え方で 10 個を調べると 100%、11 個なら 110% になってしまいます。4 個のうち 1 個以上が不適合品になる確率は、本当はいくつでしょうか。また、4 個を調べると平均して何個の不適合品が見つかると考えればよいでしょうか。</p>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>「4 個を調べて不適合品を数える」ことを、回数 <i>n</i>・1 回あたりの確率 <i>p</i>・不適合品の個数 <i>k</i> で表し、二項分布が使える条件（各回は 2 通りの結果、毎回同じ確率、各回の結果が独立）を確かめる。小さなロットから戻さずに取り出す場合が、一般にはこの条件を満たさないことも確かめる</li>
+      <li>「ちょうど <i>k</i> 個」の確率を、1 つの並び方の確率と、並び方の数（組合せ）を掛けて求める</li>
+      <li>「<i>k</i> 個以下」「<i>k</i> 個以上」の確率を点確率の和として求め、余事象を使って導入の「1 個以上」の確率を求める。すべての確率の和が 1 になることも確かめる</li>
+      <li>期待値 <i>np</i> と分散 <i>np</i>(1 − <i>p</i>) を求め、導入の「平均して何個」に答える</li>
+    </ol>
+    図の操作は保存されません。
+  </div>
+</section>
+
+<!-- SECTION 1 -->
+<section class="lesson-section" id="binomial-model">
+  <h2 class="section-title" tabindex="-1">1. 二項分布のモデル：回数 n・確率 p・個数 k と、独立・一定確率の条件</h2>
+  <p class="section-question">「4 個を調べて、不適合品が何個あるか」を確率で扱うには、何を決め、どんな条件を確かめればよいでしょうか？</p>
+  <div class="section-body">
+    <p>製品を 1 個調べることを 1 回の<strong>試行</strong>と考えます。1 回の結果は「不適合品」か「適合品」の 2 通りです。注目する方の結果（ここでは不適合品）を便宜上「成功」と呼ぶことがありますが、良い結果という意味ではありません。</p>
+    <p>次の 3 つが成り立つとき、<i>n</i> 回のうち注目する結果が起きた回数 <i>X</i> は<strong>二項分布</strong>に従う、といいます。<i>n</i> と <i>p</i> を二項分布の<strong>母数</strong>（パラメータ）といい、B(<i>n</i>, <i>p</i>) と書きます。</p>
+    <div class="formula-block">① 回数 n が前もって決まっている（n は 1 以上の整数）
+② 各回の結果は 2 通りで、注目する結果の確率 p はどの回も同じ（0 ≦ p ≦ 1）
+③ 各回の結果は互いに独立（それまでの回の結果の組合せが分かっても、次の回の確率が変わらない）
+→ X ＝ n 回のうち注目する結果が起きた回数。とりうる値は k ＝ 0, 1, …, n
+導入の例：n ＝ 4、p ＝ 0.1、X ＝ 4 個のうちの不適合品の個数（個）。X は B(4, 0.1) に従う</div>
+    <p>確率の基礎で学んだ<strong>独立</strong>は、ある事象が起きたと分かっても、もう一方の事象の確率が変わらないことでした。③は、直前の回だけでなく、それまでの回の結果の組合せ（例えば「1 個目は不適合品、2 個目は適合品」）が分かっても、次の回の確率が変わらないことを求めます。</p>
+    <p>②と③は別の条件です。工程が安定していて不適合品率が 0.1 で一定でも（②）、それだけで独立（③）とは言えません。例えば金型に異物が付くと、続けて作った数個がまとめて不適合品になる工程では、前の製品が不適合品だったと分かると次の製品も不適合品になりやすくなり、③を満たしません。導入の例では、③を確かめたうえでの<strong>仮定</strong>として置いています。</p>
+    <p>③を満たさない代表的な場合が、<strong>小さなロットから戻さずに取り出す</strong>（非復元抽出）場合です。例えば 10 個のロットに不適合品がちょうど 1 個入っていて、そこから 4 個を無作為に（どの個も同じように選ばれるように）戻さずに取り出すとします。前の結果を知らないときは、何個目に取り出す製品も、不適合品である確率は 1/10 です（②は満たします）。ところが 1 個目が不適合品だったと分かると、残りの 9 個には不適合品がないので、2 個目が不適合品になる確率は 0 になります。1 個目が適合品だったと分かると 1/9 になります。前の結果を条件にすると次の確率が変わるので③を満たさず、二項分布の式をそのまま使うことはできません。</p>
+    <table class="data-table">
+      <caption>二項分布が使えるかの判断（対照の例）</caption>
+      <thead><tr><th>確かめること</th><th>安定した工程から 4 個を調べる（独立を仮定）</th><th>10 個のロット（不適合品 1 個）から 4 個を無作為に戻さずに取り出す</th></tr></thead>
+      <tbody>
+        <tr><th>① 回数が決まっている</th><td>4 回</td><td>4 回</td></tr>
+        <tr><th>② 各回 2 通り・確率が一定</th><td>どの回も 0.1</td><td>前の結果を知らなければ、どの回も 1/10（満たす）</td></tr>
+        <tr><th>③ 独立</th><td>仮定として置く</td><td>1 個目の結果を条件にすると、2 個目は 0 または 1/9 に変わる（満たさない）</td></tr>
+        <tr><th>二項分布</th><td>B(4, 0.1) を使う</td><td>そのままは使えない</td></tr>
+      </tbody>
+    </table>
+    <p>二項分布の式は、①〜③を確かめてから使う道具です。後の節で学ぶ組合せの式が計算できても、条件を確かめずにモデルを選んでよいわけではありません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：大きなロットからの非復元抽出、p ＝ 0 と p ＝ 1</summary>
+      <p>ロットが取り出す個数に比べて十分に大きい場合は、戻さずに取り出しても、次の確率はほとんど変わりません。このような場合に二項分布で近似して計算することがあります。ただし近似であり、どの程度大きければよいかは目的と求める精度によります。この教材では近似の基準は扱いません。</p>
+      <p><i>p</i> ＝ 0 なら注目する結果は一度も起きず、確率 1 で <i>X</i> ＝ 0 です。<i>p</i> ＝ 1 なら毎回起き、確率 1 で <i>X</i> ＝ <i>n</i> です。どちらも二項分布の式に当てはまります（このような境界では、0 の 0 乗を 1 とする規約を使って計算します）。</p>
+      <p><i>n</i> ＝ 1 の二項分布は、1 回だけの試行で注目する結果が起きれば 1、起きなければ 0 をとる確率変数の分布で、ベルヌーイ分布とも呼ばれます。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：二項分布が使えるか</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">次の 4 つの場面のうち、数える量 <i>X</i> が二項分布に従うとしてよいものについて、場面と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>二項分布の条件は、①回数が決まっている、②各回 2 通りで確率が一定、③各回が独立、の 3 つです。</li>
+        <li>8 個のロットから無作為に戻さずに取り出す場面は、前の結果を知らなければどの回も 2/8 ですが、前の結果を条件にすると次の確率が変わるので③を満たしません。</li>
+        <li>不適合品が初めて出るまで調べる場面は、回数が前もって決まっていないので①を満たしません。</li>
+        <li>1 枚のシートの傷の件数を数える場面は、決まった回数の 2 通りの試行の回数ではないので①②を満たしません。</li>
+        <li>安定した工程で毎回 0.05 の確率でエラーが起きるとみなせる 20 回の試し打ちは、①〜③を満たします。</li>
+      </ol><p>この問題では、二項分布の 3 つの条件を場面ごとに確かめ、モデルを選べるかを判断することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section class="lesson-section" id="point-probability">
+  <h2 class="section-title" tabindex="-1">2. 点確率：並び方の数 × 1 つの並び方の確率</h2>
+  <p class="section-question">4 個のうち、不適合品が<strong>ちょうど 1 個</strong>になる確率は、どう計算すればよいでしょうか？</p>
+  <div class="section-body">
+    <p>不適合品を「不」、適合品を「適」と書くと、4 個を調べた結果は「不適適適」のような 4 文字の並びで表せます。ちょうど 1 個が不適合品になる並びの 1 つ「不適適適」の確率は、各回が独立なので確率を掛けて 0.1 × 0.9 × 0.9 × 0.9 ＝ 0.1 × 0.9³ ＝ 0.0729 です。</p>
+    <p>ちょうど 1 個になる並びは、「不」が何個目に来るかで「不適適適」「適不適適」「適適不適」「適適適不」の 4 通りあります。どの並びも「不」が 1 個・「適」が 3 個なので、確率は同じ 0.0729 です。これらは同時には起きない（排反）ので、確率を足して 4 × 0.0729 ＝ 0.2916 になります。並び方の数 4 は、4 回のうち「不」になる 1 回を選ぶ組合せの数 <sub>4</sub>C<sub>1</sub> ＝ 4 です。</p>
+    <div class="formula-block">P(X ＝ k) ＝ nCk × p^k × (1 − p)^(n − k)　　（k ＝ 0, 1, …, n）
+　nCk：n 回のうち注目する結果になる k 回を選ぶ並び方の数
+　p^k × (1 − p)^(n − k)：そのうち 1 つの並び方の確率
+導入の例：P(X ＝ 1) ＝ 4C1 × 0.1¹ × 0.9³ ＝ 4 × 0.1 × 0.729 ＝ 0.2916</div>
+    <p>図1で <i>k</i> を切り替えて、並び方の数と 1 つの並び方の確率がどう変わるかを見てみましょう。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：4 個を調べた結果の 16 通りの並び（不＝不適合品、適＝適合品）。p ＝ 0.1 とします。ボタン（Tab・Enter・Space でも操作可）で不適合品の個数 k を選ぶと、ちょうど k 個になる並びが太枠で強調され、下に「並び方の数 × 1 つの並び方の確率」の式が表示されます。</div>
+      <div class="pick" role="group" aria-label="不適合品の個数 k の選択" id="fig1-pick"></div>
+      <div class="seq-grid" id="seq-grid"></div>
+      <div class="stepper-display" id="seq-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="seqSet(1)">初期状態に戻す</button></div>
+      <div class="fig-note">16 通りの並びは確率が同じではありません。図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p><i>k</i> ＝ 0 のときは、4 回すべて適合品の 1 通り（<sub>4</sub>C<sub>0</sub> ＝ 1）で、確率は 0.9⁴ ＝ 0.6561 です。<i>k</i> ＝ 4 のときは 4 回すべて不適合品の 1 通り（<sub>4</sub>C<sub>4</sub> ＝ 1）で、確率は 0.1⁴ ＝ 0.0001 です。数え方の基本で学んだ <sub>n</sub>C<sub>0</sub> ＝ <sub>n</sub>C<sub>n</sub> ＝ 1 と、0 乗が 1 になることを使えば、<i>k</i> ＝ 0 と <i>k</i> ＝ <i>n</i> も同じ式で計算できます。</p>
+    <p>並び方の数を掛け忘れると、1 つの並び方の確率だけを答えることになり、一般には確率が小さくなりすぎます（並び方が 1 通りの <i>k</i> ＝ 0, <i>n</i> や、確率が 0 になる場合は一致します）。並び方の数だけを数えて 16 通りで割ると、確率の異なる並びを同じように起こりやすいとして数えることになります（p ＝ 0.5 のときだけ一致します）。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：計算の順序と丸め</summary>
+      <p>途中の累乗（0.9³ ＝ 0.729 など）を四捨五入してから掛けると、最後の値がずれることがあります。丸めは最後に 1 回だけ行います。この教材の数値の演習は、割り切れる値か、丸めの桁を問題文で指定します。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">計算：点確率</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">ある組立工程では、安定した状態で 1 台ごとに 0.2 の確率で手直しが必要になり、各台の結果は互いに独立とみなせます。この工程で作った 5 台のうち、手直しが必要な台数 <i>Y</i>（台）が<strong>ちょうど 2 台</strong>になる確率を求めてください。</p>
+      <div class="numeric-row"><label for="ex2a-input">P(Y ＝ 2) =</label><input type="text" id="ex2a-input" inputmode="decimal"><span class="unit-suffix">（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex2a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex2a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li>回数 5 台、各台の確率 0.2 で一定、各台が独立なので、<i>Y</i> は B(5, 0.2) に従います。</li>
+        <li>ちょうど 2 台になる 1 つの並び方の確率は 0.2² × 0.8³ ＝ 0.04 × 0.512 ＝ 0.02048 です。</li>
+        <li>5 台のうち手直しになる 2 台を選ぶ並び方は <sub>5</sub>C<sub>2</sub> ＝ 10 通りです。</li>
+        <li>P(<i>Y</i> ＝ 2) ＝ 10 × 0.02048 ＝ 0.2048 です。</li>
+      </ol><p>この問題では、1 つの並び方の確率に並び方の数を掛けて、点確率を求めることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">診断：誤った計算の段階</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">ある検査では、安定した状態で 1 個ごとに 0.4 の確率で外観の手直しが必要になり、各個の結果は互いに独立とみなせます。3 個のうち手直しが必要な個数がちょうど 1 個になる確率を、ある人が次のように計算しました。前の段階の値を使ったものとして、<strong>最初に誤った段階</strong>を選んでください。</p>
+      <div class="formula-block">段階1：個数は B(3, 0.4) に従うとする
+段階2：1 つの並び方の確率は 0.4 × 0.6 × 0.6 ＝ 0.144
+段階3：ちょうど 1 個になる並び方は 1 通りなので、並び方の数は 1
+段階4：求める確率は 1 × 0.144 ＝ 0.144</div>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>段階1：回数 3、確率 0.4 で一定、独立なので B(3, 0.4) は正しいモデルです。</li>
+        <li>段階2：「手直し 1 個・不要 2 個」の 1 つの並び方の確率 0.4 × 0.6² ＝ 0.144 は正しい計算です。</li>
+        <li>段階3：手直しになる 1 個が何個目かで 3 通りあり、<sub>3</sub>C<sub>1</sub> ＝ 3 です。ここが最初の誤りです。</li>
+        <li>正しくは 3 × 0.144 ＝ 0.432 です。</li>
+      </ol><p>この問題では、点確率の式のどの部分が何を表すかを使って、計算の誤りを見つけることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section class="lesson-section" id="cumulative">
+  <h2 class="section-title" tabindex="-1">3. 累積確率と余事象：ちょうど・以下・以上を区別する</h2>
+  <p class="section-question">導入の「4 個のうち 1 個<strong>以上</strong>が不適合品になる確率」は、点確率からどう求めればよいでしょうか？</p>
+  <div class="section-body">
+    <p>「1 個以上」は「ちょうど 1 個」「ちょうど 2 個」「ちょうど 3 個」「ちょうど 4 個」のどれかが起きることです。これらは排反なので、点確率を足せば求まります。<i>X</i> ＝ 0, 1, …, <i>n</i> はどれか 1 つが必ず起き、互いに排反なので、すべての点確率の和は 1 です。</p>
+    <table class="data-table">
+      <caption>B(4, 0.1) の点確率（不適合品の個数 X、割り切れる値をそのまま表示）</caption>
+      <thead><tr><th>不適合品の個数（個）</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>合計</th></tr></thead>
+      <tbody><tr><th>確率</th><td class="num">0.6561</td><td class="num">0.2916</td><td class="num">0.0486</td><td class="num">0.0036</td><td class="num">0.0001</td><td class="num">1</td></tr></tbody>
+    </table>
+    <div class="formula-block">P(X ≧ 1) ＝ 0.2916 ＋ 0.0486 ＋ 0.0036 ＋ 0.0001 ＝ 0.3439
+余事象を使うと：P(X ≧ 1) ＝ 1 − P(X ＝ 0) ＝ 1 − 0.9⁴ ＝ 1 − 0.6561 ＝ 0.3439</div>
+    <p>「1 個以上」の余事象は「0 個」なので、1 から <i>P</i>(<i>X</i> ＝ 0) を引いても同じ値になります。導入の検査員の 40% は誤りで、正しくは約 34.4% です。10% × 4 の計算は、「2 個以上が同時に不適合品になる並び」を重ねて数えていて、確率の和の法則で必要な「排反」を満たしていません。</p>
+    <p>累積確率では、境界の値を含むかどうかを言葉で区別します。</p>
+    <table class="data-table">
+      <caption>言葉と式の対応（n ＝ 4 の例）</caption>
+      <thead><tr><th>言葉</th><th>式</th><th>足す点確率</th><th>余事象を使う場合</th></tr></thead>
+      <tbody>
+        <tr><th>ちょうど 2 個</th><td>X ＝ 2</td><td>k ＝ 2</td><td>—</td></tr>
+        <tr><th>2 個以下</th><td>X ≦ 2</td><td>k ＝ 0, 1, 2</td><td>1 − P(X ≧ 3)</td></tr>
+        <tr><th>2 個以上</th><td>X ≧ 2</td><td>k ＝ 2, 3, 4</td><td>1 − P(X ≦ 1)</td></tr>
+        <tr><th>2 個未満（2 個より少ない）</th><td>X ≦ 1</td><td>k ＝ 0, 1</td><td>1 − P(X ≧ 2)</td></tr>
+      </tbody>
+    </table>
+    <p>「2 個以上」の余事象は「1 個以下」で、「2 個以下」ではありません。境界の <i>k</i> ＝ 2 をどちらに入れるかを、言葉から決めます。図2で <i>n</i>・<i>p</i>・<i>k</i> と「ちょうど／以下／以上」を変えて、足す棒と余事象の関係を確かめましょう。図2は導入とは別の <i>n</i>・<i>p</i> も選べます。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：二項分布 B(n, p) の点確率の棒グラフ。棒の高さが点確率です。スライダー（矢印キーでも操作可）で回数 n（1〜10）と境界 k を、ボタンで p と「ちょうど／以下／以上」を選ぶと、足す棒が太枠で強調され、足した確率・余事象の確率・全体の和が表示されます。棒の上と表示欄の値は、厳密に 0 または 1 のときはそのまま、それ以外は丸める前の値で計算してから小数第5位を四捨五入して第4位まで表示します（丸めた値には「≈」を付けます。0 ではないが 0.0001 未満の値は「&lt; 0.0001」、1 ではないが 0.9999 を超える値は「&gt; 0.9999」と表示します）。確率は 10<sup>n</sup> を分母とする分数として厳密に計算しているので、点確率を足しても余事象から求めても同じ表示になります。</div>
+      <div class="ctl-label">確率 p</div>
+      <div class="pick" role="group" aria-label="確率 p の選択" id="fig2-p"></div>
+      <div class="ctl-label">求める確率</div>
+      <div class="pick" role="group" aria-label="ちょうど・以下・以上の選択" id="fig2-mode"></div>
+      <div class="range-row"><label for="b-n">回数 n</label><input type="range" id="b-n" min="1" max="10" step="1" value="4"><span id="b-n-v"></span></div>
+      <div class="range-row"><label for="b-k">境界 k</label><input type="range" id="b-k" min="0" max="4" step="1" value="1"><span id="b-k-v"></span></div>
+      <div id="binom-plot" class="bars"></div>
+      <div class="stepper-display" id="binom-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="binReset()">初期状態に戻す</button></div>
+      <div class="fig-note">図を操作して得られた状態は保存されません。</div>
+    </div>
+
+    <p><i>k</i> を大きくすると「<i>k</i> 個以下」の確率は減ることがなく、<i>k</i> ＝ <i>n</i> で 1 になります。「<i>k</i> 個以上」の確率は増えることがなく、<i>k</i> ＝ 0 で 1 になります。<i>p</i> ＝ 0 や <i>p</i> ＝ 1 を選ぶと、1 本の棒だけが高さ 1 になります。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：表示の丸めと和が 1 になること</summary>
+      <p>図2の表示は四捨五入した値なので、表示された棒の値を足しても 1 にならないことがあります。足した確率・余事象の確率は、どちらも丸める前の厳密な値（分母 10<sup>n</sup> の分数）で計算してから最後に丸めているので、2 つの求め方の表示は一致します。分布表やソフトウェアを使う場合も、丸める前の値で計算し、丸めは最後に 1 回だけ行うのが原則です。丸めた値どうしを足し引きすると、誤差が積み重なることがあります。</p>
+      <p>例えば B(10, 0.1) で「ちょうど 10 個」の確率は 0.1¹⁰ で、0 ではありませんが、小数第4位までの表示では「&lt; 0.0001」になります。p ＝ 0 や p ＝ 1 のときの 0 と 1 は丸めではなく厳密な値です。</p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：余事象を使う累積確率</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">ある包装機は、安定した状態で 1 回の包装ごとに 0.3 の確率でシールのしわが出て、各回の結果は互いに独立とみなせます。3 回包装したとき、しわが出る回数 <i>W</i>（回）が<strong>1 回以上</strong>になる確率を求めてください。</p>
+      <div class="numeric-row"><label for="ex3a-input">P(W ≧ 1) =</label><input type="text" id="ex3a-input" inputmode="decimal"><span class="unit-suffix">（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex3a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex3a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li><i>W</i> は B(3, 0.3) に従います。「1 回以上」の余事象は「0 回」です。</li>
+        <li>P(<i>W</i> ＝ 0) ＝ <sub>3</sub>C<sub>0</sub> × 0.7³ ＝ 0.343 です。</li>
+        <li>P(<i>W</i> ≧ 1) ＝ 1 − 0.343 ＝ 0.657 です。</li>
+        <li>確かめ：P(<i>W</i> ＝ 1) ＋ P(<i>W</i> ＝ 2) ＋ P(<i>W</i> ＝ 3) ＝ 0.441 ＋ 0.189 ＋ 0.027 ＝ 0.657 で一致します。</li>
+      </ol><p>この問題では、「以上」の確率を余事象から求め、点確率の和でも確かめることを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex3b-card">
+      <span class="exercise-label">演習 3B<span class="exercise-skill">判断：境界と余事象</span></span>
+      <p class="exercise-prompt" id="ex3b-heading" tabindex="-1">不適合品の個数 <i>X</i> が B(6, 0.2) に従うとします。「不適合品が 3 個以上」の確率を表す式について、式と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex3b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3b-feedback"></div>
+      <div class="solution-body" id="ex3b-solution"><ol>
+        <li>「3 個以上」は <i>X</i> ＝ 3, 4, 5, 6 です。</li>
+        <li>その余事象は残りの <i>X</i> ＝ 0, 1, 2、つまり「2 個以下」です。</li>
+        <li>したがって P(<i>X</i> ≧ 3) ＝ 1 − P(<i>X</i> ≦ 2) ＝ 1 − {P(<i>X</i> ＝ 0) ＋ P(<i>X</i> ＝ 1) ＋ P(<i>X</i> ＝ 2)} です。</li>
+      </ol><p>この問題では、境界の値を含むかどうかを言葉から決め、余事象を正しく選ぶことを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section class="lesson-section" id="mean-variance">
+  <h2 class="section-title" tabindex="-1">4. 期待値 np と分散 np(1 − p)</h2>
+  <p class="section-question">導入の 4 個の検査では、不適合品は平均して何個見つかると考えればよいでしょうか？ 散らばりはどのくらいでしょうか？</p>
+  <div class="section-body">
+    <p>確率変数の単元では、期待値を「値 × 確率」の和で求めました。3 節の表を使うと、次のようになります。</p>
+    <div class="formula-block">E[X] ＝ 0 × 0.6561 ＋ 1 × 0.2916 ＋ 2 × 0.0486 ＋ 3 × 0.0036 ＋ 4 × 0.0001
+　　 ＝ 0 ＋ 0.2916 ＋ 0.0972 ＋ 0.0108 ＋ 0.0004 ＝ 0.4（個）
+n × p ＝ 4 × 0.1 ＝ 0.4（個）</div>
+    <p>どちらも 0.4 個になりました。二項分布では、期待値は回数と確率の積 <i>np</i> で求まります。1 回の検査で見つかる不適合品の個数（0 または 1）の期待値が <i>p</i> で、それを <i>n</i> 回分足したものと考えられます。導入の「平均して何個」の答えは 0.4 個です。0.4 個の不適合品は実際には見つからないので、期待値は 1 回の検査の結果ではなく、確率分布の中心の位置を表す値です。</p>
+    <p>分散も同じように、確率変数の単元の式 Σ (<i>x</i> − μ)² × <i>p</i>(<i>x</i>) で計算すると 0.36 個² になり、二項分布の式 <i>np</i>(1 − <i>p</i>) ＝ 4 × 0.1 × 0.9 ＝ 0.36 と一致します。</p>
+    <div class="formula-block">X が B(n, p) に従うとき
+期待値　E[X] ＝ np　　　　　　（単位は X と同じ：個）
+分散　　V[X] ＝ np(1 − p)　　（単位は X の単位の二乗：個²）
+標準偏差 σ ＝ √(np(1 − p))　（単位は X と同じ：個）
+導入の例：E[X] ＝ 0.4 個、V[X] ＝ 0.36 個²、σ ＝ 0.6 個</div>
+    <p>分散 <i>np</i>(1 − <i>p</i>) は、<i>p</i> ＝ 0 または <i>p</i> ＝ 1 のときに 0 になります。毎回の結果が決まっていて、<i>X</i> が 1 つの値しかとらないからです。<i>n</i> を決めたとき、<i>p</i> ＝ 0.5 で分散は最も大きくなります。図2で <i>p</i> を変えると、棒の広がり方の違いを見られます。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：np が整数でない場合と、データの平均との違い</summary>
+      <p>期待値 <i>np</i> は整数でなくてもかまいません。<i>X</i> のとりうる値 0, 1, …, <i>n</i> と一致する必要はありません。</p>
+      <p>実際に 4 個ずつの検査を何回も行ったときの不適合品の個数の平均は、検査ごとの結果が変わるので、0.4 個とちょうど一致するとは限りません。独立にくり返すほど平均が期待値の近くに集まる傾向は、後の大数の法則の単元で条件とともに扱います。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4a-card">
+      <span class="exercise-label">演習 4A<span class="exercise-skill">計算：分散</span></span>
+      <p class="exercise-prompt" id="ex4a-heading" tabindex="-1">ある工程では、安定した状態で 1 個ごとに 0.04 の確率で不適合品が出て、各個の結果は互いに独立とみなせます。この工程から 50 個を調べたときの不適合品の個数 <i>Z</i>（個）の分散を求めてください。</p>
+      <div class="numeric-row"><label for="ex4a-input">V[Z] =</label><input type="text" id="ex4a-input" inputmode="decimal"><span class="unit-suffix">個²（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex4a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex4a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4a-feedback"></div>
+      <div class="solution-body" id="ex4a-solution"><ol>
+        <li><i>Z</i> は B(50, 0.04) に従います。</li>
+        <li>V[<i>Z</i>] ＝ <i>np</i>(1 − <i>p</i>) ＝ 50 × 0.04 × 0.96 です。</li>
+        <li>50 × 0.04 ＝ 2、2 × 0.96 ＝ 1.92 なので、V[<i>Z</i>] ＝ 1.92 個² です（期待値は 2 個）。</li>
+      </ol><p>この問題では、二項分布の分散の式に回数と確率を当てはめて計算することを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex4b-card">
+      <span class="exercise-label">演習 4B<span class="exercise-skill">判断：期待値の意味</span></span>
+      <p class="exercise-prompt" id="ex4b-heading" tabindex="-1">ある工程の不適合品の個数を B(50, 0.04) で表すと、50 個あたりの期待値は 2 個です。今日 50 個を調べたところ、不適合品は 4 個でした。この結果についての述べ方と理由の両方が正しいものを選んでください。ただし、工程の状態は変わっていないものとします。</p>
+      <ul class="choice-list" id="ex4b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4b-feedback"></div>
+      <div class="solution-body" id="ex4b-solution"><ol>
+        <li>期待値 2 個は確率分布 B(50, 0.04) の中心の位置で、1 回の検査の結果を決める値ではありません。</li>
+        <li><i>Z</i> は 0〜50 個の値をとりうる確率変数で、4 個も 0 より大きい確率で起こります。</li>
+        <li>したがって「期待値は 2 個のままで、今日の 4 個は 1 回の検査の結果である」と述べるのが正しい述べ方です。この 1 回の結果だけから、工程が変わったと決めることはできません。</li>
+      </ol><p>この問題では、二項分布の期待値と、1 回の検査で数えた個数を区別することを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDEPENDENT -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：二項モデルの判断と二項分布の計算</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「二項モデルの判断」（選択式、<code>index</code>。条件・余事象・期待値の意味を判断する）と「二項分布の計算」（数値入力。モックでは 4 問を <code>index</code> で切り替え、本実装では n・p・k を変えた <code>seed</code> 生成を想定。出題範囲は点確率・「以下」「以上」の累積確率・期待値・分散）の 2 つです。判断カテゴリの出題範囲は、モデル条件（非復元抽出・確率が変わる場面）、境界と余事象、期待値の意味です。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <div id="ie-table"></div>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row"><label for="ie-input" id="ie-label">値 =</label><input type="text" id="ie-input" inputmode="decimal"><span class="unit-suffix" id="ie-unit"></span></div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §4.3 “Binomial Distribution”<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution</a>
+      <span class="ref-details">二項実験の 3 つの特徴（回数が決まっている、各回 2 通りで確率が一定、各回が独立）、X を成功回数とすること、期待値 np・分散 npq、n ＝ 1 のベルヌーイ試行を照合。例と設問は独自に作成しました。確認日：2026-12-17。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v3）</h3>
+  <ul>
+    <li><strong>v3 の変更（第2回レビュー反映、PR #175 コメント）</strong>：(1) 図2の確率を、p ＝ a/10 として分子 C(n,k)·a^k·(10−a)^(n−k)、分母 10^n の整数（BigInt）で厳密に計算し、表示の丸めも整数比で行うよう変更。点確率の和と余事象経由の表示が、v2 で食い違っていた 5 状態（B(5,0.1) k＝1・4、B(5,0.3) k＝1・4、B(6,0.1) k≧3）を含む全 1170 状態で一致。「&lt; 0.0001」の閾値を説明どおり「0 ではなく 0.0001 未満」に揃え（B(6,0.1) の P(X＝5) ＝ 0.000054 は「&lt; 0.0001」）、全体の和は計算値と理論値 1 を分けて表示。(2) 独立演習の判断4を「4 個未満」（正答 1 − P(X ≧ 4)）に変え、本文の対応表（2 個未満）の転記で解けないようにした。(3) ③を「それまでの回の結果の組合せが分かっても」と表現。レビュー用メモの演習数（計7問）・独立演習の事例数・2B のパラメータを同期。</li>
+    <li><strong>v2 の変更（第1回レビュー反映、PR #175 コメント）</strong>：(1) 導入で各製品の独立を仮定として明記し、③を「それまでのどの回の結果が分かっても次の確率が変わらない」と定義。②（確率の一定）と③（独立）は別条件で、安定工程でも不適合の群発があれば③を満たさない例を追加。非復元抽出は無作為抽出を明記し、前の結果を知らないときの確率（どの回も 1/10）は一定で②を満たし、前の結果を条件にした確率（0、1/9）が変わるので③を満たさない、と対照表・演習 1A・独立演習判断1を整理。(2) 図2の表示を、厳密な 0/1 と丸めた値（≈、&lt; 0.0001、&gt; 0.9999）に分け、足した確率・余事象を丸め前の値で計算して最後に丸める表示に変更。「余事象の方が誤差が小さい」を削除し「丸めは最後に 1 回」を原則とした。(3) 演習 3B を「3 個以上」に変え、本文の「2 個以上」の結論を転記するだけでは解けない設問にした。2B を p ＝ 0.4（正答 0.432）に変え、3A の (3, 0.3) と分けた。軽微：並び方の掛け忘れを「一般には」に限定、0⁰ ＝ 1 を境界の規約と明記、4B 正答の主語を修正、独立演習判断2の誤答を「仮に平均が 0.11 でも」に変更、計算カテゴリを「二項分布の計算」に改称し出題範囲（点確率・以下・以上・期待値・分散）を明記、判断4（「未満」と余事象）と計算4（「以上」）を追加。</li>
+    <li><strong>学習目標（案）</strong>：決まった回数の 2 通りの試行で注目する結果の回数を数える場面を、n・p・k と二項分布 B(n, p) で表し、①回数固定 ②確率一定 ③独立の条件を確かめてからモデルを選ぶ。小さなロットからの非復元抽出が一般に③を満たさないことを説明する。点確率を「並び方の数（nCk）× 1 つの並び方の確率」として求め、ちょうど／以下／以上を区別して累積確率と余事象を使う。期待値 np・分散 np(1 − p) を求め、期待値と 1 回の結果を区別する（registry の plannedLesson「独立・一定確率の試行回数として二項分布を扱い、確率を計算する。」と SRC-0022、前提マップの「試行モデル、各試行の確率、組合せ数のすべてが式に現れる」を具体化）。</li>
+    <li><strong>前提</strong>：registry・前提マップの既存宣言どおり <code>random-variables</code>・<code>probability-foundations</code>・<code>math-counting</code> の単元前提で変更なし。本文で使う既存節は <code>probability-foundations#independence</code>・<code>#complement-addition</code>、<code>math-counting#combination</code>、<code>random-variables#expectation</code>・<code>#variance</code>。レビューの推奨に従い、本実装（#164）では §2.4 に沿って上記の各節を直接必須前提の候補とし、既存節ID・前提マップ・registry・curriculumRevision と照合したうえで、明示的な判断を経て変更します（モックでは前提宣言を変更しません）。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>binomial-model</code> / <code>point-probability</code> / <code>cumulative</code> / <code>mean-variance</code> の4節（§2.3 推奨範囲内）。plannedLesson は節未宣言のため、本実装で <code>declaredSectionIds</code>・curriculum anchor・<code>curriculumRevision</code> を扱います。第1節のモデルと条件を第2節の掛け算（独立）で、第2節の点確率を第3節の和で、第3節の表を第4節の期待値・分散の検算で使う順です。</li>
+    <li><strong>共通の例</strong>：安定工程から 4 個を検査、不適合品率 0.1、B(4, 0.1)。導入の「10% × 4 ＝ 40%」を第3節で 0.3439 と回収し、「平均して何個」を第4節で 0.4 個と回収します。第1節の対照例（10 個のロット・不適合品 1 個から 4 個を非復元抽出）は Issue 指定の対照です。図2は導入以外の n・p も選べることを図の前の本文で示しました（§1-2 許容）。</li>
+    <li><strong>Issue の確認事項への対応</strong>：n・k の整数範囲（n は 1 以上、k ＝ 0〜n）＝第1節の式・図2のスライダー範囲。p ∈ [0,1]・p ＝ 0/1 ＝第1節「もっと正確に」・図2の p 選択・第4節の分散 0。k ＝ 0/n ＝第2節本文（nC0 ＝ nCn ＝ 1、0 乗）と図1。採用する n の境界＝図2は 1〜10、独立演習の生成は本実装で n の範囲を定義（案：2〜10。点確率の手計算量と表示桁で決める）。ちょうど／以下／以上＝第3節の対応表・図2・演習 3B。確率総和 1 ＝第3節の表・図2の全体の和。累積の単調性と補集合＝図2の後の本文・図2の余事象表示。少数試行の列挙による独立検算＝図1（16 通り）と下記「検算」。「組合せの式だけでモデル選択ができる」と誤解させない＝第1節末尾の文・演習 1A・独立演習の判断1。</li>
+    <li><strong>節内演習</strong>：計7問。第1節＝1A（モデル条件の判断・選択）の1枠（判断の手順が1つのため）。第2節＝2A（点確率の計算・数値）と 2B（並び方の数を落とす誤りの診断・選択）。第3節＝3A（余事象の計算・数値）と 3B（境界と余事象の判断・選択）。第4節＝4A（分散の計算・数値）と 4B（期待値と1回の結果の区別・選択）。第2〜4節は「計算できる」と「式の部分の意味・使い方を判断できる」を別の到達点として確かめるため2枠です（§2.3）。正解位置は 1A＝4番目、2B＝3番目、3B＝2番目、4B＝1番目。</li>
+    <li><strong>数値入力と誤答ヒント</strong>：小数で入力し、割り切れる値だけを出題、浮動小数の表現誤差（1e-9 未満）のみ許容（本実装は既存 <code>question-grading</code> の丸め桁で採点）。入力形式エラーは「0 以上の数を、半角数字と小数点で入力してください。」のみで値の例を示しません（§5.2）。有効な数値誤答では #159 の <code>numericErrorHint</code> 契約を使う想定で、問題別の中立な確認箇所（例：並び方の数を掛けたか、余事象の境界、期待値と分散の式の取り違え）と復習先を示し、正答・完成した途中式は自動表示しません。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：本単元の到達点は「条件を確かめてモデルを選ぶ」と「n・p・k を変えても点確率・累積確率・期待値・分散を計算できる」で、後続の管理図（p・np）、抜取検査、不適合品率の推論の条件付き前提として、値を変えた再演習が必要なため。カテゴリ案は「二項モデルの判断」（選択 4 事例：非復元抽出／確率が変わる場面／期待値の意味／「未満」の境界と余事象）と「二項分布の計算」（数値 4 問：点確率、「以下」の累積、分散、「以上」の累積。本実装の生成範囲には期待値の計算も含める）。本実装の seed 生成では、答えが割り切れる値になる p（0.1, 0.2, 0.5 など）と n の範囲に限ること、本文・節内演習の (n, p, k) と重複しないことを全入力の列挙で検証する想定です。</li>
+    <li><strong>コード描画</strong>：図1（n ＝ 4 の 16 通りの並びのタイル、HTML）と図2（B(n, p) の棒グラフ、SVG）はすべてコード描画です。図の内容は表示欄の式・本文の表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です。図2の棒は 0〜1 の縦軸に収まります（点確率は 1 以下）。図2の初期状態 B(4, 0.1) は本文の説明を終えた後の例と一致させ、説明の連続性を保っています。演習と同じパラメータを学習者が意図して操作して再現できるのは学習ツールの性質であり、初期状態による先出し（ここでは該当なし）とは分けて扱います。</li>
+    <li><strong>復習・復帰</strong>：誤答時は復習リンクを表示し、復習先の節見出し近くに「演習に戻る」を出します。モックでは同一ページ内の移動のみで、「演習に戻る」は元の問題の見出しへフォーカスを戻す簡略化です。他単元の前提（組合せ・独立・期待値）への復習はリンク表示のみで、本実装で共通基盤の単元間移動・入れ子の復帰を確認します。</li>
+    <li><strong>出典</strong>：OpenStax Introductory Statistics 2e（Web版）§4.3 を 2026-12-17 に照合しました。例・設問・表と図のデータはすべて独自作成で、OpenStax の例題・演習文は転載していません。</li>
+    <li><strong>検算</strong>：本文・演習・図・選択肢・解説の全数値（B(4, 0.1) の 0.6561／0.2916／0.0486／0.0036／0.0001 と和 1、P(X ≧ 1) ＝ 0.3439、E ＝ 0.4、V ＝ 0.36、σ ＝ 0.6、0.0729、2A の 0.02048・0.2048、2B の 0.144・0.432、3A の 0.343・0.657・0.441・0.189・0.027、4A の 2・1.92、独立演習の 0.3125・0.8192・2.55・0.1875、非復元の 1/9）を Python の分数計算で、生成器と別に計算して照合しました。図1の各 k の確率は 16 通りの並びを列挙して足した値と式の値が一致します。本文の例（工程 4 個・p ＝ 0.1、10 個ロット）と演習のデータ（5 台・0.2、3 個・0.4、3 回・0.3、6 個・0.2、50 個・0.04、独立演習）は (n, p, k) の組として重複しません。v1 では 2B と 3A の (n, p) がどちらも (3, 0.3) で重複していたため、v2 で 2B を (3, 0.4) に変えました。図2の n ＝ 1〜10・p ＝ 0, 0.1, 0.3, 0.5, 0.8, 1 の全 60 組について、厳密な 0/1・微小確率（&lt; 0.0001）・余事象の表示を確認する想定です（v3 で、全 60 分布 × 各 k × 3 モードの 1170 状態について、直接の和と余事象経由の表示一致・厳密な 0/1・丸め規則を Python の分数計算による独立期待値と照合済み）。</li>
+    <li><strong>未検証</strong>：Chrome / Browser Use での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測、図2の 480 幅 SVG 内 11px 文字の 320px での可読性と横スクロール、ローカルの build/test（担当：所有者または指定担当。対象：v3 の SHA、1280/320px × Light/Dark、初期化・境界・採点・復習復帰・可視フォーカス）。本モックはモック作成者がコード上で確認したのみで、実画面は未確認です。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新、ポアソン分布・正規近似（後続単元）。</li>
+  </ul>
+</div>
+
+<div class="changelog">
+  <h3>ガイドライン v1 の適用結果（自己点検）</h3>
+  <table>
+    <thead><tr><th>項目</th><th>結果・メモ</th></tr></thead>
+    <tbody>
+      <tr><td>§2.2 導入</td><td>場面（安定工程・不適合品率 10%・4 個検査）→検査員の「10% × 4 ＝ 40%」と 11 個で 110% になる矛盾→疑問の順。全4節の確認事項を予告。</td></tr>
+      <tr><td>§2.3 節</td><td>4節。各節に1つの主要概念。第1節1枠・第2〜4節2枠で、複数枠の理由を上に記録。</td></tr>
+      <tr><td>§2.5 計算と判断</td><td>点確率・累積・分散は数値入力、モデル条件・誤り診断・境界と余事象・期待値の意味は選択式。</td></tr>
+      <tr><td>§3.1 定義</td><td>先に試行・回数・確率を決め、その結果として二項分布を定義。「成功」は便宜上の呼び方で良い結果の意味ではないと明記。</td></tr>
+      <tr><td>§3.2 言い切り</td><td>非復元抽出は「一般には」③を満たさない、大きなロットは近似で基準は扱わないと限定。期待値とデータの平均は「一致するとは限らない」、大数の法則は「近くに集まる傾向」とし後続単元へ。条件（①〜③）を式より先に書いた。</td></tr>
+      <tr><td>§3.3 用語・単位</td><td>不適合品は「個」、組立は「台」、包装は「回」。分散は二乗の単位（個²）、標準偏差は元の単位。p・確率には単位を付けない。</td></tr>
+      <tr><td>§4 図</td><td>図1・図2はコード描画。意味のある線・枠（軸・棒の枠・強調枠）は既存モックと同じ 3:1 以上の色変数を使用（実測は未）。操作・初期化・非保存を明記。棒は 0〜1 の縦軸に収まる。</td></tr>
+      <tr><td>§5.1 前提</td><td>各演習の問題文に、回数・確率・安定（一定）・独立の仮定を書いた。本文の表を「上の表」と参照しない。</td></tr>
+      <tr><td>§5.2 正解漏洩</td><td>問題文・形式案内に正答や判断を含めない。誤答時に正答・解説を自動で開かない。2B の段階表示は誤りを含む計算過程として与える材料（§5.2 で許容）。</td></tr>
+      <tr><td>§5.3 選択肢</td><td>「場面と理由」「式と理由」「述べ方と理由」の観点の数と順序をそろえ、誤答は非復元抽出・回数未定・計数の取り違え・境界の取り違え・期待値の誤読など実際の誤りに対応。2B は「最初に誤った段階」と数え方を問題文に明記。</td></tr>
+      <tr><td>規則で迷った点</td><td>(1) 本文の対照例と独立演習で同じ概念（非復元抽出）を使う点、(2) 図2の初期状態を本文の例と一致させる点は、第1回レビューで「データ・問い・判断の丸写しを避ければ妥当、§5.1 の改訂は不要」との所見を得た。#173 には改訂提案ではなく適用事例として記録する。v2 の指摘 1〜3 はいずれも §3.2・§4・§5.1〜5.2 の既存規則の適用漏れ（教材制作上の誤り）で、規則の追加は不要と判断した。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));if(typeof binRender==='function')binRender();}
+let pendingReturn=null;
+const SECTION_LABEL={'binomial-model':'第1節「二項分布のモデル」','point-probability':'第2節「点確率」',cumulative:'第3節「累積確率と余事象」','mean-variance':'第4節「期待値と分散」'};
+const EXT_LABEL={'probability-foundations#independence':'前提「確率の基礎：独立」','probability-foundations#complement-addition':'前提「確率の基礎：余事象と和の法則」','math-counting#combination':'前提「数え方の基本：組合せ」','random-variables#expectation':'前提「確率変数：期待値」','random-variables#variance':'前提「確率変数：分散と標準偏差」'};
+const S='binomial-distribution#';
+function goReview(exId,sectionId){
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では前提単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+
+function parseStrictDecimal(raw){const t=(raw||'').trim();if(!/^(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t===''||t==='.')return null;return Number(t);}
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+// 数値誤答ヒント（#159 numericErrorHint 相当：中立な確認箇所。原因を断定せず、正答・完成した途中式を示さない）
+const NUM={
+  ex2a:{ans:0.2048,fb:'不正解です。1 つの並び方の確率で、手直しが必要な台と不要な台のそれぞれの確率を何回掛けたか、ちょうど 2 台になる並び方の数を掛けたかを確かめてください。',refs:[S+'point-probability','math-counting#combination']},
+  ex3a:{ans:0.657,fb:'不正解です。「1 回以上」に当てはまる回数をすべて挙げ、その余事象がどの回数か、余事象の確率を 1 から引いたかを確かめてください。',refs:[S+'cumulative','probability-foundations#complement-addition']},
+  ex4a:{ans:1.92,fb:'不正解です。求めているのが期待値か分散か、分散の式に回数・不適合品の確率・適合品の確率がすべて入っているかを確かめてください。',refs:[S+'mean-variance']}
+};
+function checkNum(id){
+  const inp=document.getElementById(id+'-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById(id+'-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback(id,'notice','0 以上の数を、半角数字と小数点で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(near(v,NUM[id].ans)){showFeedback(id,'correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='';inp.classList.remove('input-error');clearFeedback(id);}
+
+const EX={
+ ex1a:{choices:[
+  {t:'8 個のロット（不適合品 2 個）から 3 個を無作為に戻さずに取り出したときの不適合品の個数。どの個も前の結果を知らなければ 2/8 の確率で不適合品になる',fb:'この選択肢は、前の結果を知らないときの確率が一定であることだけを確かめています。1 個目が不適合品だったと分かったとき、2 個目が不適合品になる確率が変わるかを確かめてください。',refs:[S+'binomial-model','probability-foundations#independence']},
+  {t:'安定した工程で、不適合品が初めて出るまで調べた個数。各個の確率が 0.1 で一定で、各個は独立である',fb:'この選択肢は、確率が一定で独立であることだけを確かめています。調べる回数が前もって決まっているか、数えているのが何かを確かめてください。',refs:[S+'binomial-model']},
+  {t:'1 枚のシートの表面にある傷の件数。シートは 1 枚ずつ独立で、傷の起こりやすさも一定である',fb:'この選択肢は、独立で一定であることだけを確かめています。決まった回数の、2 通りの結果の試行の回数を数えているかを確かめてください。',refs:[S+'binomial-model']},
+  {t:'安定した工程で 20 回試し打ちしたときのエラーの回数。各回 0.05 の確率で一定で、各回は独立である',ok:true}]},
+ ex2b:{choices:[
+  {t:'段階1',fb:'この選択肢は、モデルの選び方を誤りとしています。回数・確率の一定・独立の 3 つの条件を、問題文の場面で確かめてください。',refs:[S+'binomial-model']},
+  {t:'段階2',fb:'この選択肢は、1 つの並び方の確率を誤りとしています。「手直し 1 個・不要 2 個」の並びで、各個の確率を掛けた値を確かめてください。',refs:[S+'point-probability']},
+  {t:'段階3',ok:true},
+  {t:'段階4',fb:'この選択肢は、最後の掛け算を誤りとしています。段階4 は前の段階の値をそのまま掛けています。それより前の段階で、どの値が式の何を表しているかを確かめてください。',refs:[S+'point-probability']}]},
+ ex3b:{choices:[
+  {t:'1 − P(X ≦ 3)。「3 個以上」の余事象は「3 個以下」で、境界の 3 個はどちらにも入る',fb:'この選択肢は、境界の値を事象と余事象の両方に入れています。余事象は「起きない方」なので、境界の 3 個がどちらに入るかを確かめてください。',refs:[S+'cumulative','probability-foundations#complement-addition']},
+  {t:'1 − P(X ≦ 2)。「3 個以上」の余事象は「2 個以下」で、X ＝ 0, 1, 2 の和を 1 から引く',ok:true},
+  {t:'1 − P(X ≦ 1)。「3 個以上」の余事象は「1 個以下」で、X ＝ 0, 1 の和を 1 から引く',fb:'この選択肢は、余事象に入れる個数が足りません。「3 個以上」に入らない個数をすべて挙げてください。',refs:[S+'cumulative']},
+  {t:'P(X ＝ 3)。「3 個以上」は 3 個のときの確率で、点確率 1 つで表せる',fb:'この選択肢は、「以上」を「ちょうど」として扱っています。「3 個以上」に当てはまる個数をすべて挙げてください。',refs:[S+'cumulative']}]},
+ ex4b:{choices:[
+  {t:'期待値は 2 個のままである。今回の 4 個は 1 回の検査結果で、検査で得られる個数 Z は 0〜50 個の値をとりうる',ok:true},
+  {t:'期待値が 4 個に変わった。今日の結果から求め直すと、期待値は 4 個になる',fb:'この選択肢は、1 回の検査で数えた個数を、そのまま確率分布の期待値としています。期待値が何から決まる値かを確かめてください。',refs:[S+'mean-variance']},
+  {t:'確率分布が誤りである。期待値が 2 個なら、毎回ちょうど 2 個が見つかる',fb:'この選択肢は、期待値を毎回の結果としています。X がとりうる値と、それぞれの確率が 0 より大きいかを確かめてください。',refs:[S+'mean-variance','random-variables#expectation']},
+  {t:'次の検査は 0 個になる。今日が期待値より 2 個多かったので、次は 2 個少なくなる',fb:'この選択肢は、前の結果が次の結果を期待値に引き戻すとしています。各回の検査の結果が独立かどうか、期待値が何を表すかを確かめてください。',refs:[S+'mean-variance','probability-foundations#independence']}]}
+};
+const STATE={};
+function renderChoice(id,ex){
+  ex=ex||EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+}
+function applyPick(id,k){
+  const ex=id==='ie'?ITEMS[curCase].ex:EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- 共通：二項係数と点確率（分数で検算しやすい整数演算＋最後に割る） ----
+function comb(n,k){if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
+function pmf(n,p,k){return comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k);} // 0^0 = 1（JS の Math.pow(0,0) は 1）
+const f4=x=>{const v=Math.round(x*10000)/10000;return v.toFixed(4);};
+
+// ---- 図1：n=4 の 16 通りの並び ----
+let seqK=1;
+const SEQS=[];for(let m=0;m<16;m++){const s=[];for(let i=3;i>=0;i--)s.push((m>>i)&1?'不':'適');SEQS.push(s);}
+SEQS.sort((a,b)=>a.filter(x=>x==='不').length-b.filter(x=>x==='不').length);
+function seqSet(k){const act=document.activeElement&&document.activeElement.closest('#fig1-pick');seqK=k;seqRender();if(act){const b=document.querySelector(`#fig1-pick button[data-v="${k}"]`);if(b)b.focus();}}
+function seqRender(){
+  document.querySelectorAll('#fig1-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===seqK)));
+  document.getElementById('seq-grid').innerHTML=SEQS.map(s=>{const d=s.filter(x=>x==='不').length;const pr=Math.pow(0.1,d)*Math.pow(0.9,4-d);return `<div class="tile ${d===seqK?'on':'out'}">${s.join('')}<span class="mk">${f4(pr)}</span></div>`;}).join('');
+  const c=comb(4,seqK),one=Math.pow(0.1,seqK)*Math.pow(0.9,4-seqK);
+  const pw=(b,e)=>e===0?'1':(e===1?b:`${b}${['','','²','³','⁴'][e]}`);
+  document.getElementById('seq-display').innerHTML=`ちょうど ${seqK} 個：並び方の数 <sub>4</sub>C<sub>${seqK}</sub> ＝ ${c} 通り × 1 つの並び方の確率 ${pw('0.1',seqK)} × ${pw('0.9',4-seqK)} ＝ ${f4(one)}<br>P(X ＝ ${seqK}) ＝ ${c} × ${f4(one)} ＝ <b>${f4(c*one)}</b>`;
+}
+document.getElementById('fig1-pick').innerHTML=[0,1,2,3,4].map(k=>`<button type="button" data-v="${k}" onclick="seqSet(${k})">k ＝ ${k}</button>`).join('');
+
+// ---- 図2：B(n,p) の棒グラフ ----
+const B0={n:4,p:0.1,k:1,mode:'ge'};const BIN={...B0};
+const PS=[0,0.1,0.3,0.5,0.8,1];const MODES={eq:'ちょうど k 個',le:'k 個以下',ge:'k 個以上'};
+function inSet(x){return BIN.mode==='eq'?x===BIN.k:BIN.mode==='le'?x<=BIN.k:x>=BIN.k;}
+// 厳密計算：p は 10 分の整数 a/10。点確率 = C(n,x)·a^x·(10−a)^(n−x) / 10^n を BigInt の分子で持つ（0^0 = 1 の規約）
+function bigPow(b,e){let r=1n;for(let i=0;i<e;i++)r*=b;return r;}
+function pmfNum(n,a,x){return BigInt(comb(n,x))*bigPow(BigInt(a),x)*bigPow(BigInt(10-a),n-x);}
+// 表示：分数 num/den から。厳密な 0/1 はそのまま、0 < 値 < 0.0001 は "< 0.0001"、0.9999 < 値 < 1 は "> 0.9999"、
+// それ以外は小数第5位を四捨五入して第4位まで（割り切れないときは "≈"）
+function fmtFrac(num,den){
+  if(num===0n)return '0';if(num===den)return '1';
+  if(num*10000n<den)return '&lt; 0.0001';
+  if(num*10000n>den*9999n)return '&gt; 0.9999';
+  const t=num*10000n;const exact=t%den===0n;const r=(2n*t+den)/(2n*den);
+  const str=(Number(r)/10000).toFixed(4);return exact?str:'≈ '+str;
+}
+function binRender(){
+  const {n,p,k,mode}=BIN;const a=Math.round(p*10);const den=bigPow(10n,n);
+  document.getElementById('b-n').value=n;document.getElementById('b-n-v').textContent=n+' 回';
+  const ik=document.getElementById('b-k');ik.max=n;ik.value=k;document.getElementById('b-k-v').textContent=k+' 個';
+  document.querySelectorAll('#fig2-p button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===p)));
+  document.querySelectorAll('#fig2-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===mode)));
+  const nums=[];for(let x=0;x<=n;x++)nums.push(pmfNum(n,a,x));
+  const W=480,H=230,L=44,R=14,T=16,Bm=36,pw=W-L-R,ph=H-T-Bm;const X=x=>L+pw*((x+0.5)/(n+1)),Y=y=>T+ph*(1-y),bw=Math.min(40,pw/(n+1)*0.6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="二項分布 B(${n}, ${p}) の点確率の棒グラフ。${MODES[mode].replace('k',k)}に当たる棒を強調">`;
+  nums.forEach((q,x)=>{const on=inSet(x);const h=Number(q)/Number(den);s+=`<rect class="bar ${on?'on':''}" x="${X(x)-bw/2}" y="${Y(h)}" width="${bw}" height="${Math.max(0,Y(0)-Y(h))}"/>`;
+    if(n<=6)s+=`<text x="${X(x)}" y="${Y(h)-5}" text-anchor="middle">${fmtFrac(q,den)}</text>`;
+    s+=`<text x="${X(x)}" y="${Y(0)+15}" text-anchor="middle">${x}</text>`;});
+  s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
+  [0,0.2,0.4,0.6,0.8,1].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">注目する結果の回数 k</text><text x="${L+4}" y="${T-4}">確率</text></svg>`;
+  document.getElementById('binom-plot').innerHTML=s;
+  const xs=nums.map((q,x)=>x);const idx=xs.filter(inSet),cidx=xs.filter(x=>!inSet(x));
+  const inN=idx.reduce((t,x)=>t+nums[x],0n),outN=cidx.reduce((t,x)=>t+nums[x],0n),totN=nums.reduce((t,q)=>t+q,0n);
+  const lab=mode==='eq'?`P(X ＝ ${k})`:mode==='le'?`P(X ≦ ${k})`:`P(X ≧ ${k})`;
+  const comp=cidx.length?`余事象（X ＝ ${cidx.join(', ')}）の確率 ${fmtFrac(outN,den)}。1 −（余事象の確率）＝ ${fmtFrac(den-outN,den)}`:'余事象は起こりえない事象（確率 0）。1 − 0 ＝ 1';
+  document.getElementById('binom-display').innerHTML=`B(${n}, ${p})：${lab} ＝ 足す棒 k ＝ ${idx.join(', ')} の点確率の和 ＝ <b>${fmtFrac(inN,den)}</b><br>${comp}<br>点確率 ${n+1} 本の総和（計算値）＝ ${fmtFrac(totN,den)}（理論値は 1） 期待値 np ＝ ${+(n*p).toFixed(4)} 個 分散 np(1 − p) ＝ ${+(n*p*(1-p)).toFixed(4)} 個²`;
+}
+function binReset(){Object.assign(BIN,B0);binRender();}
+document.getElementById('fig2-p').innerHTML=PS.map(v=>`<button type="button" data-v="${v}" onclick="binSet('p',${v})">p ＝ ${v}</button>`).join('');
+document.getElementById('fig2-mode').innerHTML=Object.keys(MODES).map(m=>`<button type="button" data-v="${m}" onclick="binSet('mode','${m}')">${MODES[m]}</button>`).join('');
+function binSet(key,v){const grp=key==='p'?'#fig2-p':'#fig2-mode';const act=document.activeElement&&document.activeElement.closest(grp);BIN[key]=v;binRender();if(act){const b=document.querySelector(`${grp} button[data-v="${v}"]`);if(b)b.focus();}}
+document.getElementById('b-n').addEventListener('input',e=>{BIN.n=+e.target.value;if(BIN.k>BIN.n)BIN.k=BIN.n;binRender();});
+document.getElementById('b-k').addEventListener('input',e=>{BIN.k=+e.target.value;binRender();});
+
+// ---- 独立演習（案） ----
+const ITEMS=[
+ {label:'判断1',cat:'二項モデルの判断',
+  prompt:'12 個入りのロットに、不適合品がちょうど 3 個入っています。このロットから 5 個を無作為に<strong>戻さずに</strong>取り出し、不適合品の個数 <i>X</i>（個）を数えます。<i>X</i> を B(5, 0.25) で計算してよいかについて、結論と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'よい。前の結果を知らなければ、何個目の製品も 3/12 ＝ 0.25 の確率で不適合品である',fb:'この選択肢は、②の確率の一定性だけを確かめています。1 個目が不適合品だったと分かったとき、2 個目の確率がどうなるか（③）を確かめてください。',refs:[S+'binomial-model']},
+   {t:'よい。回数 5 回が決まっていて、各回の結果は不適合品か適合品の 2 通りである',fb:'この選択肢は、条件①と、②のうち「2 通り」だけを確かめています。各回の確率が一定か、各回が独立かを確かめてください。',refs:[S+'binomial-model','probability-foundations#independence']},
+   {t:'よくない。戻さずに取り出すので、前の結果を条件にすると次の回の確率が変わる',ok:true},
+   {t:'よくない。不適合品が 3 個しかないので、X が 4 や 5 にならないことだけが問題である',fb:'この選択肢は、とりうる値の範囲だけを問題にしています。値の範囲が違うのは、条件のどれが成り立たないためかを確かめてください。',refs:[S+'binomial-model']}]},
+  steps:['二項分布の条件は、①回数が決まっている、②各回 2 通りで確率が一定、③各回が独立、です。','前の結果を知らなければ、何個目の製品も 3/12 ＝ 0.25 の確率で不適合品なので、②は満たします。','しかし 1 個目が不適合品だと分かると、2 個目が不適合品になる確率は 2/11、適合品だと分かると 3/11 に変わるので、③を満たしません。','したがって B(5, 0.25) をそのまま使うことはできません。とりうる値が 0〜3 個に限られるのも、独立でないことの表れです。'],
+  summary:'小さなロットからの非復元抽出が、二項分布の条件を満たさないことを判断しました。'},
+ {label:'判断2',cat:'二項モデルの判断',
+  prompt:'ある切削工具は使うほど刃が摩耗し、1 本目の加工では 0.02、10 本目の加工では 0.2 の確率で寸法外れが出ると見積もられています。工具を交換せずに 10 本加工したときの寸法外れの本数 <i>X</i>（本）を、二項分布で表してよいかについて、結論と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'よい。仮に 10 本の確率の平均が 0.11 だとしても、それを p として B(10, 0.11) で表せる',fb:'この選択肢は、回ごとに変わる確率を 1 つの平均で置き換えています。二項分布の式が、どの回も同じ確率 p であることを使っているかを確かめてください。',refs:[S+'binomial-model','point-probability']},
+   {t:'よくない。回ごとに寸法外れの確率が変わり、毎回同じ確率という条件を満たさない',ok:true},
+   {t:'よくない。寸法外れは 0 本から 10 本まで 11 通りあり、2 通りの結果ではない',fb:'この選択肢は、X のとりうる値の数と、1 回の試行の結果の数を混同しています。1 本の加工の結果が何通りかを確かめてください。',refs:[S+'binomial-model']},
+   {t:'よい。各本の加工は別々に行うので独立で、それだけで二項分布の条件を満たす',fb:'この選択肢は、独立であることだけを確かめています。各回の確率が一定かどうかを確かめてください。',refs:[S+'binomial-model']}]},
+  steps:['回数 10 本は決まっていて、1 本の結果は寸法外れかどうかの 2 通りです。','しかし寸法外れの確率は 0.02 から 0.2 へと回ごとに変わるので、②の「確率が一定」を満たしません。','二項分布は各回の確率が同じ p であることを使った式なので、そのままは使えません。'],
+  summary:'確率が一定という条件を確かめて、二項分布が使えるかを判断しました。'},
+ {label:'判断3',cat:'二項モデルの判断',
+  prompt:'安定した工程から 10 個を調べたときの不適合品の個数 <i>X</i>（個）は B(10, 0.25) に従うとします。期待値 2.5 個についての述べ方と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'誤りである。不適合品は整数個しか見つからないので、期待値も整数でなければならない',fb:'この選択肢は、期待値を X のとりうる値の 1 つとしています。期待値が何を表す値かを確かめてください。',refs:[S+'mean-variance','random-variables#expectation']},
+   {t:'10 個を調べると 2 個か 3 個がちょうど半分ずつの確率で見つかる、という意味である',fb:'この選択肢は、期待値の前後の値だけが起こるとしています。X がとりうる値の範囲と、それぞれの確率を確かめてください。',refs:[S+'mean-variance']},
+   {t:'正しい。np ＝ 2.5 は確率分布の中心の位置で、X のとりうる値と一致しなくてよい',ok:true},
+   {t:'正しい。10 個を調べるたびに、不適合品の個数の平均がいつも 2.5 個になる',fb:'この選択肢は、毎回の結果の平均が期待値にいつも一致するとしています。検査ごとに個数がどうなりうるかを確かめてください。',refs:[S+'mean-variance']}]},
+  steps:['E[X] ＝ np ＝ 10 × 0.25 ＝ 2.5 個です。','期待値は「値 × 確率」の和で、確率分布の中心の位置を表します。','X のとりうる値（0〜10 個）と一致する必要はありません。'],
+  summary:'二項分布の期待値が整数でない場合の意味を判断しました。'},
+
+ {label:'判断4',cat:'二項モデルの判断',
+  prompt:'安定した工程から 8 個を調べたときの不適合品の個数 <i>X</i>（個）は B(8, 0.1) に従うとします。「不適合品が 4 個未満」の確率を表す式について、式と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'P(X ≦ 4)。「4 個未満」には境界の 4 個も入るので、X ＝ 0, 1, 2, 3, 4 を足す',fb:'この選択肢は、「未満」に境界の値を入れています。「4 個未満」が 4 個を含むかを言葉から確かめてください。',refs:[S+'cumulative']},
+   {t:'1 − P(X ≦ 3)。「4 個未満」の余事象は「3 個以下」で、それを 1 から引く',fb:'この選択肢は、「4 個未満」そのものを余事象としています。「4 個未満」と「3 個以下」が同じ事象かを確かめてください。',refs:[S+'cumulative','probability-foundations#complement-addition']},
+   {t:'1 − P(X ≧ 4)。「4 個未満」の余事象は「4 個以上」で、それを 1 から引く',ok:true},
+   {t:'P(X ＝ 3)。「4 個未満」は 4 個の 1 つ手前の 3 個のときの確率である',fb:'この選択肢は、「未満」を境界の 1 つ手前の「ちょうど」として扱っています。「4 個未満」に当てはまる個数をすべて挙げてください。',refs:[S+'cumulative']}]},
+  steps:['「4 個未満」は 4 個を含まないので、<i>X</i> ＝ 0, 1, 2, 3、つまり P(<i>X</i> ≦ 3) です。','その余事象は残りの <i>X</i> ＝ 4, 5, …, 8、つまり「4 個以上」です。','したがって P(<i>X</i> ≦ 3) ＝ 1 − P(<i>X</i> ≧ 4) です。'],
+  summary:'「未満」の境界と余事象の関係を判断しました。'},
+ {label:'計算1',cat:'二項分布の計算',
+  prompt:'ある検査では、各製品が 0.5 の確率で再検査に回され、各製品の結果は互いに独立とみなせます。6 個の製品のうち再検査に回る個数 <i>R</i>（個）が<strong>ちょうど 3 個</strong>になる確率を求めてください。',
+  label2:'P(R ＝ 3) =',unit:'（小数で入力。割り切れる値です）',ans:0.3125,
+  fb:'不正解です。ちょうど 3 個になる並び方の数を数えたか、1 つの並び方の確率で 6 個すべての確率を掛けたかを確かめてください。',refs:[S+'point-probability','math-counting#combination'],
+  steps:['<i>R</i> は B(6, 0.5) に従います。','並び方の数は <sub>6</sub>C<sub>3</sub> ＝ 20 通りです。','1 つの並び方の確率は 0.5³ × 0.5³ ＝ 0.5⁶ ＝ 0.015625 です。','P(<i>R</i> ＝ 3) ＝ 20 × 0.015625 ＝ 0.3125 です。'],
+  summary:'並び方の数と 1 つの並び方の確率を掛けて、点確率を求めました。'},
+ {label:'計算2',cat:'二項分布の計算',
+  prompt:'ある工程では、安定した状態で 1 個ごとに 0.2 の確率で塗装むらが出て、各個の結果は互いに独立とみなせます。4 個のうち塗装むらがある個数 <i>M</i>（個）が<strong>1 個以下</strong>になる確率を求めてください。',
+  label2:'P(M ≦ 1) =',unit:'（小数で入力。割り切れる値です）',ans:0.8192,
+  fb:'不正解です。「1 個以下」に当てはまる個数をすべて挙げたか、それぞれの点確率に並び方の数を掛けて足したかを確かめてください。',refs:[S+'cumulative',S+'point-probability'],
+  steps:['<i>M</i> は B(4, 0.2) に従い、「1 個以下」は <i>M</i> ＝ 0, 1 です。','P(<i>M</i> ＝ 0) ＝ 0.8⁴ ＝ 0.4096 です。','P(<i>M</i> ＝ 1) ＝ <sub>4</sub>C<sub>1</sub> × 0.2 × 0.8³ ＝ 4 × 0.1024 ＝ 0.4096 です。','足して P(<i>M</i> ≦ 1) ＝ 0.8192 です。'],
+  summary:'「以下」の累積確率を、境界を含む点確率の和として求めました。'},
+ {label:'計算3',cat:'二項分布の計算',
+  prompt:'ある工程では、安定した状態で 1 個ごとに 0.15 の確率で不適合品が出て、各個の結果は互いに独立とみなせます。20 個を調べたときの不適合品の個数 <i>D</i>（個）の分散を求めてください。',
+  label2:'V[D] =',unit:'個²（小数で入力。割り切れる値です）',ans:2.55,
+  fb:'不正解です。求めているのが期待値か分散か、分散の式に回数・不適合品の確率・適合品の確率がすべて入っているかを確かめてください。',refs:[S+'mean-variance'],
+  steps:['<i>D</i> は B(20, 0.15) に従います。','V[<i>D</i>] ＝ <i>np</i>(1 − <i>p</i>) ＝ 20 × 0.15 × 0.85 です。','20 × 0.15 ＝ 3、3 × 0.85 ＝ 2.55 なので、V[<i>D</i>] ＝ 2.55 個² です。'],
+  summary:'二項分布の分散の式を使って計算しました。'},
+ {label:'計算4',cat:'二項分布の計算',
+  prompt:'ある検査では、各製品が 0.5 の確率で追加の寸法測定に回され、各製品の結果は互いに独立とみなせます。5 個の製品のうち追加測定に回る個数 <i>A</i>（個）が<strong>4 個以上</strong>になる確率を求めてください。',
+  label2:'P(A ≧ 4) =',unit:'（小数で入力。割り切れる値です）',ans:0.1875,
+  fb:'不正解です。「4 個以上」に当てはまる個数をすべて挙げたか、それぞれの点確率に並び方の数を掛けて足したかを確かめてください。',refs:[S+'cumulative',S+'point-probability'],
+  steps:['<i>A</i> は B(5, 0.5) に従い、「4 個以上」は <i>A</i> ＝ 4, 5 です。','P(<i>A</i> ＝ 4) ＝ <sub>5</sub>C<sub>4</sub> × 0.5⁵ ＝ 5 × 0.03125 ＝ 0.15625 です。','P(<i>A</i> ＝ 5) ＝ 0.5⁵ ＝ 0.03125 です。','足して P(<i>A</i> ≧ 4) ＝ 0.1875 です。'],
+  summary:'「以上」の累積確率を、境界を含む点確率の和として求めました。'}
+];
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((c,k)=>`<button type="button" data-v="${k}" onclick="setCase(${k})">${c.label}（${c.cat==='二項分布の計算'?'計算':'判断'}）</button>`).join('');}
+function renderCase(){
+  const c=ITEMS[curCase];
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===curCase)));
+  document.getElementById('ie-heading').innerHTML=`<span class="exercise-label">${c.cat}</span><br>${c.prompt}`;
+  document.getElementById('ie-table').innerHTML=c.table||'';
+  if(c.ex){document.getElementById('ie-num').style.display='none';renderChoice('ie',c.ex);}
+  else{document.getElementById('ie-choices').innerHTML='';document.getElementById('ie-num').style.display='block';document.getElementById('ie-label').textContent=c.label2;document.getElementById('ie-unit').textContent=c.unit;const inp=document.getElementById('ie-input');inp.value='';inp.classList.remove('input-error');}
+  document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、'+c.summary+'</p>';
+}
+function checkIeNum(){
+  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice','0 以上の数を、半角数字と小数点で入力してください。');return;}
+  inp.classList.remove('input-error');
+  if(near(v,c.ans)){showFeedback('ie','correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+
+['ex1a','ex2b','ex3b','ex4b'].forEach(id=>renderChoice(id));
+seqRender();binRender();caseButtons();renderCase();
+</script>
+</body></html>
