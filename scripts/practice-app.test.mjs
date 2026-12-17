@@ -4648,11 +4648,29 @@ test('numeric hints survive review and reset on regeneration without changing fi
       await answer(String(expected))
       assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
       assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
-      await click(buttonFor(cardFor(), 'この問題を入れ替える'))
-      assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
-      await click(buttonFor(app.host, '別の問題にする（すべて）'))
-      assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
-      assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+      for (const bulk of [false, true]) {
+        for (let count = 0; count < 4 && !getExerciseGradingData(questionFor()).solution.numericErrorHint; count += 1) {
+          await click(buttonFor(cardFor(), 'この問題を入れ替える'))
+        }
+        const current = getExerciseGradingData(questionFor())
+        assert.ok(current.solution.numericErrorHint)
+        await answer(String(Number(current.evaluation.answers[0].expected) + 10))
+        assert.equal(cardFor().querySelector('.ds-exercise-misconception').textContent, current.solution.numericErrorHint)
+        const identity = [cardFor().dataset.exerciseId, cardFor().dataset.practiceSeed]
+        const prompt = cardFor().querySelector('.ds-practice-prompt').textContent
+        const history = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+        if (bulk) {
+          await click(buttonFor(app.host, '別の問題にする（すべて）'))
+        } else {
+          await click(buttonFor(cardFor(), 'この問題を入れ替える'))
+        }
+        assert.notDeepEqual([cardFor().dataset.exerciseId, cardFor().dataset.practiceSeed], identity)
+        assert.notEqual(cardFor().querySelector('.ds-practice-prompt').textContent, prompt)
+        assert.equal(cardFor().querySelector('input[type="text"]').value, '')
+        assert.equal(cardFor().querySelector('.ds-exercise-feedback').textContent, '')
+        assert.equal(cardFor().querySelector('.ds-exercise-misconception'), null)
+        assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), history)
+      }
     }
   } finally {
     Math.random = originalRandom

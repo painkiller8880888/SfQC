@@ -195,6 +195,7 @@ solution:
   steps             途中式・判断の手順
   explanation       まとめ
   choiceFeedback    選択肢ごとの誤答説明と復習先
+  numericErrorHint  数値誤答時に表示する中立な案内（任意）
 ```
 
 型の上では `table`、`calculations`、`steps`、`choiceFeedback` は省略でき、`reviewSectionRefs` は空でもよい。執筆するときは、次を**必ず**書く。
