@@ -1,0 +1,31 @@
+.binomial-figure {
+  border: 1px solid var(--border, #888);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 16px 0;
+  min-width: 0;
+}
+.binomial-figure figcaption { font-weight: 600; margin-bottom: 12px; }
+.binomial-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.binomial-control { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.binomial-figure button, .binomial-figure select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 5px 9px;
+}
+.binomial-figure button[aria-pressed="true"] { outline: 2px solid currentColor; font-weight: 700; }
+.binomial-figure :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.binomial-sequences { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.binomial-sequences > div { border: 1px solid currentColor; border-radius: 4px; text-align: center; padding: 3px 0; }
+.binomial-sequences .selected { border: 3px solid currentColor; font-weight: 700; padding: 1px 0; }
+.binomial-sequences small { display: block; }
+.binomial-chart { display: block; width: 100%; max-width: 520px; margin: auto; }
+.binomial-chart text { fill: currentColor; font-size: 11px; }
+.binomial-chart .grid { stroke: currentColor; opacity: .55; }
+.binomial-chart .bar { fill: transparent; stroke: currentColor; stroke-width: 1.4; }
+.binomial-chart .bar.selected { fill: currentColor; stroke-width: 2.5; }
+.binomial-figure details { margin: 12px 0; overflow-wrap: anywhere; }
+.binomial-values span { display: inline-block; margin-right: 8px; }

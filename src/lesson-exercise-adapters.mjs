@@ -18,6 +18,7 @@ import { generatePopulationSampleExercise } from './population-sample-exercises.
 import { generateSamplingIndependentExercise, generateSamplingInlineExercise } from './sampling-exercises.mjs'
 import { generateProbabilityFoundationsExercise } from './probability-foundations-exercises.mjs'
 import { generateRandomVariablesExercise } from './random-variables-exercises.mjs'
+import { generateBinomialExercise } from './binomial-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
   return refs.map((reference) => reference.includes('#')
@@ -183,6 +184,10 @@ const defectAggregationCases = [
 ]
 
 export const lessonExerciseGenerators = Object.freeze({
+  'binomial-independent': (definition, input) => adaptQuestion(
+    definition,
+    generateBinomialExercise(definition.generation.typeId, input),
+  ),
   'descriptive-statistics-inline': (definition, index) => adaptQuestion(
     definition,
     generateDescriptiveStatisticsPreviewExercise(definition.generation.typeId, index),

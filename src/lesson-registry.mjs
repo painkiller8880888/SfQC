@@ -20,6 +20,7 @@ import {
   probabilityFoundationsGeneratorTypes,
 } from './probability-foundations-exercises.mjs'
 import { probabilityOverviewRows } from './probability-foundations-data.mjs'
+import { binomialCategories, binomialInlineDefinitions, binomialTypes } from './binomial-exercises.mjs'
 import {
   randomVariablesInlineExerciseDefinitions,
   randomVariablesIndependentCategories,
@@ -1827,7 +1828,96 @@ const lessons = [
     credit: '主要な例、数値、図、演習は独自に作成。OpenStaxの参照は概念の確認に限る。',
   },
   plannedLesson('normal-distribution', 'probability-distributions', '正規分布', '正規分布を標準化し、条件を確認して確率を計算する。', [], ['random-variables', 'math-powers-roots'], ['SRC-0021']),
-  plannedLesson('binomial-distribution', 'probability-distributions', '二項分布', '独立・一定確率の試行回数として二項分布を扱い、確率を計算する。', [], ['random-variables', 'probability-foundations', 'math-counting'], ['SRC-0022']),
+  {
+    availability: 'included',
+    lessonId: 'binomial-distribution',
+    title: '二項分布',
+    domain: 'probability-distributions',
+    revision: 2,
+    learningObjectives: [
+      '固定回数の二値試行で独立性と一定確率を確認し、二項分布を適用できるか判断する。',
+      '組合せ数と1通りの確率から点確率を求め、以下・以上と余事象を区別する。',
+      '期待値と分散を求め、観測値との違いと単位を説明する。',
+    ],
+    declaredSectionIds: ['binomial-model', 'point-probability', 'cumulative', 'mean-variance'],
+    commonPrerequisites: ['random-variables', 'probability-foundations', 'math-counting'],
+    conditionalPrerequisites: [],
+    optionalReviews: [],
+    sourceItemIds: ['SRC-0022'],
+    sourceRefs: sourceRefsFor(['SRC-0022']),
+    overview: [
+      probabilityParagraph('ある工程から4個を検査します。各製品は互いに独立に、確率0.1で不適合となると仮定します。不適合品は何個見つかりやすいでしょうか。'),
+      probabilityParagraph('第1節でモデルの条件を確認し、第2節で点確率、第3節で累積確率、第4節で期待値と分散を求めます。'),
+    ],
+    sections: [
+      {
+        sectionId: 'binomial-model', title: '二項分布を使う条件',
+        blocks: [
+          probabilityParagraph('検査する回数をn、各回で不適合となる確率をpとします。各回は適合か不適合の二値で、互いに独立、pは全回で一定と仮定します。不適合回数をX、実際の個数をkとします。'),
+          probabilityFormula('X ～ B(n, p)、nは1以上の整数、0 ≤ p ≤ 1、k = 0, 1, …, n'),
+          probabilityParagraph('p=0なら必ずX=0、p=1なら必ずX=nです。独立とは、先行する試行の結果の組合せを知っても、次の結果の確率が変わらないことです。'),
+          { kind: 'figureRef', figureId: 'binomial-sequences' },
+          probabilityParagraph('非復元抽出では一般に独立性が成り立ちません。10個中1個が不適合なら、各位置の周辺確率は1/10でも、1個目が不適合と分かれば次は0、適合と分かれば次は1/9です。'),
+          { kind: 'exerciseSlot', exerciseId: 'model-conditions' },
+        ],
+      },
+      {
+        sectionId: 'point-probability', title: 'ちょうど何個かを求める',
+        blocks: [
+          probabilityParagraph('ちょうどk回となる1通りの並びでは、独立性からpをk回、1−pをn−k回掛けます。不適合となる位置の選び方はnCk通りあり、それぞれ排反です。'),
+          probabilityFormula('P(X=k) = nCk × pᵏ × (1−p)ⁿ⁻ᵏ'),
+          probabilityParagraph('B(4, 0.1) の1つの不適合を含む特定の並びは0.1×0.9³=0.0729です。位置は4通りなのでP(X=1)=0.2916です。組合せ数を使う前にモデルの条件を確認しましょう。'),
+          { kind: 'exerciseSlot', exerciseId: 'point-calculation' },
+          { kind: 'exerciseSlot', exerciseId: 'point-reasoning' },
+        ],
+      },
+      {
+        sectionId: 'cumulative', title: '以下・以上と余事象',
+        blocks: [
+          probabilityParagraph('「以下」は境界を含む小さい整数、「以上」は境界を含む大きい整数の点確率を足します。全点の確率の和は1です。'),
+          probabilityFormula('P(X≤k) = Σ P(X=i) （i=0,…,k）'),
+          probabilityFormula('P(X≥k) = 1−P(X≤k−1)'),
+          probabilityParagraph('k=0の以上は確率1で、その余事象には整数がありません。k=nの以下も確率1です。図で条件を変え、選んだ棒と余事象を確かめましょう。'),
+          { kind: 'figureRef', figureId: 'binomial-probabilities' },
+          { kind: 'exerciseSlot', exerciseId: 'tail-calculation' },
+          { kind: 'exerciseSlot', exerciseId: 'tail-reasoning' },
+        ],
+      },
+      {
+        sectionId: 'mean-variance', title: '期待値と分散',
+        blocks: [
+          probabilityParagraph('各回を不適合なら1、適合なら0と数えると、期待値はp、分散はp(1−p)です。独立なn回の合計では期待値と分散をそれぞれ足します。'),
+          probabilityFormula('E[X] = np、V[X] = np(1−p)'),
+          probabilityParagraph('B(4, 0.1) では期待値は0.4個、分散は0.36個²です。期待値は多数回繰り返したときの平均を表し、1回の検査で端数の個数が出る意味ではありません。p=0または1では分散は0です。'),
+          { kind: 'exerciseSlot', exerciseId: 'variance-calculation' },
+          { kind: 'exerciseSlot', exerciseId: 'mean-reasoning' },
+        ],
+      },
+    ],
+    figures: [
+      {
+        kind: 'cartesian', figureId: 'binomial-sequences', rendererRef: 'code:binomial-sequences',
+        educationalPurpose: '4回の二値試行の並びを不適合回数でまとめ、組合せ数と点確率を結び付ける。',
+        variables: [{ name: '不適合回数', unit: '回' }, { name: '並びの確率', unit: '1' }],
+        axes: [{ axis: 'x', label: '試行の並び', scale: 'linear' }, { axis: 'y', label: '確率', scale: 'linear' }],
+        legend: [{ label: '強調枠', meaning: '選んだ回数になる並び。' }],
+        altText: 'n=4、p=0.1の16通りの並びを表示し、選んだ不適合回数の並びを強調します。',
+      },
+      {
+        kind: 'cartesian', figureId: 'binomial-probabilities', rendererRef: 'code:binomial-probabilities',
+        educationalPurpose: '点確率と累積確率、余事象を同じ軸の棒で比較する。',
+        variables: [{ name: '不適合回数', unit: '個' }, { name: '点確率', unit: '1' }],
+        axes: [{ axis: 'x', label: '不適合回数', scale: 'linear' }, { axis: 'y', label: '確率', scale: 'linear' }],
+        legend: [{ label: '強調した棒', meaning: '選択した事象に含まれる点確率。' }],
+        altText: '試行回数、確率、整数の境界、事象を変えて二項分布と余事象を比較します。',
+      },
+    ],
+    references: [{
+      title: 'OpenStax, Introductory Statistics 2e, §4.3 Binomial Distribution',
+      url: 'https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution',
+      details: 'Barbara Illowsky・Susan Dean、第2版。§4.3の二項分布の条件、確率、平均と標準偏差を照合。例題・図・設問は独自に作成。確認日 2026-12-17。',
+    }],
+  },
   plannedLesson('poisson-distribution', 'probability-distributions', 'ポアソン分布', '一定の機会・曝露に対する計数モデルとしてポアソン分布を扱う。', [], ['random-variables', 'probability-foundations'], ['SRC-0023']),
   plannedLesson('sampling-distributions', 'probability-distributions', '標本分布', '標本統計量の共通的な標本分布と標準誤差を説明し、t・カイ二乗・Fの節を条件に応じて使う。', ['common', 't', 'chi-square', 'f'], ['population-sample', 'descriptive-statistics', 'random-variables'], ['SRC-0024']),
   plannedLesson('law-large-numbers-clt', 'probability-distributions', '大数の法則と中心極限定理', '大数の法則と中心極限定理の主張・条件・用途を区別する。', [], ['random-variables', 'descriptive-statistics'], ['SRC-0026']),
@@ -1977,6 +2067,9 @@ const exerciseCatalog = {
       title,
       exerciseIds: [...exerciseIds],
     })),
+    ...binomialCategories.map(({ id: categoryId, title, exerciseIds }) => ({
+      lessonId: 'binomial-distribution', categoryId, title, exerciseIds,
+    })),
   ],
   generators: [
     {
@@ -2074,6 +2167,9 @@ const exerciseCatalog = {
       generatorId: 'random-variables-independent',
       types: randomVariablesGeneratorTypes.map((type) => ({ ...type })),
     },
+    { generatorId: 'binomial-independent', types: binomialTypes.map((type) => ({
+      ...type, mode: /** @type {'index' | 'seed'} */ (type.mode),
+    })) },
     {
       generatorId: 'descriptive-statistics-inline',
       types: Object.entries(previewExerciseDefinitions).map(([typeId, definition]) => ({
@@ -2417,6 +2513,15 @@ const exerciseCatalog = {
       },
     })),
     ...randomVariablesInlineExerciseDefinitions,
+    ...binomialInlineDefinitions,
+    ...binomialTypes.map(({ typeId, mode, minimum, maximum }) => ({
+      lessonId: 'binomial-distribution', exerciseId: typeId, revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'binomial-judgment' ? 'binomial-judgment' : 'binomial-calculation' },
+      generation: {
+        kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'binomial-independent',
+        typeId, minimum, maximum,
+      },
+    })),
     ...samplingIndependentCategories.map(({ id: categoryId, exerciseIds, typeId }) => ({
       lessonId: 'sampling',
       exerciseId: exerciseIds[0],
@@ -2435,7 +2540,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 13,
+  curriculumRevision: 14,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

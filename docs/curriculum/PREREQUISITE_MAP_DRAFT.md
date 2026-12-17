@@ -96,6 +96,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - sampling: error, design
 - probability-foundations: sample-space, complement-addition, conditional, independence
 - random-variables: random-variable, distribution, expectation, variance
+- binomial-distribution: binomial-model, point-probability, cumulative, mean-variance
 - qc-seven-tools: pareto, cause-effect, check-sheet, histogram, scatter, graphs, stratification
 - new-qc-tools: affinity, relations, tree, matrix, arrow, pdpc, matrix-data
 - sampling-distributions: common, t, chi-square, f
