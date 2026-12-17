@@ -20,6 +20,8 @@ import {
   probabilityFoundationsGeneratorTypes,
 } from './probability-foundations-exercises.mjs'
 import { probabilityOverviewRows } from './probability-foundations-data.mjs'
+import { poissonLesson } from './poisson-lesson.mjs'
+import { poissonCategories, poissonInlineDefinitions, poissonTypes } from './poisson-exercises.mjs'
 import { binomialCategories, binomialInlineDefinitions, binomialTypes } from './binomial-exercises.mjs'
 import {
   randomVariablesInlineExerciseDefinitions,
@@ -1918,7 +1920,7 @@ const lessons = [
       details: 'Barbara Illowsky・Susan Dean、第2版。§4.3の二項分布の条件、確率、平均と標準偏差を照合。例題・図・設問は独自に作成。確認日 2026-12-17。',
     }],
   },
-  plannedLesson('poisson-distribution', 'probability-distributions', 'ポアソン分布', '一定の機会・曝露に対する計数モデルとしてポアソン分布を扱う。', [], ['random-variables', 'probability-foundations'], ['SRC-0023']),
+  poissonLesson(sourceRefsFor(['SRC-0023'])),
   plannedLesson('sampling-distributions', 'probability-distributions', '標本分布', '標本統計量の共通的な標本分布と標準誤差を説明し、t・カイ二乗・Fの節を条件に応じて使う。', ['common', 't', 'chi-square', 'f'], ['population-sample', 'descriptive-statistics', 'random-variables'], ['SRC-0024']),
   plannedLesson('law-large-numbers-clt', 'probability-distributions', '大数の法則と中心極限定理', '大数の法則と中心極限定理の主張・条件・用途を区別する。', [], ['random-variables', 'descriptive-statistics'], ['SRC-0026']),
   plannedLesson('inference-basics', 'statistical-analysis', '推定と検定の基礎', '推定と検定、帰無仮説、信頼区間、p値、誤りの意味を説明する。', [], ['population-sample', 'probability-foundations'], ['SRC-0027']),
@@ -2067,6 +2069,7 @@ const exerciseCatalog = {
       title,
       exerciseIds: [...exerciseIds],
     })),
+    ...poissonCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'poisson-distribution', categoryId, title, exerciseIds })),
     ...binomialCategories.map(({ id: categoryId, title, exerciseIds }) => ({
       lessonId: 'binomial-distribution', categoryId, title, exerciseIds,
     })),
@@ -2167,6 +2170,7 @@ const exerciseCatalog = {
       generatorId: 'random-variables-independent',
       types: randomVariablesGeneratorTypes.map((type) => ({ ...type })),
     },
+    { generatorId: 'poisson-independent', types: poissonTypes.map((type) => ({ ...type, mode: /** @type {'index' | 'seed'} */ (type.mode) })) },
     { generatorId: 'binomial-independent', types: binomialTypes.map((type) => ({
       ...type, mode: /** @type {'index' | 'seed'} */ (type.mode),
     })) },
@@ -2513,7 +2517,11 @@ const exerciseCatalog = {
       },
     })),
     ...randomVariablesInlineExerciseDefinitions,
+    ...poissonTypes.map(({ typeId, mode, minimum, maximum }) => ({ lessonId: 'poisson-distribution', exerciseId: typeId, revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'poisson-judgment' ? 'poisson-judgment' : 'poisson-calculation' },
+      generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'poisson-independent', typeId, minimum, maximum } })),
     ...binomialInlineDefinitions,
+    ...poissonInlineDefinitions,
     ...binomialTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'binomial-distribution', exerciseId: typeId, revision: 1,
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'binomial-judgment' ? 'binomial-judgment' : 'binomial-calculation' },
@@ -2540,7 +2548,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 14,
+  curriculumRevision: 15,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,
