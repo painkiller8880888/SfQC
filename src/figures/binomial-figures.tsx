@@ -82,13 +82,15 @@ export function BinomialProbabilities({ description }: { description: string }) 
         return <g key={index}>
           <rect x={x - step * 0.32} y={baseline - barHeight} width={step * 0.64} height={barHeight}
             className={selected[index] ? 'bar selected' : 'bar'} />
-          {n <= 6 && <text x={x} y={baseline - barHeight - 5} textAnchor="middle">{figureProbability(value, denominator)}</text>}
           <text x={x} y="221" textAnchor="middle">{index}</text>
         </g>
       })}
       <text x="38" y="13">確率</text>
       <text x="298" y="237" textAnchor="end">不適合回数</text>
     </svg>
+    {n <= 6 && <p className="binomial-values">
+      棒の値　{numerators.map((value, index) => <span key={index}>X={index}：{format(value)} </span>)}
+    </p>}
     <p>強調した棒の確率の和 {format(sum)}、余事象 {format(complement)}、1−余事象 {format(denominator - complement)}。</p>
     <p>全点の確率の和 {format(total)}。期待値 {n * p / 10}、分散 {exactDecimal(BigInt(n * p * (10 - p)), 100n)}。</p>
     <details><summary>もっと正確に</summary>

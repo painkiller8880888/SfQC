@@ -28,3 +28,4 @@
 .binomial-chart .bar { fill: transparent; stroke: currentColor; stroke-width: 1.4; }
 .binomial-chart .bar.selected { fill: currentColor; stroke-width: 2.5; }
 .binomial-figure details { margin: 12px 0; overflow-wrap: anywhere; }
+.binomial-values span { display: inline-block; margin-right: 8px; }
