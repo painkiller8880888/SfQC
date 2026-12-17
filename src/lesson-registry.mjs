@@ -1855,7 +1855,7 @@ const lessons = [
         blocks: [
           probabilityParagraph('検査する回数をn、各回で不適合となる確率をpとします。各回は適合か不適合の二値で、互いに独立、pは全回で一定と仮定します。不適合回数をX、実際の個数をkとします。'),
           probabilityFormula('X ～ B(n, p)、nは1以上の整数、0 ≤ p ≤ 1、k = 0, 1, …, n'),
-          probabilityParagraph('p=0なら必ずX=0、p=1なら必ずX=nです。独立とは、前の結果を知っても次の結果の確率が変わらないことです。'),
+          probabilityParagraph('p=0なら必ずX=0、p=1なら必ずX=nです。独立とは、先行する試行の結果の組合せを知っても、次の結果の確率が変わらないことです。'),
           { kind: 'figureRef', figureId: 'binomial-sequences' },
           probabilityParagraph('非復元抽出では一般に独立性が成り立ちません。10個中1個が不適合なら、各位置の周辺確率は1/10でも、1個目が不適合と分かれば次は0、適合と分かれば次は1/9です。'),
           { kind: 'exerciseSlot', exerciseId: 'model-conditions' },

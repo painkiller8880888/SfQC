@@ -47,6 +47,9 @@ export function BinomialProbabilities({ description }: { description: string }) 
   const baseline = 205
   const step = 260 / (n + 1)
   const total = numerators.reduce((a, b) => a + b, 0n)
+  const selectedValues = selected.flatMap((value, index) => value ? [index] : [])
+  const complementValues = selected.flatMap((value, index) => value ? [] : [index])
+  const complementEvent = complementValues.length ? 'X＝' + complementValues.join(' または ') : '空事象'
   const format = (value: bigint) => figureProbability(value, denominator)
   return <figure className="binomial-figure">
     <figcaption>{description}</figcaption>
@@ -91,11 +94,11 @@ export function BinomialProbabilities({ description }: { description: string }) 
     {n <= 6 && <p className="binomial-values">
       棒の値　{numerators.map((value, index) => <span key={index}>X={index}：{format(value)} </span>)}
     </p>}
-    <p>強調した棒の確率の和 {format(sum)}、余事象 {format(complement)}、1−余事象 {format(denominator - complement)}。</p>
-    <p>全点の確率の和 {format(total)}。期待値 {n * p / 10}、分散 {exactDecimal(BigInt(n * p * (10 - p)), 100n)}。</p>
+    <p>選択した整数 X＝{selectedValues.join('、')}。確率0の点も範囲に含みます。</p>
+    <p>選択した事象の確率 {format(sum)}。余事象は {complementEvent} で、その確率は {format(complement)} です。1から余事象の確率を引くと {format(denominator - complement)} です。</p>
+    <p>全点の確率の和は理論上1です。期待値 {n * p / 10}、分散 {exactDecimal(BigInt(n * p * (10 - p)), 100n)}。</p>
     <details><summary>もっと正確に</summary>
-      <p>選択した整数の範囲 {selected.flatMap((value, index) => value ? [index] : []).join('、')}。</p>
-      <p>直接和 {exactDecimal(sum, denominator)}、余事象 {exactDecimal(complement, denominator)}、全点の和 {exactDecimal(total, denominator)}。</p>
+      <p>直接和 {exactDecimal(sum, denominator)}、余事象の確率 {exactDecimal(complement, denominator)}、全点の和 {exactDecimal(total, denominator)}。</p>
       <p>{numerators.map((value, index) => 'P(X=' + index + ')=' + exactDecimal(value, denominator)).join('、')}</p>
     </details>
     <button type="button" onClick={() => { setN(4); setP(1); setK(1); setMode('ge') }}>初期値に戻す</button>

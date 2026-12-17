@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { binomialEvent, binomialWeights, exactDecimal, figureProbability, roundedProbability } from '../src/binomial-distribution.mjs'
-import { binomialCandidates, binomialTypes, generateBinomialExercise } from '../src/binomial-exercises.mjs'
+import { binomialCandidates, binomialInlineDefinitions, binomialTypes, generateBinomialExercise } from '../src/binomial-exercises.mjs'
 import { gradeDecimalAnswer } from '../src/question-grading.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { getExerciseQuestionDisplay } from '../src/lesson-contract.mjs'
@@ -141,6 +141,35 @@ test('registered questions use the shared contract and review routes', () => {
       const instance = generateLessonExercise('binomial-distribution', typeId, input)
       assert.ok(getExerciseQuestionDisplay(instance).reviewSectionRefs.length)
       assert.deepEqual(instance, generateLessonExercise('binomial-distribution', typeId, input))
+    }
+  }
+})
+
+test('binomial choice feedback identifies each selected misconception', () => {
+  const inlineQuestions = binomialInlineDefinitions
+    .map((definition) => definition.generation.question)
+    .filter((question) => question.display.response.type === 'choice')
+  const judgments = Array.from({ length: 4 }, (_, index) => ({
+    solution: generateBinomialExercise('binomial-judgment', index),
+  }))
+  const feedbackTopics = [
+    ['残りの構成', '各回の確率', '試行回数'],
+    ['積の計算', '位置を選ぶ数'],
+    ['境界', '0、1、2'],
+    ['観測値', '期待値が変わる'],
+    ['周辺確率', '独立性'],
+    ['平均の確率', '二値'],
+    ['観測値', '整数とは限りません'],
+    ['境界', '余事象全体'],
+  ]
+  for (const [index, question] of [...inlineQuestions, ...judgments].entries()) {
+    const solution = question.solution
+    const feedback = solution.choiceFeedback
+    assert.equal(feedback.length, feedbackTopics[index].length)
+    assert.equal(new Set(feedback.map((item) => item.misconception)).size, feedback.length)
+    for (const [position, item] of feedback.entries()) {
+      assert.ok(item.misconception.includes(feedbackTopics[index][position]))
+      assert.ok(item.reviewSectionRefs.length > 0)
     }
   }
 })
