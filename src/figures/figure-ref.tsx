@@ -12,6 +12,7 @@ import { SamplingDesignFigure, SamplingErrorFigure } from './sampling-figures'
 import { CountingEnumerationFigure, CountingTreeFigure } from './math-counting-figures'
 import { ProbabilityConditionalGrid, ProbabilityEventGrid, ProbabilitySamplingSimulation } from './probability-foundations'
 import { RandomVariablesProcessVariance, RandomVariablesUniformDensity } from './random-variables'
+import { PoissonExposure, PoissonApproximation } from './poisson-figures'
 import { BinomialProbabilities, BinomialSequences } from './binomial-figures'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
@@ -21,6 +22,8 @@ export function FigureRef({ lesson, figureId }: Props) {
   const figure = lesson.figures.find((item) => item.figureId === figureId)
 
   if (!figure) return <p>参照先の図が見つかりません。</p>
+  if (figure.rendererRef === 'code:poisson-exposure') return <PoissonExposure description={figure.altText} />
+  if (figure.rendererRef === 'code:poisson-binomial-approximation') return <PoissonApproximation description={figure.altText} />
   if (figure.rendererRef === 'code:binomial-sequences') return <BinomialSequences description={figure.altText} />
   if (figure.rendererRef === 'code:binomial-probabilities') return <BinomialProbabilities description={figure.altText} />
   if (figure.rendererRef === 'code:interactive-variance-comparison') {

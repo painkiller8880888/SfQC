@@ -28,7 +28,7 @@ GitHub Pagesで公開し、学習・採点・進捗保存をブラウザ内で�
 6. 標本分布は #170 受入後に [モック採用 #171](https://github.com/painkiller8880888/SfQC/issues/171)、その受入後に [本実装 #172](https://github.com/painkiller8880888/SfQC/issues/172) を進めます。
 7. [#173](https://github.com/painkiller8880888/SfQC/issues/173) は #162〜#172 の受入後に横断レビュー、ガイドライン評価、統合受入を行います。
 
-制作順は教材上の必須前提を追加しません。二項分布の収録後は34単元中12 included / 22 planned、curriculumRevision 14です。各単元の固定IDと公式ID、直接必須前提は[前提マップ](docs/curriculum/PREREQUISITE_MAP_DRAFT.md)の各行で確認します。
+制作順は教材上の必須前提を追加しません。ポアソン分布の収録後は34単元中13 included / 21 planned、curriculumRevision 15です。各単元の固定IDと公式ID、直接必須前提は[前提マップ](docs/curriculum/PREREQUISITE_MAP_DRAFT.md)の各行で確認します。
 
 - 二項分布 `binomial-distribution`、SRC-0022、確率変数・確率の基礎・数え方の基本
 - ポアソン分布 `poisson-distribution`、SRC-0023、確率変数・確率の基礎

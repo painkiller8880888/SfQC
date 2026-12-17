@@ -74,6 +74,8 @@
 | descriptive-statistics#variance | math-algebra-sigma#sigma | 平均節で意味を説明したΣを分散の最初の公式でも使う。必要ならその近くのリンクから総和記号を復習できる。 |
 | population-sample#parameter-statistic | descriptive-statistics#variance | 母数と標本統計量の分散を区別する例を読み直す場合。 |
 | random-variables#expectation | descriptive-statistics#mean | 確率分布の期待値と記録したデータの平均を比べる場合。 |
+| poisson-distribution#binomial-approximation | binomial-distribution#binomial-model | 不適合品数の二項モデルの条件を読み直す場合。 |
+| poisson-distribution#binomial-approximation | binomial-distribution#mean-variance | 二項分布の期待値と分散を読み直す場合。 |
 | random-variables#variance | descriptive-statistics#variance | 確率分布の分散と記録したデータの分散を比べる場合。 |
 
 ### 前提がない項目と保留項目
@@ -97,6 +99,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - probability-foundations: sample-space, complement-addition, conditional, independence
 - random-variables: random-variable, distribution, expectation, variance
 - binomial-distribution: binomial-model, point-probability, cumulative, mean-variance
+- poisson-distribution: poisson-model, point-probability, cumulative, mean-variance, binomial-approximation
 - qc-seven-tools: pareto, cause-effect, check-sheet, histogram, scatter, graphs, stratification
 - new-qc-tools: affinity, relations, tree, matrix, arrow, pdpc, matrix-data
 - sampling-distributions: common, t, chi-square, f
