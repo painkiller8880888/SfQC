@@ -46,6 +46,11 @@ test('binomial approximation compares full point support and the same tail', () 
     [20,'0.0145','0.0143'],[50,'0.0056','0.0055'],[200,'0.0014','0.0014']]
   for (const [n, max, tail] of expected) {
     const result = binomialPoissonComparison(n)
+    assert.ok(result.points.length >= 9)
+    for (let k = 0; k <= 8; k++) {
+      close(result.points[k].poi, independentPoint(2, k))
+      if (k > n) assert.equal(result.points[k].bin, 0)
+    }
     const p = 2/n
     let largest = 0
     let choose = 1
@@ -67,6 +72,7 @@ test('binomial approximation compares full point support and the same tail', () 
 
 test('all candidates are reachable, repeatable, rounded consistently and graded', () => {
   assert.equal(poissonInlineDefinitions.length, 9)
+  assert.ok(!poissonCandidates('poisson-below').some(c => c.lambda === 3.5 && c.k === 7))
   for (const type of ['poisson-point','poisson-below','poisson-above','poisson-mean']) {
     const candidates = poissonCandidates(type)
     assert.ok(candidates.length > 0 && candidates.length < 65535)
@@ -79,7 +85,20 @@ test('all candidates are reachable, repeatable, rounded consistently and graded'
       assert.equal(gradeDecimalAnswer(String(expected), question.answers[0], 4).isCorrect, true)
       if (mode !== 'mean') {
         assert.ok(value >= .0001 && value <= .9999)
-        assert.equal(gradeDecimalAnswer(Math.exp(-lambda).toFixed(6), question.answers[0], 4).isCorrect, false)
+        const presented = Number(Math.exp(-lambda).toFixed(6))
+        assert.equal(gradeDecimalAnswer(String(presented), question.answers[0], 4).isCorrect, false)
+        let factor = 0
+        const indices = mode === 'eq' ? [k] : Array.from({length: mode === 'le' ? k + 1 : k}, (_, j) => j)
+        for (const j of indices) {
+          let factorial = 1
+          for (let d = 2; d <= j; d++) factorial *= d
+          factor += lambda ** j / factorial
+        }
+        const fromPresented = mode === 'ge' ? 1 - presented * factor : presented * factor
+        assert.equal(gradeDecimalAnswer(fromPresented.toFixed(4), question.answers[0], 4).isCorrect, true)
+      } else {
+        assert.ok(lambda * 2 > 1)
+        assert.match(question.prompt, /発生率が0.5件\/m²、検査面積が/u)
       }
     }
     assert.deepEqual(generatePoissonExercise(type,65535), generatePoissonExercise(type,(65534 % candidates.length)+1))

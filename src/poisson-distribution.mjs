@@ -26,7 +26,7 @@ export function binomialPoissonComparison(n) {
   let maxDifference = 0
   /** @type {{bin: number, poi: number}[]} */
   const points = []
-  for (let k = 0; k <= n + 1; k++) {
+  for (let k = 0; k <= Math.max(n + 1, 8); k++) {
     const poi = poissonPoint(2, k)
     maxDifference = Math.max(maxDifference, Math.abs(bin - poi))
     points.push({ bin, poi })

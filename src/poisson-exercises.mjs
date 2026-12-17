@@ -66,8 +66,8 @@ export const poissonInlineDefinitions = inline.map((source, index) => {
     generation: { kind: 'fixed', question: { display: { prompt, response, reviewSectionRefs }, evaluation, solution: solutionData } } }))
 })
 const judgments = [
-  choice('一定面積の隣り合わない区画で傷の件数が独立で、単位面積あたりの率が一定です。モデルを選んでください。',
-    ['ポアソンモデルの条件に合う', '必ず二項分布になる', '面積だけから件数が確定する'], 0, ['曝露に比例する平均と独立な増分を仮定できます。'], ['poisson-model'], [null,
+  choice('重ならない区画の傷の件数は独立で、単位面積あたりの率は一定です。十分小さい区画で複数の傷が生じる確率は区画の面積に比べて無視できるとします。モデルを選んでください。',
+    ['ポアソンモデルの条件に合う', '必ず二項分布になる', '面積だけから件数が確定する'], 0, ['一定率、独立な増分、微小区画で複数件が生じる確率を無視できる条件を満たします。'], ['poisson-model'], [null,
       ['傷の件数には固定した二値試行が与えられていません。', ['poisson-model']], ['期待件数は観測件数を固定しません。', ['poisson-model']]]),
   choice('検査時間が3倍で発生率が一定です。期待件数について選んでください。',
     ['3倍になる', '変わらない', '9倍になる'], 0, ['λ＝率×曝露量なので3倍です。'], ['poisson-model'], [null,
@@ -95,7 +95,7 @@ export function poissonCandidates(typeId) {
   const candidates = []
   for (let half = 1; half <= 12; half++) {
     const lambda = half / 2
-    if ([1, 2, 3].includes(lambda)) continue
+    if ([1, 2, 3].includes(lambda) || (mode === 'mean' && lambda === 0.5)) continue
     for (let k = mode === 'mean' ? 0 : 1; k <= (mode === 'mean' ? 0 : 8); k++) {
       const value = mode === 'mean' ? lambda : poissonEvent(lambda, k, mode)
       if (mode !== 'mean') {
