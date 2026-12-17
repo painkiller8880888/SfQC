@@ -11,7 +11,9 @@ import {
   validateLessonRegistry,
 } from '../src/lesson-contract.mjs'
 import { lessonRegistryFixture } from './lesson-contract.fixture.mjs'
-import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
+import { adaptQuestion, generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
+import { generateRandomVariablesExercise } from '../src/random-variables-exercises.mjs'
+import { generateProbabilityFoundationsExercise } from '../src/probability-foundations-exercises.mjs'
 
 const copy = (value) => structuredClone(value)
 const lesson = (registry, lessonId) => registry.lessons.find((item) => item.lessonId === lessonId)
@@ -904,4 +906,24 @@ test('numeric error hints belong to solutions and validate only for numeric ques
   }
   const plain = generateLessonExercise('probability-foundations', 'sample-space-equal-outcomes')
   assert.equal(getExerciseGradingData(plain).solution.numericErrorHint, undefined)
+})
+
+test('generated numeric hints preserve invalid values for contract validation', () => {
+  for (const [lessonId, exerciseId, generatorId, generate] of [
+    ['probability-foundations', 'probability-union-calculation', 'probability-foundations-independent', generateProbabilityFoundationsExercise],
+    ['random-variables', 'known-mean-variance', 'random-variables-independent', generateRandomVariablesExercise],
+  ]) {
+    const instanceWithHint = (numericErrorHint) => generateExerciseInstance(lessonRegistry, lessonId, exerciseId, 1, {
+      [generatorId]: (definition, input) => {
+        const source = generate(exerciseId, input)
+        return adaptQuestion(definition, { ...source, numericErrorHint })
+      },
+    })
+
+    for (const hint of ['', '  ', null, 0, false]) {
+      assert.throws(() => instanceWithHint(hint), /Invalid generated exercise.*solution/u)
+    }
+    assert.equal(getExerciseGradingData(instanceWithHint(undefined)).solution.numericErrorHint, undefined)
+    assert.equal(getExerciseGradingData(instanceWithHint('Check the condition.')).solution.numericErrorHint, 'Check the condition.')
+  }
 })

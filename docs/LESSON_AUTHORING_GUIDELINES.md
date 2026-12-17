@@ -198,7 +198,7 @@ solution:
   numericErrorHint  数値誤答時に表示する中立な案内（任意）
 ```
 
-型の上では `table`、`calculations`、`steps`、`choiceFeedback` は省略でき、`reviewSectionRefs` は空でもよい。執筆するときは、次を**必ず**書く。
+型の上では `table`、`calculations`、`steps`、`choiceFeedback`、`numericErrorHint` は省略でき、`reviewSectionRefs` は空でもよい。執筆するときは、次を**必ず**書く。
 
 | 項目 | 必ず書く場合 |
 |---|---|

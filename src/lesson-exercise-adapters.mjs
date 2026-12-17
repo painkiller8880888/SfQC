@@ -25,7 +25,7 @@ function qualifyReviewRefs(definition, refs = []) {
     : `${definition.lessonId}#${reference}`)
 }
 
-function adaptQuestion(definition, source) {
+export function adaptQuestion(definition, source) {
   const display = {
     prompt: source.prompt,
     reviewSectionRefs: qualifyReviewRefs(definition, source.reviewSectionRefs ?? source.sections),
@@ -82,7 +82,7 @@ function adaptQuestion(definition, source) {
   return { display, evaluation, solution: {
     ...(source.steps ? { steps: source.steps } : {}),
     explanation: source.solution ?? source.explanation,
-    ...(source.numericErrorHint ? { numericErrorHint: source.numericErrorHint } : {}),
+    ...(source.numericErrorHint !== undefined ? { numericErrorHint: source.numericErrorHint } : {}),
   } }
 }
 

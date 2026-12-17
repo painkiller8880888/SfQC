@@ -45,7 +45,7 @@ function makeNumericQuestion(prompt, answer, roundingDigits, reviewSectionRefs, 
     answers: [answer],
     steps,
     solution: explanation,
-    numericErrorHint,
+    ...(numericErrorHint !== undefined ? { numericErrorHint } : {}),
   }
 }
 
@@ -171,9 +171,9 @@ export function generateProbabilityFoundationsExercise(typeId, input) {
   throw new RangeError(`Unknown probability-foundations exercise type: ${typeId}`)
 }
 
-function fixedNumericDefinition(exerciseId, sectionId, prompt, expected, roundingDigits, steps, explanation, numericErrorHint) {
+function fixedNumericDefinition(exerciseId, sectionId, prompt, expected, roundingDigits, steps, explanation, numericErrorHint, revision = 1) {
   return {
-    lessonId: 'probability-foundations', exerciseId, revision: numericErrorHint ? 2 : 1,
+    lessonId: 'probability-foundations', exerciseId, revision,
     placement: { kind: 'section', sectionId },
     generation: { kind: 'fixed', question: {
       display: {
@@ -182,7 +182,7 @@ function fixedNumericDefinition(exerciseId, sectionId, prompt, expected, roundin
         reviewSectionRefs: [`probability-foundations#${sectionId}`],
       },
       evaluation: { type: 'numeric', answers: [{ fieldId: 'answer', expected, roundingDigits }] },
-      solution: { steps, explanation, ...(numericErrorHint ? { numericErrorHint } : {}) },
+      solution: { steps, explanation, ...(numericErrorHint !== undefined ? { numericErrorHint } : {}) },
     } },
   }
 }
@@ -236,7 +236,7 @@ export const probabilityFoundationsFixedExerciseDefinitions = Object.freeze([
     'ある週の注文100件をすべて確認し、急ぎの注文20件のうち5件が不適合でした。100件から1件を一様に選ぶとき、急ぎの注文だったという条件のもとで不適合である確率を求め、小数第3位を四捨五入して小数第2位まで答えてください。',
     '0.25', 2, ['条件は「急ぎの注文」です。分母は急ぎの20件です。', '5/20=0.25 です。'],
     '条件付き確率 P(不適合｜急ぎ) は、条件に当てはまる20件に標本空間を絞り、その中の不適合5件を数えます。',
-    '条件に当てはまる注文の範囲を確認しましょう。'),
+    '条件に当てはまる注文の範囲を確認しましょう。', 2),
   fixedChoiceDefinition('conditional-direction', 'conditional',
     'ある週に作った製品40個をすべて検査し、勤務帯と判定を下の表に記録しました。40個から1個を一様に選ぶとき、不適合品だったという条件のもとで夜勤製である確率について、計算と値の両方が正しいものを選んでください。値は小数第3位を四捨五入しています。',
     ['夜勤16個のうちの不適合品5個で、5÷16≒0.31。', '製品全体40個のうちの夜勤の不適合品5個で、5÷40≒0.13。', '製品全体40個のうちの夜勤16個で、16÷40=0.40。', '不適合品8個のうちの夜勤5個で、5÷8≒0.63。'], 3,

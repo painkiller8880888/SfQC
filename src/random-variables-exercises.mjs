@@ -42,7 +42,7 @@ function numericSource({ prompt, sectionIds, label, unit, answer, roundingDigits
   return {
     type: 'numeric',
     prompt,
-    ...(numericErrorHint ? { numericErrorHint } : {}),
+    ...(numericErrorHint !== undefined ? { numericErrorHint } : {}),
     ...(table ? { table } : {}),
     reviewSectionRefs: sectionIds.map(reviewRef),
     fields: [{ label, unit, roundingDigits }],
@@ -114,7 +114,7 @@ function fixedDefinition(exerciseId, sectionId, source, revision = 1) {
           })),
         },
         solution: { explanation: source.solution, steps: source.steps,
-          ...(source.numericErrorHint ? { numericErrorHint: source.numericErrorHint } : {}) },
+          ...(source.numericErrorHint !== undefined ? { numericErrorHint: source.numericErrorHint } : {}) },
       },
     },
   }
@@ -385,7 +385,7 @@ function numericIndependent({ prompt, answer, roundingDigits, sectionIds, label,
   return {
     type: 'numeric',
     prompt,
-    ...(numericErrorHint ? { numericErrorHint } : {}),
+    ...(numericErrorHint !== undefined ? { numericErrorHint } : {}),
     ...(table ? { table } : {}),
     reviewSectionRefs: sectionIds.map(reviewRef),
     fields: [{ label, unit, roundingDigits }],
