@@ -100,6 +100,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - random-variables: random-variable, distribution, expectation, variance
 - binomial-distribution: binomial-model, point-probability, cumulative, mean-variance
 - poisson-distribution: poisson-model, point-probability, cumulative, mean-variance, binomial-approximation
+- normal-distribution: normal-model, standardization, probability-calc, normality-check
 - qc-seven-tools: pareto, cause-effect, check-sheet, histogram, scatter, graphs, stratification
 - new-qc-tools: affinity, relations, tree, matrix, arrow, pdpc, matrix-data
 - sampling-distributions: common, t, chi-square, f

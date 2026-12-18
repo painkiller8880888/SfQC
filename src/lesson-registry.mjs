@@ -21,6 +21,8 @@ import {
 } from './probability-foundations-exercises.mjs'
 import { probabilityOverviewRows } from './probability-foundations-data.mjs'
 import { poissonLesson } from './poisson-lesson.mjs'
+import { normalLesson } from './normal-lesson.mjs'
+import { normalCategories, normalInlineDefinitions, normalTypes } from './normal-exercises.mjs'
 import { poissonCategories, poissonInlineDefinitions, poissonTypes } from './poisson-exercises.mjs'
 import { binomialCategories, binomialInlineDefinitions, binomialTypes } from './binomial-exercises.mjs'
 import {
@@ -1829,7 +1831,7 @@ const lessons = [
     ],
     credit: '主要な例、数値、図、演習は独自に作成。OpenStaxの参照は概念の確認に限る。',
   },
-  plannedLesson('normal-distribution', 'probability-distributions', '正規分布', '正規分布を標準化し、条件を確認して確率を計算する。', [], ['random-variables', 'math-powers-roots'], ['SRC-0021']),
+  normalLesson(sourceRefsFor(['SRC-0021'])),
   {
     availability: 'included',
     lessonId: 'binomial-distribution',
@@ -2070,6 +2072,7 @@ const exerciseCatalog = {
       exerciseIds: [...exerciseIds],
     })),
     ...poissonCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'poisson-distribution', categoryId, title, exerciseIds })),
+    ...normalCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'normal-distribution', categoryId, title, exerciseIds })),
     ...binomialCategories.map(({ id: categoryId, title, exerciseIds }) => ({
       lessonId: 'binomial-distribution', categoryId, title, exerciseIds,
     })),
@@ -2171,6 +2174,7 @@ const exerciseCatalog = {
       types: randomVariablesGeneratorTypes.map((type) => ({ ...type })),
     },
     { generatorId: 'poisson-independent', types: poissonTypes.map((type) => ({ ...type, mode: /** @type {'index' | 'seed'} */ (type.mode) })) },
+    { generatorId: 'normal-independent', types: normalTypes },
     { generatorId: 'binomial-independent', types: binomialTypes.map((type) => ({
       ...type, mode: /** @type {'index' | 'seed'} */ (type.mode),
     })) },
@@ -2522,6 +2526,12 @@ const exerciseCatalog = {
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'poisson-independent', typeId, minimum, maximum } })),
     ...binomialInlineDefinitions,
     ...poissonInlineDefinitions,
+    ...normalInlineDefinitions,
+    ...normalTypes.map(({ typeId, mode, minimum, maximum }) => ({
+      lessonId: 'normal-distribution', exerciseId: typeId, revision: 1,
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'normal-judgment' ? 'normal-judgment' : 'normal-calculation' },
+      generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'normal-independent', typeId, minimum, maximum },
+    })),
     ...binomialTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'binomial-distribution', exerciseId: typeId, revision: 1,
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'binomial-judgment' ? 'binomial-judgment' : 'binomial-calculation' },
@@ -2548,7 +2558,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 15,
+  curriculumRevision: 16,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

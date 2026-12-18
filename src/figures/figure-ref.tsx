@@ -14,6 +14,7 @@ import { ProbabilityConditionalGrid, ProbabilityEventGrid, ProbabilitySamplingSi
 import { RandomVariablesProcessVariance, RandomVariablesUniformDensity } from './random-variables'
 import { PoissonExposure, PoissonApproximation } from './poisson-figures'
 import { BinomialProbabilities, BinomialSequences } from './binomial-figures'
+import { NormalDensityFigure, NormalStandardFigure, NormalRegionFigure, NormalShapeFigure } from './normal-figures'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -22,6 +23,10 @@ export function FigureRef({ lesson, figureId }: Props) {
   const figure = lesson.figures.find((item) => item.figureId === figureId)
 
   if (!figure) return <p>参照先の図が見つかりません。</p>
+  if (figure.rendererRef === 'code:normal-density') return <NormalDensityFigure description={figure.altText} />
+  if (figure.rendererRef === 'code:normal-standardize') return <NormalStandardFigure description={figure.altText} />
+  if (figure.rendererRef === 'code:normal-regions') return <NormalRegionFigure description={figure.altText} />
+  if (figure.rendererRef === 'code:normal-shapes') return <NormalShapeFigure description={figure.altText} />
   if (figure.rendererRef === 'code:poisson-exposure') return <PoissonExposure description={figure.altText} />
   if (figure.rendererRef === 'code:poisson-binomial-approximation') return <PoissonApproximation description={figure.altText} />
   if (figure.rendererRef === 'code:binomial-sequences') return <BinomialSequences description={figure.altText} />
