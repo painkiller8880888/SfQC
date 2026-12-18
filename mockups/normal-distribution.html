@@ -2,7 +2,7 @@
 <html lang="ja"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>モックアップ v1: 正規分布（normal-distribution） #167</title>
+<title>モックアップ v4: 正規分布（normal-distribution） #167</title>
 <style>
   :root {
     --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
@@ -199,7 +199,7 @@
 </head>
 <body>
 <div class="status-bar">
-  <div><span class="tag">MOCKUP v1</span><span style="margin-left:8px;">Issue #167 新規教材制作 第2期 04A：正規分布</span></div>
+  <div><span class="tag">MOCKUP v4</span><span style="margin-left:8px;">Issue #167 新規教材制作 第2期 04A：正規分布</span></div>
   <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
 </div>
 <div class="shell">
@@ -218,7 +218,7 @@
 </nav>
 
 <section class="overview">
-  <p>ある工場では、ピストンリングの外径を測っています。これまでの記録から、工程が安定しているときの外径は、平均 50.00 mm、標準偏差 0.20 mm の正規分布に従うとみなせると見積もられています（この教材では、この 2 つの値を正しい値として扱います）。外径が 50.30 mm 以上のリングは太すぎ、49.70 mm 以下のリングは細すぎるとして、取り除きます。</p>
+  <p>ある工場では、ピストンリングの外径を測っています。これまでの記録から、工程が安定しているときの外径は、平均 50.00 mm、標準偏差 0.20 mm の正規分布に従うとみなせると見積もられています（この教材では、この 2 つの値を正しい値として扱います）。外径が 50.30 mm 以上のリングは太すぎ、49.70 mm 以下のリングは細すぎるとして、取り除きます。したがって、規格の内側（取り除かないリング）は 49.70 mm より大きく 50.30 mm より小さいものです。</p>
   <p>班長は「平均が 50.00 mm なのだから、外径はほぼ 50.00 mm のはずだ。ちょうど 50.30 mm のリングが何個あるかを数えれば、太すぎるリングの割合が分かる」と言いました。しかし、外径は連続した値で、ちょうど 50.30 mm になる確率は 0 です。このとき、50.30 mm 以上になる確率はいくつでしょうか。また、太すぎる・細すぎるのどちらでもなく、規格の内側（49.70 mm 〜 50.30 mm）に収まる確率はいくつでしょうか。</p>
   <div class="overview-plan">各節で、次を確かめます。
     <ol>
@@ -248,13 +248,13 @@
     <p>平均 μ は分布の中心の位置を、標準偏差 σ は広がりを決めます。確率変数の単元で、離散確率変数の期待値と分散を値と確率の和で求めました。連続確率変数の期待値と分散も、同じように「中心」と「散らばり」を表す量で、正規分布ではそれぞれ μ と σ² になります（連続の場合の求め方は、この教材では扱いません）。σ は分散の平方根で、0 より大きい値です。同じ σ で μ だけを変えると、形はそのままで左右に動きます。同じ μ で σ だけを変えると、中心の位置はそのままで高さと広がりが変わります。どの場合も、グラフ全体の面積は 1 です。図1で μ と σ を変えて、確かめてみましょう。</p>
 
     <div class="figure-card" id="fig1">
-      <div class="figure-caption">図1（操作できる図）：正規分布 N(μ, σ²) の密度のグラフ。ボタン（Tab・Enter・Space でも操作可）で平均 μ と標準偏差 σ を、スライダー（矢印キーでも操作可）で区間の端点 a・b（0.05 mm 刻み）を選ぶと、区間 a 〜 b の面積（確率）が塗られ、下に値が表示されます。これは外径とは別の例（ある部品の長さ、単位 mm）です。<strong>横軸は 22〜28 mm、縦軸は 0〜2.2（1/mm）に固定</strong>してあるので、μ を変えると山が横に動き、σ を小さくすると山が高く狭くなり（σ ＝ 0.2 mm では中心の密度が約 2.0 で、1 を超えます）、σ を大きくすると低く広がる変化を、同じ尺度で比べられます。a を b より大きくすると、小さい方を左端として面積を求めます。確率は丸める前の値で計算し、小数第5位を四捨五入して第4位まで表示します（丸めた値には「≈」、0 ではないが 0.0001 未満の値は「&lt; 0.0001」と表示します）。</div>
+      <div class="figure-caption">図1（操作できる図）：正規分布 N(μ, σ²) の密度のグラフ。ボタン（Tab・Enter・Space でも操作可）で平均 μ と標準偏差 σ を、スライダー（矢印キーでも操作可）で区間の端点 a・b（0.13 mm 刻み、22.00〜27.98 mm）を選ぶと、区間 a 〜 b の面積（確率）が塗られ、下に値が表示されます。これは外径とは別の例（ある部品の長さ、単位 mm）です。<strong>横軸は 22〜28 mm、縦軸は 0〜2.2（1/mm）に固定</strong>してあるので、μ を変えると山が横に動き、σ を小さくすると山が高く狭くなり（σ ＝ 0.2 mm では中心の密度が約 2.0 で、1 を超えます）、σ を大きくすると低く広がる変化を、同じ尺度で比べられます。a を b より大きくすると、小さい方を左端として面積を求めます。確率は丸める前の値で計算し、小数第5位を四捨五入して第4位まで表示します（丸めた値には「≈」、0 ではないが 0.0001 未満の値は「&lt; 0.0001」と表示します）。</div>
       <div class="ctl-label">平均 μ（mm）</div>
       <div class="pick" role="group" aria-label="平均 μ の選択" id="fig1-mu"></div>
       <div class="ctl-label">標準偏差 σ（mm）</div>
       <div class="pick" role="group" aria-label="標準偏差 σ の選択" id="fig1-sd"></div>
-      <div class="range-row"><label for="n-a">端点 a</label><input type="range" id="n-a" min="0" max="120" step="1" value="50"><span id="n-a-v"></span></div>
-      <div class="range-row"><label for="n-b">端点 b</label><input type="range" id="n-b" min="0" max="120" step="1" value="70"><span id="n-b-v"></span></div>
+      <div class="range-row"><label for="n-a">端点 a</label><input type="range" id="n-a" min="0" max="46" step="1" value="23"><span id="n-a-v"></span></div>
+      <div class="range-row"><label for="n-b">端点 b</label><input type="range" id="n-b" min="0" max="46" step="1" value="31"><span id="n-b-v"></span></div>
       <div id="norm-plot" class="dens"></div>
       <div class="legend-row"><span><span class="sw p"></span>区間 a 〜 b の面積（確率）</span></div>
       <div class="stepper-display" id="norm-display" style="margin-top:12px;"></div>
@@ -262,7 +262,7 @@
       <div class="fig-note">横軸は 22〜28 mm に固定しています。範囲の外にも、わずかですが確率が残っている場合があります（下の表示欄に数値で示します）。図を操作して得られた状態は保存されません。</div>
     </div>
 
-    <p>端点 a と b を同じ値にすると、区間の幅が 0 になり、面積も 0 になります。a と b を両端（22 mm と 28 mm）に動かして面積が 1 に近づいても、図の範囲の外にわずかな確率が残る場合は、面積がちょうど 1 にはなりません。</p>
+    <p>端点 a と b を同じ値にすると、区間の幅が 0 になり、面積も 0 になります。a と b を両端（22.00 mm と 27.98 mm）に動かして面積が 1 に近づいても、図の範囲の外にわずかな確率が残る場合は、面積がちょうど 1 にはなりません。</p>
     <table class="data-table">
       <caption>離散分布と正規分布の対比（確率の求め方）</caption>
       <thead><tr><th>確かめること</th><th>離散確率変数（二項分布・ポアソン分布）</th><th>連続確率変数（正規分布）</th></tr></thead>
@@ -412,7 +412,7 @@
 両側（外側）　P(X ≦ 49.70 または X ≧ 50.30) ＝ 0.0668 ＋ 0.0668 ＝ 0.1336
 区間（内側）　P(49.70 ≦ X ≦ 50.30) ＝ P(−1.5 ≦ Z ≦ 1.5) ＝ 1 − 0.1336 ＝ 0.8664
 　　　　　　　　または Φ(1.5) − Φ(−1.5) ＝ 0.9332 − 0.0668 ＝ 0.8664</div>
-    <p>区間の確率は、「大きい側の下側確率 − 小さい側の下側確率」で求めます。式を書くときは、<strong>区間の端点の順序</strong>（小さい側が a、大きい側が b）をそろえます。連続確率変数では境界の 1 点の確率が 0 なので、「以上」と「より大きい」、「以下」と「未満」は同じ確率になります。</p>
+    <p>区間の確率は、「大きい側の下側確率 − 小さい側の下側確率」で求めます。規格の内側は条件式では 49.70 ＜ X ＜ 50.30 ですが、連続確率変数では端点（ちょうど 49.70 mm、ちょうど 50.30 mm）の確率が 0 なので、端点を含めても含めなくても確率は同じです。条件式（どのリングを取り除くか）と、確率が等しいこと（端点の確率が 0 であること）は別のことです。式を書くときは、<strong>区間の端点の順序</strong>（小さい側が a、大きい側が b）をそろえます。連続確率変数では境界の 1 点の確率が 0 なので、「以上」と「より大きい」、「以下」と「未満」は同じ確率になります。</p>
     <table class="data-table">
       <caption>言葉と式の対応（導入の例 N(50.00, 0.20²) の、標準化した範囲）</caption>
       <thead><tr><th>言葉</th><th>Z の式</th><th>求め方</th><th>確率（表から）</th></tr></thead>
@@ -420,7 +420,7 @@
         <tr><th>50.30 mm 以上（太すぎ）</th><td>Z ≧ 1.5</td><td>1 − Φ(1.5)</td><td class="num">0.0668</td></tr>
         <tr><th>49.70 mm 以下（細すぎ）</th><td>Z ≦ −1.5</td><td>対称性で 1 − Φ(1.5)</td><td class="num">0.0668</td></tr>
         <tr><th>どちらか（規格の外側）</th><td>|Z| ≧ 1.5</td><td>2 × (1 − Φ(1.5))</td><td class="num">0.1336</td></tr>
-        <tr><th>規格の内側</th><td>−1.5 ≦ Z ≦ 1.5</td><td>2 × Φ(1.5) − 1</td><td class="num">0.8664</td></tr>
+        <tr><th>規格の内側（49.70 ＜ X ＜ 50.30）</th><td>−1.5 ＜ Z ＜ 1.5（確率は −1.5 ≦ Z ≦ 1.5 と同じ）</td><td>2 × Φ(1.5) − 1</td><td class="num">0.8664</td></tr>
       </tbody>
     </table>
     <p>表の確率を足し引きするときは、<strong>丸めを最後に 1 回だけ</strong>行うのが原則ですが、表の値そのものが小数第4位までに丸められています。そのため、表の値を足し引きして出した最終桁は、丸める前の値から出した最終桁と、1 だけずれることがあります。例えば、P(−1 ≦ Z ≦ 1) を表から計算すると 2 × 0.8413 − 1 ＝ 0.6826 ですが、丸める前の値は約 0.68269 で、小数第4位に丸めると 0.6827 です。この教材の演習では、<strong>問題文の表の値を使って計算した結果</strong>を正答とし、ずれが出る組合せは選んでいません（表の規約と採点の許容差の扱いは、本実装で採点契約と照合します）。図3では、丸める前の値で計算して、最後に丸めて表示します。</p>
@@ -531,7 +531,7 @@
         <tr><th>P(|X| ＞ 2)（平均から標準偏差 2 個分より外側）</th><td class="num">0.0455</td><td class="num">0.0591</td><td class="num">0</td></tr>
       </tbody>
     </table>
-    <p>平均と標準偏差が同じでも、平均 ± 1 標準偏差の範囲に入る確率は、分布の形によって 0.58 〜 0.76 と変わります。「平均 ± 標準偏差の中に約 68 ％」は、<strong>正規分布の場合の値</strong>であって、どんな分布にも成り立つ値ではありません。一様分布のように範囲の外が 0 の分布では、標準偏差 2 個分より外側の確率は 0 です。</p>
+    <p>平均と標準偏差が同じでも、平均 ± 1 標準偏差の範囲に入る確率は、分布の形によって 0.58 〜 0.76 と変わります。「平均 ± 標準偏差の中に約 68 ％」は、<strong>正規分布の場合の値</strong>であって、どんな分布にも成り立つ値ではありません。図4の一様分布の裾確率が 0 になるのは、値のとりうる範囲（−√3 〜 +√3 ≒ −1.73 〜 +1.73）が、標準偏差 2 個分の範囲（−2 〜 2）の内側に収まるからです。値の範囲が有限なら必ず 0 になる、というわけではありません。同じ平均 0・標準偏差 1 でも、範囲が −√6 〜 +√6 ≒ −2.45 〜 +2.45 の左右対称な三角形の分布は、範囲が有限でも、標準偏差 2 個分より外側の確率が約 0.034 あります。</p>
     <p>したがって、正規モデルで確率を求めるときは、モデルを使ってよいかの判断を、結果とあわせて示します。「測定値の記録が左右対称の釣鐘型に見えるか」「値に下限・上限の影響がないか」「工程が安定しているか」の 3 点を、まず確かめます。確かめ方（ヒストグラムの見方や、正規性の検定）は、他の単元で扱います。</p>
     <details class="more-precise">
       <summary>もっと正確に：正規分布を使う理由と、中心極限定理への入口</summary>
@@ -614,9 +614,15 @@
 </div>
 
 <details class="annot" id="review-notes">
-  <summary><strong>【レビュー用・学習者向けには表示しない】このモックアップについて（メモ・v3）</strong></summary>
+  <summary><strong>【レビュー用・学習者向けには表示しない】このモックアップについて（メモ・v4）</strong></summary>
   <p style="margin:8px 0;">採点前に学習者が目にしないよう、既定では閉じています。数値の正答・正答位置はここには記載していません。</p>
   <ul>
+    <li><strong>v4 の変更（PR #180 レビュー コメント #7827178957 への対応）</strong>：<br>
+      <strong>Must-fix 1</strong> 図1の端点を 0.13 mm 刻み（22.00〜27.98 mm）にし、設問の標準化区間と一致する入力を 0 件にした。レビューメモから、設問の答えの数値を除去。<br>
+      <strong>Must-fix 2</strong> 第4節の一様分布の裾が 0 になる理由を、値域（−√3〜√3）が −2〜2 に収まることに結び付け、範囲が有限でも必ず 0 になるわけではない例（−√6〜√6 の左右対称な三角分布、標準偏差 2 個分より外側の確率 約 0.034）を追加。<br>
+      <strong>Must-fix 3</strong> 独立演習の採点結果を、採点したときの入力にひも付け、入力を変更したら再採点まで古い判定と解説を表示しないようにした。<br>
+      <strong>Must-fix 4</strong> 事例切替を挟んだ復習からの復帰で、作り直された復習リンクの位置を探して必ずそこへフォーカスを返す。解説の開閉は、記録した状態をそのまま復元し、自動で開かない。<br>
+      <strong>Should-fix</strong> 導入に「規格の内側は 49.70 ＜ X ＜ 50.30」を明記し、端点を含めても確率が同じなのは端点の確率が 0 だからであって、条件式と確率の等しさは別と区別した。図3の縦軸を「確率密度」に。画面の版表示を v4 に。検証記録を対象版ごとに対応づけた。</li>
     <li><strong>v3 の変更（PR #180 レビュー コメント #7826663401 への対応）</strong>：<br>
       <strong>Must-fix 1</strong> 3C の解説を訂正：Φ(2) ＝ 0.97724987 と表の 0.9772 の差は約 0.00004987（v2 の「0.00000013」は誤り）。両側確率は 2 倍なので、差が約 0.0001 になる、とこの値で説明した。<br>
       <strong>Must-fix 2</strong> 4A の誤答フィードバックを、「正規モデルの<strong>候補</strong>になる場面。ただし正規性の確認ではなく、使う前に観測値の記録で、対称性・外れ値・下限上限の影響を確かめる」に変更し、本文・正答解説とそろえた（v2 の「使える条件がそろった」は言い切りだった）。<br>
@@ -628,7 +634,7 @@
       <strong>Must-fix 2</strong> 3C の解説を、Φ(2) ＝ 0.977249…（小数第5位の 4 を切り捨てて 0.9772）に訂正（v1 の「0.97725…」は誤り）。図3の z ＝ 0 の「余事象は Z ＝ 0 だけ」を、「余事象は空集合」などに訂正（確率が同じ 0 でも事象は別）。<br>
       <strong>Must-fix 3</strong> 4B に「互いに独立に抜き取った 100 個」を追加し、72 個以上の確率（約 0.246）が成り立つ条件を解説に明記。4A・本文 4 節は、「連続・安定・小さな原因が多い」は正規モデルの<strong>候補</strong>になる条件であって、正規性の確認ではないと書き分けた。<br>
       <strong>Must-fix 4</strong> 図1を固定座標（横軸 22〜28 mm、縦軸 0〜2.2）にし、σ ＝ 0.2・0.5・1 と μ ＝ 24・25・26 を選べるようにした。σ ＝ 0.2 では中心の密度が約 2.0 で、キャプションの「1 を超える」を再現できる。端点 a ＞ b のときは、小さい方を左端とする旨を表示する。<br>
-      <strong>Must-fix 5</strong> 常時表示だった「このモックアップについて」「自己点検」を、既定で閉じる折りたたみ（レビュー用・学習者向けには表示しない）にし、正答位置・数値解答の記述を除去。判断2を「Z ≧ 1.75」に変更し、答え（0.0401）が本文の値と別になるようにした。<br>
+      <strong>Must-fix 5</strong> 常時表示だった「このモックアップについて」「自己点検」を、既定で閉じる折りたたみ（レビュー用・学習者向けには表示しない）にし、正答位置・数値解答の記述を除去。判断2を別の値の設問に変更し、答えが本文の値と別になるようにした。<br>
       <strong>Must-fix 6</strong> 数値入力が <code>+1.5</code>・全角の数字・全角の符号を受理するようにした（実行確認済み）。形式エラーの案内も、符号を許す文言に変更。<br>
       <strong>Must-fix 7</strong> 「演習に戻る」を、復習リンクそのもの（起点）へ戻すように変更し、復習の入れ子を積み、独立演習では事例番号も保持して戻す。前提単元への復習は、簡易画面で往復を示す。<br>
       <strong>Must-fix 8</strong> 第1節に、真の外径が 50.30 mm になる確率 0 と、丸めた記録で「50.30 mm」と書かれる頻度の違いを追記。「密度 × 幅」が使えるのは高さが一定のときだけで、正規分布は曲線の下の面積を使うことを一貫させた。<br>
@@ -644,11 +650,17 @@
     <li><strong>コード描画</strong>：図1（N(μ, σ²) の密度と区間の面積、SVG）、図2（X と Z の対応、SVG）、図3（標準正規分布の片側・両側・区間、SVG）、図4（正規分布と、平均・標準偏差を合わせた別の形の分布の比較、SVG）はすべてコード描画で、生成画像は使っていません。図の内容は表示欄の式・本文の表でも分かります。図の範囲：図1 は横軸 22〜28 mm・縦軸 0〜2.2 に固定し、図3・図4 は横軸 −4 〜 4 に限り、範囲外の確率は「表示範囲の外の確率」として数値で示しています（図3・図4 の正規分布は約 0.00006。図1 は μ・σ により 0 から約 0.0228 まで変わり、例えば μ ＝ 24、σ ＝ 1 では約 0.0228）。本実装では <code>src/figures/</code> にレンダラーを置く想定です（registry の figure 定義案：<code>normal-density-area</code>・<code>normal-standardization</code>・<code>standard-normal-probability</code>・<code>normal-shape-comparison</code>、kind: 'cartesian'）。</li>
     <li><strong>Issue の数理・検証上の重点への対応</strong>：σ ＞ 0＝第1節の式・「もっと正確に」・第2節の式。Z の符号・単位＝第2節本文・図2・演習 2A。平均で左右 0.5＝第3節の式と図3（z ＝ 0）。対称性＝第3節の式・演習 3B。裾・補集合＝第3節の式・演習 3A。区間端点の順序＝第3節本文（小さい側が a、大きい側が b）・演習 3B。密度と確率の区別＝第1節本文・演習 1A。面積の正規化（全体が 1）＝第1節・図1・演習 1B。CDF（分布表）の規約・丸め・採点許容差＝第3節本文・「もっと正確に」・演習 3C、<strong>採点許容差の具体的な値は本実装（#168）で question-grading と照合して決める引継ぎ事項</strong>（モックは表示桁に丸めた正答との一致で採点）。極端な裾・描画範囲の切断＝図の注記と「表示範囲の外の確率」の数値表示。<strong>極端な裾や図の描画範囲の外を、確率 0 と混同しない</strong>よう、図1・図3の表示欄に範囲外の確率（&lt; 0.0001 または約 0.00006）を明示しています。</li>
     <li><strong>出典</strong>：OpenStax Introductory Statistics 2e §6.1「The Standard Normal Distribution」、§6.2「Using the Normal Distribution」を <strong>2026-12-18 に実際に開いて照合</strong>しました（z 得点の定義と符号、標準正規分布、尺度の違う値の比較、経験則 68–95–99.7、左側の面積と余事象、連続分布で「＜」と「≦」が同じこと）。例・設問・表と図のデータはすべて独自作成で、原文・例題は転載していません。<strong>表記の違い</strong>：OpenStax は X ～ N(μ, σ)（2 つ目が標準偏差）、この教材は N(μ, σ²)（2 つ目が分散）で、第1節「もっと正確に」で注意を促しています。公式範囲は SRC-0021（シラバス対応表 L2 p.1「統計的方法の基礎」◎、前提マップ上は <code>random-variables</code>・<code>math-powers-roots</code>）と照合しました（<code>docs/curriculum</code> の記述を確認。公式の PDF 原本は今回は開いていません）。</li>
-    <li><strong>検算（実施した内容）</strong>：本文・演習・図・選択肢・解説の全数値を、<strong>図のコード（JavaScript の erf の多項式近似）とは別に、Python の <code>math.erf</code> による高精度計算</strong>で独立に照合しました。主な値：Φ の抜粋表 11 点（全て小数第4位の丸めと一致）、導入の 0.0668・0.1336・0.8664、μ ± σ・2σ・3σ の 0.6827・0.9545・0.9973、演習の正答（数値は PR 本文に記録。学習画面には載せない）、表と丸め前で最終桁がずれる例（0.6826／0.6827、0.6678／0.6677、0.0456／0.0455）、図4の比較分布（ラプラス：0.7569・0.0591、一様：0.5774・0）。検算で<strong>2 件の誤りを見つけて修正しました</strong>：(a) 図4の表のラプラス分布の P(|X| ＞ 2) を最初 0.0590 と書いていたが正しくは 0.0591、(b) 演習 4B の「100 個中 81 個」は偶然では説明しにくい差（二項で P(X ≧ 81) ≒ 0.003）で、解説の「偶然のばらつき」と矛盾したため「72 個」（P(X ≧ 72) ≒ 0.25）に変更。さらに<strong>図の表示を全入力で実行検証</strong>しました：JavaScript の Φ 近似の誤差は 0.01 刻み・−4〜4 の全点で最大 7 × 10<sup>−8</sup>、図3（4 モード × 13 の z）と図1（3 × 3 × 41 × 5 通りの μ・σ・端点）の表示最終桁が高精度値と<strong>全件一致</strong>、NaN・Infinity なし。この過程で図3の z ＝ 0 の表示（「＝ ≈ 0.5」の二重表記、「P(−0.00 ≦ Z ≦ 0.00) ＝ &gt; 0.9999」、両側 z ＝ 0 が &gt; 0.9999）の不具合を見つけて修正しました。採点処理も全数値演習で実行し、正答・誤答・形式エラー・全角マイナス入力、形式エラー文言に数字を含まないこと、誤答ヒントに正答値を含まないことを確認しました。</li>
+    <li><strong>検算（実施した内容。対象版ごとに区別）</strong>：<br>
+      ・<strong>数値の独立検算</strong>：本文・演習・図・選択肢・解説の全数値を、図のコードとは別に Python の <code>math.erf</code> / <code>math.erfc</code> で照合（版によらず共通）。<br>
+      ・<strong>v1 → v2 までの図の検証</strong>：JavaScript の erf の多項式近似（誤差 約 7 × 10<sup>−8</sup>）に対して実施。v2 のレビューで、この近似では最終桁が変わる入力があると指摘され（μ ＝ 24、σ ＝ 0.2、a ＝ 22.95、b ＝ 23.60 など）、v3 で置き換えた。<br>
+      ・<strong>v3 の図の検証</strong>（対象 SHA <code>aa6dd3b</code>）：Φ を級数＋連分数の実装（−6〜6 で最大誤差 2.1 × 10<sup>−15</sup>）に変更。図1：3 × 3 × 121 × 121 ＝ 131,769 通りの端点（0.05 mm 刻み）の表示を高精度値と照合し、不一致なし。図3：4 モード × 16 の z（0.2 刻み）で不一致なし。<br>
+      ・<strong>v4 の図の検証</strong>（本版）：図1の端点の刻みを 0.13 mm（k ＝ 0〜46、47 点）に変えたため、3 × 3 × 47 × 47 の全端点組合せを検証し直した（結果は PR コメントに記録）。図3は v3 と同じ 4 × 16。<br>
+      ・<strong>DOM スタブ上の実行検証</strong>であり、実ブラウザでの確認ではない。</li>
     <li><strong>選択肢の品質（§5.3）</strong>：全選択式で、正答がちょうど 1 つ、誤答すべてに説明と復習先があることを実行で確認しました。正答位置は問題ごとに分散させ、選択肢の文字数は正答と誤答の差を数文字以内にそろえました（長さの差のみを理由とする不合格は、レビューで「不合格理由としない」と整理されています）。具体的な正答位置・数値は、学習画面から分離するため、このメモには記載しません（PR 本文に記録します）。</li>
+    <li><strong>図1と設問の重複（v4 の扱い）</strong>：図1の端点は、v3 では 0.05 mm 刻みで、μ・σ を選ぶと設問と<strong>同じ標準化区間</strong>（例：3B と同じ区間）を作れた（レビュー指摘）。v4 では端点を 0.13 mm 刻みにして、図1の入力から作れる標準化区間が、片側・区間・両側のどの設問の標準化区間とも<strong>一致しない</strong>ことを、全入力の列挙で確認した（一致 0 件）。なお、別の区間が<strong>たまたま同じ確率値</strong>になる入力は残る（件数は PR コメントに記録）。これは設問と別の区間の確率が偶然同じになったもので、学習者が図1から設問の標準化区間を知ることはできない。この偶然の一致を完全になくすには、図1の表示桁を落とすか、値を伏せる必要があり、図の教育目的（面積と確率の関係を確かめる）を損なうため、許容した。許容できるかの判断はレビュー担当にお願いしたい。</li>
     <li><strong>未検証（確認済みとしない）</strong>：<strong>実ブラウザ（Chrome / Browser Use）での表示と操作は一切未確認です</strong>。具体的には、1280px/320px × Light/Dark の表示（はみ出し・横スクロール・表・図・コントラスト）、キーボード操作と可視フォーカス、「もっと正確に」の開閉、事例切替・採点・復習からの復帰（入れ子を含む）、操作できる図のキーボード・マウス・タッチ、図の線・枠のコントラスト実測、図の 480 幅 SVG 内の 11px 文字の 320px での可読性、図の帯・曲線が軸に収まること（コード上は μ ± 4σ・−4〜4 に限定）、<code>npm run check</code>・<code>npm run build</code>。上の「検算」で述べた実行検証は、DOM のスタブ上でスクリプトを動かしたもので、<strong>実画面の確認の代わりにはなりません</strong>（担当：所有者または指定担当。対象：このモックのコミット SHA、1280/320px × Light/Dark、図の初期化・境界（σ ＝ 0.5 の高い密度、a ＝ b、z ＝ 0、一様分布の不連続）・採点・復習復帰・可視フォーカス）。<strong>sol_reviewer / astra_advisor による独立二重レビューも未実施</strong>です（AGENTS.md は実装変更に対する規則で、モック採用前の外部レビューは #165 の前例に倣いますが、新しい統計上の前提・式を含むため、独立レビューを推奨します）。</li>
     <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新、前提・任意復習の宣言変更、逆引き（確率から z を求める）・パーセント点、連続の期待値・分散の積分による導出、正規近似（二項分布・ポアソン分布の近似、後続）、中心極限定理（#169）、データの正規性の検定やヒストグラムによる確認（後続の単元）、標準正規分布表の全体（演習・解説で使う z だけを抜粋）。</li>
-    <li><strong>実装へ引き継ぐ技術的事項（モック採用を妨げない）</strong>：(1) 採点許容差と表の規約：表の値から求めた値を正答とする設問と、丸める前の値から求める設問の別、表示丸めと採点許容差の根拠を、question-grading の既存契約と照合して決める（#168 の担当が、全生成候補で「表の値から求めた値」と「丸める前の値から求めて丸めた値」の一致を検査し、一致しない組合せは出題しない、または許容差で両方を正答とする。解消の証拠：全入力の列挙検査）。(2) 図の Φ の実装：v3 で、級数＋連分数による高精度の実装（−4〜4 で誤差 約 2 × 10<sup>−15</sup>）に置き換えた。v2 の多項式近似（誤差 約 1.5 × 10<sup>−7</sup>）では、区間確率が 0.02275 の境界に近い入力（例：μ ＝ 24、σ ＝ 0.2、a ＝ 22.95、b ＝ 23.60 の真値は約 0.02275006）で最終桁が 0.0227 と表示されていた（正しくは 0.0228）。本実装では、この高精度の実装を検算用の別実装と全入力で照合し、保証できる表示桁（小数第4位）を示す。(3) 表の抜粋：このモックの表は演習で使う z だけの抜粋。本実装で載せる範囲と刻み（0.01 か 0.05 か）、表の置き場所（本文・折りたたみ）を決める。(4) 出典の版・節・確認日は #168 着手時に再照合する。</li>
+    <li><strong>実装へ引き継ぐ技術的事項（モック採用を妨げない）</strong>：(1) 採点許容差と表の規約：表の値から求めた値を正答とする設問と、丸める前の値から求める設問の別、表示丸めと採点許容差の根拠を、question-grading の既存契約と照合して決める（#168 の担当が、全生成候補で「表の値から求めた値」と「丸める前の値から求めて丸めた値」の一致を検査し、一致しない組合せは出題しない、または許容差で両方を正答とする。解消の証拠：全入力の列挙検査）。(2) 図の Φ の実装：v3 で、級数＋連分数による高精度の実装（−4〜4 で誤差 約 2 × 10<sup>−15</sup>）に置き換えた。v2 の多項式近似（誤差 約 1.5 × 10<sup>−7</sup>）では、区間確率が 0.02275 の境界に近い入力（例：μ ＝ 24、σ ＝ 0.2、a ＝ 22.95、b ＝ 23.60 の真値は約 0.02275006）で最終桁が 0.0227 と表示されていた（正しくは 0.0228）。本実装では、この高精度の実装を検算用の別実装と全入力で照合し、保証できる表示桁（小数第4位）を示す。(3) 表の抜粋範囲と刻み：このモックの表は、演習・解説で使う z だけの抜粋（0.25 刻み、0〜2.5 の 11 点）。本実装では、<strong>採用の判断基準</strong>を次のとおりとする：(a) 学習目標の「片側・両側・区間の確率を、表から求める」ために必要な z の範囲（少なくとも 0 〜 3.5 程度。裾を 0 としない例のため）を満たすこと、(b) 刻みは、学習者が標準化後の値（2 桁）をそのまま表で引ける 0.01 刻みを原則とし、紙面・画面の都合で 0.05 刻みにする場合は、補間の方法を本文で教えるか、設問の z を載っている値に限ること、(c) 表の規約（下側確率 Φ(z)）をキャプションに明記し、設問で使う表と本文の表が同じ規約であること。担当：#168 の制作担当、検証方法：registry の全設問の z が表の範囲・刻みに含まれることを全入力の列挙で確認、受入条件：表を引けない設問が 0 件。 (4) 出典の版・節・確認日は #168 着手時に再照合する。</li>
   </ul>
 </details>
 
@@ -702,11 +714,11 @@ function currentSectionOf(el){const s=el&&el.closest?el.closest('section.lesson-
 function returnToExercise(){
   const r=returnStack.pop();if(!r)return;
   document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
-  if(r.exId==='ie'&&r.caseIdx!==null&&r.caseIdx!==curCase){/* 事例が変わっていた場合は、元の事例の回答・採点・解説の開閉を復元して戻る */setCase(r.caseIdx,{noFocus:true});}
+  if(r.exId==='ie'&&r.caseIdx!==null&&r.caseIdx!==curCase){/* 事例が変わっていた場合は、元の事例の回答・採点・解説の開閉を復元して戻る */setCase(r.caseIdx,{noFocus:true});r.caseRestored=true;}
   // 入れ子：まだ戻り先が残っていれば、直前の復習先の「演習に戻る」を再表示
   if(returnStack.length){const prev=returnStack[returnStack.length-1];const sec=document.getElementById(prev.sectionId);let bar=sec.querySelector('.section-return');if(bar)bar.classList.add('show');}
-  // 事例を再描画した場合は元のリンクが作り直される。同じ復習リンクを探し直し、なければ設問の見出しへ
-  let target=(r.originEl&&document.body.contains(r.originEl))?r.originEl:null;
+  // 事例を再描画した場合は元のリンクが作り直される。同じ位置の復習リンクを探し直し、なければ設問の見出しへ
+  let target=(r.originEl&&document.body.contains(r.originEl)&&!(r.exId==='ie'&&r.caseRestored))?r.originEl:null;
   if(!target&&r.exId==='ie'){const links=document.querySelectorAll('#ie-feedback .review-link');target=links.length?links[Math.min(r.linkIdx||0,links.length-1)]:null;}
   if(!target)target=document.getElementById(r.exId+'-heading');
   target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
@@ -739,7 +751,8 @@ const EXT_CONTENT={
 };
 let extOrigin=null;
 function openExternalReview(exId,ref,trigger){
-  extOrigin={exId,ref,trigger,caseIdx:(exId==='ie'?curCase:null)};
+  const li=(exId==='ie'&&trigger)?Array.from(document.querySelectorAll('#ie-feedback .review-link')).indexOf(trigger):0;
+  extOrigin={exId,ref,trigger,linkIdx:Math.max(0,li),caseIdx:(exId==='ie'?curCase:null)};
   const c=EXT_CONTENT[ref]||{body:'この復習先の簡易表示は、本実装で該当単元の節に接続します。',q:null,choices:[]};
   document.getElementById('ext-review-title').textContent=(EXT_LABEL[ref]||ref)+'（簡易表示・モックでは単元間移動をしません）';
   document.getElementById('ext-review-body').innerHTML=c.body+(c.q?`<div style="margin-top:8px;"><strong>確認：</strong>${c.q}</div><div class="pick" id="ext-choices" style="justify-content:flex-start;margin:8px 0 0;">${c.choices.map((x,k)=>`<button type="button" data-k="${k}">${x.t}</button>`).join('')}</div><div id="ext-fb" style="margin-top:6px;" aria-live="polite"></div>`:'');
@@ -748,8 +761,10 @@ function openExternalReview(exId,ref,trigger){
 }
 function closeExternalReview(){
   const o=extOrigin;extOrigin=null;document.getElementById('ext-review').classList.remove('show');if(!o)return;
-  if(o.exId==='ie'&&o.caseIdx!==null&&o.caseIdx!==curCase)setCase(o.caseIdx,{noFocus:true});
-  const t=(o.trigger&&document.body.contains(o.trigger))?o.trigger:document.getElementById(o.exId+'-heading');
+  if(o.exId==='ie'&&o.caseIdx!==null&&o.caseIdx!==curCase){setCase(o.caseIdx,{noFocus:true});o.caseRestored=true;}
+  let t=(o.trigger&&document.body.contains(o.trigger)&&!(o.exId==='ie'&&o.caseRestored))?o.trigger:null;
+  if(!t&&o.exId==='ie'){const links=document.querySelectorAll('#ie-feedback .review-link');t=links.length?links[Math.min(o.linkIdx||0,links.length-1)]:null;}
+  if(!t)t=document.getElementById(o.exId+'-heading');
   t.scrollIntoView({block:'center'});t.focus({preventScroll:true});
 }
 document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
@@ -819,10 +834,10 @@ function renderChoice(id,ex){
   ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
   ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
 }
-function applyPick(id,k){
+function applyPick(id,k,opts){
   const ex=id==='ie'?ITEMS[curCase].ex:EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
   btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
-  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');if(!(opts&&opts.keepSolution))document.getElementById(id+'-solution').classList.add('show');}
   else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
 }
 function pick(id,k){STATE[id]=k;if(id==='ie'){const s=(IE_STATE[curCase]||(IE_STATE[curCase]={}));s.pick=k;s.solOpen=(ITEMS[curCase].ex.choices[k].ok===true);}applyPick(id,k);}
@@ -846,12 +861,14 @@ function areaPath(f,a,b,X,Y,n){if(!(b>a))return '';let d='M'+X(a).toFixed(2)+' '
 
 // ---- 図1：N(μ, σ²) の密度と区間の面積（固定座標：横軸は常に 22〜28 mm、縦軸は常に 0〜2.2） ----
 // μ・σ を変えても軸は変えないので、中心の移動と広がりの変化を同じ尺度で比べられる
-const MUS=[24,25,26],SDS=[0.2,0.5,1];const N0={mu:25,sd:0.5,a:24.5,b:25.5};const NG={...N0};
+const MUS=[24,25,26],SDS=[0.2,0.5,1];
 const FX0=22,FX1=28,FYMAX=2.2;
-function clampEnd(v){return Math.min(FX1,Math.max(FX0,Math.round(v*20)/20));}
+const FSTEP=0.13,FKMAX=46; // 端点は 22 + k × 0.13 mm（k ＝ 0〜46、最大 27.98 mm）。設問の標準化区間と一致する入力が出ない刻み
+function endAt(k){return Math.round((FX0+k*FSTEP)*100)/100;}
+const N0={mu:25,sd:0.5,a:endAt(23),b:endAt(31)};const NG={...N0}; // FX0・FSTEP・endAt の宣言後に初期値を作る（宣言順の誤りで実行が止まるのを防ぐ）
 function normRender(){
   const {mu,sd}=NG;const a=Math.min(NG.a,NG.b),b=Math.max(NG.a,NG.b);const swapped=NG.a>NG.b;
-  document.getElementById('n-a').value=String(Math.round((NG.a-FX0)*20));document.getElementById('n-b').value=String(Math.round((NG.b-FX0)*20));
+  document.getElementById('n-a').value=String(Math.round((NG.a-FX0)/FSTEP));document.getElementById('n-b').value=String(Math.round((NG.b-FX0)/FSTEP));
   document.getElementById('n-a-v').textContent=`a ＝ ${NG.a.toFixed(2)} mm`;
   document.getElementById('n-b-v').textContent=`b ＝ ${NG.b.toFixed(2)} mm`;
   document.querySelectorAll('#fig1-mu button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===mu)));
@@ -876,8 +893,8 @@ function normReset(){Object.assign(NG,N0);normRender();}
 document.getElementById('fig1-mu').innerHTML=MUS.map(v=>`<button type="button" data-v="${v}" onclick="normSet('mu',${v})">μ ＝ ${v}</button>`).join('');
 document.getElementById('fig1-sd').innerHTML=SDS.map(v=>`<button type="button" data-v="${v}" onclick="normSet('sd',${v})">σ ＝ ${v}</button>`).join('');
 function normSet(key,v){const grp=key==='mu'?'#fig1-mu':'#fig1-sd';const act=document.activeElement&&document.activeElement.closest(grp);NG[key]=v;normRender();if(act){const b=document.querySelector(`${grp} button[data-v="${v}"]`);if(b)b.focus();}}
-document.getElementById('n-a').addEventListener('input',e=>{NG.a=clampEnd(FX0+(+e.target.value)/20);normRender();});
-document.getElementById('n-b').addEventListener('input',e=>{NG.b=clampEnd(FX0+(+e.target.value)/20);normRender();});
+document.getElementById('n-a').addEventListener('input',e=>{NG.a=endAt(+e.target.value);normRender();});
+document.getElementById('n-b').addEventListener('input',e=>{NG.b=endAt(+e.target.value);normRender();});
 
 // ---- 図2：X と Z の対応（導入の N(50.00, 0.20²)） ----
 const XS=[49.70,49.80,49.90,50.00,50.10,50.20,50.30];let stdX=50.30;
@@ -918,7 +935,7 @@ function zRender(){
   s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/><line class="ref" x1="${X(0)}" y1="${T}" x2="${X(0)}" y2="${Y(0)}"/>`;
   for(let k=-4;k<=4;k+=1)s+=`<text x="${X(k)}" y="${Y(0)+15}" text-anchor="middle">${k}</text>`;
   [0,0.2,0.4].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
-  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">Z（単位なし）</text><text x="${L+4}" y="${T-4}">密度（1/Z）</text></svg>`;
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">Z（単位なし）</text><text x="${L+4}" y="${T-4}">確率密度</text></svg>`;
   document.getElementById('z-plot').innerHTML=s;
   const zs=z.toFixed(2),zero=(z===0);
   const tail=zero?0.5:1-Phi(z);let p,lab,comp,exact=false;
@@ -1038,7 +1055,7 @@ function renderCase(){
   document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、'+c.summary+'</p>';
 }
 function checkIeNum(){
-  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);const s=(IE_STATE[curCase]||(IE_STATE[curCase]={}));s.input=inp.value;
+  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);const s=(IE_STATE[curCase]||(IE_STATE[curCase]={}));s.input=inp.value;s.gradedInput=inp.value;
   document.getElementById('ie-solution').classList.remove('show');s.solOpen=false;
   if(v===null){inp.classList.add('input-error');showFeedback('ie','notice',FMT_ERR);s.graded='notice';return;}
   inp.classList.remove('input-error');
@@ -1048,12 +1065,21 @@ function checkIeNum(){
 function resetIe(){delete STATE.ie;delete IE_STATE[curCase];clearFeedback('ie');renderCase();}
 function restoreCase(){
   const c=ITEMS[curCase];const s=IE_STATE[curCase];if(!s)return;
-  if(c.ex){ if(s.pick!==undefined&&s.pick!==null){STATE.ie=s.pick;applyPick('ie',s.pick);} }
-  else{ const inp=document.getElementById('ie-input');inp.value=s.input||''; if(s.graded){ // 採点結果を再現（再採点ではなく、保存した結果を表示）
+  if(c.ex){
+    if(s.pick!==undefined&&s.pick!==null){STATE.ie=s.pick;applyPick('ie',s.pick,{keepSolution:true});}
+  }else{
+    const inp=document.getElementById('ie-input');inp.value=s.input||'';
+    // 保存した採点結果は、採点したときの入力と同じ場合だけ表示する。入力を書き換えていたら、再採点するまで古い判定・解説は出さない
+    const stale=(s.graded&&s.gradedInput!==s.input);
+    if(s.graded&&!stale){
       if(s.graded==='notice'){inp.classList.add('input-error');showFeedback('ie','notice',FMT_ERR);}
       else if(s.graded==='correct'){showFeedback('ie','correct','正解です。解説で、計算の手順を確かめましょう。');}
-      else{showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');} } }
-  if(s.solOpen)document.getElementById('ie-solution').classList.add('show');
+      else{showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');}
+    }
+    if(stale){s.graded=null;s.solOpen=false;} // 古い判定は破棄（再採点で作り直す）
+  }
+  // 解説の開閉は、記録した状態をそのまま反映する（自動で開かない）
+  document.getElementById('ie-solution').classList.toggle('show',!!s.solOpen);
 }
 function setCase(k,opts){if(k===curCase&&!(opts&&opts.force))return;ieSnap();curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();restoreCase();if(!(opts&&opts.noFocus)){const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}}
 
