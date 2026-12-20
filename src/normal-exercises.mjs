@@ -26,6 +26,50 @@ export function normalLookup(zs, area = 'cdf') {
   }
 }
 const round = n => Number(n.toFixed(4))
+const decimal = n => Number(n.toFixed(4))
+const fixedRegions = [
+  ['tail',1.25],['tail',1.75],['tail',1.5],['tail',3],
+  ['two',2],['two',1.5],['two',2.5],
+  ['interval',-.5,1.5],['interval',-1,1],['interval',-.75,1.25],['interval',-1.5,1.5],
+]
+function overlapsExample(mode,a,b) {
+  const near = (x,y) => Math.abs(x-y)<1e-9
+  return fixedRegions.some(([m,l,r]) => {
+    if (mode===m && mode!=='interval') return near(a,l)
+    if (mode===m && mode==='interval') return (near(a,l)&&near(b,r)) || (near(-b,l)&&near(-a,r))
+    if (mode==='two' && m==='interval') return near(l,-a)&&near(r,a)
+    if (mode==='interval' && m==='two') return near(a,-l)&&near(b,l)
+    return false
+  })
+}
+function variedLookup(zs, index) {
+  const targets = zs.map(z=>Math.round(Math.abs(z)*100))
+  const rows = targets.map(n=>Math.floor(n/10))
+  const cols = targets.map(n=>n%10)
+  // Use different positions for the requested cells, preserving ascending table order.
+  for (const offset of [[-2,-1],[1,2],[-1,1]][index%3]) {
+    const r=Math.max(0,rows[index%rows.length]+offset)
+    if (!rows.includes(r)) rows.push(r)
+  }
+  for (const offset of [[-3,-1],[1,3],[-2,2]][Math.floor(index/3)%3]) {
+    const c=cols[index%cols.length]+offset
+    if (c>=0 && c<=9 && !cols.includes(c)) cols.push(c)
+  }
+  const rs=[...new Set(rows)].sort((a,b)=>a-b), cs=[...new Set(cols)].sort((a,b)=>a-b)
+  return {caption:'下側累積確率 Φ(z)＝P(Z≤z)（小数第4位）',rowHeaderLabel:'z（小数第1位まで）',
+    columnLabels:cs.map(c=>'第2位 '+c),
+    rows:rs.map(r=>({label:(r/10).toFixed(1),values:cs.map(c=>normalCdf((r*10+c)/100).toFixed(4))}))}
+}
+function ambiguousLookup(table, mode, a, b, answer) {
+  const cells=table.rows.flatMap(row=>row.values.map((value,i)=>({
+    z:Math.round(Number(row.label)*100)+Number(table.columnLabels[i].slice(-1)), value:Number(value),
+  })))
+  const az=Math.round(Math.abs(a)*100), bz=Math.round(Math.abs(b)*100)
+  if (mode!=='interval') return cells.some(c=>c.z!==az && round((1-c.value)*(mode==='two'?2:1))===round(answer))
+  // Swapping the two magnitudes gives the same sum by symmetry.
+  return cells.some(l=>cells.some(r=>!((l.z===az && r.z===bz) || (l.z===bz && r.z===az))
+    && round(r.value-(1-l.value))===round(answer)))
+}
 // Exclude candidates whose region and displayed value can be reproduced in a figure.
 const figureIntervals = []
 for (const mu of [24,25,26]) for (const sd of [.2,.5,1])
@@ -49,9 +93,9 @@ const fixed = [
     ['密度の単位は1/mmです。','点の幅は0なので、連続モデルでの点確率は0です。'],[model,'random-variables#distribution'],
     [['高さと点確率を区別しましょう。',[model]],null,['区間内で密度は変化します。',[model]],['密度を確率として1から引けません。',[model]]]),
   choice('平均20.0 mmの二つの正規工程P、Qの標準偏差はそれぞれ0.1 mm、0.4 mmです。分布の形を選んでください。',
-    ['Pは高く狭く、Qは低く広い。中心と全体の面積は同じ。','Pの中心はQより左。','Qの全体の面積が大きい。','平均が同じなので形も同じ。'],0,
+    ['Pは高く狭い。Qは低く広い。','Pは低く広い。Qは高く狭い。','PもQも高く狭い。','PもQも低く広い。'],0,
     ['平均が同じなので中心は同じです。','標準偏差が小さいPは狭く高く、どちらの面積も1です。'],[model],
-    [null,['標準偏差は中心の位置を変えません。',[model]],['全体の確率はどちらも1です。',[model]],['広がりには標準偏差が関係します。',[model]]]),
+    [null,['標準偏差と高さの関係を確認しましょう。',[model]],['Qの広がりを確認しましょう。',[model]],['Pの広がりを確認しましょう。',[model]]]),
   numeric('金属板の厚さは平均12.0 mm、標準偏差0.4 mmの正規分布に従うとみなせます。11.5 mmの標準化した値Zを符号付きで求めてください。',-1.25,'Z','',
     ['Z＝(11.5−12.0)/0.4＝−1.25です。単位はありません。'],[std],'平均との差と標準偏差の使い方を確認しましょう。'),
   choice('平均80.0 mm、標準偏差2.5 mmの部品で84.0 mmを標準化しました。段階1：84−80＝4、段階2：σ＝2.5、段階3：4×2.5＝10、段階4：Z＝10。最初に誤った段階を選んでください。',
@@ -62,10 +106,10 @@ const fixed = [
   numeric('抵抗値Rは平均100 Ω、標準偏差5.0 Ωの正規分布に従うとみなせます。97.5 Ω以上107.5 Ω以下になる確率を表の値で求めてください。',.6247,'P(97.5≤R≤107.5)','',
     ['下端は(97.5−100)/5＝−0.5、上端は(107.5−100)/5＝1.5です。','Φ(−0.5)＝1−0.6915＝0.3085です。区間は0.9332−0.3085＝0.6247です。'],[prob,std],'両端の標準化と累積確率の引く順序を確認しましょう。',normalLookup([.4,.49,.5,.51,.6,1.4,1.49,1.5,1.51,1.6])),
   choice('P(|Z|≥2)を表のΦ(2.00)＝0.9772から求めると0.0456です。丸め前の値から小数第4位に丸めると0.0455です。両者について選んでください。',
-    ['表の値だけが正しい。','丸め前の値だけが正しい。','どちらかが計算ミスである。','表の丸めによる差です。指定された精度と方法を確認します。'],3,
+    ['表の計算だけが正しく、丸め前の計算は誤り。','丸め前の計算だけが正しく、表の計算は誤り。','両方とも計算が誤り。','両方とも指定された方法では正しく、丸めで差が出る。'],3,
     ['表からは2×(1−0.9772)＝0.0456です。','丸め前の両側確率は約0.0455003で、0.0455です。'],[prob],
     [['表自体が丸められています。',[prob]],['表を使う指定も確認しましょう。',[prob]],['丸めによる差を確認しましょう。',[prob]],null]),
-  choice('次のうち正規モデルでそのまま近似するのが最も不適切な記録を選んでください。',
+  choice('正規モデルをそのまま使う際に、離散性と右への偏りの両方を確認すべき記録を選んでください。',
     ['安定工程の連続した外径','多数の小さな原因で決まる連続した厚さ','0に集まり右に長く伸びる不適合品の個数','設定値の周りに散らばる連続した温度'],2,
     ['不適合品の個数は離散的で、右に偏った形です。','他の連続測定値も形や工程の安定性を確認してからモデルを使います。'],[check],
     [['候補でも形の確認が必要です。他の記録と比較しましょう。',[check]],['小さな原因の和でも正規性の確認が必要です。',[check]],null,['設定値の周りでも形を確認しましょう。',[check]]]),
@@ -127,20 +171,21 @@ export function normalCandidates(typeId) {
     candidateCache.set(typeId,out)
     return structuredClone(out)
   }
-  const zs = [.35,.45,.55,.65,.85,.95,1.05,1.15,1.25,1.35,1.45,1.55,1.65,1.75,1.85,1.95,2.05,2.15,2.25,2.35,2.45,2.55,2.65,2.75,2.85,2.95]
-  const audit = {total:0,order:0,rounding:0,direct:0,figure:0,accepted:0}
+  const zs = [.32,.47,.58,.63,.84,.96,1.07,1.18,1.24,1.36,1.43,1.56,1.67,1.76,1.88,1.97,2.08,2.17,2.28,2.37,2.46,2.57,2.68,2.77,2.86,2.97]
+  const audit = {total:0,order:0,rounding:0,direct:0,ambiguous:0,figure:0,example:0,accepted:0}
   for (const a of zs) for (const b of typeId === 'normal-interval' ? zs : [a]) {
     audit.total++
     if (typeId === 'normal-interval' && b <= a) { audit.order++; continue }
     const lo = typeId === 'normal-interval' ? -a : a
+    if (overlapsExample(typeId==='normal-interval'?'interval':typeId==='normal-two-tail'?'two':'tail',lo,b)) { audit.example++; continue }
     const value = typeId === 'normal-interval' ? normalInterval(lo,b) : normalSurvival(a)*(typeId === 'normal-two-tail' ? 2 : 1)
     const tableValue = typeId === 'normal-interval' ? normalTableValue(b)-(1-normalTableValue(a))
       : (1-normalTableValue(a))*(typeId === 'normal-two-tail' ? 2 : 1)
     if (round(value) !== round(tableValue)) { audit.rounding++; continue }
-    const table = normalLookup(typeId === 'normal-interval'
-      ? [a,b,Number((a-.1).toFixed(2)),Number((b+.1).toFixed(2))]
-      : [a,Number((a-.1).toFixed(2)),Number((a+.1).toFixed(2))])
+    const table = variedLookup(typeId === 'normal-interval' ? [a,b] : [a],out.length)
     if (table.rows.some(row => row.values.some(cell => Number(cell) === round(tableValue)))) { audit.direct++; continue }
+    const mode=typeId==='normal-interval'?'interval':typeId==='normal-two-tail'?'two':'tail'
+    if (ambiguousLookup(table,mode,lo,b,tableValue)) { audit.ambiguous++; continue }
     if (figureReveals(lo,b,typeId === 'normal-interval' ? 'interval' : typeId === 'normal-tail' ? 'tail' : 'two',tableValue)) { audit.figure++; continue }
     out.push({a:lo,b})
   }
@@ -157,16 +202,17 @@ export function generateNormalExercise(typeId,input) {
   if (!Number.isInteger(input) || input < 1 || input > 65535) throw new RangeError('invalid seed')
   const candidates = normalCandidates(typeId)
   const {a,b} = candidates[(input-1)%candidates.length]
-  const mu = 80, sigma = 4, x = mu+a*sigma, y = mu+b*sigma
-  if (typeId === 'normal-z') return numeric('長さは平均80 mm、標準偏差4 mmの正規分布に従うとみなせます。'+x+' mmを標準化してください。',a,'Z','',
-    ['Z＝('+x+'−80)/4＝'+a+'です。単位はありません。'],[std],'平均との差と標準偏差を確認しましょう。')
+  const mu = [42,65,83,110,125][(input-1)%5], sigma = [2,3,5,8][Math.floor((input-1)/5)%4]
+  const x = decimal(mu+a*sigma), y = decimal(mu+b*sigma)
+  if (typeId === 'normal-z') return numeric('長さは平均'+mu+' mm、標準偏差'+sigma+' mmの正規分布に従うとみなせます。'+x+' mmを標準化してください。',a,'Z','',
+    ['Z＝('+x+'−'+mu+')/'+sigma+'＝'+a+'です。単位はありません。'],[std],'平均との差と標準偏差を確認しましょう。')
   const interval = typeId === 'normal-interval', two = typeId === 'normal-two-tail'
   const za = Math.abs(a), zb = Math.abs(b)
   const value = interval ? normalTableValue(b)-(1-normalTableValue(za)) : (1-normalTableValue(za))*(two ? 2 : 1)
-  const label = interval ? 'P('+x+'≤X≤'+y+')' : two ? 'P(|X−80|≥'+(x-80)+')' : 'P(X≥'+x+')'
-  const prompt = '長さX（mm）は平均80、標準偏差4の正規分布に従うとみなせます。'+label+'を表の値から小数第4位まで求めてください。'
+  const label = interval ? 'P('+x+'≤X≤'+y+')' : two ? 'P(|X−'+mu+'|≥'+decimal(a*sigma)+')' : 'P(X≥'+x+')'
+  const prompt = '長さX（mm）は平均'+mu+'、標準偏差'+sigma+'の正規分布に従うとみなせます。'+label+'を表の値から小数第4位まで求めてください。'
   const steps = interval ? ['両端のZは'+a+'と'+b+'です。','Φ('+b+')＝'+normalTableValue(b).toFixed(4)+'、Φ(−'+za+')＝1−'+normalTableValue(za).toFixed(4)+'です。','差は'+round(value).toFixed(4)+'です。']
     : ['標準化すると z＝'+za+'です。','右裾は1−'+normalTableValue(za).toFixed(4)+'です。',two ? '左右を足して'+round(value).toFixed(4)+'です。' : '右裾は'+round(value).toFixed(4)+'です。']
   return numeric(prompt,round(value),label,'',steps,[prob,std],'境界の標準化と表の示す面積を確認しましょう。',
-    normalLookup(interval ? [za,zb,Number((za-.1).toFixed(2)),Number((zb+.1).toFixed(2))] : [za,Number((za-.1).toFixed(2)),Number((za+.1).toFixed(2))]))
+    variedLookup(interval ? [za,zb] : [za], ((input-1)%candidates.length)))
 }

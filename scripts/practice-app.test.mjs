@@ -4677,3 +4677,49 @@ test('numeric hints survive review and reset on regeneration without changing fi
     await app.close()
   }
 })
+
+test('normal exercises clear edited grades and restore nested review state', async () => {
+  const app = await createHarness({viewportWidth:320,viewportHeight:820})
+  const {window}=app.dom
+  const random=Math.random
+  Math.random=()=>0.2
+  try {
+    for (const independent of [false,true]) {
+      await app.remountAt(independent ? '#/course/normal-distribution/practice' : '#/lesson/normal-distribution/probability-calc')
+      const card=()=>independent
+        ? app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+        : app.host.querySelector('[data-exercise-id="upper-tail"]')
+      const answer=independent
+        ? getExerciseGradingData(generateLessonExercise('normal-distribution',card().dataset.exerciseId,Number(card().dataset.practiceSeed))).evaluation.answers[0].expected
+        : '0.1056'
+      const submit=()=>act(async()=>card().querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})))
+      await changeTextInput(window,card().querySelector('input[type="text"]'),String(answer))
+      await submit()
+      assert.match(card().querySelector('.ds-exercise-feedback').textContent,/正解/u)
+      assert.equal(card().querySelector('details').open,true)
+      const saved=window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+      await changeTextInput(window,card().querySelector('input[type="text"]'),'0.9')
+      assert.equal(card().querySelector('.ds-exercise-feedback').textContent,'')
+      assert.equal(card().querySelector('details').open,false)
+      await click(card().querySelector('.ds-practice-question-heading a[href*="standardization"]'))
+      await settleEffects(window)
+      assert.match(window.location.hash,/normal-distribution\/standardization/u)
+      const second=app.host.querySelector('a[href*="math-powers-roots/units"][data-nav-intent="review"]')
+      assert.ok(second)
+      await click(second)
+      await settleEffects(window)
+      assert.match(window.location.hash,/math-powers-roots\/units/u)
+      await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+      await settleEffects(window)
+      await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+      await settleEffects(window)
+      assert.equal(card().querySelector('input[type="text"]').value,'0.9')
+      assert.equal(card().querySelector('.ds-exercise-feedback').textContent,'')
+      assert.equal(window.document.activeElement,card().querySelector('.ds-practice-question-heading a[href*="standardization"]'))
+      await submit()
+      assert.match(card().querySelector('.ds-exercise-feedback').textContent,/違います/u)
+      assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY),saved)
+      if (!independent) assert.equal(saved,null)
+    }
+  } finally { Math.random=random; await app.close() }
+})

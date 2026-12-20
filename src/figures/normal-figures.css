@@ -13,3 +13,8 @@
 .normal-other { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 3; }
 .normal-fill { fill: var(--accent); fill-opacity: .3; stroke: var(--accent); stroke-width: 1; }
 .normal-dot { fill: var(--accent); }
+@media (max-width: 480px) {
+  .normal-plot text { font-size: 20px; }
+  .normal-optional-tick { display: none; }
+  .normal-plot { min-width: 0; }
+}

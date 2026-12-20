@@ -39,7 +39,14 @@ export function normalDensity(x, mu = 0, sigma = 1) {
 
 export function normalInterval(a, b) {
   if (![a, b].every(Number.isFinite) || a > b) throw new RangeError('ordered finite endpoints required')
-  return a >= 0 ? normalSurvival(a) - normalSurvival(b) : normalCdf(b) - normalCdf(a)
+  if (a === b) return 0
+  const width = b - a
+  // For nearby endpoints, integrate locally to avoid cancellation between CDFs.
+  if (width * Math.max(1, Math.abs(a), Math.abs(b)) < 0.001) {
+    const mid = a + width / 2
+    return width * (normalDensity(a) + 4 * normalDensity(mid) + normalDensity(b)) / 6
+  }
+  return Math.max(0, a >= 0 ? normalSurvival(a) - normalSurvival(b) : normalCdf(b) - normalCdf(a))
 }
 
 export function normalRegion(z, mode) {

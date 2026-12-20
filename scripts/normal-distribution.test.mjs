@@ -28,6 +28,14 @@ test('normal density, standardization, tails and ordered intervals agree with in
     close(normalRegion(z,'left'),tail,Math.max(1e-300,tail*2e-11))
   }
   assert.ok(normalSurvival(10)>0)
+  const tiny = normalInterval(3.53553390593273,3.535533905932736)
+  assert.ok(tiny>0)
+  close(tiny,(3.535533905932736-3.53553390593273)*normalDensity(3.535533905932733),1e-30)
+  for (let i=1;i<100;i++) {
+    const a=i/10, b=a+1e-12
+    assert.ok(normalInterval(a,b)>=0)
+    assert.ok(normalInterval(a,b)<=normalInterval(a,b+1e-10))
+  }
   close(normalInterval(8,9),integral(8,9),1e-27)
   close(normalInterval(-.75,1.25),integral(-.75,1.25))
   close(normalDensity(25,25,.2),1/(.2*Math.sqrt(2*Math.PI)))
@@ -65,6 +73,7 @@ test('all fixed exercises and generated candidates preserve grading and table co
   }
   for (const type of ['normal-z','normal-tail','normal-interval','normal-two-tail']) {
     const candidates=normalCandidates(type)
+    const positions=new Set()
     assert.ok(candidates.length>0 && candidates.length<65535)
     for (const [i,{a,b}] of candidates.entries()) {
       const q=generateNormalExercise(type,i+1)
@@ -84,11 +93,24 @@ test('all fixed exercises and generated candidates preserve grading and table co
           const row=q.table.rows.find(r=>r.label===(Math.floor(Math.round(z*100)/10)/10).toFixed(1))
           const col=q.table.columnLabels.indexOf('第2位 '+Math.round(z*100)%10)
           assert.ok(row && col>=0)
+          positions.add(q.table.rows.indexOf(row)+'/'+col)
           assert.equal(Number(row.values[col]),Number((.5+integral(0,z)).toFixed(4)))
+        }
+        const cells=q.table.rows.flatMap(row=>row.values.map((value,i)=>({
+          z:Math.round(Number(row.label)*100)+Number(q.table.columnLabels[i].slice(-1)), value:Number(value),
+        })))
+        if (type==='normal-interval') {
+          const za=Math.round(Math.abs(a)*100), zb=Math.round(b*100)
+          for (const l of cells) for (const r of cells) {
+            if ((l.z===za && r.z===zb) || (l.z===zb && r.z===za)) continue
+            assert.equal(gradeDecimalAnswer((r.value+l.value-1).toFixed(4),q.answers[0],4).isCorrect,false)
+          }
         }
       }
     }
-    assert.deepEqual(generateNormalExercise(type,65535),generateNormalExercise(type,(65534%candidates.length)+1))
+    if (type!=='normal-z') assert.ok(positions.size>2,type+' must vary target positions')
+    assert.equal(Number(generateNormalExercise(type,65535).answers[0]),
+      Number(generateNormalExercise(type,(65534%candidates.length)+1).answers[0]))
     assert.throws(()=>generateNormalExercise(type,0),RangeError)
   }
 })
@@ -109,7 +131,7 @@ test('fixed table exercises use both endpoints and reject neighboring cell answe
 })
 test('interactive figure states do not reproduce assessed regions', () => {
   const targets = [
-    {mode:'right',a:1.25}, {mode:'interval',a:-.5,b:1.5},
+    {mode:'right',a:1.25}, {mode:'right',a:1.75}, {mode:'interval',a:-.5,b:1.5},
     ...['normal-tail','normal-interval','normal-two-tail'].flatMap(type =>
       normalCandidates(type).map(({a,b}) => ({mode:type==='normal-interval'?'interval':type==='normal-two-tail'?'two':'right',a,b}))),
   ]

@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { normalDensity, normalInterval, normalSurvival, normalCdf, normalRegion, standardize } from '../normal-distribution.mjs'
 import './normal-figures.css'
 
-const fmt = (n: number) => n === 0 || n === 1 ? String(n) : n < .0001 ? '< 0.0001' : n > .9999 ? '> 0.9999' : '≈ ' + n.toFixed(4)
+const fmt = (n: number, exact?: string) => exact ?? (n < .0001 ? '< 0.0001' : n > .9999 ? '> 0.9999' : '≈ ' + n.toFixed(4))
 const ends = Array.from({length:32}, (_,i) => Number((22.03 + .19*i).toFixed(2)))
 const zValues = Array.from({length:16}, (_,i) => i/5)
 function Plot({lo, hi, ymax, fn, other, a, b, ranges, unit}: {
   lo: number; hi: number; ymax: number; fn: (x:number)=>number; other?: (x:number)=>number; a?: number; b?: number; ranges?: number[][]; unit: string
 }) {
-  const X = (x:number) => 36 + 272*(x-lo)/(hi-lo)
+  const X = (x:number) => 52 + 256*(x-lo)/(hi-lo)
   const Y = (y:number) => 176 - 148*y/ymax
   const path = (f:(x:number)=>number, l:number, r:number) => Array.from({length:121},(_,i) => {
     const x = l+(r-l)*i/120
@@ -19,15 +19,15 @@ function Plot({lo, hi, ymax, fn, other, a, b, ranges, unit}: {
     return right > left ? 'M'+X(left)+' 176 '+path(fn,left,right).replace(/^M/,'L')+' L'+X(right)+' 176 Z' : ''
   })
   return <svg className="normal-plot" viewBox="0 0 320 207" role="img" aria-label="密度曲線と選択した区間">
-    {[0,.5,1].map(t => <g key={t}><line className="normal-grid" x1="36" x2="308" y1={Y(t*ymax)} y2={Y(t*ymax)} />
-      <text x="32" y={Y(t*ymax)+4} textAnchor="end">{(t*ymax).toFixed(1)}</text></g>)}
+    {[0,.5,1].map(t => <g key={t}><line className="normal-grid" x1="52" x2="308" y1={Y(t*ymax)} y2={Y(t*ymax)} />
+      <text x="48" y={Y(t*ymax)+4} textAnchor="end">{Number((t*ymax).toFixed(2))}</text></g>)}
     {fills.map((fill,i) => fill && <path key={i} d={fill} className="normal-fill" />)}
     <path d={path(fn,lo,hi)} className="normal-line" />
     {other && <path d={path(other,lo,hi)} className="normal-other" />}
-    {Array.from({length:5},(_,i) => lo+(hi-lo)*i/4).map(x => <g key={x}>
+    {Array.from({length:5},(_,i) => lo+(hi-lo)*i/4).map((x,i) => <g key={x} className={i%2 ? 'normal-optional-tick' : undefined}>
       <line className="normal-grid" x1={X(x)} x2={X(x)} y1="176" y2="181" />
-      <text x={X(x)} y="194" textAnchor="middle">{Number(x.toFixed(2))}</text></g>)}
-    <text x="36" y="17">{unit}</text>
+      <text x={X(x)} y="194" textAnchor={i===0?'start':i===4?'end':'middle'}>{Number(x.toFixed(2))}</text></g>)}
+    <text x="52" y="17">{unit}</text>
   </svg>
 }
 function Pick({label, value, values, set}: {label:string; value:number; values:number[]; set:(n:number)=>void}) {
@@ -46,7 +46,7 @@ export function NormalDensityFigure({description}:{description:string}) {
     <Pick label="標準偏差 σ（mm）" value={sd} values={[.2,.5,1]} set={setSd} />
     <Slider label="端点 a（mm）" value={a} values={ends} set={setA} /><Slider label="端点 b（mm）" value={b} values={ends} set={setB} />
     <Plot lo={22} hi={28} ymax={2.2} fn={x=>normalDensity(x,mu,sd)} a={l} b={r} unit="密度（1/mm）" />
-    <p>曲線は密度、塗りは選択区間です。{l}〜{r} mm の確率 {fmt(prob)}。表示範囲外 {fmt(outside)}。</p>
+    <p>曲線は密度、塗りは選択区間です。{l}〜{r} mm の確率 {fmt(prob,l===r?'0':undefined)}。表示範囲外 {fmt(outside)}。</p>
     <button type="button" onClick={() => {setMu(25);setSd(.5);setA(13);setB(18)}}>初期値に戻す</button>
   </figure>
 }
@@ -58,7 +58,7 @@ export function NormalStandardFigure({description}:{description:string}) {
     <fieldset className="normal-pick"><legend>X（mm）</legend>{xs.map(v=><button type="button" key={v} aria-pressed={x===v} onClick={()=>setX(v)}>{v.toFixed(2)}</button>)}</fieldset>
     <svg className="normal-plot" viewBox="0 0 320 132" role="img" aria-label="同じ位置の X と Z の対応">
       {[0,1].map(row=><g key={row}><line className="normal-grid" x1="34" x2="306" y1={row?88:38} y2={row?88:38} />
-        {[0,1,2,3,4].map(i=><text key={i} x={34+68*i} y={row?107:29} textAnchor="middle">{row?(-2.5+1.25*i).toFixed(2):(49.5+.25*i).toFixed(2)}</text>)}</g>)}
+        {[0,1,2,3,4].map(i=><text key={i} className={i%2?'normal-optional-tick':undefined} x={34+68*i} y={row?107:29} textAnchor={i===0?'start':i===4?'end':'middle'}>{row?(-2.5+1.25*i).toFixed(2):(49.5+.25*i).toFixed(2)}</text>)}</g>)}
       <line className="normal-line" x1={34+272*(x-49.5)} x2={34+272*(x-49.5)} y1="38" y2="88" />
       <circle className="normal-dot" cx={34+272*(x-49.5)} cy="38" r="4" /><circle className="normal-dot" cx={34+272*(x-49.5)} cy="88" r="4" />
       <text x="4" y="51">X</text><text x="4" y="101">Z</text>
@@ -76,7 +76,7 @@ export function NormalRegionFigure({description}:{description:string}) {
     <fieldset className="normal-pick"><legend>確率の領域</legend>{modes.map(([v,l])=><button type="button" key={v} aria-pressed={mode===v} onClick={()=>setMode(v)}>{l}</button>)}</fieldset>
     <Slider label="境界 z" value={index} values={zValues} set={setIndex} />
     <Plot lo={-4} hi={4} ymax={.42} fn={x=>normalDensity(x)} ranges={ranges} unit="密度" />
-    <p>塗りは選択した領域です。確率 {fmt(normalRegion(z,mode))}、余事象 {fmt(1-normalRegion(z,mode))}。横軸外にも裾があります。</p>
+    <p>塗りは選択した領域です。確率 {fmt(normalRegion(z,mode),z===0?(mode==='two'?'1':mode==='middle'?'0':'0.5'):undefined)}、余事象 {fmt(1-normalRegion(z,mode),z===0?(mode==='two'?'0':mode==='middle'?'1':'0.5'):undefined)}。横軸外にも裾があります。</p>
     <button type="button" onClick={()=>{setMode('right');setIndex(7)}}>初期値に戻す</button>
   </figure>
 }
@@ -91,7 +91,8 @@ export function NormalShapeFigure({description}:{description:string}) {
     <fieldset className="normal-pick"><legend>比較する分布</legend>{[['laplace','ラプラス'],['uniform','一様']].map(([v,l])=><button type="button" key={v} aria-pressed={kind===v} onClick={()=>setKind(v)}>{l}</button>)}</fieldset>
     <Plot lo={-4} hi={4} ymax={.75} fn={x=>normalDensity(x)} other={other} unit="密度" />
     <p>実線は正規分布、破線は比較する分布です。いずれも平均0、標準偏差1です。形は異なります。正規分布の表示範囲外の確率は約0.00006です。</p>
-    <p>−1〜1の確率は正規 {fmt(normalInterval(-1,1))}、比較分布 {fmt(cdf(1)-cdf(-1))}。|X|＞2の確率は正規 {fmt(normalRegion(2,'two'))}、比較分布 {fmt(cdf(-2)+1-cdf(2))}。</p>
+    <p>−1〜1の確率は正規 {fmt(normalInterval(-1,1))}、比較分布 {kind==='uniform'?'1/√3 ≈ 0.5774':fmt(cdf(1)-cdf(-1))}。|X|＞2の確率は正規 {fmt(normalRegion(2,'two'))}、比較分布 {kind==='uniform'?'0':fmt(cdf(-2)+1-cdf(2))}。</p>
+    <p>表示範囲外は正規 {fmt(normalRegion(4,'two'))}、比較分布 {kind==='uniform'?'0':'約 0.0035'}。</p>
     <button type="button" onClick={()=>setKind('laplace')}>初期値に戻す</button>
   </figure>
 }
