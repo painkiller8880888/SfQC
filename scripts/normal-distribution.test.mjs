@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { normalCdf, normalSurvival, normalDensity, normalInterval, normalRegion, standardize, normalTableValue } from '../src/normal-distribution.mjs'
 import { normalCandidates, generateNormalExercise, normalLookup, normalInlineDefinitions } from '../src/normal-exercises.mjs'
-import { gradeDecimalAnswer } from '../src/question-grading.mjs'
+import { gradeDecimalAnswer, gradeNumericExerciseAnswers } from '../src/question-grading.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
+import { getExerciseQuestionDisplay, getExerciseGradingData } from '../src/lesson-contract.mjs'
 
 // Independent numerical integration of the standard normal density.
 function integral(a,b) {
@@ -128,6 +129,109 @@ test('fixed table exercises use both endpoints and reject neighboring cell answe
     const q=generateLessonExercise(def.lessonId,def.exerciseId)
     assert.ok(q)
   }
+})
+
+test('registered fixed and indexed choices have independently specified answers and reasons', () => {
+  // Each reason is tied to its displayed alternative, in display order. These
+  // expectations come from the statistical decisions, independently of the key.
+  const cases = [
+    ['density-point',undefined,1,/幅0/, [/密度.*1\/mm/,null,/1 mm.*別の区間.*一定/,/1\/mm.*引けません/]],
+    ['spread-compare',undefined,0,/Pは高く狭い/, [null,/Pの標準偏差はQより小さ/,/Qの標準偏差はPより大き/,/Pの標準偏差はQより小さ/]],
+    ['standardize-error',undefined,2,/段階3/, [/84−80.*差/,/標準偏差.*一致/,null,/段階4.*段階3/]],
+    ['rounding-comparison',undefined,3,/両方とも指定された方法では正しく/, [/表.*丸め/,/表.*指定/,/丸め.*差/,null]],
+    ['model-selection',undefined,2,/C。/, [/時期別の形.*違い/,/左右対称.*違い/,null,/上下限.*近似/]],
+    ['model-observation',undefined,0,/0.6827はモデルの確率/, [null,/偶然の変動/,/近くても.*確かめられ/,/0.6827.*モデル.*0.72.*記録/]],
+    ['normal-judgment',0,1,/Zが負ならXは平均より小さい/, [/Z＝0.*平均/,null,/単位.*消え/,/絶対値.*距離/]],
+    ['normal-judgment',1,3,/0.5−0.4599/, [/0から正の境界.*右の裾/,/全体.*右半分/,/足すと.*増えて/,null]],
+    ['normal-judgment',2,2,/モデルの見込みなので/, [/観測割合.*偶然/,/小さい確率でも正/,null]],
+    ['normal-judgment',3,2,/正規モデルでは等しく、離散モデルでは異なる/, [/境界の点確率が正/,/正規モデルでは.*点確率が0/,null,/対称性.*点確率が正/]],
+  ]
+  for (const [id,input,answer,meaning,reasons] of cases) {
+    const instance=generateLessonExercise('normal-distribution',id,input)
+    const display=getExerciseQuestionDisplay(instance)
+    const {evaluation,solution}=getExerciseGradingData(instance)
+    assert.equal(display.response.type,'choice')
+    assert.equal(evaluation.correctChoiceId,'choice-'+answer,id+' '+input)
+    assert.match(display.response.choices[answer].text,meaning)
+    assert.equal(display.response.choices.length,reasons.length)
+    assert.equal(solution.choiceFeedback.length,reasons.length-1)
+    for (const [index,choice] of display.response.choices.entries()) {
+      // The UI accepts only the matching ID.
+      assert.equal(choice.id===evaluation.correctChoiceId,index===answer)
+      const feedback=solution.choiceFeedback.find(f=>f.choiceId===choice.id)
+      if (index===answer) assert.equal(feedback,undefined)
+      else {
+        assert.match(feedback.misconception,reasons[index],id+' '+input+' '+index)
+        assert.ok(feedback.reviewSectionRefs.length)
+        assert.ok(feedback.reviewSectionRefs.every(ref=>ref.includes('#')))
+      }
+    }
+  }
+  const display=getExerciseQuestionDisplay(generateLessonExercise('normal-distribution','normal-judgment',1))
+  const t=display.table
+  assert.match(t.caption,/P\(0≤Z≤z\)/)
+  assert.match(t.rowHeaderLabel,/小数第1位/)
+  const row=t.rows.find(r=>r.label==='1.7'), col=t.columnLabels.indexOf('第2位 5')
+  assert.ok(row && col>=0)
+  const area=Number((integral(0,1.75)).toFixed(4))
+  assert.equal(area,.4599)
+  assert.equal(Number(row.values[col]),area)
+  assert.equal((.5-area).toFixed(4),'0.0401')
+})
+
+test('registered 2A accepts signed standardization at the decimal rounding boundaries', () => {
+  const instance=generateLessonExercise('normal-distribution','standardize-value')
+  const display=getExerciseQuestionDisplay(instance)
+  const {evaluation}=getExerciseGradingData(instance)
+  assert.equal(display.table,undefined)
+  assert.equal((11.5-12)/.4,-1.25)
+  for (const [input,correct] of [
+    ['-1.25',true],['−１．２５',true],['-1.25004',true],['-1.24995',true],
+    ['-1.25005',false],['-1.24994',false],['1.25',false],['0',false],
+  ]) {
+    const result=gradeNumericExerciseAnswers(display.response.fields,evaluation.answers,{'answer-1':input})
+    assert.equal(result.status,'graded')
+    assert.equal(result.isCorrect,correct,input)
+  }
+  const invalid=gradeNumericExerciseAnswers(display.response.fields,evaluation.answers,{'answer-1':'-'})
+  assert.equal(invalid.status,'invalid')
+})
+
+test('registered probability exercises and the piston-ring example follow their stated events', () => {
+  const getCell=(table,z)=>{
+    const n=Math.round(Math.abs(z)*100)
+    const row=table.rows.find(r=>r.label===(Math.floor(n/10)/10).toFixed(1))
+    const col=table.columnLabels.indexOf('第2位 '+n%10)
+    assert.ok(row && col>=0)
+    const value=Number(row.values[col])
+    assert.equal(value,Number((.5+integral(0,Math.abs(z))).toFixed(4)))
+    return value
+  }
+  const cases=[
+    ['upper-tail',[(30.625-30)/.5],v=>1-v[0],'0.1056'],
+    ['interval-probability',[(97.5-100)/5,(107.5-100)/5],v=>v[1]-(1-v[0]),'0.6247'],
+  ]
+  for (const [id,zs,calculate,expected] of cases) {
+    const instance=generateLessonExercise('normal-distribution',id)
+    const display=getExerciseQuestionDisplay(instance), {evaluation}=getExerciseGradingData(instance)
+    assert.match(display.table.caption,/Φ\(z\).*P\(Z≤z\)/)
+    const result=calculate(zs.map(z=>getCell(display.table,z)))
+    assert.equal(result.toFixed(4),expected)
+    for (const [answer,correct] of [[expected,true],[(result+.0001).toFixed(4),false],[(result-.0001).toFixed(4),false]]) {
+      const grade=gradeNumericExerciseAnswers(display.response.fields,evaluation.answers,{'answer-1':answer})
+      assert.equal(grade.status,'graded')
+      assert.equal(grade.isCorrect,correct,id+' '+answer)
+    }
+  }
+  const lesson=lessonRegistry.lessons.find(l=>l.lessonId==='normal-distribution')
+  const body=JSON.stringify([lesson.overview,lesson.sections])
+  assert.match(body,/49.70 mm＜X＜50.30 mm/)
+  assert.match(body,/50.295 mm以上50.305 mm未満/)
+  const tail=Number((integral(1.5,20)).toFixed(4))
+  assert.equal(tail,.0668)
+  assert.equal((2*tail).toFixed(4),'0.1336')
+  assert.equal((1-2*tail).toFixed(4),'0.8664')
+  for (const value of ['0.0668','0.1336','0.8664']) assert.ok(body.includes(value))
 })
 
 test('left-tail generation reflects the negative boundary without repeating fixed or judgment regions', () => {
