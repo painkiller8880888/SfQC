@@ -1,4 +1,8 @@
-.normal-figure { margin: 1rem 0; padding: clamp(.6rem, 2vw, 1.2rem); border: 1px solid var(--text-muted); border-radius: .7rem; background: var(--surface); min-width: 0; }
+.normal-figure { --normal-line: #165b56; --normal-fill: #c1d9c4; margin: 1rem 0; padding: clamp(.6rem, 2vw, 1.2rem); border: 1px solid var(--text-muted); border-radius: .7rem; background: var(--surface); min-width: 0; }
+:root[data-theme="dark"] .normal-figure, .app-shell[data-theme="dark"] .normal-figure { --normal-line: #83dfd4; --normal-fill: #164b50; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .normal-figure { --normal-line: #83dfd4; --normal-fill: #164b50; }
+}
 .normal-figure figcaption { font-weight: 600; margin-bottom: .7rem; }
 .normal-pick { border: 1px solid var(--text-muted); padding: .45rem; margin: .5rem 0; min-width: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .normal-figure button { color: inherit; background: transparent; border: 1px solid var(--text-muted); border-radius: .35rem; padding: .4rem .65rem; cursor: pointer; }
@@ -9,10 +13,10 @@
 .normal-plot { display: block; width: 100%; max-width: 540px; height: auto; margin: .7rem auto; overflow: visible; }
 .normal-plot text { fill: currentColor; font-size: 12px; }
 .normal-grid { stroke: var(--text-muted); stroke-width: 1; }
-.normal-line { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.normal-line { fill: none; stroke: var(--normal-line); stroke-width: 2.5; }
 .normal-other { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 3; }
-.normal-fill { fill: var(--accent); fill-opacity: .3; stroke: var(--accent); stroke-width: 1; }
-.normal-dot { fill: var(--accent); }
+.normal-fill { fill: var(--normal-fill); stroke: var(--normal-line); stroke-width: 1; }
+.normal-dot { fill: var(--normal-line); }
 @media (max-width: 480px) {
   .normal-plot text { font-size: 20px; }
   .normal-optional-tick { display: none; }

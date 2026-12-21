@@ -32,6 +32,7 @@ export function normalLesson(sourceRefs) {
     sections: [
       { sectionId: 'normal-model', title: '正規分布のモデル', blocks: [
         p('正規分布は連続した値をとる確率分布です。平均 μ を中心に左右対称で、中心付近が高く、遠くなるほど密度は低くなります。N(μ, σ²) と書き、σ は正の標準偏差です。'),
+        p('この教材では N(μ, σ²) の第2引数を分散とします。OpenStax の第6.1節では N(μ, σ) と書き、第2引数を標準偏差としています。資料を読むときは定義を確認しましょう。'),
         p('密度の高さは確率そのものではありません。外径の区間に入る確率は、その区間の曲線の下の面積です。全体の面積は1で、平均の左右に0.5ずつあります。'),
         p('外径の真の値は連続的に変わります。測定器で小数第2位まで丸めた記録には同じ値が繰り返し現れます。連続モデルで真の値がちょうど50.00 mmになる確率は0です。丸めた記録が50.00 mmになる確率は、対応する幅のある区間から考えます。'),
         p('μ と σ の単位は mm、分散 σ² の単位は mm²です。μ は位置を、σ は広がりを決めます。密度の単位は 1/mm です。'),
@@ -58,7 +59,8 @@ export function normalLesson(sourceRefs) {
       ] },
       { sectionId: 'normality-check', title: '正規モデルを使えるか', blocks: [
         p('連続測定値で工程が安定していることは候補の条件です。時系列で変化や混合を確認し、ヒストグラムや正規確率プロットで左右の偏り、外れ値、上下限の影響を調べます。左右対称なだけでは正規分布とは限りません。'),
-        p('工程の時期ごとに平均が異なる場合、各時期が正規モデルに近くても、全期間を混ぜると違う形になることがあります。モデルの確率は観測割合と完全には一致しません。'),
+        p('工程の時期ごとに平均が異なる場合、各時期が正規モデルに近くても、全期間を混ぜると違う形になることがあります。全期間の形と、各時期に同じモデルを使えるかは別に確かめます。モデルの確率と観測割合は、偶然の変動によっても異なることがあります。'),
+        p('値の上下限付近への集中、片側に長い裾、少数の値しかとらない個数には、正規モデルをそのまま使うと問題が生じます。正規分布は上下に限りがなく、左右対称で連続だからです。連続測定値でも、時期による平均・標準偏差・形の変化や、丸めの刻みを確認します。'),
         p('例えば午前は平均10 mm、午後は平均12 mmなら、両方をまとめたヒストグラムには山が二つ現れる場合があります。時期ごとの記録を分け、平均と広がりを比べましょう。'),
         fig('normal-shapes'), p('図では平均と標準偏差が同じでも形が異なります。時期別に正規モデルが適切かを調べ、全期間の形も別に確かめます。'),
         ref('密度と面積を復習する', 'random-variables#distribution'),
@@ -66,16 +68,30 @@ export function normalLesson(sourceRefs) {
       ] },
     ],
     figures: [
-      ['normal-density', '密度と区間の面積を操作します。'],
-      ['normal-standardize', '測定値と標準化した値の対応を操作します。'],
-      ['normal-regions', '標準正規分布の片側・両側・区間の面積を比較します。'],
-      ['normal-shapes', '平均と標準偏差が同じ異なる分布の形を比較します。'],
-    ].map(([figureId, altText]) => ({
-      kind: 'cartesian', figureId, rendererRef: 'code:' + figureId, educationalPurpose: altText,
-      variables: [{name:'位置',unit:'1'}, {name:'密度',unit:'1'}],
-      axes: [{axis:'x',label:'位置',scale:'linear'}, {axis:'y',label:'密度',scale:'linear'}],
-      legend: [{label:'曲線', meaning:'確率密度。塗りは選択した区間。'}], altText,
-    })),
+      {
+        figureId:'normal-density', altText:'密度と区間の面積を操作します。',
+        variables:[{name:'外径 X',unit:'mm'},{name:'密度',unit:'1/mm'}],
+        axes:[{axis:'x',label:'外径 X（mm）',scale:'linear'},{axis:'y',label:'密度（1/mm）',scale:'linear'}],
+        legend:[{label:'曲線',meaning:'正規分布の密度。'},{label:'塗り',meaning:'選択した区間の面積。'}],
+      },
+      {
+        figureId:'normal-standardize', altText:'測定値と標準化した値の対応を操作します。',
+        kind:'diagram',
+        legend:[{label:'上段',meaning:'測定値 X（mm）の目盛。'},{label:'下段',meaning:'標準化した値 Z（単位なし）の目盛。'},{label:'点と線',meaning:'同じ測定値と標準化した値の対応。'}],
+      },
+      {
+        figureId:'normal-regions', altText:'標準正規分布の片側・両側・区間の面積を比較します。',
+        variables:[{name:'Z',unit:'1'},{name:'密度',unit:'1'}],
+        axes:[{axis:'x',label:'Z（単位なし）',scale:'linear'},{axis:'y',label:'密度',scale:'linear'}],
+        legend:[{label:'曲線',meaning:'標準正規分布の密度。'},{label:'塗り',meaning:'表示範囲内の選択領域。'}],
+      },
+      {
+        figureId:'normal-shapes', altText:'平均と標準偏差が同じ異なる分布の形を比較します。',
+        variables:[{name:'X',unit:'1'},{name:'密度',unit:'1'}],
+        axes:[{axis:'x',label:'X（単位なし）',scale:'linear'},{axis:'y',label:'密度',scale:'linear'}],
+        legend:[{label:'実線',meaning:'正規分布。'},{label:'破線',meaning:'ラプラス分布または一様分布。'}],
+      },
+    ].map(figure => ({kind:'cartesian',rendererRef:'code:'+figure.figureId,educationalPurpose:figure.altText,...figure})),
     references: [{title:'OpenStax, Introductory Statistics 2e, §§6.1–6.2',
       url:'https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution',
       details:'Barbara Illowsky・Susan Dean、第2版。§6.1 標準化、§6.2 確率と表の利用を照合。本文では下側累積を使用。OpenStax は CC BY-NC-SA 4.0。例・図・設問は独自作成。確認日 2026-12-18。'},

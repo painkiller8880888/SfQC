@@ -129,6 +129,56 @@ test('fixed table exercises use both endpoints and reject neighboring cell answe
     assert.ok(q)
   }
 })
+
+test('fixed excerpts require locating the requested cells without a positional shortcut', () => {
+  const get = id => normalInlineDefinitions.find(q=>q.exerciseId===id).generation.question
+  for (const [id,targets,answer,mode] of [
+    ['upper-tail',[125],'0.1056','tail'], ['interval-probability',[50,150],'0.6247','interval'],
+  ]) {
+    const t=get(id).display.table
+    const cells=t.rows.flatMap((r,ri)=>r.values.map((v,ci)=>({
+      z:Math.round(Number(r.label)*100)+Number(t.columnLabels[ci].slice(-1)),v:Number(v),ri,ci,
+    })))
+    for (const z of targets) {
+      const c=cells.find(c=>c.z===z)
+      assert.ok(c)
+      assert.notEqual(c.ri,(t.rows.length-1)/2)
+      assert.notEqual(c.ci,(t.columnLabels.length-1)/2)
+    }
+    assert.ok(t.rows.some((r,i)=>i>0 && Math.round(Number(r.label)*10)-Math.round(Number(t.rows[i-1].label)*10)>1))
+    for (const l of cells) {
+      if (mode==='tail') {
+        if (l.z!==125) assert.equal(gradeDecimalAnswer((1-l.v).toFixed(4),answer,4).isCorrect,false)
+      } else for (const r of cells) {
+        if ((l.z===50 && r.z===150)||(l.z===150 && r.z===50)) continue
+        assert.equal(gradeDecimalAnswer((l.v+r.v-1).toFixed(4),answer,4).isCorrect,false)
+      }
+    }
+  }
+})
+
+test('all displayed figure probabilities and complements are excluded from numeric probability answers', () => {
+  const displayed=[]
+  const add=p=>{ if (p>=.0001 && p<=.9999) displayed.push(p.toFixed(4)) }
+  for (const mu of [24,25,26]) for (const sd of [.2,.5,1]) {
+    add(normalCdf((22-mu)/sd)+normalSurvival((28-mu)/sd))
+    for (let i=0;i<32;i++) for (let j=i;j<32;j++) {
+      const a=(Number((22.03+.19*i).toFixed(2))-mu)/sd
+      const b=(Number((22.03+.19*j).toFixed(2))-mu)/sd
+      add(normalInterval(a,b))
+    }
+  }
+  for (let i=0;i<16;i++) for (const mode of ['right','left','two','middle']) {
+    const p=normalRegion(i/5,mode)
+    add(p); add(1-p)
+  }
+  displayed.push('0','1','0.5','0.00006','0.0035','0.6827','0.7569','0.5774','0.0455','0.0591')
+  const values=[...new Set(displayed)]
+  const answers=['0.1056','0.6247',...['normal-tail','normal-interval','normal-two-tail'].flatMap(type=>
+    normalCandidates(type).map((_,i)=>generateNormalExercise(type,i+1).answers[0]))]
+  for (const answer of answers) for (const value of values)
+    assert.equal(gradeDecimalAnswer(value,answer,4).isCorrect,false,'figure '+value+' reveals '+answer)
+})
 test('interactive figure states do not reproduce assessed regions', () => {
   const targets = [
     {mode:'right',a:1.25}, {mode:'right',a:1.75}, {mode:'interval',a:-.5,b:1.5},

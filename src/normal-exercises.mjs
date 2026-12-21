@@ -25,6 +25,16 @@ export function normalLookup(zs, area = 'cdf') {
       (area === 'cdf' ? normalCdf((r*10+c)/100) : normalCdf((r*10+c)/100)-.5).toFixed(4))})),
   }
 }
+function tableExcerpt(rows, cols) {
+  return {
+    caption:'下側累積確率 Φ(z)＝P(Z≤z)（表の抜粋、小数第4位）',
+    rowHeaderLabel:'z（小数第1位まで）',
+    columnLabels:cols.map(c=>'第2位 '+c),
+    rows:rows.map(r=>({label:(r/10).toFixed(1), values:cols.map(c=>normalCdf((r*10+c)/100).toFixed(4))})),
+  }
+}
+const tailExcerpt = tableExcerpt([3,7,12,16,18,23,28],[0,2,5,6,8,9])
+const intervalExcerpt = tableExcerpt([1,4,5,8,11,15,19,22],[0,1,2,3,4,5,6,7,8,9])
 const round = n => Number(n.toFixed(4))
 const decimal = n => Number(n.toFixed(4))
 const fixedRegions = [
@@ -70,23 +80,29 @@ function ambiguousLookup(table, mode, a, b, answer) {
   return cells.some(l=>cells.some(r=>!((l.z===az && r.z===bz) || (l.z===bz && r.z===az))
     && round(r.value-(1-l.value))===round(answer)))
 }
-// Exclude candidates whose region and displayed value can be reproduced in a figure.
-const figureIntervals = []
+// Include all numeric probabilities displayed by the interactive figures, including
+// complements and the mass outside the plotted range.
+const figureValues = new Set()
+function recordFigureValue(p) {
+  if (p >= .0001 && p <= .9999) figureValues.add(p.toFixed(4))
+}
 for (const mu of [24,25,26]) for (const sd of [.2,.5,1])
   for (let i=0;i<32;i++) for (let j=i;j<32;j++) {
     const a=(Number((22.03+.19*i).toFixed(2))-mu)/sd
     const b=(Number((22.03+.19*j).toFixed(2))-mu)/sd
-    figureIntervals.push({a,b,p:round(normalInterval(a,b))})
+    recordFigureValue(normalInterval(a,b))
   }
-const same = (a,b) => Math.abs(a-b)<1e-9
-function figureReveals(a,b,mode,answer) {
-  return figureIntervals.some(f => {
-    if (f.p !== round(answer)) return false
-    if (mode==='interval') return (same(f.a,a)&&same(f.b,b)) || (same(-f.b,a)&&same(-f.a,b))
-    if (mode==='tail') return same(f.a,a) || same(-f.b,a)
-    return false
-  })
+for (const mu of [24,25,26]) for (const sd of [.2,.5,1])
+  recordFigureValue(normalCdf((22-mu)/sd) + normalSurvival((28-mu)/sd))
+for (let i=0;i<16;i++) for (const mode of ['right','left','two','middle']) {
+  const z=i/5
+  const p=mode==='two' ? 2*normalSurvival(z) : mode==='middle' ? normalInterval(-z,z)
+    : mode==='left' ? normalCdf(-z) : normalSurvival(z)
+  recordFigureValue(p)
+  recordFigureValue(1-p)
 }
+for (const p of [0,1,.5,.00006,.0035,.6827,.7569,.5774,.0455,.0591]) figureValues.add(p.toFixed(4))
+function figureReveals(answer) { return figureValues.has(answer.toFixed(4)) }
 const fixed = [
   choice('ボルトの長さは平均30.0 mm、標準偏差0.5 mmの正規分布に従うとみなせます。30.0 mmでの密度は約0.80（1/mm）です。真の長さがちょうど30.0 mmになる確率を選んでください。',
     ['0.80。密度が点の確率を表す。','0。幅0の点の面積は0。','0.80。密度に1 mmを掛ける。','0.20。1から密度を引く。'],1,
@@ -100,11 +116,11 @@ const fixed = [
     ['Z＝(11.5−12.0)/0.4＝−1.25です。単位はありません。'],[std],'平均との差と標準偏差の使い方を確認しましょう。'),
   choice('平均80.0 mm、標準偏差2.5 mmの部品で84.0 mmを標準化しました。段階1：84−80＝4、段階2：σ＝2.5、段階3：4×2.5＝10、段階4：Z＝10。最初に誤った段階を選んでください。',
     ['段階1','段階2','段階3','段階4'],2,['差は4 mmです。標準偏差で割るので4/2.5＝1.6です。段階3が最初の誤りです。'],[std],
-    [['平均からの差を確認しましょう。',[std]],['標準偏差は問題文と一致しています。',[std]],null,['段階3の演算を確認しましょう。',[std]]]),
+    [['平均からの差を確認しましょう。',[std]],['標準偏差は問題文と一致しています。',[std]],null,['差と標準偏差を使った演算を見直しましょう。',[std]]]),
   numeric('ねじの長さSは平均30.0 mm、標準偏差0.5 mmの正規分布に従うとみなせます。30.625 mm以上になる確率を表の値で求めてください。',.1056,'P(S≥30.625)','',
-    ['Z＝(30.625−30.0)/0.5＝1.25です。','表からΦ(1.25)＝0.8944、右裾は1−0.8944＝0.1056です。'],[prob,std],'標準化と右側の面積を確認しましょう。',normalLookup([1.15,1.24,1.25,1.26,1.35])),
+    ['Z＝(30.625−30.0)/0.5＝1.25です。','表からΦ(1.25)＝0.8944、右裾は1−0.8944＝0.1056です。'],[prob,std],'標準化と右側の面積を確認しましょう。',tailExcerpt),
   numeric('抵抗値Rは平均100 Ω、標準偏差5.0 Ωの正規分布に従うとみなせます。97.5 Ω以上107.5 Ω以下になる確率を表の値で求めてください。',.6247,'P(97.5≤R≤107.5)','',
-    ['下端は(97.5−100)/5＝−0.5、上端は(107.5−100)/5＝1.5です。','Φ(−0.5)＝1−0.6915＝0.3085です。区間は0.9332−0.3085＝0.6247です。'],[prob,std],'両端の標準化と累積確率の引く順序を確認しましょう。',normalLookup([.4,.49,.5,.51,.6,1.4,1.49,1.5,1.51,1.6])),
+    ['下端は(97.5−100)/5＝−0.5、上端は(107.5−100)/5＝1.5です。','Φ(−0.5)＝1−0.6915＝0.3085です。区間は0.9332−0.3085＝0.6247です。'],[prob,std],'両端の標準化と累積確率の引く順序を確認しましょう。',intervalExcerpt),
   choice('P(|Z|≥2)を表のΦ(2.00)＝0.9772から求めると0.0456です。丸め前の値から小数第4位に丸めると0.0455です。両者について選んでください。',
     ['表の計算だけが正しく、丸め前の計算は誤り。','丸め前の計算だけが正しく、表の計算は誤り。','両方とも計算が誤り。','両方とも指定された方法では正しく、丸めで差が出る。'],3,
     ['表からは2×(1−0.9772)＝0.0456です。','丸め前の両側確率は約0.0455003で、0.0455です。'],[prob],
@@ -143,7 +159,7 @@ const judgments = [
   choice('安定した工程で正規モデルから規格外確率0.0013を求めました。実際の規格外割合について選んでください。',['必ず0.0013になる。','小さいので絶対に起きない。','モデルの見込みであり、工程と分布の形を確認する。'],2,
     ['モデルの確率は仮定に依存します。観測割合には偶然の変動もあります。'],[check],
     [['観測割合の変動を確認しましょう。',[check]],['小さい確率も正の値です。',[model]],null]),
-  choice('正規モデルではP(X<5)とP(X≤5)が等しく、別の離散モデルではP(X＝5)>0と分かっています。端点について選んでください。',['両方とも等しい。','両方とも異なる。','正規モデルでは等しく、離散モデルでは異なる。','左右対称なら常に等しい。'],2,
+  choice('一つは正規モデル、もう一つはP(X＝5)>0の離散モデルです。それぞれでP(X<5)とP(X≤5)の関係を選んでください。',['両方とも等しい。','両方とも異なる。','正規モデルでは等しく、離散モデルでは異なる。','正規モデルでは異なり、離散モデルでは等しい。'],2,
     ['連続モデルの点確率は0です。','P(X≤5)−P(X<5)＝P(X＝5)なので、正の点確率があれば異なります。離散でも点確率が0なら等しくなります。'],[model],
     [['境界の点確率を確認しましょう。',[model]],['連続モデルの点確率を確認しましょう。',[model]],null,['対称性と境界の点確率を区別しましょう。',[model]]]),
 ]
@@ -186,7 +202,7 @@ export function normalCandidates(typeId) {
     if (table.rows.some(row => row.values.some(cell => Number(cell) === round(tableValue)))) { audit.direct++; continue }
     const mode=typeId==='normal-interval'?'interval':typeId==='normal-two-tail'?'two':'tail'
     if (ambiguousLookup(table,mode,lo,b,tableValue)) { audit.ambiguous++; continue }
-    if (figureReveals(lo,b,typeId === 'normal-interval' ? 'interval' : typeId === 'normal-tail' ? 'tail' : 'two',tableValue)) { audit.figure++; continue }
+    if (figureReveals(tableValue)) { audit.figure++; continue }
     out.push({a:lo,b})
   }
   audit.accepted=out.length
