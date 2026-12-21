@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モックアップ v1: 大数の法則と中心極限定理（law-large-numbers-clt） #169</title>
+<style>
+  :root {
+    --color-bg: #faf9fc; --color-bg-secondary: #ffffff; --color-bg-tertiary: #f3f1f8;
+    --color-text: #1a1a1a; --color-text-secondary: #46454f; --color-text-muted: #6b6a7a;
+    --color-border: #d8d5e3; --color-border-light: #e8e6f0; --control-border: #8a8799;
+    --color-primary: #5b3bd6; --color-primary-bg: #efeafc; --color-primary-dark: #4327ad;
+    --color-success: #1f8a4c; --color-success-bg: #e8f6ee; --color-success-text: #166038;
+    --color-error: #c23b3b; --color-error-bg: #fbeaea; --color-error-text: #8f2a2a;
+    --color-warning-bg: #fdf3e3; --color-warning-text: #7a5312;
+    --fig-line: #6b6a7a; --fig-path: #5b3bd6; --fig-node: #1a1a1a;
+    --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --radius-md: 10px; --radius-sm: 6px;
+  }
+  [data-theme="dark"] {
+    --color-bg: #15131c; --color-bg-secondary: #1d1a27; --color-bg-tertiary: #262233;
+    --color-text: #f1eff7; --color-text-secondary: #c6c2d6; --color-text-muted: #a29db4;
+    --color-border: #4a4460; --color-border-light: #2f2a3f; --control-border: #8f88a8;
+    --color-primary: #a48af2; --color-primary-bg: #2c2544; --color-primary-dark: #c3b0fb;
+    --color-success: #5cc98a; --color-success-bg: #163a28; --color-success-text: #a4e8bf;
+    --color-error: #e38080; --color-error-bg: #3d2020; --color-error-text: #f3b3b3;
+    --color-warning-bg: #3a2f15; --color-warning-text: #e8c784;
+    --fig-line: #a29db4; --fig-path: #b9a6ff; --fig-node: #f1eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); line-height: 1.7; padding-bottom: 64px; }
+  .status-bar { background: var(--color-primary-dark); color: #fff; font-size: 13px; padding: 8px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  [data-theme="dark"] .status-bar { background: #2c2544; }
+  .status-bar .tag { background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; }
+  .status-bar button { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 999px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+  .status-bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .shell { max-width: 760px; margin: 0 auto; padding: 28px 20px 0; }
+  @media (max-width: 420px) { .shell { padding: 20px 12px 0; } }
+  .breadcrumb { font-size: 13px; color: var(--color-text-muted); margin-bottom: 10px; }
+  .breadcrumb a { color: var(--color-primary); text-decoration: none; }
+  h1.lesson-title { font-size: clamp(22px, 5vw, 30px); margin: 0 0 4px; }
+  .lesson-meta { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
+  nav.toc, section.overview { background: var(--color-bg-secondary); border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 28px; }
+  nav.toc .toc-label { font-size: 12px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  nav.toc a { color: var(--color-text); text-decoration: none; }
+  nav.toc a:hover { color: var(--color-primary); text-decoration: underline; }
+  section.overview p { margin: 0 0 12px; }
+  .overview-plan { font-size: 14px; color: var(--color-text-secondary); border-top: 1px dashed var(--color-border); padding-top: 12px; margin-top: 14px; }
+  .overview-plan ol { margin: 6px 0 0; padding-left: 20px; }
+  section.lesson-section { margin-bottom: 44px; scroll-margin-top: 20px; }
+  h2.section-title { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); display: inline-block; }
+  h2.section-title:focus, .exercise-prompt:focus { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+  .section-question { background: var(--color-primary-bg); color: var(--color-text); border-radius: var(--radius-sm); padding: 10px 14px; font-weight: 600; margin: 0 0 16px; }
+  .section-body p { margin: 0 0 14px; }
+  .formula-block { background: var(--color-bg-tertiary); border-left: 4px solid var(--color-primary); border-radius: var(--radius-sm); padding: 12px 18px; margin: 16px 0; overflow-x: auto; font-family: var(--font-mono); font-size: 14.5px; white-space: pre-line; }
+  .mi { font-family: 'Times New Roman', serif; font-style: italic; font-size: 1.08em; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .95em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 3px; }
+  .frac > span:last-child { padding: 0 3px; }
+
+  .figure-card { background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 18px 20px; margin: 18px 0; }
+  .figure-caption { font-size: 12.5px; color: var(--color-text-muted); margin-bottom: 12px; }
+  .figure-card svg { width: 100%; height: auto; display: block; max-width: 520px; margin: 0 auto; }
+
+  details.more-precise { background: var(--color-warning-bg); border: 1px solid var(--color-border-light); border-radius: var(--radius-sm); padding: 10px 16px; margin: 16px 0; }
+  details.more-precise summary { font-weight: 700; font-size: 14px; cursor: pointer; color: var(--color-warning-text); }
+  details.more-precise summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  details.more-precise p, details.more-precise li { font-size: 14px; }
+  details.more-precise .formula-block { background: var(--color-bg-secondary); }
+
+  .stepper-display { background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; text-align: center; min-height: 56px; font-size: 14px; }
+  .ctl-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 14px 0 0; }
+  .btn { background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  [data-theme="dark"] .btn { color: #15131c; }
+  .btn.ghost { background: transparent; color: var(--color-text-secondary); border: 1px solid var(--color-border); }
+  .btn:focus-visible, .choice-btn:focus-visible, input:focus-visible, .review-link:focus-visible, .pick button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .fig-note { font-size: 12px; color: var(--color-text-muted); text-align: center; margin-top: 8px; }
+  .pick { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:10px; }
+  .pick button { border:1px solid var(--control-border); background:var(--color-bg-tertiary); color:var(--color-text); border-radius:999px; padding:6px 14px; font-size:13.5px; cursor:pointer; font-family:inherit; }
+  .pick button[aria-pressed="true"] { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+  [data-theme="dark"] .pick button[aria-pressed="true"] { color:#15131c; }
+  .ctl-label { font-size:12.5px; color:var(--color-text-muted); width:100%; text-align:center; margin-bottom:-2px; }
+
+  table.data-table { border-collapse: collapse; font-size: 14px; margin: 14px 0; display: block; overflow-x: auto; max-width: 100%; }
+  table.data-table caption { text-align: left; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--control-border); padding: 6px 12px; white-space: nowrap; }
+  table.data-table th { background: var(--color-bg-tertiary); font-weight: 600; text-align: left; }
+  table.data-table td.num { text-align: right; font-family: var(--font-mono); }
+
+  .exercise-card { background: var(--color-bg-secondary); border: 1px solid var(--color-primary); border-radius: var(--radius-md); padding: 18px 20px; margin-top: 18px; }
+  .exercise-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--color-primary-dark); background: var(--color-primary-bg); padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .exercise-skill { font-weight: 500; color: var(--color-text-secondary); margin-left: 6px; }
+  .exercise-prompt { font-size: 15px; margin: 0 0 12px; font-weight: 500; }
+  .choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choice-list li { display: flex; gap: 10px; align-items: center; }
+  .step-num { font-family: var(--font-mono); font-weight: 700; color: var(--color-text-muted); flex: none; width: 1.6em; text-align: center; }
+  .choice-btn { flex: 1; text-align: left; background: var(--color-bg-tertiary); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; color: var(--color-text); cursor: pointer; font-family: inherit; }
+  .choice-btn:hover:not([disabled]) { border-color: var(--color-primary); }
+  .choice-btn.selected-correct { background: var(--color-success-bg); border-color: var(--color-success); color: var(--color-success-text); }
+  .choice-btn.selected-wrong { background: var(--color-error-bg); border-color: var(--color-error); color: var(--color-error-text); }
+  .choice-btn[disabled] { cursor: default; }
+  .numeric-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .numeric-row label { font-size: 14px; color: var(--color-text-secondary); }
+  .numeric-row input { width: 110px; font-family: var(--font-mono); font-size: 15px; padding: 7px 10px; border: 1px solid var(--control-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text); }
+  .numeric-row input.input-error { border-color: var(--color-error); }
+  .unit-suffix { font-size: 13.5px; color: var(--color-text-muted); }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .feedback-box { margin-top: 12px; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 14px; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.correct { background: var(--color-success-bg); color: var(--color-success-text); border: 1px solid var(--color-success); }
+  .feedback-box.incorrect { background: var(--color-error-bg); color: var(--color-error-text); border: 1px solid var(--color-error); }
+  .feedback-box.notice { background: var(--color-warning-bg); color: var(--color-warning-text); border: 1px solid var(--color-border); }
+  .review-link { display: inline-block; margin-top: 6px; font-size: 13px; color: inherit; text-decoration: underline; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; }
+  .solution-body { margin-top: 10px; font-size: 14px; background: var(--color-bg-tertiary); border-radius: var(--radius-sm); padding: 12px 16px; display: none; }
+  .solution-body.show { display: block; }
+  .solution-body ol { margin: 0; padding-left: 20px; }
+  .return-bar { display: none; margin: 0 0 14px; background: var(--color-warning-bg); color: var(--color-warning-text); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .return-bar.show { display: flex; }
+
+  .ie-card { border:2px dashed var(--color-primary); border-radius:var(--radius-md); padding:18px 20px; margin-top:12px; }
+  .record-note { font-size:12.5px; color:var(--color-text-muted); margin-top:8px; }
+  section.lesson-section.ie { border-top:1px solid var(--color-border-light); padding-top:28px; }
+
+  footer.references { border-top: 1px solid var(--color-border-light); margin-top: 48px; padding-top: 20px; font-size: 13px; color: var(--color-text-muted); }
+  footer.references h3 { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 10px; }
+  footer.references li { margin-bottom: 10px; }
+  footer.references a { color: var(--color-text-secondary); }
+  .ref-details { display: block; font-size: 12px; }
+  .annot, .changelog { margin: 28px auto 0; max-width: 760px; padding: 16px 20px; border-radius: var(--radius-md); font-size: 13px; }
+  .annot { background: var(--color-warning-bg); color: var(--color-warning-text); }
+  .changelog { background: var(--color-bg-tertiary); }
+  .annot h3, .changelog h3 { margin: 0 0 8px; font-size: 14px; }
+  .annot ul { margin: 0; padding-left: 18px; }
+  .changelog table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .changelog th, .changelog td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--color-border-light); vertical-align: top; }
+
+  .lines text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .lines .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .lines .path { fill: none; stroke: var(--fig-path); stroke-width: 2.5; }
+  .lines .path.alt { stroke: var(--color-text-muted); stroke-dasharray: 4 3; }
+  .lines .mean-line { stroke: var(--fig-line); stroke-width: 2; stroke-dasharray: 6 4; }
+  .lines .dot { fill: var(--fig-path); }
+  .bars .bar { fill: var(--color-bg-tertiary); stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars .bar.on { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 3; }
+  .bars .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .bars text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .dens .curve { fill: none; stroke: var(--fig-path); stroke-width: 2.5; }
+  .dens .curve.alt { stroke: var(--color-text-muted); stroke-width: 2; stroke-dasharray: 5 3; }
+  .dens .axis { stroke: var(--fig-line); stroke-width: 1.5; }
+  .dens text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
+  .legend-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; font-size:12.5px; color:var(--color-text-secondary); margin-top:6px; }
+  .sw { display:inline-block; width:14px; height:12px; vertical-align:middle; margin-right:4px; border:1.5px solid var(--fig-line); }
+  .sw.p { background:var(--color-primary-bg); border:3px solid var(--fig-path); }
+  .sw.b { background:transparent; border-style:dashed; border-color: var(--color-text-muted); }
+  .range-row { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13.5px; margin-top:8px; }
+  .range-row input[type=range] { width: min(240px, 60vw); }
+  .range-row input[type=range]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+  .review-ext { display:inline-block; margin-top:6px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="status-bar">
+  <div><span class="tag">MOCKUP v1</span><span style="margin-left:8px;">Issue #169 新規教材制作 第2期 05A：大数の法則と中心極限定理</span></div>
+  <button id="theme-toggle" type="button" onclick="toggleTheme()" aria-pressed="false">Dark / Light 切替</button>
+</div>
+<div class="shell">
+<div class="breadcrumb"><a href="#">教材一覧</a> ・ 確率分布 ・ 大数の法則と中心極限定理</div>
+<h1 class="lesson-title">大数の法則と中心極限定理</h1>
+<div class="lesson-meta">lessonId: <code>law-large-numbers-clt</code> ／ 前提: <code>random-variables</code>・<code>descriptive-statistics</code> ／ 公式範囲: <code>SRC-0026</code>（標本分布の概念は局所的説明・任意復習） ／ 比較・任意復習: <code>normal-distribution</code></div>
+
+<nav class="toc">
+  <div class="toc-label">この教材の構成</div>
+  <ol>
+    <li><a href="#repeated-mean" data-jump="repeated-mean">反復試行と標本平均：試行回数を増やすと平均はどう動くか</a></li>
+    <li><a href="#law-of-large-numbers" data-jump="law-of-large-numbers">大数の法則：標本平均は母平均に近づく</a></li>
+    <li><a href="#clt-statement" data-jump="clt-statement">中心極限定理：標準化した和・平均の分布の近似</a></li>
+    <li><a href="#sampling-distribution" data-jump="sampling-distribution">標本平均の分布：個々の観測値の分布との違い</a></li>
+    <li><a href="#misconceptions" data-jump="misconceptions">誤解を避ける：n=30や「必ず正規分布」という思い込み</a></li>
+  </ol>
+</nav>
+
+<section class="overview">
+  <p>ある工場では、1個あたりの重さが母平均 50 g・母標準偏差 2 g の分布に従う部品を作っています（分布の形はこの教材では特定しません）。品質担当者は、毎回 n 個を無作為に取り出して重さの標本平均を記録する検査を、日々繰り返しています。</p>
+  <p>ある日の新人が「n 個の標本平均を 1 回測れば、それはほぼ 50 g になるはずだ」と言いました。別の日には「n を大きくすれば、個々の部品の重さも 50 g に近づくはずだ」とも言いました。この 2 つの発言は、それぞれどこまで正しいでしょうか。</p>
+  <div class="overview-plan">各節で、次を確かめます。
+    <ol>
+      <li>同じ母集団から繰り返し n 個を取り出して標本平均を計算したとき、その値が試行のたびにどれくらいばらつくかを確かめる</li>
+      <li>独立同分布・有限な母平均という条件のもとで、標本平均が母平均に近づく（大数の法則）ことを確かめ、「1 回の標本平均が必ず母平均に一致する」という主張との違いを確かめる</li>
+      <li>独立同分布・有限かつ正の母分散という条件のもとで、標準化した標本平均の分布が標準正規分布に近づく（中心極限定理）ことを確かめ、元の分布の形によらないことを確かめる</li>
+      <li>標本平均そのものが確率変数であり、個々の観測値の分布とは別の分布（標本分布）を持つことを確かめる</li>
+      <li>「個々の観測値が正規分布になる」という誤解や、「n が一定数を超えれば必ず近似が成り立つ」という一律の基準がないことを確かめる</li>
+    </ol>
+  </div>
+</section>
+
+<!-- SECTION 1 -->
+<section class="lesson-section" id="repeated-mean">
+  <h2 class="section-title" tabindex="-1">1. 反復試行と標本平均：試行回数を増やすと平均はどう動くか</h2>
+  <p class="section-question">母平均 50 g・母標準偏差 2 g の部品から n 個を無作為に取り出す検査を繰り返すとき、標本平均はどのように振る舞うでしょうか？</p>
+  <div class="section-body">
+    <p>ここで数えるのは、<strong>1 回の検査で取り出した n 個の重さの平均</strong>（標本平均）です。個々の部品 1 個の重さそのものとは、数える対象が違います。標本平均は、取り出す n 個が変われば値も変わる、1 つの確率変数です。</p>
+    <div class="formula-block">標本平均 X̄<sub>n</sub> ＝（X<sub>1</sub> ＋ X<sub>2</sub> ＋ … ＋ X<sub>n</sub>）÷ n
+ （X<sub>1</sub>, …, X<sub>n</sub> は同じ母集団から無作為に取り出した n 個の観測値）</div>
+    <p>検査を複数回繰り返すと、1 回ごとの標本平均は毎回ぴったり同じ値にはなりません。ただし、n を大きくするほど、標本平均が母平均 50 g から離れた値をとる頻度は減っていきます。図1で、n を変えながら複数回分の標本平均の推移を確かめてみましょう。</p>
+
+    <div class="figure-card" id="fig1">
+      <div class="figure-caption">図1（操作できる図）：同じ母集団（母平均 50 g・母標準偏差 2 g）から n 個を取り出す試行を 40 回繰り返したときの、標本平均の推移。横軸は試行回（何回目の検査か）、縦軸は各回の標本平均です。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、折れ線と散らばりの幅が変わります。破線は母平均 50 g を示します。</div>
+      <div class="ctl-label">1回あたりの標本サイズ n</div>
+      <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig1-n"></div>
+      <div id="lln-plot" class="lines"></div>
+      <div class="stepper-display" id="lln-display" style="margin-top:12px;"></div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="llnSet(5)">初期状態に戻す</button></div>
+      <div class="fig-note">40 回分の標本平均を、あらかじめ固定した乱数列から計算して表示します（同じ n を選べば同じ系列が再表示されます）。図の操作で得られた表示は保存されません。</div>
+    </div>
+
+    <p>n を大きくすると、折れ線は母平均 50 g の破線の近くに収まりやすくなり、上下の振れ幅も小さくなります。ただし、n がどれだけ大きくても、1 回ごとの標本平均が破線とぴったり一致するとは限りません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：「近づく」は「一致する」ではない</summary>
+      <p>大数の法則が述べるのは、n を大きくするにつれて標本平均が母平均から外れる確率が小さくなっていく、という性質です。ある1回の試行で、標本平均が母平均にぴったり一致することを保証するものではありません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex1a-card">
+      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：試行回数と標本平均のばらつき</span></span>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">同じ母集団から標本平均を計算する検査を、n = 5 の場合と n = 50 の場合でそれぞれ多数回繰り返しました。2 つの標本平均の記録を比べたときに、数と数え方の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex1a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex1a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1a-feedback"></div>
+      <div class="solution-body" id="ex1a-solution"><ol>
+        <li>標本サイズ n が大きいほど、標本平均の散らばりは小さくなります。</li>
+        <li>これは、個々の部品の重さの散らばりが変わるという意味ではありません。</li>
+      </ol><p>この問題では、標本平均の散らばりが標本サイズでどう変わるかを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex1b-card">
+      <span class="exercise-label">演習 1B<span class="exercise-skill">計算：標本平均を求める</span></span>
+      <p class="exercise-prompt" id="ex1b-heading" tabindex="-1">ある回の検査で、5 個の部品の重さ（g）が 48, 51, 49, 52, 50 でした。この回の標本平均（g）を求めてください。</p>
+      <div class="numeric-row"><label for="ex1b-input">X̄<sub>5</sub> =</label><input type="text" id="ex1b-input" inputmode="decimal"><span class="unit-suffix">g（小数で入力。割り切れる値です）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex1b')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex1b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex1b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex1b-feedback"></div>
+      <div class="solution-body" id="ex1b-solution"><ol>
+        <li>5 個の重さの合計は 48 ＋ 51 ＋ 49 ＋ 52 ＋ 50 ＝ 250 g です。</li>
+        <li>標本平均は 250 ÷ 5 ＝ 50 g です。</li>
+      </ol><p>この問題では、標本平均の定義どおりに n 個の観測値を合計して n で割ることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section class="lesson-section" id="law-of-large-numbers">
+  <h2 class="section-title" tabindex="-1">2. 大数の法則：標本平均は母平均に近づく</h2>
+  <p class="section-question">「n を大きくすれば標本平均は母平均に近づく」という主張は、どんな条件のもとで言えるのでしょうか？</p>
+  <div class="section-body">
+    <p>大数の法則は、次の条件のもとで、標本平均が母平均に近づいていくことを述べます。</p>
+    <div class="formula-block">① X<sub>1</sub>, X<sub>2</sub>, … は、互いに独立で同じ分布に従う（独立同分布）
+② 母平均 E[X] ＝ μ が有限な値として存在する
+ → n → ∞ のとき、標本平均 X̄<sub>n</sub> は μ に近づく（確率収束。収束の厳密な定義はこの教材では扱わない）</div>
+    <p>①の独立同分布は、1 節で確かめた「同じ母集団から無作為に n 個を取り出す」という状況にあたります。②の母平均が有限であることは、多くの実用的な場面で満たされますが、分布によっては母平均自体が定義できない場合もあり、その場合は大数の法則の対象外です。</p>
+    <p>重要なのは、大数の法則が保証するのは<strong>標本平均という統計量の振る舞い</strong>であって、<strong>個々の観測値 1 個 1 個が母平均に近づく</strong>という意味ではないことです。部品 1 個の重さは、n をいくら大きくしても母平均 50 g の近くに集まったりはしません。</p>
+    <table class="data-table">
+      <caption>大数の法則が使えるかの判断（対照の例）</caption>
+      <thead><tr><th>確かめること</th><th>部品の重さの検査</th><th>使えないと考えられる例</th></tr></thead>
+      <tbody>
+        <tr><th>数える対象</th><td>n 個の標本平均（g）</td><td>母平均が定義できない分布からの観測値の平均</td></tr>
+        <tr><th>①独立同分布</th><td>無作為抽出で満たすと仮定する</td><td>前の観測値に強く依存して次が決まる場合は満たさない</td></tr>
+        <tr><th>②母平均が有限</th><td>50 g という有限な値がある</td><td>母平均が無限大や未定義になる分布では使えない</td></tr>
+      </tbody>
+    </table>
+    <details class="more-precise">
+      <summary>もっと正確に：「近づく」の意味と、確率収束</summary>
+      <p>ここでいう「近づく」は、標本平均が母平均からある幅以上離れる確率が、n を大きくするにつれて 0 に近づいていく、という意味です（確率収束と呼ばれる考え方）。1 回ごとの試行で起きることを直接述べたものではありません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex2a-card">
+      <span class="exercise-label">演習 2A<span class="exercise-skill">判断：大数の法則が使える条件</span></span>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">次の 4 つの場面のうち、標本平均に大数の法則を適用してよいと判断できる場面と、その理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2a-feedback"></div>
+      <div class="solution-body" id="ex2a-solution"><ol>
+        <li>独立同分布であることと、母平均が有限であることの両方を確かめる必要があります。</li>
+        <li>どちらか一方が欠けている場面は、大数の法則の対象外です。</li>
+      </ol><p>この問題では、大数の法則が成り立つための 2 つの条件を区別して確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex2b-card">
+      <span class="exercise-label">演習 2B<span class="exercise-skill">判断：標本平均と母平均の関係の言い切り方</span></span>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">独立同分布で母平均 50 g を持つ部品から、n = 400 個の標本平均を 1 回計算しました。この結果について、述べ方と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex2b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex2b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex2b-feedback"></div>
+      <div class="solution-body" id="ex2b-solution"><ol>
+        <li>n が大きいと、標本平均は母平均の近くに来やすくなります。</li>
+        <li>しかし「必ず一致する」「ぴったり 50 g になる」とは言えません。</li>
+      </ol><p>この問題では、大数の法則の主張を言い過ぎないことを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section class="lesson-section" id="clt-statement">
+  <h2 class="section-title" tabindex="-1">3. 中心極限定理：標準化した和・平均の分布の近似</h2>
+  <p class="section-question">標本平均そのものの分布の形は、n が大きくなるとどんな形に近づいていくのでしょうか？</p>
+  <div class="section-body">
+    <p>大数の法則は標本平均が「どこに近づくか」を述べますが、中心極限定理（CLT）は標本平均の分布が「どんな形に近づくか」を述べます。ここでも、まず条件を確かめます。</p>
+    <div class="formula-block">① X<sub>1</sub>, X<sub>2</sub>, … は、互いに独立で同じ分布に従う（独立同分布）
+② 母平均 μ と、有限かつ正の母分散 σ² ＞ 0 が存在する
+ → 標準化した標本平均 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) の分布は、
+  n → ∞ のとき標準正規分布 N(0, 1) に近づく（元の分布の形によらない）</div>
+    <p>標準化の式 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) は、normal-distribution で確かめた標準化 Z ＝ (X − μ) ÷ σ と同じ考え方です。違うのは、ここでの「標準偏差」が X̄<sub>n</sub> 自身の標準偏差 σ ÷ √n（標準誤差と呼ばれます）になっている点です。</p>
+    <table class="data-table">
+      <caption>標準化の対応（1 個の観測値と、n 個の標本平均）</caption>
+      <thead><tr><th></th><th>1 個の観測値 X</th><th>n 個の標本平均 X̄<sub>n</sub></th></tr></thead>
+      <tbody>
+        <tr><th>平均</th><td>μ</td><td>μ（同じ）</td></tr>
+        <tr><th>標準偏差</th><td>σ</td><td>σ ÷ √n（n が大きいほど小さい）</td></tr>
+        <tr><th>標準化</th><td>Z ＝ (X − μ) ÷ σ</td><td>Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n)</td></tr>
+      </tbody>
+    </table>
+    <p>図2では、母集団の分布の形を変えても、n を大きくするほど標準化した標本平均の分布が標準正規分布の密度曲線に近づいていく様子を確かめられます。</p>
+
+    <div class="figure-card" id="fig2">
+      <div class="figure-caption">図2（操作できる図）：ある母集団分布（偏った形）から n 個を取り出した標本平均を標準化した値 Z<sub>n</sub> のヒストグラム（実線の枠の棒）と、標準正規分布 N(0, 1) の密度曲線（太線）の比較。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、ヒストグラムの形が変わります。横軸・縦軸の範囲は固定です。</div>
+      <div class="ctl-label">標本サイズ n</div>
+      <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig2-n"></div>
+      <div id="clt-plot" class="dens"></div>
+      <div class="legend-row"><span><span class="sw p"></span>N(0, 1) の密度</span><span><span class="sw b"></span>Z<sub>n</sub> のヒストグラム（10,000 回のシミュレーション）</span></div>
+      <div class="stepper-display" id="clt-display" style="margin-top:12px;"></div>
+      <div class="fig-note">ヒストグラムは、固定した乱数列を使った 1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。図の操作で得られた表示は保存されません。</div>
+    </div>
+
+    <p>母集団の分布がどんな形（偏った形や、左右非対称な形）でも、n が十分大きければ Z<sub>n</sub> の分布は同じように標準正規分布に近づきます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形（偏りの大きさなど）によって変わります。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：母分散が有限かつ正であることの必要性</summary>
+      <p>母分散 σ² が存在しない（無限大になる）分布や、σ² ＝ 0（確率変数が定数）の分布では、この形の中心極限定理は成り立ちません。σ² ＝ 0 のときは標準化の式の分母が 0 になり、定義できません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex3a-card">
+      <span class="exercise-label">演習 3A<span class="exercise-skill">計算：標準化した標本平均の値</span></span>
+      <p class="exercise-prompt" id="ex3a-heading" tabindex="-1">独立同分布に従う母集団の母平均は 50 g、母標準偏差は 2 g です。n = 64 個の標本平均が 50.5 g だったとき、標準化した値 Z<sub>64</sub> を求めてください。</p>
+      <div class="numeric-row"><label for="ex3a-input">Z<sub>64</sub> =</label><input type="text" id="ex3a-input" inputmode="decimal"><span class="unit-suffix">（小数第2位まで）</span></div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="checkNum('ex3a')">採点する</button>
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetNum('ex3a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3a-feedback"></div>
+      <div class="solution-body" id="ex3a-solution"><ol>
+        <li>標準誤差は σ ÷ √n ＝ 2 ÷ √64 ＝ 2 ÷ 8 ＝ 0.25 g です。</li>
+        <li>Z<sub>64</sub> ＝ (50.5 − 50) ÷ 0.25 ＝ 0.5 ÷ 0.25 ＝ 2.00 です。</li>
+      </ol><p>この問題では、標本平均の標準誤差 σ ÷ √n を使って標準化することを確かめました。</p></div>
+    </div>
+
+    <div class="exercise-card" id="ex3b-card">
+      <span class="exercise-label">演習 3B<span class="exercise-skill">判断：中心極限定理が使える条件</span></span>
+      <p class="exercise-prompt" id="ex3b-heading" tabindex="-1">ある確率変数の母分散が、存在しない（無限大になる）ことが分かっています。この確率変数の標本平均に中心極限定理（この教材で扱う通常の形）を適用することについて、判断と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex3b-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex3b')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex3b')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex3b-feedback"></div>
+      <div class="solution-body" id="ex3b-solution"><ol>
+        <li>母分散が有限かつ正であることは、この形の中心極限定理の条件の 1 つです。</li>
+        <li>母分散が無限大になる場合、標準化の式も定義できず、この定理は適用できません。</li>
+      </ol><p>この問題では、中心極限定理の前提条件のうち母分散に関する条件を確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section class="lesson-section" id="sampling-distribution">
+  <h2 class="section-title" tabindex="-1">4. 標本平均の分布：個々の観測値の分布との違い</h2>
+  <p class="section-question">「標本平均の分布」と「個々の観測値の分布」は、同じものでしょうか、違うものでしょうか？</p>
+  <div class="section-body">
+    <p>ここまでの節で、標本平均 X̄<sub>n</sub> そのものが 1 つの確率変数であることを確かめてきました。確率変数である以上、X̄<sub>n</sub> にも分布があります。この、標本平均という統計量が従う分布のことを<strong>標本分布</strong>と呼びます（標本分布の詳しい性質は、この教材では扱いません）。</p>
+    <p>標本分布は、個々の観測値 X が従う母集団の分布とは別のものです。母集団の分布は n を変えても変わりませんが、標本平均 X̄<sub>n</sub> の分布（標本分布）は、n を変えるたびに散らばりの程度（標準誤差 σ ÷ √n）が変わります。</p>
+    <table class="data-table">
+      <caption>個々の観測値の分布と、標本平均の分布（標本分布）の違い</caption>
+      <thead><tr><th></th><th>個々の観測値 X の分布</th><th>標本平均 X̄<sub>n</sub> の分布（標本分布）</th></tr></thead>
+      <tbody>
+        <tr><th>数える対象</th><td>部品 1 個の重さ</td><td>n 個の重さの平均</td></tr>
+        <tr><th>n を変えると</th><td>変わらない</td><td>散らばり（標準誤差）が変わる</td></tr>
+        <tr><th>平均</th><td>μ</td><td>μ（同じ）</td></tr>
+      </tbody>
+    </table>
+    <p>1 節の図1で、n を大きくすると折れ線の振れ幅が小さくなったのは、標本分布の散らばりが n とともに小さくなっているためです。一方、個々の部品 1 個の重さの散らばり（母標準偏差 2 g）は、n をいくら大きくしても変わりません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：母標準偏差が未知の場合の扱い</summary>
+      <p>実際の検査では母標準偏差 σ が分かっていないことも多く、その場合は標本から計算した標本標準偏差で σ を代用します。その代用にともなう分布の違い（t 分布など）は、この教材の対象外です。</p>
+    </details>
+
+    <div class="exercise-card" id="ex4a-card">
+      <span class="exercise-label">演習 4A<span class="exercise-skill">判断：標本分布と元の分布の区別</span></span>
+      <p class="exercise-prompt" id="ex4a-heading" tabindex="-1">母平均 50 g・母標準偏差 2 g の部品について、n = 100 個の標本平均を計算する検査を多数回繰り返しました。この標本平均の分布（標本分布）に関する記述と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex4a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex4a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex4a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex4a-feedback"></div>
+      <div class="solution-body" id="ex4a-solution"><ol>
+        <li>標本分布の平均は母平均と同じ50 gです。</li>
+        <li>標本分布の標準偏差（標準誤差）は σ ÷ √100 ＝ 0.2 gで、個々の部品の標準偏差2 gとは異なります。</li>
+      </ol><p>この問題では、標本平均の分布の平均・散らばりが、個々の観測値の分布のものとどう対応するかを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5 -->
+<section class="lesson-section" id="misconceptions">
+  <h2 class="section-title" tabindex="-1">5. 誤解を避ける：n=30や「必ず正規分布」という思い込み</h2>
+  <p class="section-question">「標本サイズが30を超えれば中心極限定理が使える」という言い方は、いつでも正しいのでしょうか？</p>
+  <div class="section-body">
+    <p>中心極限定理についてよくある誤解を、ここで確かめておきます。</p>
+    <div class="formula-block">誤解①：個々の観測値 X そのものが、n を大きくすると正規分布に近づく
+ → 正しくは、正規分布に近づくのは標準化した標本平均 Z<sub>n</sub> の分布であり、
+  個々の観測値 X の分布は、n を変えても変わらない
+
+誤解②：n ＝ 30 を超えれば、どんな場合でも近似が十分によい
+ → 正しくは、必要な n の大きさは元の分布の偏りの程度によって異なり、
+  一律の基準（n ＝ 30 など）はこの教材では設けない</div>
+    <p>1 節の図1では、n を大きくしても個々の部品 1 個の重さのばらつきは変わらないことを確かめました。正規分布に近づいていくのは、あくまで標本平均を標準化した Z<sub>n</sub> の分布です。</p>
+    <p>また、3 節の図2では、同じ n でも元の母集団の分布の偏りが大きいほど、Z<sub>n</sub> の分布が標準正規分布からずれやすいことを確かめられます。「n が一定数を超えれば必ず近似がよい」とは言えません。</p>
+    <details class="more-precise">
+      <summary>もっと正確に：シミュレーションは定理の証明ではない</summary>
+      <p>図2のヒストグラムは、固定した乱数列を使った 1 回限りのシミュレーション結果です。別の乱数列を使えば細部は変わり得ます。シミュレーションは定理の振る舞いを確かめる材料であって、定理そのものの数学的な証明ではありません。</p>
+    </details>
+
+    <div class="exercise-card" id="ex5a-card">
+      <span class="exercise-label">演習 5A<span class="exercise-skill">判断：中心極限定理についてのよくある誤解</span></span>
+      <p class="exercise-prompt" id="ex5a-heading" tabindex="-1">ある人が「標本サイズを大きくすれば、部品 1 個 1 個の重さの分布も正規分布に近づいていく」と言いました。この主張について、判断と理由の両方が正しいものを選んでください。</p>
+      <ul class="choice-list" id="ex5a-choices"></ul>
+      <div class="action-row">
+        <button class="btn ghost" type="button" onclick="toggleSolution('ex5a')">解説を見る</button>
+        <button class="btn ghost" type="button" onclick="resetChoice('ex5a')">やり直す</button>
+      </div>
+      <div class="feedback-box" id="ex5a-feedback"></div>
+      <div class="solution-body" id="ex5a-solution"><ol>
+        <li>中心極限定理が述べているのは、標準化した標本平均 Z<sub>n</sub> の分布が正規分布に近づくことです。</li>
+        <li>個々の観測値 1 個 1 個の分布は、n を変えても元の母集団の分布のままです。</li>
+      </ol><p>この問題では、中心極限定理の対象が「個々の観測値」ではなく「標本平均を標準化したもの」であることを確かめました。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDEPENDENT -->
+<section class="lesson-section ie" id="independent">
+  <h2 class="section-title" tabindex="-1">独立演習（案）：大数の法則・中心極限定理の条件判断と計算</h2>
+  <p class="record-note">本実装では独立演習の画面に置きます。カテゴリ案は「大数の法則・中心極限定理の条件判断」（選択式、<code>index</code>。独立同分布・有限な母平均・有限かつ正の母分散の条件を区別して判断する）と「標準化・標準誤差の計算」（数値入力。モックでは4問を <code>index</code> で切り替え、本実装では μ・σ・n を変えた <code>seed</code> 生成を想定。出題範囲は標準誤差の算出、標準化した値の算出）の2つです。このモックでは採点履歴を記録しません。</p>
+  <div class="ie-card">
+    <div class="pick" role="group" aria-label="事例の切り替え" id="case-pick"></div>
+    <p class="exercise-prompt" id="ie-heading" tabindex="-1"></p>
+    <div id="ie-table"></div>
+    <ul class="choice-list" id="ie-choices"></ul>
+    <div id="ie-num" style="display:none;">
+      <div class="numeric-row"><label for="ie-input" id="ie-label">値 =</label><input type="text" id="ie-input" inputmode="decimal"><span class="unit-suffix" id="ie-unit"></span></div>
+      <div class="action-row"><button class="btn" type="button" onclick="checkIeNum()">採点する</button></div>
+    </div>
+    <div class="action-row">
+      <button class="btn ghost" type="button" onclick="toggleSolution('ie')">解説を見る</button>
+      <button class="btn ghost" type="button" onclick="resetIe()">やり直す</button>
+    </div>
+    <div class="feedback-box" id="ie-feedback"></div>
+    <div class="solution-body" id="ie-solution"></div>
+  </div>
+</section>
+
+<footer class="references">
+  <h3>出典</h3>
+  <ul>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §7.1 "The Central Limit Theorem for Sample Means (Averages)"<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages</a>
+      <span class="ref-details">Barbara Illowsky・Susan Dean、第2版。標本平均の分布、標準誤差 σ/√n、中心極限定理の記述を照合。例・設問・表と図のデータは独自に作成しました。確認日：2026-12-21。</span></li>
+    <li>OpenStax, <em>Introductory Statistics 2e</em>, §7.3 "Using the Central Limit Theorem"<br>
+      <a href="https://openstax.org/books/introductory-statistics-2e/pages/7-3-using-the-central-limit-theorem" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/7-3-using-the-central-limit-theorem</a>
+      <span class="ref-details">標準化した標本平均の計算、母分散が有限であることの位置づけを照合。確認日：2026-12-21。</span></li>
+  </ul>
+</footer>
+</div>
+
+<div class="annot">
+  <h3>このモックアップについて（レビュー用メモ・v1）</h3>
+  <ul>
+    <li><strong>対象 Issue</strong>：#169（05A 大数の法則と中心極限定理：モック・採用判断）。親 #161、依存 #168（normal-distribution のモック採用・受入後）。本番 registry の収録状態や公開ルートは変更しません。</li>
+    <li><strong>節構成（sectionId 案）</strong>：<code>repeated-mean</code> / <code>law-of-large-numbers</code> / <code>clt-statement</code> / <code>sampling-distribution</code> / <code>misconceptions</code> の5節。§2.3 推奨（2〜4節）から外れる理由：Issue が扱う範囲（反復試行の平均の推移、大数の法則、中心極限定理、標本分布の局所説明、誤解の訂正）が独立した5つの概念であり、poisson-distribution（#165、5節）・probability-foundations などの既存モックに倣いました。</li>
+    <li><strong>共通の例と切り替え</strong>：全節で「母平均50 g・母標準偏差2 gの部品の重さ」という共通の例を使い、節ごとに数える対象（標本平均の推移→大数の法則の条件→標準化→標本分布→誤解）を切り替えます。図2のみ、中心極限定理が元の分布の形によらないことを示すため、別の（偏った）母集団分布を使うことを本文で明記しました。</li>
+    <li><strong>数理・検証上の重点への対応</strong>：n と反復回数の区別＝図1キャプション・演習1A（標本平均の散らばりと個々の観測値の散らばりを区別）。seed・抽出条件・理論平均と分散の独立確認＝本実装で検証（モックはコード上の確認のみ）。標準化の分母と√n＝第3節本文・演習3A（標準誤差 σ÷√n を明記）。偏った母集団の例＝図2。個々の観測値の正規化との混同＝第4節表・第5節誤解①。収束を単調・有限回で必ず起こると断定しない＝第1節「近づくは一致するではない」・第2節「もっと正確に」・第5節誤解②（n=30等を万能条件にしない）。シミュレーションは定理の証明としない＝図2注記・第5節「もっと正確に」。</li>
+    <li><strong>独立演習の要否</strong>：設けることを提案します。理由：到達点が「独立同分布・有限な期待値/分散など採用する定理の条件を明示し、個々の観測値が正規分布になるという誤解や一律のn閾値を避ける」であり、値を変えた再演習が必要なため。カテゴリ案は「大数の法則・中心極限定理の条件判断」（選択式、4事例：条件①が崩れる場面／条件②（有限性）が崩れる場面／個々の観測値と標本平均の混同／n=30等の一律基準の誤り）と「標準化・標準誤差の計算」（数値入力4問：標準誤差の算出、標準化した値の算出、σが未知の場合の注意喚起を問わない範囲での計算）。本実装の seed 生成では、μ・σ・n を変えた入力を想定。</li>
+    <li><strong>前提</strong>：registry・前提マップの既存宣言どおり <code>random-variables</code>・<code>descriptive-statistics</code> の単元前提で変更なし。本文で使う既存節は <code>random-variables#expectation</code>・<code>random-variables#variance</code>・<code>descriptive-statistics#mean</code>・<code>descriptive-statistics#standard-deviation</code>。<code>normal-distribution</code> は Issue の指定どおり第3節の比較・任意復習（<code>optionalReviews</code> の候補）に留め、必須前提にはしていません。前提・任意復習の宣言変更は本実装（#170）で §2.4・§8.2 に沿って registry・前提マップ・curriculumRevision と照合して扱います（モックでは宣言を変更しません）。</li>
+    <li><strong>数値入力と誤答ヒント</strong>：#159 の numericErrorHint 契約を使う想定で、問題別の中立な確認箇所（標準誤差を計算したか、合計をnで割ったか、標準化の符号）と復習先を示し、正答・完成した途中式は自動表示しません。</li>
+    <li><strong>コード描画</strong>：図1（折れ線、SVG。nを変えると40回分の標本平均の系列と母平均の破線を表示）と図2（ヒストグラムと密度曲線の重ね描き、SVG。nを変えるとZ_nのヒストグラムの形が変わる）はすべてコード描画です。図の内容は表示欄の式・本文の表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です（registry の figure 定義案：<code>lln-repeated-mean</code>・<code>clt-standardized-histogram</code>、kind: 'cartesian'）。</li>
+    <li><strong>節内演習</strong>：計9問。第1節＝1A（判断：試行回数と散らばり）と1B（計算：標本平均）。第2節＝2A（判断：大数の法則の条件）と2B（判断：言い切り方）。第3節＝3A（計算：標準化）と3B（判断：中心極限定理の条件）。第4節＝4A（判断：標本分布と元の分布の区別）。第5節＝5A（判断：誤解①の指摘）。計算と判断を別の到達点として確かめるため、節ごとに2枠（4節のみ1枠）です（§2.3）。</li>
+    <li><strong>未検証</strong>：Chrome / Browser Use での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測、ローカルの build/test（担当：所有者または指定担当。対象：このモックのコミット SHA、1280/320px × Light/Dark、初期化・境界（n の切り替え）・復習復帰・可視フォーカス）。本モックはモック作成者がコード上で確認したのみで、実画面は未確認です。</li>
+    <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新、前提・任意復習の宣言変更、標本分布の厳密な性質（標本分散の不偏性の証明など、#147 の横断整理・sampling-distributions 単元の範囲）、t分布・カイ二乗分布・F分布（sampling-distributions 単元の範囲）。</li>
+  </ul>
+</div>
+
+<script>
+function toggleTheme(){const r=document.documentElement;const d=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',d?'dark':'light');document.getElementById('theme-toggle').setAttribute('aria-pressed',String(d));llnRender();cltRender();}
+let pendingReturn=null;
+const SECTION_LABEL={'repeated-mean':'第1節「反復試行と標本平均」','law-of-large-numbers':'第2節「大数の法則」','clt-statement':'第3節「中心極限定理」','sampling-distribution':'第4節「標本平均の分布」',misconceptions:'第5節「誤解を避ける」'};
+const EXT_LABEL={'random-variables#expectation':'前提「確率変数：期待値」','random-variables#variance':'前提「確率変数：分散と標準偏差」','descriptive-statistics#mean':'前提「基本統計量：平均」','descriptive-statistics#standard-deviation':'前提「基本統計量：標準偏差」','normal-distribution#standardization':'任意復習「正規分布：標準化」'};
+const S='law-large-numbers-clt#';
+function goReview(exId,sectionId){
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  pendingReturn={exId};const sec=document.getElementById(sectionId);
+  let bar=sec.querySelector('.section-return');
+  if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
+  bar.classList.add('show');const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+}
+function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では該当単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
+function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
+function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
+function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
+function parseStrictDecimal(raw){const t=(raw||'').trim();if(!/^(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t===''||t==='.')return null;return Number(t);}
+const near=(a,b)=>Math.abs(a-b)<1e-9;
+const FMT_ERR='0 以上の数を、半角数字と小数点で入力してください。';
+// 数値誤答ヒント（#159 numericErrorHint 相当：中立な確認箇所。原因を断定せず、正解・完成した途中式を示さない）
+const NUM={
+  ex1b:{ans:50,fb:'不正解です。5個の重さをすべて足したか、その合計を5で割ったかを確かめてください。',refs:[S+'repeated-mean']},
+  ex3a:{ans:2.00,fb:'不正解です。標準誤差 σ÷√n を先に計算したか、標本平均と母平均の差をその標準誤差で割ったかを確かめてください。',refs:[S+'clt-statement','random-variables#variance']}
+};
+function checkNum(id){
+  const inp=document.getElementById(id+'-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById(id+'-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback(id,'notice',FMT_ERR);return;}
+  inp.classList.remove('input-error');
+  if(near(v,NUM[id].ans)){showFeedback(id,'correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='';inp.classList.remove('input-error');clearFeedback(id);}
+
+const EX={
+ ex1a:{choices:[
+  {t:'n=5の記録の方が散らばりが大きい。合計4件（n=5とn=50のそれぞれで、散らばりが大きい・小さいを2件ずつ）を数と散らばりの方向で確かめる',ok:true},
+  {t:'n=50の記録の方が散らばりが大きい。標本サイズが大きいほど、合計する値の個数が増えて振れ幅が広がる',fb:'この選択肢は、標本サイズと標本平均の散らばりの関係を逆にしています。標本平均は「合計」ではなく「平均」であることを確かめてください。',refs:[S+'repeated-mean']},
+  {t:'どちらも同じ散らばりになる。母平均と母標準偏差は変わらないので、標本平均の散らばりも変わらない',fb:'この選択肢は、個々の観測値の散らばりと、標本平均の散らばりを同じものとして扱っています。標本平均の散らばりは標本サイズnによって変わることを確かめてください。',refs:[S+'repeated-mean']},
+  {t:'比べられない。異なるnの標本平均どうしは、単位が異なるため直接比較できない',fb:'この選択肢は、標本平均の単位がnによって変わるとしています。標本平均の単位は、元の観測値（この例ではg）と同じであることを確かめてください。',refs:[S+'repeated-mean']}]},
+ ex2a:{choices:[
+  {t:'独立同分布で、かつ母平均が有限な値として存在する場面でのみ使える。どちらか一方が欠けていれば使えない',ok:true},
+  {t:'独立同分布でありさえすれば使える。母平均が有限かどうかは関係ない',fb:'この選択肢は、母平均が有限であるという条件を省いています。母平均が無限大や未定義になる分布では、大数の法則の主張自体が成り立たないことを確かめてください。',refs:[S+'law-of-large-numbers']},
+  {t:'母平均が有限でありさえすれば使える。独立同分布かどうかは関係ない',fb:'この選択肢は、独立同分布であるという条件を省いています。観測値どうしが強く依存している場合、標本平均が母平均に近づくとは限らないことを確かめてください。',refs:[S+'law-of-large-numbers']},
+  {t:'どんな確率変数の列にも、常に使える',fb:'この選択肢は、大数の法則に条件がないとしています。独立同分布であることと、母平均が有限であることの両方が必要であることを確かめてください。',refs:[S+'law-of-large-numbers']}]},
+ ex3b:{choices:[
+  {t:'使えない。母分散が無限大のとき、標準化の式の分母にあたる標準誤差自体が定義できない',ok:true},
+  {t:'使える。母分散がいくつであっても、標本サイズを大きくすれば標準化できる',fb:'この選択肢は、母分散の有限性を条件から外しています。標準化の式 (X̄_n − μ)÷(σ÷√n) の分母に σ が含まれることを確かめてください。',refs:[S+'clt-statement']},
+  {t:'使える。母分散の代わりに標本分散を使えば、常に標準正規分布に近づく',fb:'この選択肢は、母分散が無限大である場合を、標本分散で置き換えれば解決するとしています。この教材で扱う通常の中心極限定理の前提に、母分散が有限であることが含まれることを確かめてください。',refs:[S+'clt-statement']},
+  {t:'独立同分布でさえあれば、母分散に関係なく使える',fb:'この選択肢は、母分散に関する条件を独立同分布の条件に含めています。独立同分布であることと、母分散が有限かつ正であることは、別々に確かめる条件であることを確かめてください。',refs:[S+'clt-statement']}]},
+ ex4a:{choices:[
+  {t:'標本分布の平均は母平均と同じ50 gだが、標準偏差（標準誤差）は2÷√100＝0.2 gで、部品1個の標準偏差2 gとは異なる',ok:true},
+  {t:'標本分布の平均も標準偏差も、部品1個の重さの分布とまったく同じになる',fb:'この選択肢は、標本平均の分布と個々の観測値の分布を同一視しています。標準誤差 σ÷√n が、nを大きくすると小さくなることを確かめてください。',refs:[S+'sampling-distribution']},
+  {t:'標本分布の平均は母平均の100倍の5000 gになり、標準偏差は2 gのままである',fb:'この選択肢は、標本平均を標本の合計と取り違えています。標本平均は合計をnで割った値であり、平均の値はnによって変わらないことを確かめてください。',refs:[S+'sampling-distribution',S+'repeated-mean']},
+  {t:'標本分布の標準偏差は2÷100＝0.02 gで、部品1個の標準偏差2 gのちょうど100分の1になる',fb:'この選択肢は、標準誤差の式をσ÷nとして計算しています。標準誤差はσ÷√nであり、√100＝10で割ることを確かめてください。',refs:[S+'sampling-distribution',S+'clt-statement']}]},
+ ex5a:{choices:[
+  {t:'誤りである。正規分布に近づいていくのは標準化した標本平均の分布であり、個々の観測値の分布はnを変えても元のままである',ok:true},
+  {t:'正しい。標本サイズを大きくすれば、どんな母集団の分布でも最終的には正規分布に収束する',fb:'この選択肢は、中心極限定理が「個々の観測値」に対して成り立つとしています。中心極限定理が述べる対象が、標準化した標本平均であることを確かめてください。',refs:[S+'misconceptions',S+'clt-statement']},
+  {t:'正しい。ただし収束するのは母平均が0のときだけである',fb:'この選択肢は、母平均の値によって中心極限定理の成否が変わるとしています。個々の観測値の分布がnによって変化しないことは、母平均の値に関係なく成り立つことを確かめてください。',refs:[S+'misconceptions']},
+  {t:'部分的に正しい。n=30を超えれば個々の観測値も正規分布に近づく',fb:'この選択肢は、一律のn=30という基準を個々の観測値の分布に適用しています。この教材では、個々の観測値の分布がnによって変わらないこと自体を確かめ、一律のn基準を設けないことを確かめてください。',refs:[S+'misconceptions']}]}
+};
+const STATE={};
+function renderChoice(id,ex){
+  ex=ex||EX[id];const ul=document.getElementById(id+'-choices');
+  ul.innerHTML=ex.choices.map((c,k)=>`<li><span class="step-num">${k+1}</span><button type="button" class="choice-btn" data-k="${k}">${c.t}</button></li>`).join('');
+  ul.querySelectorAll('.choice-btn').forEach(b=>b.addEventListener('click',()=>pick(id,+b.dataset.k)));
+}
+function applyPick(id,k){
+  const ex=id==='ie'?ITEMS[curCase].ex:EX[id];const c=ex.choices[k];const btns=document.querySelectorAll('#'+id+'-choices .choice-btn');
+  btns.forEach(b=>{b.disabled=true;});btns[k].classList.add(c.ok?'selected-correct':'selected-wrong');
+  if(c.ok){showFeedback(id,'correct','正解です。解説を開いて、判断の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
+  else{showFeedback(id,'incorrect','不正解です。'+c.fb+reviewLinks(id,c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。「やり直す」で選び直せます。</small>');}
+}
+function pick(id,k){STATE[id]=k;applyPick(id,k);}
+function resetChoice(id){delete STATE[id];clearFeedback(id);renderChoice(id);}
+
+// ---- 共通：正規分布の密度（標準正規）----
+function stdNormalPdf(z){return Math.exp(-0.5*z*z)/Math.sqrt(2*Math.PI);}
+function fmt(x,d){d=d===undefined?2:d;return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);}
+
+// ---- 図1：反復試行の標本平均の推移（固定乱数列、疑似乱数で生成） ----
+let seedState=42;
+function lcgRand(){seedState=(seedState*1103515245+12345)&0x7fffffff;return seedState/0x7fffffff;}
+function normSample(mu,sigma){seedState=(seedState*1103515245+12345)&0x7fffffff;const u1=seedState/0x7fffffff;seedState=(seedState*1103515245+12345)&0x7fffffff;const u2=seedState/0x7fffffff;const r=Math.sqrt(-2*Math.log(Math.max(u1,1e-9)))*Math.cos(2*Math.PI*u2);return mu+sigma*r;}
+const MU=50,SIGMA=2,TRIALS=40;
+const NS1=[5,20,50,200];
+function llnSeries(n){seedState=1000+n;const arr=[];for(let t=0;t<TRIALS;t++){let s=0;for(let i=0;i<n;i++)s+=normSample(MU,SIGMA);arr.push(s/n);}return arr;}
+let llnN=5;
+function llnSet(n){const act=document.activeElement&&document.activeElement.closest('#fig1-n');llnN=n;llnRender();if(act){const b=document.querySelector(`#fig1-n button[data-v="${n}"]`);if(b)b.focus();}}
+function llnRender(){
+  document.querySelectorAll('#fig1-n button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===llnN)));
+  const data=llnSeries(llnN);const se=SIGMA/Math.sqrt(llnN);
+  const yMin=MU-4*SIGMA,yMax=MU+4*SIGMA;
+  const W=480,H=230,L=46,R=14,T=16,Bm=30,pw=W-L-R,ph=H-T-Bm;
+  const X=i=>L+pw*(i/(TRIALS-1)),Y=y=>T+ph*(1-(y-yMin)/(yMax-yMin));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="標本サイズ n＝${llnN} のときの、40回分の標本平均の推移の折れ線グラフ">`;
+  s+=`<line class="mean-line" x1="${L}" y1="${Y(MU)}" x2="${L+pw}" y2="${Y(MU)}"/>`;
+  let path='';data.forEach((v,i)=>{const x=X(i),y=Y(Math.max(yMin,Math.min(yMax,v)));path+=(i===0?'M':'L')+x+' '+y+' ';});
+  s+=`<path class="path" d="${path}"/>`;
+  data.forEach((v,i)=>{const x=X(i),y=Y(Math.max(yMin,Math.min(yMax,v)));s+=`<circle class="dot" cx="${x}" cy="${y}" r="2.2"/>`;});
+  s+=`<line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L}" y2="${Y(yMax)}"/><line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L+pw}" y2="${Y(yMin)}"/>`;
+  [MU-4*SIGMA,MU-2*SIGMA,MU,MU+2*SIGMA,MU+4*SIGMA].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">試行回（回目）</text><text x="${L+4}" y="${T-4}">標本平均（g）</text></svg>`;
+  document.getElementById('lln-plot').innerHTML=s;
+  const mean=data.reduce((a,b)=>a+b,0)/data.length;
+  const sd=Math.sqrt(data.reduce((a,b)=>a+(b-mean)*(b-mean),0)/data.length);
+  document.getElementById('lln-display').innerHTML=`n ＝ ${llnN}（標準誤差 σ÷√n ＝ ${fmt(se,3)} g）<br>40回分の標本平均の最小値 ${fmt(Math.min(...data),2)} g・最大値 ${fmt(Math.max(...data),2)} g<br>母平均（破線） ${MU} g`;
+}
+document.getElementById('fig1-n').innerHTML=NS1.map(n=>`<button type="button" data-v="${n}" onclick="llnSet(${n})">n ＝ ${n}</button>`).join('');
+
+// ---- 図2：CLT（偏った母集団からの標準化した標本平均のヒストグラム） ----
+const NS2=[2,5,30,100];let cltN=2;
+function expSample(rateInv){seedState=(seedState*1103515245+12345)&0x7fffffff;const u=Math.max(seedState/0x7fffffff,1e-9);return -rateInv*Math.log(u);}
+// 偏った母集団：指数分布（平均3、標準偏差3）を仮定した教材内の例（母集団の形は固定）
+const POP_MU=3,POP_SIGMA=3,SIMS=10000;
+function cltSet(n){const act=document.activeElement&&document.activeElement.closest('#fig2-n');cltN=n;cltRender();if(act){const b=document.querySelector(`#fig2-n button[data-v="${n}"]`);if(b)b.focus();}}
+function cltRender(){
+  document.querySelectorAll('#fig2-n button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cltN)));
+  seedState=5000+cltN;const se=POP_SIGMA/Math.sqrt(cltN);const zs=[];
+  for(let sidx=0;sidx<SIMS;sidx++){let sum=0;for(let i=0;i<cltN;i++)sum+=expSample(POP_MU);const xbar=sum/cltN;zs.push((xbar-POP_MU)/se);}
+  const zMin=-4,zMax=4,BINS=32;const counts=new Array(BINS).fill(0);const bw=(zMax-zMin)/BINS;
+  zs.forEach(z=>{const bi=Math.min(BINS-1,Math.max(0,Math.floor((z-zMin)/bw)));counts[bi]++;});
+  const densMax=Math.max(...counts.map(c=>c/(zs.length*bw)),stdNormalPdf(0));
+  const W=480,H=230,L=44,R=14,T=16,Bm=30,pw=W-L-R,ph=H-T-Bm;
+  const X=z=>L+pw*((z-zMin)/(zMax-zMin)),Y=d=>T+ph*(1-d/densMax);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="n＝${cltN} のときの、標準化した標本平均のヒストグラムと標準正規分布の密度曲線の比較">`;
+  counts.forEach((c,i)=>{const dens=c/(zs.length*bw);const x0=X(zMin+i*bw),x1=X(zMin+(i+1)*bw);s+=`<rect class="bar on" x="${x0}" y="${Y(dens)}" width="${Math.max(0,x1-x0-1)}" height="${Math.max(0,Y(0)-Y(dens))}"/>`;});
+  let path='';for(let i=0;i<=60;i++){const z=zMin+(zMax-zMin)*i/60;const x=X(z),y=Y(stdNormalPdf(z));path+=(i===0?'M':'L')+x+' '+y+' ';}
+  s+=`<path class="curve" d="${path}"/>`;
+  s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
+  [-4,-2,0,2,4].forEach(v=>{s+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}</text>`;});
+  s+=`<text x="${L+pw}" y="${T+10}" text-anchor="end">密度</text><text x="${L+pw}" y="${H-4}" text-anchor="end">Zₙ</text></svg>`;
+  document.getElementById('clt-plot').innerHTML=s;
+  const mean=zs.reduce((a,b)=>a+b,0)/zs.length;const sd=Math.sqrt(zs.reduce((a,b)=>a+(b-mean)*(b-mean),0)/zs.length);
+  document.getElementById('clt-display').innerHTML=`n ＝ ${cltN}（母集団は偏った分布、母平均${POP_MU}・母標準偏差${POP_SIGMA}）<br>シミュレーションでの Zₙ の平均 ${fmt(mean,3)}・標準偏差 ${fmt(sd,3)}（標準正規分布は平均0・標準偏差1）`;
+}
+document.getElementById('fig2-n').innerHTML=NS2.map(n=>`<button type="button" data-v="${n}" onclick="cltSet(${n})">n ＝ ${n}</button>`).join('');
+
+// ---- 独立演習（案） ----
+const ITEMS=[
+ {label:'判断1',cat:'大数の法則・中心極限定理の条件判断',
+  prompt:'ある確率変数の列 X_1, X_2, … は、各 X_i が直前の観測値に強く依存して決まり、独立とはみなせません。母平均は有限な値として存在します。この列の標本平均に大数の法則を適用できるかどうかについて、判断と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'適用できる。母平均が有限であれば、独立性は関係ない',fb:'この選択肢は、独立同分布であることを条件から外しています。大数の法則は独立同分布であることを前提とすることを確かめてください。',refs:[S+'law-of-large-numbers']},
+   {t:'適用できない。条件①（独立同分布）が満たされていないため',ok:true},
+   {t:'適用できない。母平均がいくつであっても、常に適用できない',fb:'この選択肢は、母平均の値そのものが問題だとしています。この場面で欠けているのは独立性であり、母平均は有限な値として存在することを確かめてください。',refs:[S+'law-of-large-numbers']},
+   {t:'適用できる。十分な回数の観測があれば、独立性がなくても標本平均は母平均に近づく',fb:'この選択肢は、観測回数を増やせば独立性の条件を省略できるとしています。独立同分布は大数の法則の前提条件であり、回数を増やすことでは代用できないことを確かめてください。',refs:[S+'law-of-large-numbers']}]},
+  steps:['大数の法則は、①独立同分布であること、②母平均が有限であることの両方を前提とします。','この場面では②は満たされていますが、①（独立性）が満たされていません。'],
+  summary:'大数の法則の2つの条件のうち、どちらが欠けているかを判断しました。'},
+ {label:'判断2',cat:'大数の法則・中心極限定理の条件判断',
+  prompt:'ある確率変数は独立同分布に従いますが、母分散が無限大になることが分かっています（母平均は有限です）。この確率変数の標本平均を標準化した値に、この教材で扱う通常の中心極限定理を適用できるかについて、判断と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'適用できる。独立同分布でさえあれば、母分散の大きさに関係なく標準正規分布に近づく',fb:'この選択肢は、母分散が有限であることを条件から外しています。標準化の式の分母に母標準偏差 σ が含まれることを確かめてください。',refs:[S+'clt-statement']},
+   {t:'適用できない。母分散が無限大のため、標準化に使う標準誤差 σ÷√n 自体が定義できない',ok:true},
+   {t:'適用できる。母分散の代わりに標本の範囲（最大値－最小値）を使えば標準化できる',fb:'この選択肢は、母分散が無限大である問題を、別の指標に置き換えて解決するとしています。この教材で扱う通常の中心極限定理は、母分散を使った標準化を前提にしていることを確かめてください。',refs:[S+'clt-statement']},
+   {t:'適用できない。母平均が有限であることも満たされていないため',fb:'この選択肢は、母平均についての記述を誤っています。この場面では母平均は有限であることが与えられており、欠けているのは母分散の有限性です。',refs:[S+'clt-statement']}]},
+  steps:['中心極限定理（この教材の形）は、①独立同分布であること、②母平均と、有限かつ正の母分散が存在することを前提とします。','この場面では母分散が無限大のため、②が満たされず、標準化の式自体が定義できません。'],
+  summary:'中心極限定理の前提のうち、母分散の有限性が欠けている場面を判断しました。'},
+ {label:'判断3',cat:'大数の法則・中心極限定理の条件判断',
+  prompt:'ある人が「標本サイズnを大きくしていくと、個々の観測値1個1個の分布も、だんだん正規分布に近づいていく」と言いました。この主張について、判断と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'正しい。中心極限定理は、個々の観測値の分布がnとともに正規分布に近づくことを述べている',fb:'この選択肢は、中心極限定理の対象を個々の観測値としています。定理が述べるのは、標準化した標本平均の分布についてであることを確かめてください。',refs:[S+'misconceptions',S+'clt-statement']},
+   {t:'誤りである。個々の観測値の分布は、nを変えても元の母集団の分布のまま変わらない',ok:true},
+   {t:'正しい。ただし母平均が0の場合に限る',fb:'この選択肢は、母平均の値によって個々の観測値の分布の振る舞いが変わるとしています。個々の観測値の分布がnによって変化しないことは、母平均の値に関係なく成り立ちます。',refs:[S+'misconceptions']},
+   {t:'誤りである。むしろnを大きくすると、個々の観測値の分布の散らばりが大きくなる',fb:'この選択肢は、個々の観測値の分布の散らばりがnによって変わるとしています。個々の観測値の分布自体は、nを変えても変化しないことを確かめてください。',refs:[S+'misconceptions']}]},
+  steps:['中心極限定理が述べるのは、標準化した標本平均 Z_n の分布が正規分布に近づくことです。','個々の観測値1個1個の分布は、母集団の分布そのものであり、nを変えても変化しません。'],
+  summary:'中心極限定理の対象が、個々の観測値ではなく標準化した標本平均であることを確かめました。'},
+ {label:'判断4',cat:'大数の法則・中心極限定理の条件判断',
+  prompt:'ある教材が「標本サイズが30を超えれば、どんな母集団の分布でも中心極限定理による近似は常に十分な精度になる」と説明しているとします。この説明について、判断と理由の両方が正しいものを選んでください。',
+  ex:{choices:[
+   {t:'正しい説明である。統計学ではn＝30が近似の十分性を保証する基準として定められている',fb:'この選択肢は、n＝30を万能な基準としています。必要なnの大きさは元の分布の偏りの程度によって異なり、この教材では一律の基準を設けないことを確かめてください。',refs:[S+'misconceptions']},
+   {t:'言い過ぎである。必要なnの大きさは元の分布の偏りの程度によって異なり、一律の基準はない',ok:true},
+   {t:'正しい説明である。ただし正規分布からの標本だけに当てはまる',fb:'この選択肢は、適用対象を正規分布に限定しています。中心極限定理は元の分布の形によらずに成り立つ一方、必要なnの大きさが分布の偏りで変わることが論点です。',refs:[S+'misconceptions']},
+   {t:'言い過ぎである。中心極限定理はどんなnでも近似にならないため',fb:'この選択肢は、中心極限定理そのものが近似にならないとしています。nを十分大きくすれば近似は良くなっていくこと自体は成り立ちます。問題は一律の基準がないという点です。',refs:[S+'misconceptions']}]},
+  steps:['中心極限定理は、nを大きくするにつれて近似が良くなっていくことを述べますが、具体的にどのくらいのnで十分かは、母集団の分布の偏りの程度によって変わります。','この教材では、n＝30のような一律の基準は設けません。'],
+  summary:'「nが一定数を超えれば必ず近似が十分」という一律の基準がないことを確かめました。'},
+ {label:'計算1',cat:'標準化・標準誤差の計算',
+  prompt:'独立同分布に従う母集団の母平均は100、母標準偏差は10です。n＝25個の標本平均の標準誤差（標本平均の標準偏差）を求めてください。',
+  label2:'σ÷√n =',unit:'（小数で入力。割り切れる値です）',ans:2,
+  fb:'不正解です。母標準偏差をnの平方根で割ったかを確かめてください。nそのもので割ると別の値になります。',refs:[S+'clt-statement'],
+  steps:['標準誤差は σ÷√n ＝ 10÷√25 ＝ 10÷5 ＝ 2 です。'],
+  summary:'標本平均の標準誤差 σ÷√n を計算しました。'},
+ {label:'計算2',cat:'標準化・標準誤差の計算',
+  prompt:'独立同分布に従う母集団の母平均は100、母標準偏差は10です。n＝25個の標本平均が104だったとき、標準化した値 Z を求めてください。',
+  label2:'Z =',unit:'（小数第2位まで）',ans:2.00,
+  fb:'不正解です。標準誤差を先に求めたか、標本平均と母平均の差をその標準誤差で割ったかを確かめてください。',refs:[S+'clt-statement'],
+  steps:['標準誤差は σ÷√n ＝ 10÷√25 ＝ 2 です。','Z ＝ (104 − 100) ÷ 2 ＝ 4 ÷ 2 ＝ 2.00 です。'],
+  summary:'標準誤差を使って標本平均を標準化しました。'},
+ {label:'計算3',cat:'標準化・標準誤差の計算',
+  prompt:'独立同分布に従う母集団の母平均は200、母標準偏差は12です。n＝36個の標本平均の標準誤差を求めてください。',
+  label2:'σ÷√n =',unit:'（小数で入力。割り切れる値です）',ans:2,
+  fb:'不正解です。√36＝6であることを確かめ、母標準偏差をその値で割ってください。',refs:[S+'clt-statement'],
+  steps:['標準誤差は σ÷√n ＝ 12÷√36 ＝ 12÷6 ＝ 2 です。'],
+  summary:'標本サイズが変わっても、標準誤差の計算手順は同じであることを確かめました。'},
+ {label:'計算4',cat:'標準化・標準誤差の計算',
+  prompt:'独立同分布に従う母集団の母平均は200、母標準偏差は12です。n＝36個の標本平均が194だったとき、標準化した値 Z を求めてください。',
+  label2:'Z =',unit:'（小数第2位まで）',ans:-3.00,
+  fb:'不正解です。標本平均が母平均より小さいとき、標準化した値の符号がどうなるかを確かめてください。',refs:[S+'clt-statement'],
+  steps:['標準誤差は σ÷√n ＝ 12÷√36 ＝ 2 です。','Z ＝ (194 − 200) ÷ 2 ＝ (−6) ÷ 2 ＝ −3.00 です。'],
+  summary:'標本平均が母平均より小さい場合の、標準化した値の符号を確かめました。'}
+];
+let curCase=0;
+function caseButtons(){document.getElementById('case-pick').innerHTML=ITEMS.map((c,k)=>`<button type="button" data-v="${k}" onclick="setCase(${k})">${c.label}（${c.cat==='標準化・標準誤差の計算'?'計算':'判断'}）</button>`).join('');}
+function renderCase(){
+  const c=ITEMS[curCase];
+  document.querySelectorAll('#case-pick button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===curCase)));
+  document.getElementById('ie-heading').innerHTML=`<span class="exercise-label">${c.cat}</span><br>${c.prompt}`;
+  document.getElementById('ie-table').innerHTML=c.table||'';
+  if(c.ex){document.getElementById('ie-num').style.display='none';renderChoice('ie',c.ex);}
+  else{document.getElementById('ie-choices').innerHTML='';document.getElementById('ie-num').style.display='block';document.getElementById('ie-label').textContent=c.label2;document.getElementById('ie-unit').textContent=c.unit;const inp=document.getElementById('ie-input');inp.value='';inp.classList.remove('input-error');}
+  document.getElementById('ie-solution').innerHTML='<ol>'+c.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>この問題では、'+c.summary+'</p>';
+}
+function checkIeNum(){
+  const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const v=parseStrictDecimal(inp.value);
+  document.getElementById('ie-solution').classList.remove('show');
+  if(v===null){inp.classList.add('input-error');showFeedback('ie','notice',FMT_ERR);return;}
+  inp.classList.remove('input-error');
+  if(near(v,c.ans)){showFeedback('ie','correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
+  else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
+}
+function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+
+['ex1a','ex2a','ex2b','ex3b','ex4a','ex5a'].forEach(id=>renderChoice(id));
+llnRender();cltRender();caseButtons();renderCase();
+</script>
+</body></html>
