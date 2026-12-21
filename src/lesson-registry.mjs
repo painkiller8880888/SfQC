@@ -2529,6 +2529,7 @@ const exerciseCatalog = {
     ...normalInlineDefinitions,
     ...normalTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'normal-distribution', exerciseId: typeId, revision: 1,
+      ...(typeId === 'normal-judgment' ? {} : { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') }),
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'normal-judgment' ? 'normal-judgment' : 'normal-calculation' },
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'normal-independent', typeId, minimum, maximum },
     })),

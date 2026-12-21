@@ -4784,3 +4784,57 @@ test('editing earlier lessons retains their last grade and explanation until che
     assert.equal(numeric().querySelector('details').open, true)
   } finally { await app.close() }
 })
+
+test('opted-in numeric edits show only format errors and retain the first valid record', async () => {
+  const app = await createHarness()
+  const {window} = app.dom
+  const random = Math.random
+  Math.random = () => 0.2
+  try {
+    for (const independent of [false, true]) {
+      await app.remountAt(independent ? '#/course/normal-distribution/practice' : '#/lesson/normal-distribution/standardization')
+      const card = () => independent
+        ? app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+        : app.host.querySelector('[data-exercise-id="standardize-value"]')
+      const expected = independent
+        ? getExerciseGradingData(generateLessonExercise('normal-distribution', card().dataset.exerciseId, Number(card().dataset.practiceSeed))).evaluation.answers[0].expected
+        : '-1.25'
+      const input = () => card().querySelector('input[type="text"]')
+      const feedback = () => card().querySelector('.ds-exercise-feedback').textContent
+      const details = () => card().querySelector('details')
+      const submit = () => act(async () => card().querySelector('form').dispatchEvent(new window.Event('submit', {bubbles:true,cancelable:true})))
+      await changeTextInput(window, input(), expected)
+      await submit()
+      assert.match(feedback(), /正解/u)
+      assert.equal(details().open, true)
+      const saved = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+      for (const invalid of ['', 'abc']) {
+        await changeTextInput(window, input(), invalid)
+        assert.equal(feedback(), '')
+        assert.equal(details().open, false)
+        await submit()
+        assert.match(feedback(), /入力形式/u)
+        assert.equal(card().querySelector('.ds-exercise-latest-grade'), null)
+        assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+      }
+      await changeTextInput(window, input(), expected)
+      await submit()
+      assert.match(feedback(), /正解/u)
+      await click(details().querySelector('summary'))
+      await click(details().querySelector('summary'))
+      assert.equal(details().open, true)
+      await changeTextInput(window, input(), 'abc')
+      assert.equal(details().open, true, 'a manually opened solution stays open')
+      await submit()
+      assert.match(feedback(), /入力形式/u)
+      assert.equal(details().open, true)
+      assert.equal(card().querySelector('.ds-exercise-latest-grade'), null)
+      await changeTextInput(window, input(), '99')
+      await submit()
+      assert.match(feedback(), /違います/u)
+      assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+      if (independent) assert.ok(saved)
+      else assert.equal(saved, null)
+    }
+  } finally { Math.random = random; await app.close() }
+})

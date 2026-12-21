@@ -542,10 +542,11 @@ function collectExerciseCatalogErrors(value, lessons) {
   const definitionsById = new Map()
   for (const [index, definition] of value.definitions.entries()) {
     const path = `exerciseCatalog.definitions[${index}]`
-    if (!hasOnlyKeys(definition, ['lessonId', 'exerciseId', 'revision', 'placement', 'generation'])
+    if (!hasOnlyKeys(definition, ['lessonId', 'exerciseId', 'revision', 'placement', 'generation', 'answerEditPolicy'])
       || !hasKeys(definition, ['lessonId', 'exerciseId', 'revision', 'placement', 'generation'])
       || typeof definition.lessonId !== 'string' || !idPattern.test(definition.lessonId)
       || typeof definition.exerciseId !== 'string' || !idPattern.test(definition.exerciseId)
+      || (Object.hasOwn(definition, 'answerEditPolicy') && definition.answerEditPolicy !== 'clear-feedback')
       || !isPositiveSafeInteger(definition.revision) || !isRecord(definition.placement)
       || !isRecord(definition.generation)) {
       errors.push(`${path} is invalid`)
@@ -577,7 +578,11 @@ function collectExerciseCatalogErrors(value, lessons) {
     if (generation.kind === 'fixed') {
       if (!hasOnlyKeys(generation, ['kind', 'question']) || !hasKeys(generation, ['kind', 'question'])) {
         errors.push(`${exercisePath}.generation is invalid`)
-      } else isExerciseQuestion(generation.question, `${exercisePath}.question`, lessonsById, errors)
+      } else {
+        isExerciseQuestion(generation.question, `${exercisePath}.question`, lessonsById, errors)
+        if (definition.answerEditPolicy && generation.question?.display?.response?.type !== 'numeric')
+          errors.push(`${exercisePath}.answerEditPolicy requires a numeric response`)
+      }
     } else if (generation.kind === 'index' || generation.kind === 'seed') {
       if (!hasOnlyKeys(generation, ['kind', 'generatorId', 'typeId', 'minimum', 'maximum'])
         || !hasKeys(generation, ['kind', 'generatorId', 'typeId', 'minimum', 'maximum'])
@@ -750,7 +755,12 @@ export function generateExerciseInstance(registry, lessonId, exerciseId, input, 
   if (!isExerciseQuestion(question, definitionId, lessonIds, errors)) {
     throw new TypeError(`Invalid generated exercise ${definitionId}: ${errors.join(', ')}`)
   }
+  if (Object.hasOwn(definition, 'answerEditPolicy')
+    && (definition.answerEditPolicy !== 'clear-feedback' || question.display.response.type !== 'numeric')) {
+    throw new TypeError(`Invalid answer edit policy: ${definitionId}`)
+  }
   const instance = Object.freeze({
+    ...(definition.answerEditPolicy ? { answerEditPolicy: definition.answerEditPolicy } : {}),
     definitionId,
     instanceId: `${definitionId}@${definition.revision}:${mode}${input === undefined ? '' : `:${input}`}`,
     lessonId,

@@ -948,3 +948,25 @@ test('generated numeric hints preserve invalid values for contract validation', 
     assert.equal(getExerciseGradingData(instanceWithHint('Check the condition.')).solution.numericErrorHint, 'Check the condition.')
   }
 })
+
+test('numeric answer edit policies are optional and validated for fixed and generated questions', () => {
+  const registry = copy(lessonRegistry)
+  const definition = registry.exerciseCatalog.definitions.find(d => d.lessonId === 'normal-distribution' && d.exerciseId === 'standardize-value')
+  assert.equal(definition.answerEditPolicy, 'clear-feedback')
+  for (const invalid of [null, '', 'unknown', false]) {
+    definition.answerEditPolicy = invalid
+    assert.equal(validateLessonRegistry(registry), false)
+  }
+  definition.answerEditPolicy = 'clear-feedback'
+  const choice = registry.exerciseCatalog.definitions.find(d => d.lessonId === 'normal-distribution' && d.exerciseId === 'density-point')
+  choice.answerEditPolicy = 'clear-feedback'
+  assert.equal(validateLessonRegistry(registry), false)
+  delete choice.answerEditPolicy
+  const generatedChoice = registry.exerciseCatalog.definitions.find(d => d.lessonId === 'normal-distribution' && d.exerciseId === 'normal-judgment')
+  generatedChoice.answerEditPolicy = 'clear-feedback'
+  assert.throws(() => generateLessonExercise('normal-distribution', 'normal-judgment', 0, registry), /Invalid answer edit policy/u)
+  const numeric = generateLessonExercise('normal-distribution', 'normal-z', 1)
+  assert.equal(numeric.answerEditPolicy, 'clear-feedback')
+  assert.equal(generateLessonExercise('normal-distribution', 'normal-judgment', 0).answerEditPolicy, undefined)
+  assert.equal(generateLessonExercise('data-types', 'classify-record').answerEditPolicy, undefined)
+})

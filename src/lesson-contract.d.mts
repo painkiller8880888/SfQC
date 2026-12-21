@@ -164,6 +164,7 @@ export type ExerciseGeneratorDefinition = {
 }
 
 export type ExerciseDefinition = {
+  answerEditPolicy?: 'clear-feedback'
   lessonId: string
   exerciseId: string
   revision: number
@@ -182,6 +183,7 @@ export type ExerciseCatalog = {
 }
 
 export type ExerciseInstance = {
+  answerEditPolicy?: 'clear-feedback'
   definitionId: string
   instanceId: string
   lessonId: string

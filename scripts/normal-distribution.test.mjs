@@ -350,3 +350,25 @@ test('interactive figure states do not reproduce assessed regions', () => {
   }
   assert.deepEqual(leaks,[])
 })
+
+test('figure four distinguishes bounded support from zero probability beyond two standard deviations', () => {
+  const a = Math.sqrt(6)
+  const density = x => Math.max(0, (a - Math.abs(x)) / (a * a))
+  const n = 100000, h = 2 * a / n
+  let mass = 0, mean = 0, secondMoment = 0, outside = 0
+  for (let i = 0; i < n; i++) {
+    const x = -a + (i + .5) * h, weight = density(x) * h
+    mass += weight
+    mean += x * weight
+    secondMoment += x * x * weight
+    if (Math.abs(x) > 2) outside += weight
+  }
+  close(mass, 1, 1e-8)
+  close(mean, 0, 1e-8)
+  close(secondMoment, 1, 1e-8)
+  close(outside, (1 - 2 / Math.sqrt(6)) ** 2, 2e-6)
+  assert.ok(Math.sqrt(3) < 2 && a > 2)
+  const lesson = lessonRegistry.lessons.find(l => l.lessonId === 'normal-distribution')
+  const blocks = lesson.sections.find(s => s.sectionId === 'normality-check').blocks
+  assert.ok(blocks.some(b => b.kind === 'paragraph' && b.parts.some(p => p.text?.includes('−√3〜√3') && p.text.includes('(1−2/√6)²'))))
+})

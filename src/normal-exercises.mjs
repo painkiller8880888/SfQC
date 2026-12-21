@@ -164,7 +164,7 @@ export const normalInlineDefinitions = fixed.map((q, i) => {
   const solution = {explanation:q.solution, steps:q.steps,
     ...(q.numericErrorHint ? {numericErrorHint:q.numericErrorHint} : {}),
     ...(q.choiceFeedback ? {choiceFeedback:q.choiceFeedback.map(({choiceIndex,...rest}) => ({choiceId:'choice-'+choiceIndex,...rest}))} : {})}
-  return {lessonId, exerciseId:inlineIds[i][0], revision:1, placement:{kind:'section', sectionId:inlineIds[i][1]},
+  return {lessonId, exerciseId:inlineIds[i][0], revision:1, ...(q.type === 'numeric' ? {answerEditPolicy:'clear-feedback'} : {}), placement:{kind:'section', sectionId:inlineIds[i][1]},
     generation:{kind:'fixed', question:{display:{prompt:q.prompt,response,reviewSectionRefs:q.reviewSectionRefs,...(q.table ? {table:q.table} : {})},evaluation,solution}}}
 })
 const judgments = [

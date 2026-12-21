@@ -81,7 +81,6 @@ function exerciseReviewLabel(targetRef: string, registry: LessonRegistry) {
 
 export type ExerciseAttemptSnapshot = {
   firstGradeSent?: boolean
-  lastValidGrade?: boolean | null
   answers: Record<string, string>
   selectedChoiceId: string
   latestGrade: boolean | null
@@ -134,12 +133,11 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
   const [feedback, setFeedback] = useState(initialAttempt?.feedback ?? null)
   const [choiceFeedback, setChoiceFeedback] = useState(initialAttempt?.choiceFeedback ?? null)
   const firstGradeSent = useRef(initialAttempt?.firstGradeSent ?? latestGrade !== null)
-  const lastValidGrade = useRef(initialAttempt?.lastValidGrade ?? latestGrade)
 
   useImperativeHandle(attemptRef, () => () => ({
     answers, selectedChoiceId, latestGrade, feedback, choiceFeedback,
     solutionOpen: detailsRef.current?.open ?? false,
-    solutionAutoOpened: solutionAutoOpened.current, firstGradeSent: firstGradeSent.current, lastValidGrade: lastValidGrade.current,
+    solutionAutoOpened: solutionAutoOpened.current, firstGradeSent: firstGradeSent.current,
   }), [answers, selectedChoiceId, latestGrade, feedback, choiceFeedback])
 
   const closeAutomaticallyOpenedSolution = () => {
@@ -187,7 +185,6 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
       const result = gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers, answers)
       if (result.status === 'invalid') {
         closeAutomaticallyOpenedSolution()
-        if (resetOnEdit) setLatestGrade(lastValidGrade.current)
         const formatMessage = display.response.fields.every((field) => field.integer === true)
           ? '整数を入力してください。入力形式の誤りは採点していません。'
           : '入力形式を確認し、未回答の欄を埋めてください。'
@@ -198,7 +195,6 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
       correct = result.isCorrect
     }
 
-    lastValidGrade.current = correct
     setLatestGrade(correct)
     setChoiceFeedback(selectedFeedback)
     setFeedback(null)
@@ -310,7 +306,7 @@ export function ExerciseQuestionCard({ instance, title, headingLevel = 2, exerci
     </div>
     {questionError && <p className="ds-exercise-error" role="status">{questionError}</p>}
     {instance && display && grading
-      ? <ExerciseQuestionBody key={instance.instanceId} formId={`${id}-form`} display={display} grading={grading} resetOnEdit={instance.lessonId === 'normal-distribution' && display.response.type === 'numeric'}
+      ? <ExerciseQuestionBody key={instance.instanceId} formId={`${id}-form`} display={display} grading={grading} resetOnEdit={instance.answerEditPolicy === 'clear-feedback'}
         registry={registry} onFirstGrade={onFirstGrade} initialAttempt={initialAttempt} attemptRef={attemptRef} />
       : !questionError && <p className="ds-exercise-error">この問題を表示できません。</p>}
     <div className="ds-exercise-actions">
