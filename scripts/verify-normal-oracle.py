@@ -42,6 +42,8 @@ for group in data["candidates"]:
             expected=a
         elif kind == "normal-interval":
             expected=interval(a,b)
+        elif kind == "normal-tail":
+            expected=cdf(a)
         else:
             expected=tail(a)*(2 if kind == "normal-two-tail" else 1)
         # The approved candidate filter requires table and exact rounded values to agree.

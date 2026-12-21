@@ -4723,3 +4723,35 @@ test('normal exercises clear edited grades and restore nested review state', asy
     }
   } finally { Math.random=random; await app.close() }
 })
+
+test('normal figures describe off-axis tails by event and draw the uniform support with vertical edges', async () => {
+  const app=await createHarness({viewportWidth:320,viewportHeight:820})
+  const {window}=app.dom
+  try {
+    await app.remountAt('#/lesson/normal-distribution/probability-calc')
+    const figure=[...app.host.querySelectorAll('.normal-figure')].find(f=>f.textContent.includes('右片側'))
+    const button=text=>[...figure.querySelectorAll('button')].find(b=>b.textContent===text)
+    const slider=figure.querySelector('input[type="range"]')
+    await changeTextInput(window,slider,'15')
+    await click(button('区間'))
+    assert.match(figure.textContent,/P\(−3≤Z≤3\)/u)
+    assert.match(figure.textContent,/選択事象に範囲外の裾は含まれません/u)
+    await changeTextInput(window,slider,'0')
+    assert.match(figure.textContent,/P\(Z=0\)/u)
+    assert.doesNotMatch(figure.textContent,/−0/u)
+    for (const [label,phrase] of [['右片側','選択事象に右の裾'],['左片側','選択事象に左の裾'],['両側','選択事象に左右の裾']]) {
+      await click(button(label))
+      assert.ok(figure.textContent.includes(phrase))
+    }
+    await app.remountAt('#/lesson/normal-distribution/normality-check')
+    const shape=[...app.host.querySelectorAll('.normal-figure')].find(f=>f.textContent.includes('一様'))
+    await click([...shape.querySelectorAll('button')].find(b=>b.textContent==='一様'))
+    assert.equal(shape.querySelectorAll('.normal-fill').length,0)
+    const d=shape.querySelector('.normal-other').getAttribute('d')
+    const points=[...d.matchAll(/[ML]([^ ]+) ([^ ]+)/g)].map(m=>[Number(m[1]),Number(m[2])])
+    assert.equal(points[1][0],points[2][0])
+    assert.notEqual(points[1][1],points[2][1])
+    assert.equal(points[3][0],points[4][0])
+    assert.notEqual(points[3][1],points[4][1])
+  } finally { await app.close() }
+})

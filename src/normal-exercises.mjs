@@ -4,14 +4,14 @@ const lessonId = 'normal-distribution'
 const refs = ids => ids.map(id => id.includes('#') ? id : lessonId + '#' + id)
 const model = 'normal-model', std = 'standardization', prob = 'probability-calc', check = 'normality-check'
 const choice = (prompt, choices, answer, steps, sections, feedback, table) => ({
-  type: 'choice', prompt, choices, answer, steps, solution: steps.join(' '), reviewSectionRefs: refs(sections),
+  type: 'choice', prompt, choices, answer, steps, solution: '', reviewSectionRefs: refs(sections),
   choiceFeedback: choices.flatMap((_, choiceIndex) => choiceIndex === answer ? [] : [{
     choiceIndex, misconception: feedback[choiceIndex][0], reviewSectionRefs: refs(feedback[choiceIndex][1]),
   }]), ...(table ? { table } : {}),
 })
-const numeric = (prompt, answer, label, unit, steps, sections, hint, table) => ({
+const numeric = (prompt, answer, label, unit, steps, sections, hint, table, solution) => ({
   type: 'numeric', prompt, fields: [{label, unit, roundingDigits: 4}], answers: [String(answer)],
-  steps, solution: steps.join(' '), reviewSectionRefs: refs(sections), numericErrorHint: hint,
+  steps, solution, reviewSectionRefs: refs(sections), numericErrorHint: hint,
   ...(table ? { table } : {}),
 })
 export function normalLookup(zs, area = 'cdf') {
@@ -45,7 +45,7 @@ const fixedRegions = [
 function overlapsExample(mode,a,b) {
   const near = (x,y) => Math.abs(x-y)<1e-9
   return fixedRegions.some(([m,l,r]) => {
-    if (mode===m && mode!=='interval') return near(a,l)
+    if (mode===m && mode!=='interval') return near(Math.abs(a),l)
     if (mode===m && mode==='interval') return (near(a,l)&&near(b,r)) || (near(-b,l)&&near(-a,r))
     if (mode==='two' && m==='interval') return near(l,-a)&&near(r,a)
     if (mode==='interval' && m==='two') return near(a,-l)&&near(b,l)
@@ -125,10 +125,10 @@ const fixed = [
     ['表の計算だけが正しく、丸め前の計算は誤り。','丸め前の計算だけが正しく、表の計算は誤り。','両方とも計算が誤り。','両方とも指定された方法では正しく、丸めで差が出る。'],3,
     ['表からは2×(1−0.9772)＝0.0456です。','丸め前の両側確率は約0.0455003で、0.0455です。'],[prob],
     [['表自体が丸められています。',[prob]],['表を使う指定も確認しましょう。',[prob]],['丸めによる差を確認しましょう。',[prob]],null]),
-  choice('正規モデルをそのまま使う際に、離散性と右への偏りの両方を確認すべき記録を選んでください。',
-    ['安定工程の連続した外径','多数の小さな原因で決まる連続した厚さ','0に集まり右に長く伸びる不適合品の個数','設定値の周りに散らばる連続した温度'],2,
+  choice('工程の記録は、A 外径は連続測定で時期別の形が似ている、B 厚さは連続測定で左右対称に近い、C 不適合品数は0が多く右に長く伸びる、D 温度は連続測定で上下限から離れている、です。正規近似の影響を特に確認したい記録と理由を選んでください。',
+    ['A。正規近似を見直す。時期別の形が似ているため。','B。正規近似を見直す。左右対称に近いため。','C。正規近似を見直す。個数が0に集まり右に伸びるため。','D。正規近似を見直す。上下限から離れているため。'],2,
     ['不適合品の個数は離散的で、右に偏った形です。','他の連続測定値も形や工程の安定性を確認してからモデルを使います。'],[check],
-    [['候補でも形の確認が必要です。他の記録と比較しましょう。',[check]],['小さな原因の和でも正規性の確認が必要です。',[check]],null,['設定値の周りでも形を確認しましょう。',[check]]]),
+    [['時期別の形が似ていること自体は、正規分布との違いを示しません。',[check]],['左右対称に近いことだけでは正規分布との違いを示せません。',[check]],null,['上下限から離れていること自体は、近似の問題を示しません。',[check]]]),
   choice('平均10.0 mm、標準偏差0.2 mmの正規モデルではP(9.8≤X≤10.2)≈0.6827です。独立に抜き取った100個のうち72個が区間内でした。解釈を選んでください。',
     ['0.6827はモデルの確率、0.72は観測割合。差だけではモデルの正誤は決まらない。',
       '0.6827はモデルの確率、0.72は観測割合。差があるのでモデルは誤りである。',
@@ -137,6 +137,18 @@ const fixed = [
     ['モデルの確率は仮定の下での見込みです。','標本割合は72/100＝0.72で、偶然にも変動します。形や時期も確認します。'],[check],
     [null,['標本割合の変動を考えましょう。',[check]],['近い割合だけで形は決まりません。',[check]],['モデルと観測の出所を確認しましょう。',[check,model]]]),
 ]
+const fixedSummaries = [
+  '連続モデルでは一点の確率を面積で考えます。密度の高さとは区別します。',
+  '平均は中心を、標準偏差は広がりと高さを決めます。',
+  '標準化した値の符号は平均からの位置を表します。',
+  '標準化では平均との差を標準偏差で割ります。',
+  '片側の確率は標準化した境界と累積表から求められます。',
+  '区間の確率は両端の累積確率の差です。',
+  '表の丸めは両側確率の最終桁にも影響します。',
+  '離散性や偏りがある記録では正規近似の影響を確かめます。',
+  'モデルの確率と観測割合は別の量です。割合には偶然の変動もあります。',
+]
+fixed.forEach((q,i)=>{q.solution=fixedSummaries[i]})
 const inlineIds = [
   ['density-point',model],['spread-compare',model],['standardize-value',std],['standardize-error',std],
   ['upper-tail',prob],['interval-probability',prob],['rounding-comparison',prob],['model-selection',check],['model-observation',check],
@@ -166,6 +178,13 @@ const judgments = [
     ['連続モデルの点確率は0です。','P(X≤5)−P(X<5)＝P(X＝5)なので、正の点確率があれば異なります。離散でも点確率が0なら等しくなります。'],[model],
     [['境界の点確率を確認しましょう。',[model]],['連続モデルの点確率を確認しましょう。',[model]],null,['対称性と境界の点確率を区別しましょう。',[model]]]),
 ]
+const judgmentSummaries = [
+  '標準化した値の符号と単位を区別します。',
+  '表が示す面積の範囲を確認して片側の確率を求めます。',
+  '観測割合はモデルの見込みと一致するとは限りません。',
+  '境界に正の確率があるかで、不等号に等号を含めたときの差が決まります。',
+]
+judgments.forEach((q,i)=>{q.solution=judgmentSummaries[i]})
 export const normalCategories = [
   {id:'normal-judgment', title:'正規モデルの判断', exerciseIds:['normal-judgment']},
   {id:'normal-calculation', title:'正規分布の計算', exerciseIds:['normal-z','normal-tail','normal-interval','normal-two-tail']},
@@ -195,7 +214,7 @@ export function normalCandidates(typeId) {
   for (const a of zs) for (const b of typeId === 'normal-interval' ? zs : [a]) {
     audit.total++
     if (typeId === 'normal-interval' && b <= a) { audit.order++; continue }
-    const lo = typeId === 'normal-interval' ? -a : a
+    const lo = typeId === 'normal-interval' || typeId === 'normal-tail' ? -a : a
     if (overlapsExample(typeId==='normal-interval'?'interval':typeId==='normal-two-tail'?'two':'tail',lo,b)) { audit.example++; continue }
     const value = typeId === 'normal-interval' ? normalInterval(lo,b) : normalSurvival(a)*(typeId === 'normal-two-tail' ? 2 : 1)
     const tableValue = typeId === 'normal-interval' ? normalTableValue(b)-(1-normalTableValue(a))
@@ -206,7 +225,7 @@ export function normalCandidates(typeId) {
     const mode=typeId==='normal-interval'?'interval':typeId==='normal-two-tail'?'two':'tail'
     if (ambiguousLookup(table,mode,lo,b,tableValue)) { audit.ambiguous++; continue }
     if (figureReveals(tableValue)) { audit.figure++; continue }
-    out.push({a:lo,b})
+    out.push({a:lo,b:typeId==='normal-tail'?lo:b})
   }
   audit.accepted=out.length
   auditCache.set(typeId,audit)
@@ -224,14 +243,16 @@ export function generateNormalExercise(typeId,input) {
   const mu = [42,65,83,110,125][(input-1)%5], sigma = [2,3,5,8][Math.floor((input-1)/5)%4]
   const x = decimal(mu+a*sigma), y = decimal(mu+b*sigma)
   if (typeId === 'normal-z') return numeric('長さは平均'+mu+' mm、標準偏差'+sigma+' mmの正規分布に従うとみなせます。'+x+' mmを標準化してください。',a,'Z','',
-    ['Z＝('+x+'−'+mu+')/'+sigma+'＝'+a+'です。単位はありません。'],[std],'平均との差と標準偏差を確認しましょう。')
+    ['Z＝('+x+'−'+mu+')/'+sigma+'＝'+a+'です。単位はありません。'],[std],'平均との差と標準偏差を確認しましょう。',undefined,'標準化した値は平均との差を標準偏差の個数で表します。')
   const interval = typeId === 'normal-interval', two = typeId === 'normal-two-tail'
   const za = Math.abs(a), zb = Math.abs(b)
   const value = interval ? normalTableValue(b)-(1-normalTableValue(za)) : (1-normalTableValue(za))*(two ? 2 : 1)
-  const label = interval ? 'P('+x+'≤X≤'+y+')' : two ? 'P(|X−'+mu+'|≥'+decimal(a*sigma)+')' : 'P(X≥'+x+')'
+  const label = interval ? 'P('+x+'≤X≤'+y+')' : two ? 'P(|X−'+mu+'|≥'+decimal(a*sigma)+')' : 'P(X≤'+x+')'
   const prompt = '長さX（mm）は平均'+mu+'、標準偏差'+sigma+'の正規分布に従うとみなせます。'+label+'を表の値から小数第4位まで求めてください。'
   const steps = interval ? ['両端のZは'+a+'と'+b+'です。','Φ('+b+')＝'+normalTableValue(b).toFixed(4)+'、Φ(−'+za+')＝1−'+normalTableValue(za).toFixed(4)+'です。','差は'+round(value).toFixed(4)+'です。']
-    : ['標準化すると z＝'+za+'です。','右裾は1−'+normalTableValue(za).toFixed(4)+'です。',two ? '左右を足して'+round(value).toFixed(4)+'です。' : '右裾は'+round(value).toFixed(4)+'です。']
+    : two ? ['標準化した境界の大きさは '+za+' です。','右裾は1−'+normalTableValue(za).toFixed(4)+'です。','左右を足して'+round(value).toFixed(4)+'です。']
+      : ['標準化すると Z≤'+String(a).replace('-','−')+' です。','対称性より Φ('+String(a).replace('-','−')+')＝1−Φ('+za+')＝1−'+normalTableValue(za).toFixed(4)+'です。','左裾は'+round(value).toFixed(4)+'です。']
   return numeric(prompt,round(value),label,'',steps,[prob,std],'境界の標準化と表の示す面積を確認しましょう。',
-    variedLookup(interval ? [za,zb] : [za], ((input-1)%candidates.length)))
+    variedLookup(interval ? [za,zb] : [za], ((input-1)%candidates.length)),
+    interval ? '区間の確率は上端と下端の累積確率の差です。' : two ? '対称な両裾の確率を合わせます。' : '負の境界の左裾は対称性を使って正の境界の表から求めます。')
 }

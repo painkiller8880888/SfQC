@@ -79,7 +79,7 @@ test('all fixed exercises and generated candidates preserve grading and table co
       const q=generateNormalExercise(type,i+1)
       assert.deepEqual(q,generateNormalExercise(type,i+1))
       const expected=type==='normal-z' ? a : type==='normal-interval' ? integral(a,b)
-        : integral(a,20)*(type==='normal-two-tail'?2:1)
+        : type==='normal-tail' ? integral(-20,a) : integral(a,20)*2
       assert.equal(Number(q.answers[0]),Number(expected.toFixed(4)),type+' '+i)
       assert.equal(gradeDecimalAnswer(q.answers[0],q.answers[0],4).isCorrect,true)
       assert.equal(gradeDecimalAnswer(String(Number(q.answers[0])+0.0001),q.answers[0],4).isCorrect,false)
@@ -88,7 +88,7 @@ test('all fixed exercises and generated candidates preserve grading and table co
         assert.ok(q.table.caption && q.table.rowHeaderLabel && q.table.columnLabels.length)
         assert.ok(q.table.rows.every(r=>r.values.length===q.table.columnLabels.length))
         assert.ok(q.table.rows.every(r=>r.values.every(v=>!gradeDecimalAnswer(v,q.answers[0],4).isCorrect)))
-        const used=type==='normal-interval' ? [Math.abs(a),b] : [a]
+        const used=type==='normal-interval' ? [Math.abs(a),b] : [Math.abs(a)]
         for (const z of used) {
           const row=q.table.rows.find(r=>r.label===(Math.floor(Math.round(z*100)/10)/10).toFixed(1))
           const col=q.table.columnLabels.indexOf('第2位 '+Math.round(z*100)%10)
@@ -127,6 +127,27 @@ test('fixed table exercises use both endpoints and reject neighboring cell answe
   for (const def of normalInlineDefinitions) {
     const q=generateLessonExercise(def.lessonId,def.exerciseId)
     assert.ok(q)
+  }
+})
+
+test('left-tail generation reflects the negative boundary without repeating fixed or judgment regions', () => {
+  for (const [i,{a,b}] of normalCandidates('normal-tail').entries()) {
+    assert.ok(a<0)
+    assert.equal(a,b)
+    assert.ok(![1.25,1.75].includes(Math.abs(a)))
+    const q=generateNormalExercise('normal-tail',i+1)
+    assert.match(q.prompt,/P\(X≤/u)
+    assert.match(q.steps.join(' '),/Φ\(−/u)
+    close(Number(q.answers[0]),normalCdf(a),.00005000001)
+    assert.ok(q.solution && q.solution!==q.steps.join(' '))
+  }
+  for (const {generation} of normalInlineDefinitions) {
+    const {solution}=generation.question
+    assert.ok(solution.explanation && solution.explanation!==solution.steps.join(' '))
+  }
+  for (let i=0;i<4;i++) {
+    const q=generateNormalExercise('normal-judgment',i)
+    assert.ok(q.solution && q.solution!==q.steps.join(' '))
   }
 })
 
@@ -183,7 +204,7 @@ test('interactive figure states do not reproduce assessed regions', () => {
   const targets = [
     {mode:'right',a:1.25}, {mode:'right',a:1.75}, {mode:'interval',a:-.5,b:1.5},
     ...['normal-tail','normal-interval','normal-two-tail'].flatMap(type =>
-      normalCandidates(type).map(({a,b}) => ({mode:type==='normal-interval'?'interval':type==='normal-two-tail'?'two':'right',a,b}))),
+      normalCandidates(type).map(({a,b}) => ({mode:type==='normal-interval'?'interval':type==='normal-two-tail'?'two':'left',a,b}))),
   ]
   const same=(a,b)=>Math.abs(a-b)<1e-9
   const leaks=[]
@@ -199,7 +220,7 @@ test('interactive figure states do not reproduce assessed regions', () => {
     const z=i/5
     for (const t of targets) {
       const matches = t.mode==='interval' ? mode==='middle' && same(t.a,-z)&&same(t.b,z)
-        : t.mode==='two' ? mode==='two' && same(t.a,z) : (mode==='right'||mode==='left') && same(t.a,z)
+        : t.mode==='two' ? mode==='two' && same(t.a,z) : mode===t.mode && same(Math.abs(t.a),z)
       if (matches) leaks.push({mode,z,t})
     }
   }

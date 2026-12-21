@@ -19,6 +19,7 @@
 .normal-dot { fill: var(--normal-line); }
 @media (max-width: 480px) {
   .normal-plot text { font-size: 20px; }
+  .normal-plot .normal-y-tick { font-size: 16px; }
   .normal-optional-tick { display: none; }
   .normal-plot { min-width: 0; }
 }
