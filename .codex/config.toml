@@ -5,7 +5,7 @@
 # ---------------------------------------------------------
 
 model = "gpt-6.2-sol"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 model_verbosity = "low"
 
 [features]
@@ -23,10 +23,6 @@ max_concurrent_threads_per_session = 10
 description = "リポジトリの調査、Git操作、実装、テストなどの実作業を担当するエージェント。"
 config_file = "./agents/worker.toml"
 
-[agents.plan_reviewer]
-description = "実装開始前に、Orchestrator が作成した計画を独立した視点からレビューするエージェント。"
-config_file = "./agents/plan_reviewer.toml"
-
-[agents.sol_reviewer]
-description = "実装変更のメインレビュアー。受入条件、既存契約、回帰、テスト、利用経路を確認する。"
-config_file = "./agents/sol_reviewer.toml"
+[agents.reviewer]
+description = "独立した視点から計画と差分をレビューするエージェント。受入条件、既存契約、回帰、テスト、利用経路を確認する。"
+config_file = "./agents/reviewer.toml"
