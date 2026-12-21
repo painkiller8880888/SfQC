@@ -137,7 +137,7 @@ test('registered fixed and indexed choices have independently specified answers 
   const cases = [
     ['density-point',undefined,1,/幅0/, [/密度.*1\/mm/,null,/1 mm.*別の区間.*一定/,/1\/mm.*引けません/]],
     ['spread-compare',undefined,0,/Pは高く狭い/, [null,/Pの標準偏差はQより小さ/,/Qの標準偏差はPより大き/,/Pの標準偏差はQより小さ/]],
-    ['standardize-error',undefined,2,/段階3/, [/84−80.*差/,/標準偏差.*一致/,null,/段階4.*段階3/]],
+    ['standardize-error',undefined,2,/段階3/, [/84.0−80.0.*ずれ/,/標準偏差.*一致/,null,/段階4.*段階3/]],
     ['rounding-comparison',undefined,3,/両方とも指定された方法では正しく/, [/表.*丸め/,/表.*指定/,/丸め.*差/,null]],
     ['model-selection',undefined,2,/C。/, [/時期別の形.*違い/,/左右対称.*違い/,null,/上下限.*近似/]],
     ['model-observation',undefined,0,/0.6827はモデルの確率/, [null,/偶然の変動/,/近くても.*確かめられ/,/0.6827.*モデル.*0.72.*記録/]],
@@ -195,6 +195,26 @@ test('registered 2A accepts signed standardization at the decimal rounding bound
   }
   const invalid=gradeNumericExerciseAnswers(display.response.fields,evaluation.answers,{'answer-1':'-'})
   assert.equal(invalid.status,'invalid')
+})
+
+test('registered 2B diagnoses the first operation using the preceding stage values', () => {
+  const instance=generateLessonExercise('normal-distribution','standardize-error')
+  const display=getExerciseQuestionDisplay(instance), {evaluation,solution}=getExerciseGradingData(instance)
+  const prompt=display.prompt
+  assert.match(prompt,/前の段階で得た値を使ったものとして/)
+  assert.match(prompt,/Zを求める操作として最初に誤った段階/)
+  assert.match(prompt,/段階1：平均からのずれは84\.0−80\.0＝4\.0 mm/)
+  assert.match(prompt,/段階2：標準偏差はσ＝2\.5 mm/)
+  assert.match(prompt,/段階3：ずれとσを使い、4\.0×2\.5＝10\.0/)
+  assert.match(prompt,/段階4：段階3の値を使ってZ＝10\.0/)
+  assert.doesNotMatch(prompt,/割る|割り|掛ける|誤りは段階3/)
+  assert.equal(4*2.5,10)
+  assert.equal((84-80)/2.5,1.6)
+  assert.equal(evaluation.correctChoiceId,'choice-2')
+  assert.match(solution.steps.join(' '),/4.0 mm\/2.5 mm＝1.6/)
+  const last=solution.choiceFeedback.find(f=>f.choiceId==='choice-3')
+  assert.match(last.misconception,/段階4は段階3の値を使っています/)
+  assert.ok(last.reviewSectionRefs.includes('normal-distribution#standardization'))
 })
 
 test('registered probability exercises and the piston-ring example follow their stated events', () => {
