@@ -138,13 +138,13 @@ test('registered fixed and indexed choices have independently specified answers 
     ['density-point',undefined,1,/幅0/, [/密度.*1\/mm/,null,/1 mm.*別の区間.*一定/,/1\/mm.*引けません/]],
     ['spread-compare',undefined,0,/Pは高く狭い/, [null,/Pの標準偏差はQより小さ/,/Qの標準偏差はPより大き/,/Pの標準偏差はQより小さ/]],
     ['standardize-error',undefined,2,/段階3/, [/84.0−80.0.*ずれ/,/標準偏差.*一致/,null,/段階4.*段階3/]],
-    ['rounding-comparison',undefined,3,/両方とも指定された方法では正しく/, [/表.*丸め/,/表.*指定/,/丸め.*差/,null]],
+    ['rounding-comparison',undefined,3,/両方とも指定された方法では正しく/, [/表.*丸め前.*確認/,/指定した値.*照ら/,/片側.*両側.*丸めの影響/,null]],
     ['model-selection',undefined,2,/C。/, [/時期別の形.*違い/,/左右対称.*違い/,null,/上下限.*近似/]],
-    ['model-observation',undefined,0,/0.6827はモデルの確率/, [null,/偶然の変動/,/近くても.*確かめられ/,/0.6827.*モデル.*0.72.*記録/]],
-    ['normal-judgment',0,1,/Zが負ならXは平均より小さい/, [/Z＝0.*平均/,null,/単位.*消え/,/絶対値.*距離/]],
+    ['model-observation',undefined,0,/0.6827はモデルの確率/, [null,/有限個.*割合.*変動/,/近さ.*形.*安定性/,/二つの値.*モデル.*100個の記録.*確かめ/]],
+    ['normal-judgment',0,1,/Zが負ならXは平均より小さい/, [/Z＝0.*平均/,null,/単位.*割り算/,/符号.*絶対値.*何を表す/]],
     ['normal-judgment',1,3,/0.5−0.4599/, [/0から正の境界.*右の裾/,/全体.*右半分/,/足すと.*増えて/,null]],
-    ['normal-judgment',2,2,/モデルの見込みなので/, [/観測割合.*偶然/,/小さい確率でも正/,null]],
-    ['normal-judgment',3,2,/正規モデルでは等しく、離散モデルでは異なる/, [/境界の点確率が正/,/正規モデルでは.*点確率が0/,null,/正規モデル.*点確率が0.*離散モデル.*P\(X＝5\)>0.*左右対称/]],
+    ['normal-judgment',2,2,/モデルの見込みなので/, [/有限個.*割合.*毎回/,/確率の小ささ.*起こりうる/,null]],
+    ['normal-judgment',3,2,/正規モデルでは等しく、離散モデルでは異なる/, [/離散モデル.*X＝5.*＜を≤.*加わる/,/正規モデル.*X＝5.*点の幅.*事象の差/,null,/両モデル.*P\(X＝5\).*＜を≤.*左右対称/]],
   ]
   for (const [id,input,answer,meaning,reasons] of cases) {
     const instance=generateLessonExercise('normal-distribution',id,input)
@@ -371,4 +371,53 @@ test('figure four distinguishes bounded support from zero probability beyond two
   const lesson = lessonRegistry.lessons.find(l => l.lessonId === 'normal-distribution')
   const blocks = lesson.sections.find(s => s.sectionId === 'normality-check').blocks
   assert.ok(blocks.some(b => b.kind === 'paragraph' && b.parts.some(p => p.text?.includes('−√3〜√3') && p.text.includes('(1−2/√6)²'))))
+})
+
+test('boundary judgment hints diagnose each error without selecting the answer', () => {
+  const instance = generateLessonExercise('normal-distribution', 'normal-judgment', 3)
+  const {solution} = getExerciseGradingData(instance)
+  const hints = [0, 1, 3].map(i => solution.choiceFeedback.find(f => f.choiceId === 'choice-' + i).misconception)
+  assert.match(hints[0], /離散モデル.*X＝5.*＜を≤.*何が加わる/u)
+  assert.match(hints[1], /正規モデル.*X＝5.*点の幅.*事象の差/u)
+  assert.match(hints[2], /両モデル.*P\(X＝5\).*＜を≤.*加わる確率.*左右対称/u)
+  for (const hint of hints) {
+    assert.doesNotMatch(hint, /等しく|等しい|異なる|異なり|変わりません|大きくな|点確率が0|P\(X＝5\)＝0|P\(X＝5\)>0/u)
+    assert.doesNotMatch(hint, /正規モデルでは.*離散モデルでは/u)
+  }
+  const steps = solution.steps.join(' ')
+  assert.match(steps, /正規モデルではP\(X＝5\)＝0.*等しく/u)
+  assert.match(steps, /P\(X≤5\)−P\(X<5\)＝P\(X＝5\).*離散モデル.*点確率が正/u)
+})
+
+test('rounding comparison explains the signed error and its doubling', () => {
+  const {solution} = getExerciseGradingData(generateLessonExercise('normal-distribution', 'rounding-comparison'))
+  const cdf = .5 + integral(0, 2)
+  const error = cdf - .9772
+  close(cdf, .9772498680518208, 1e-12)
+  close(error, .00004987, 5e-9)
+  close((1 - .9772) - (1 - cdf), error)
+  close(2 * (1 - .9772) - 2 * (1 - cdf), 2 * error)
+  assert.equal((2 * (1 - .9772)).toFixed(4), '0.0456')
+  assert.equal((2 * (1 - cdf)).toFixed(4), '0.0455')
+  assert.match(solution.steps.join(' '), /0.00004987.*片側確率.*0.00004987.*大きく.*2倍.*0.0000997/u)
+  for (const hint of solution.choiceFeedback) {
+    assert.doesNotMatch(hint.misconception, /0\.045[56]|両方とも指定された方法では正しく/u)
+  }
+})
+
+test('numeric hints identify the relevant operation without giving a result', () => {
+  const cases = [
+    ['standardize-value', undefined, /平均との差.*標準偏差/u],
+    ['upper-tail', undefined, /標準化.*右側/u],
+    ['interval-probability', undefined, /両端.*引く順序/u],
+    ['normal-z', 1, /平均との差の符号.*標準偏差.*演算/u],
+    ['normal-tail', 1, /符号.*左裾.*対称性/u],
+    ['normal-interval', 1, /両端.*負の境界.*引く順序/u],
+    ['normal-two-tail', 1, /標準化.*左右の裾.*合わせる/u],
+  ]
+  for (const [id, input, diagnosis] of cases) {
+    const {solution} = getExerciseGradingData(generateLessonExercise('normal-distribution', id, input))
+    assert.match(solution.numericErrorHint, diagnosis, id)
+    assert.doesNotMatch(solution.numericErrorHint, /[0-9０-９]/u, id)
+  }
 })
