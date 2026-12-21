@@ -424,7 +424,7 @@ test('retired legacy URLs stay not-found after a full document load and reload',
 })
 
 test('the other included lesson overview and section URLs survive a full document reload', async () => {
-  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 12)
+  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 13)
   const server = await createAppTestServer()
   try {
     for (const { lesson, sectionId } of otherIncludedLessonRoutes) {
@@ -720,9 +720,9 @@ test('integrated learning map renders all registry lessons in five categories wi
     assert.equal(buttons.length, 34)
     assert.equal(new Set(ids).size, 34)
     assert.deepEqual([...ids].sort(), lessonRegistry.lessons.map((lesson) => lesson.lessonId).sort())
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 13)
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 21)
-    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 21)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 14)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 20)
+    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 20)
     assert.equal(app.host.querySelector('.map-selection').textContent.includes('おすすめの学習順を示しません'), true)
     assert.equal(app.host.querySelectorAll('.map-domain-grid svg').length, 0)
     assert.equal(buttonFor(app.host, '配置編集'), undefined)
@@ -2994,13 +2994,13 @@ test('course practice presents five categories, records one valid judgment, and 
 
     await click(linkFor(app.host, '進捗'))
     const categoryRows = [...app.host.querySelectorAll('.progress-subsection li')]
-    assert.equal(categoryRows.length, 24)
+    assert.equal(categoryRows.length, 26)
     const statisticsRows = categoryRows.filter((row) => /^(平均と偏差|データの変換|不偏分散|総合|分散と標準偏差)：/u.test(row.textContent))
     const ratioRows = categoryRows.filter((row) => /^(分母と比の意味|割合からの逆算|件数と率の比較|単位率と換算|計算条件と報告)：/u.test(row.textContent))
     assert.equal(statisticsRows.length, 5)
     assert.equal(ratioRows.length, 5)
     assert.match(statisticsRows[0].textContent, /0\/1回 · 正答率 0%/u)
-    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 23)
+    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 25)
     assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
       'answering a question must not mark the lesson manually complete')
   } finally {
@@ -3703,7 +3703,7 @@ test('registered ratio and statistics questions save first grades to progress an
     assert.match(progressRows.find((row) => row.startsWith('分母と比の意味：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('件数と率の比較：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('平均と偏差：')), /1\/1回 · 正答率 100%/u)
-    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 21)
+    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 23)
 
     await click(linkFor(app.host, 'データ管理'))
     const originalCreateObjectURL = URL.createObjectURL
@@ -4544,8 +4544,8 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     assert.match(mapOrder[7], /^役割の同定/u)
     assert.match(mapOrder[8], /^平均と偏差/u)
     assert.match(mapOrder[9], /^データの変換/u)
-    assert.deepEqual(mapOrder.slice(-9).map((row) => row.split('：')[0]), [
-      '比例配分', '確率の使い分けの判断', '確率の計算', '確率分布の判断', '期待値・分散の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算',
+    assert.deepEqual(mapOrder.slice(-11).map((row) => row.split('：')[0]), [
+      '比例配分', '確率の使い分けの判断', '確率の計算', '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算',
     ])
     assert.equal(buttonFor(app.host, '学習マップ順').getAttribute('aria-pressed'), 'true')
 
@@ -4559,7 +4559,7 @@ test('progress view toggles between map order and stable lowest-accuracy order',
       '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
       '数え方の判断', '順列・組合せの計算', '役割の同定',
       '誤差の原因', '抽出方式', '比例配分', '確率の使い分けの判断', '確率の計算',
-      '確率分布の判断', '期待値・分散の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算',
+      '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算',
     ])
 
     await click(buttonFor(app.host, '学習マップ順'))
@@ -4598,7 +4598,7 @@ test('numeric hints survive review and reset on regeneration without changing fi
   const originalRandom = Math.random
   Math.random = () => 0.2
   try {
-    for (const lessonId of ['probability-foundations', 'random-variables']) {
+    for (const lessonId of ['probability-foundations', 'random-variables', 'normal-distribution']) {
       await app.remountAt(`#/course/${lessonId}/practice`)
       const cardFor = () => app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
       const questionFor = () => {
@@ -4676,4 +4676,165 @@ test('numeric hints survive review and reset on regeneration without changing fi
     Math.random = originalRandom
     await app.close()
   }
+})
+
+test('normal exercises clear edited grades and restore nested review state', async () => {
+  const app = await createHarness({viewportWidth:320,viewportHeight:820})
+  const {window}=app.dom
+  const random=Math.random
+  Math.random=()=>0.2
+  try {
+    for (const independent of [false,true]) {
+      await app.remountAt(independent ? '#/course/normal-distribution/practice' : '#/lesson/normal-distribution/probability-calc')
+      const card=()=>independent
+        ? app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+        : app.host.querySelector('[data-exercise-id="upper-tail"]')
+      const answer=independent
+        ? getExerciseGradingData(generateLessonExercise('normal-distribution',card().dataset.exerciseId,Number(card().dataset.practiceSeed))).evaluation.answers[0].expected
+        : '0.1056'
+      const submit=()=>act(async()=>card().querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})))
+      await changeTextInput(window,card().querySelector('input[type="text"]'),String(answer))
+      await submit()
+      assert.match(card().querySelector('.ds-exercise-feedback').textContent,/正解/u)
+      assert.equal(card().querySelector('details').open,true)
+      const saved=window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+      await changeTextInput(window,card().querySelector('input[type="text"]'),'0.9')
+      assert.equal(card().querySelector('.ds-exercise-feedback').textContent,'')
+      assert.equal(card().querySelector('details').open,false)
+      await click(card().querySelector('.ds-practice-question-heading a[href*="standardization"]'))
+      await settleEffects(window)
+      assert.match(window.location.hash,/normal-distribution\/standardization/u)
+      const second=app.host.querySelector('a[href*="math-powers-roots/units"][data-nav-intent="review"]')
+      assert.ok(second)
+      await click(second)
+      await settleEffects(window)
+      assert.match(window.location.hash,/math-powers-roots\/units/u)
+      await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+      await settleEffects(window)
+      await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+      await settleEffects(window)
+      assert.equal(card().querySelector('input[type="text"]').value,'0.9')
+      assert.equal(card().querySelector('.ds-exercise-feedback').textContent,'')
+      assert.equal(window.document.activeElement,card().querySelector('.ds-practice-question-heading a[href*="standardization"]'))
+      await submit()
+      assert.match(card().querySelector('.ds-exercise-feedback').textContent,/違います/u)
+      assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY),saved)
+      if (!independent) assert.equal(saved,null)
+    }
+  } finally { Math.random=random; await app.close() }
+})
+
+test('normal figures describe off-axis tails by event and draw the uniform support with vertical edges', async () => {
+  const app=await createHarness({viewportWidth:320,viewportHeight:820})
+  const {window}=app.dom
+  try {
+    await app.remountAt('#/lesson/normal-distribution/probability-calc')
+    const figure=[...app.host.querySelectorAll('.normal-figure')].find(f=>f.textContent.includes('右片側'))
+    const button=text=>[...figure.querySelectorAll('button')].find(b=>b.textContent===text)
+    const slider=figure.querySelector('input[type="range"]')
+    await changeTextInput(window,slider,'15')
+    await click(button('区間'))
+    assert.match(figure.textContent,/P\(−3≤Z≤3\)/u)
+    assert.match(figure.textContent,/選択事象に範囲外の裾は含まれません/u)
+    await changeTextInput(window,slider,'0')
+    assert.match(figure.textContent,/P\(Z=0\)/u)
+    assert.doesNotMatch(figure.textContent,/−0/u)
+    for (const [label,phrase] of [['右片側','選択事象に右の裾'],['左片側','選択事象に左の裾'],['両側','選択事象に左右の裾']]) {
+      await click(button(label))
+      assert.ok(figure.textContent.includes(phrase))
+    }
+    await app.remountAt('#/lesson/normal-distribution/normality-check')
+    const shape=[...app.host.querySelectorAll('.normal-figure')].find(f=>f.textContent.includes('一様'))
+    await click([...shape.querySelectorAll('button')].find(b=>b.textContent==='一様'))
+    assert.equal(shape.querySelectorAll('.normal-fill').length,0)
+    const d=shape.querySelector('.normal-other').getAttribute('d')
+    const points=[...d.matchAll(/[ML]([^ ]+) ([^ ]+)/g)].map(m=>[Number(m[1]),Number(m[2])])
+    assert.equal(points[1][0],points[2][0])
+    assert.notEqual(points[1][1],points[2][1])
+    assert.equal(points[3][0],points[4][0])
+    assert.notEqual(points[3][1],points[4][1])
+  } finally { await app.close() }
+})
+
+test('editing earlier lessons retains their last grade and explanation until checking again', async () => {
+  const app = await createHarness()
+  const {window} = app.dom
+  try {
+    await app.remountAt('#/lesson/data-types/types')
+    const choice = () => app.host.querySelector('[data-exercise-id="classify-record"]')
+    const radios = () => [...choice().querySelectorAll('input[type="radio"]')]
+    const submit = card => act(async () => card.querySelector('form').dispatchEvent(new window.Event('submit', {bubbles:true,cancelable:true})))
+    await click(radios()[0])
+    await submit(choice())
+    const grade = choice().querySelector('.ds-exercise-feedback').textContent
+    const misconception = choice().querySelector('.ds-exercise-misconception')?.textContent
+    assert.match(grade, /違います/u)
+    assert.ok(misconception)
+    await click(radios()[1])
+    assert.equal(choice().querySelector('.ds-exercise-feedback').textContent, grade)
+    assert.equal(choice().querySelector('.ds-exercise-misconception')?.textContent, misconception)
+
+    await app.remountAt('#/lesson/population-sample/parameter-statistic')
+    const numeric = () => app.host.querySelector('[data-exercise-id="sample-mean"]')
+    await changeTextInput(window, numeric().querySelector('input[type="text"]'), '101')
+    await submit(numeric())
+    assert.match(numeric().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    await changeTextInput(window, numeric().querySelector('input[type="text"]'), '102')
+    assert.match(numeric().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.equal(numeric().querySelector('details').open, true)
+  } finally { await app.close() }
+})
+
+test('opted-in numeric edits show only format errors and retain the first valid record', async () => {
+  const app = await createHarness()
+  const {window} = app.dom
+  const random = Math.random
+  Math.random = () => 0.2
+  try {
+    for (const independent of [false, true]) {
+      await app.remountAt(independent ? '#/course/normal-distribution/practice' : '#/lesson/normal-distribution/standardization')
+      const card = () => independent
+        ? app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+        : app.host.querySelector('[data-exercise-id="standardize-value"]')
+      const expected = independent
+        ? getExerciseGradingData(generateLessonExercise('normal-distribution', card().dataset.exerciseId, Number(card().dataset.practiceSeed))).evaluation.answers[0].expected
+        : '-1.25'
+      const input = () => card().querySelector('input[type="text"]')
+      const feedback = () => card().querySelector('.ds-exercise-feedback').textContent
+      const details = () => card().querySelector('details')
+      const submit = () => act(async () => card().querySelector('form').dispatchEvent(new window.Event('submit', {bubbles:true,cancelable:true})))
+      await changeTextInput(window, input(), expected)
+      await submit()
+      assert.match(feedback(), /正解/u)
+      assert.equal(details().open, true)
+      const saved = window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+      for (const invalid of ['', 'abc']) {
+        await changeTextInput(window, input(), invalid)
+        assert.equal(feedback(), '')
+        assert.equal(details().open, false)
+        await submit()
+        assert.match(feedback(), /入力形式/u)
+        assert.equal(card().querySelector('.ds-exercise-latest-grade'), null)
+        assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+      }
+      await changeTextInput(window, input(), expected)
+      await submit()
+      assert.match(feedback(), /正解/u)
+      await click(details().querySelector('summary'))
+      await click(details().querySelector('summary'))
+      assert.equal(details().open, true)
+      await changeTextInput(window, input(), 'abc')
+      assert.equal(details().open, true, 'a manually opened solution stays open')
+      await submit()
+      assert.match(feedback(), /入力形式/u)
+      assert.equal(details().open, true)
+      assert.equal(card().querySelector('.ds-exercise-latest-grade'), null)
+      await changeTextInput(window, input(), '99')
+      await submit()
+      assert.match(feedback(), /違います/u)
+      assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY), saved)
+      if (independent) assert.ok(saved)
+      else assert.equal(saved, null)
+    }
+  } finally { Math.random = random; await app.close() }
 })

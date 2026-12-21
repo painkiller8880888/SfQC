@@ -80,6 +80,7 @@ function exerciseReviewLabel(targetRef: string, registry: LessonRegistry) {
 }
 
 export type ExerciseAttemptSnapshot = {
+  firstGradeSent?: boolean
   answers: Record<string, string>
   selectedChoiceId: string
   latestGrade: boolean | null
@@ -113,8 +114,9 @@ function quantityCellClass(value: number | string, columnLabel?: string) {
   return typeof value === 'number' || /^[−+-]?\d+(?:\.\d+)?(?:\s*(?:mm²?|件|個))?$/u.test(value) ? 'num' : undefined
 }
 
-function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade, initialAttempt, attemptRef }: {
+function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade, initialAttempt, attemptRef, resetOnEdit }: {
   formId: string
+  resetOnEdit: boolean
   initialAttempt?: ExerciseAttemptSnapshot | null
   attemptRef?: Ref<() => ExerciseAttemptSnapshot>
   display: ExerciseQuestionDisplay
@@ -130,18 +132,25 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
   const [latestGrade, setLatestGrade] = useState(initialAttempt?.latestGrade ?? null)
   const [feedback, setFeedback] = useState(initialAttempt?.feedback ?? null)
   const [choiceFeedback, setChoiceFeedback] = useState(initialAttempt?.choiceFeedback ?? null)
-  const firstGradeSent = useRef(latestGrade !== null)
+  const firstGradeSent = useRef(initialAttempt?.firstGradeSent ?? latestGrade !== null)
 
   useImperativeHandle(attemptRef, () => () => ({
     answers, selectedChoiceId, latestGrade, feedback, choiceFeedback,
     solutionOpen: detailsRef.current?.open ?? false,
-    solutionAutoOpened: solutionAutoOpened.current,
+    solutionAutoOpened: solutionAutoOpened.current, firstGradeSent: firstGradeSent.current,
   }), [answers, selectedChoiceId, latestGrade, feedback, choiceFeedback])
 
   const closeAutomaticallyOpenedSolution = () => {
     if (!solutionAutoOpened.current) return
     if (detailsRef.current) detailsRef.current.open = false
     solutionAutoOpened.current = false
+  }
+  const clearEditedGrade = () => {
+    if (!resetOnEdit) return
+    setLatestGrade(null)
+    setFeedback(null)
+    setChoiceFeedback(null)
+    closeAutomaticallyOpenedSolution()
   }
 
   const checkAnswer = (event: FormEvent<HTMLFormElement>) => {
@@ -240,6 +249,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
             onChange={(changeEvent) => {
               const value = changeEvent.currentTarget.value
               setAnswers((current) => ({ ...current, [field.id]: value }))
+              clearEditedGrade()
             }} />
           <span>{field.unit ? <><MathText text={field.unit} />、{roundingInstruction}</> : roundingInstruction}</span>
         </label>
@@ -296,7 +306,7 @@ export function ExerciseQuestionCard({ instance, title, headingLevel = 2, exerci
     </div>
     {questionError && <p className="ds-exercise-error" role="status">{questionError}</p>}
     {instance && display && grading
-      ? <ExerciseQuestionBody key={instance.instanceId} formId={`${id}-form`} display={display} grading={grading}
+      ? <ExerciseQuestionBody key={instance.instanceId} formId={`${id}-form`} display={display} grading={grading} resetOnEdit={instance.answerEditPolicy === 'clear-feedback'}
         registry={registry} onFirstGrade={onFirstGrade} initialAttempt={initialAttempt} attemptRef={attemptRef} />
       : !questionError && <p className="ds-exercise-error">この問題を表示できません。</p>}
     <div className="ds-exercise-actions">
