@@ -115,8 +115,9 @@ function quantityCellClass(value: number | string, columnLabel?: string) {
   return typeof value === 'number' || /^[−+-]?\d+(?:\.\d+)?(?:\s*(?:mm²?|件|個))?$/u.test(value) ? 'num' : undefined
 }
 
-function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade, initialAttempt, attemptRef }: {
+function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade, initialAttempt, attemptRef, resetOnEdit }: {
   formId: string
+  resetOnEdit: boolean
   initialAttempt?: ExerciseAttemptSnapshot | null
   attemptRef?: Ref<() => ExerciseAttemptSnapshot>
   display: ExerciseQuestionDisplay
@@ -147,6 +148,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
     solutionAutoOpened.current = false
   }
   const clearEditedGrade = () => {
+    if (!resetOnEdit) return
     setLatestGrade(null)
     setFeedback(null)
     setChoiceFeedback(null)
@@ -185,7 +187,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
       const result = gradeNumericExerciseAnswers(display.response.fields, grading.evaluation.answers, answers)
       if (result.status === 'invalid') {
         closeAutomaticallyOpenedSolution()
-        setLatestGrade(lastValidGrade.current)
+        if (resetOnEdit) setLatestGrade(lastValidGrade.current)
         const formatMessage = display.response.fields.every((field) => field.integer === true)
           ? '整数を入力してください。入力形式の誤りは採点していません。'
           : '入力形式を確認し、未回答の欄を埋めてください。'
@@ -238,7 +240,7 @@ function ExerciseQuestionBody({ formId, display, grading, registry, onFirstGrade
         <legend>選択肢を1つ選んでください</legend>
         {display.response.choices.map((choice, index) => <label className="ds-practice-choice" htmlFor={`${id}-choice-${index}`} key={choice.id}>
           <input id={`${id}-choice-${index}`} type="radio" name={`${id}-answer`} value={choice.id}
-            checked={selectedChoiceId === choice.id} onChange={() => { setSelectedChoiceId(choice.id); clearEditedGrade() }} />
+            checked={selectedChoiceId === choice.id} onChange={() => setSelectedChoiceId(choice.id)} />
           <span><b>{exerciseChoiceLabels[index] ?? String(index + 1)}：</b><MathText text={choice.text} /></span>
         </label>)}
       </fieldset> : display.response.fields.map((field, index) => {
@@ -308,7 +310,7 @@ export function ExerciseQuestionCard({ instance, title, headingLevel = 2, exerci
     </div>
     {questionError && <p className="ds-exercise-error" role="status">{questionError}</p>}
     {instance && display && grading
-      ? <ExerciseQuestionBody key={instance.instanceId} formId={`${id}-form`} display={display} grading={grading}
+      ? <ExerciseQuestionBody key={instance.instanceId} formId={`${id}-form`} display={display} grading={grading} resetOnEdit={instance.lessonId === 'normal-distribution' && display.response.type === 'numeric'}
         registry={registry} onFirstGrade={onFirstGrade} initialAttempt={initialAttempt} attemptRef={attemptRef} />
       : !questionError && <p className="ds-exercise-error">この問題を表示できません。</p>}
     <div className="ds-exercise-actions">

@@ -4755,3 +4755,32 @@ test('normal figures describe off-axis tails by event and draw the uniform suppo
     assert.notEqual(points[3][1],points[4][1])
   } finally { await app.close() }
 })
+
+test('editing earlier lessons retains their last grade and explanation until checking again', async () => {
+  const app = await createHarness()
+  const {window} = app.dom
+  try {
+    await app.remountAt('#/lesson/data-types/types')
+    const choice = () => app.host.querySelector('[data-exercise-id="classify-record"]')
+    const radios = () => [...choice().querySelectorAll('input[type="radio"]')]
+    const submit = card => act(async () => card.querySelector('form').dispatchEvent(new window.Event('submit', {bubbles:true,cancelable:true})))
+    await click(radios()[0])
+    await submit(choice())
+    const grade = choice().querySelector('.ds-exercise-feedback').textContent
+    const misconception = choice().querySelector('.ds-exercise-misconception')?.textContent
+    assert.match(grade, /違います/u)
+    assert.ok(misconception)
+    await click(radios()[1])
+    assert.equal(choice().querySelector('.ds-exercise-feedback').textContent, grade)
+    assert.equal(choice().querySelector('.ds-exercise-misconception')?.textContent, misconception)
+
+    await app.remountAt('#/lesson/population-sample/parameter-statistic')
+    const numeric = () => app.host.querySelector('[data-exercise-id="sample-mean"]')
+    await changeTextInput(window, numeric().querySelector('input[type="text"]'), '101')
+    await submit(numeric())
+    assert.match(numeric().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    await changeTextInput(window, numeric().querySelector('input[type="text"]'), '102')
+    assert.match(numeric().querySelector('.ds-exercise-feedback').textContent, /正解/u)
+    assert.equal(numeric().querySelector('details').open, true)
+  } finally { await app.close() }
+})

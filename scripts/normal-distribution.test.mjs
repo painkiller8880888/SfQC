@@ -144,7 +144,7 @@ test('registered fixed and indexed choices have independently specified answers 
     ['normal-judgment',0,1,/Zが負ならXは平均より小さい/, [/Z＝0.*平均/,null,/単位.*消え/,/絶対値.*距離/]],
     ['normal-judgment',1,3,/0.5−0.4599/, [/0から正の境界.*右の裾/,/全体.*右半分/,/足すと.*増えて/,null]],
     ['normal-judgment',2,2,/モデルの見込みなので/, [/観測割合.*偶然/,/小さい確率でも正/,null]],
-    ['normal-judgment',3,2,/正規モデルでは等しく、離散モデルでは異なる/, [/境界の点確率が正/,/正規モデルでは.*点確率が0/,null,/対称性.*点確率が正/]],
+    ['normal-judgment',3,2,/正規モデルでは等しく、離散モデルでは異なる/, [/境界の点確率が正/,/正規モデルでは.*点確率が0/,null,/正規モデル.*点確率が0.*離散モデル.*P\(X＝5\)>0.*左右対称/]],
   ]
   for (const [id,input,answer,meaning,reasons] of cases) {
     const instance=generateLessonExercise('normal-distribution',id,input)
