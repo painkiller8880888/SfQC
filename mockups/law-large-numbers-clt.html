@@ -206,19 +206,19 @@
     <p>ここで数えるのは、<strong>1 回の検査で取り出した n 個の重さの平均</strong>（標本平均）です。個々の部品 1 個の重さそのものとは、数える対象が違います。標本平均は、取り出す n 個が変われば値も変わる、1 つの確率変数です。</p>
     <div class="formula-block">標本平均　X̄<sub>n</sub> ＝（X<sub>1</sub> ＋ X<sub>2</sub> ＋ … ＋ X<sub>n</sub>）÷ n
 　（X<sub>1</sub>, …, X<sub>n</sub> は同じ母集団から無作為に取り出した n 個の観測値）</div>
-    <p>検査を複数回繰り返すと、1 回ごとの標本平均は毎回ぴったり同じ値にはなりません。ただし、n を大きくするほど、標本平均が母平均 50 g から離れた値をとる頻度は減っていきます。図1で、n を変えながら複数回分の標本平均の推移を確かめてみましょう。</p>
+    <p>1 個ずつ部品を無作為に取り出していき、そのたびに「ここまでに取り出した個数 n」で標本平均 X̄<sub>n</sub> を計算し直すとします。これを観測を重ねながら繰り返すと、X̄<sub>n</sub> は n を増やすにつれてどのように動くでしょうか。図1で、1 本の観測列について n を増やしながら標本平均の推移を確かめてみましょう（図2では、これとは別に、一定の n で検査を取り直したときの標本平均の分布を扱います）。</p>
 
     <div class="figure-card" id="fig1">
-      <div class="figure-caption">図1（操作できる図）：同じ母集団（母平均 50 g・母標準偏差 2 g）から n 個を取り出す試行を 40 回繰り返したときの、標本平均の推移。横軸は試行回（何回目の検査か）、縦軸は各回の標本平均です。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、折れ線と散らばりの幅が変わります。破線は母平均 50 g を示します。</div>
-      <div class="ctl-label">1回あたりの標本サイズ n</div>
-      <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig1-n"></div>
+      <div class="figure-caption">図1（操作できる図）：同じ母集団（母平均 50 g・母標準偏差 2 g）から部品を 1 個ずつ無作為に取り出していく、1 本の観測列（200 個分）について、ここまでの標本平均 X̄<sub>n</sub> を n＝1 から n＝200 まで計算した推移。横軸は取り出した個数 n、縦軸はそのときまでの標本平均です。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、その時点までの折れ線が強調され、縦の目印線がその n の位置を示します。破線は母平均 50 g を示します。</div>
+      <div class="ctl-label">ここまでの観測個数 n</div>
+      <div class="pick" role="group" aria-label="観測個数 n の選択" id="fig1-n"></div>
       <div id="lln-plot" class="lines"></div>
       <div class="stepper-display" id="lln-display" style="margin-top:12px;"></div>
       <div class="ctl-row"><button class="btn ghost" type="button" onclick="llnSet(5)">初期状態に戻す</button></div>
-      <div class="fig-note">母集団は正規分布 N(50, 2²) と仮定し、n ごとに固定したシード（1000＋n）による擬似乱数とBox-Muller変換で、母集団から独立に取り出した値を40回分生成して表示します（同じ n を選べば同じ系列が再表示されます）。図の操作で得られた表示は保存されません。</div>
+      <div class="fig-note">母集団は正規分布 N(50, 2²) と仮定し、固定したシード（777）による擬似乱数とBox-Muller変換で、母集団から独立に取り出した観測値を 200 個分生成し、その先頭 n 個の標本平均 X̄<sub>n</sub> を n＝1〜200 について計算して表示します（この 1 本の観測列は n を変えても再生成されません）。図の操作で得られた表示は保存されません。</div>
     </div>
 
-    <p>n を大きくすると、折れ線は母平均 50 g の破線の近くに収まりやすくなり、上下の振れ幅も小さくなります。ただし、n がどれだけ大きくても、1 回ごとの標本平均が破線とぴったり一致するとは限りません。</p>
+    <p>n を大きくすると、折れ線は母平均 50 g の破線の近くに収まりやすくなり、上下の振れ幅も小さくなります。ただし、n がどれだけ大きくても、ある n での標本平均が破線とぴったり一致するとは限りません。</p>
     <details class="more-precise">
       <summary>もっと正確に：「近づく」は「一致する」ではない</summary>
       <p>大数の法則が述べるのは、n を大きくするにつれて標本平均が母平均から外れる確率が小さくなっていく、という性質です。ある1回の試行で、標本平均が母平均にぴったり一致することを保証するものではありません。</p>
@@ -262,12 +262,12 @@
   <h2 class="section-title" tabindex="-1">2. 大数の法則：標本平均は母平均に近づく</h2>
   <p class="section-question">「n を大きくすれば標本平均は母平均に近づく」という主張は、どんな条件のもとで言えるのでしょうか？</p>
   <div class="section-body">
-    <p>大数の法則は、次の条件のもとで、標本平均が母平均に近づいていくことを述べます。</p>
+    <p>大数の法則にはいくつかの版がありますが、この教材では次の独立同分布を前提とする版を採用します。以降、本文・演習でいう「大数の法則」「独立性の判断」は、すべてこの版の条件を指します。</p>
     <div class="formula-block">① X<sub>1</sub>, X<sub>2</sub>, … は、互いに独立で同じ分布に従う（独立同分布）
 ② 母平均 E[X] ＝ μ が有限な値として存在する
-　→ n → ∞ のとき、標本平均 X̄<sub>n</sub> は μ に近づく（確率収束。収束の厳密な定義はこの教材では扱わない）</div>
+　→ n → ∞ のとき、標本平均 X̄<sub>n</sub> は μ から固定した幅以上離れる確率が 0 に近づく（確率収束。収束の厳密な定義はこの教材では扱わない）</div>
     <p>①の独立同分布は、観測値どうしが互いに影響を与えず、同じ母集団から取り出されることを意味します。この教材では、1 節で扱った「同じ母集団から無作為に n 個を取り出す」検査が①を満たす場面として進めますが、無作為に取り出す操作だけでは独立性は自動的に保証されません（例えば、同じ集団から後戻りせずに連続して抜き取る場合など、抽出方法によっては独立にならないことがあります）。②の母平均が有限であることは、多くの実用的な場面で満たされますが、分布によっては母平均自体が定義できない場合もあり、その場合は大数の法則の対象外です。</p>
-    <p>重要なのは、大数の法則が保証するのは<strong>標本平均という統計量の振る舞い</strong>であって、<strong>個々の観測値 1 個 1 個が母平均に近づく</strong>という意味ではないことです。部品 1 個の重さは、n をいくら大きくしても母平均 50 g の近くに集まったりはしません。</p>
+    <p>重要なのは、大数の法則が保証するのは<strong>標本平均という統計量の振る舞い</strong>であって、<strong>個々の観測値 1 個 1 個が母平均に近づく</strong>という意味ではないことです。部品 1 個の重さは、n をいくら大きくしても母平均 50 g の近くに集まったりはしません。また、「固定した幅以上離れる確率が 0 に近づく」のは n → ∞ の極限での性質であり、n が小さいうちは、n を 1 つ増やしただけで確率が必ず小さくなるとは限りません。</p>
     <table class="data-table">
       <caption>大数の法則が使えるかの判断（対照の例）</caption>
       <thead><tr><th>確かめること</th><th>部品の重さの検査</th><th>使えないと考えられる例</th></tr></thead>
@@ -278,13 +278,14 @@
       </tbody>
     </table>
     <details class="more-precise">
-      <summary>もっと正確に：「近づく」の意味と、確率収束</summary>
-      <p>ここでいう「近づく」は、標本平均が母平均からある幅以上離れる確率が、n を大きくするにつれて 0 に近づいていく、という意味です（確率収束と呼ばれる考え方）。1 回ごとの試行で起きることを直接述べたものではありません。</p>
+      <summary>もっと正確に：「近づく」の意味と、小さい n での具体例</summary>
+      <p>ここでいう「近づく」は、標本平均が母平均からある幅以上離れる確率が、n を大きくするにつれて 0 に近づいていく、という意味です（確率収束と呼ばれる考え方）。1 回ごとの試行で起きることを直接述べたものではなく、n → ∞ の極限での性質です。</p>
+      <p>例えば、表裏が公平なコイン（母平均 0.5、表を 1・裏を 0 とする独立同分布）で、標本平均が母平均 0.5 から 0.1 以上離れる確率を考えると、n＝2 では 0.5、n＝3 ではちょうど 1（必ず 0.1 以上離れる）になります。これは、n を 1 つ増やしただけでは確率が小さくなるとは限らないことを示す例であり、大数の法則の主張と矛盾しません。大数の法則が述べるのは、あくまで n を十分大きくしていったときの極限での振る舞いです。</p>
     </details>
 
     <div class="exercise-card" id="ex2a-card">
       <span class="exercise-label">演習 2A<span class="exercise-skill">判断：大数の法則が使える条件</span></span>
-      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">次の 4 つの場面のうち、標本平均に大数の法則を適用してよいと判断できる場面と、その理由の両方が正しいものを選んでください。</p>
+      <p class="exercise-prompt" id="ex2a-heading" tabindex="-1">この単元で採用する独立同分布版の大数の法則について、標本平均に適用できる条件の述べ方として正しいものを選んでください。</p>
       <ul class="choice-list" id="ex2a-choices"></ul>
       <div class="action-row">
         <button class="btn ghost" type="button" onclick="toggleSolution('ex2a')">解説を見る</button>
@@ -325,6 +326,7 @@
 　→ 標準化した標本平均 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) の分布は、
 　　n → ∞ のとき標準正規分布 N(0, 1) に近づく（元の分布の形によらない）</div>
     <p>標準化の式 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) は、normal-distribution で確かめた標準化 Z ＝ (X − μ) ÷ σ と同じ考え方です。違うのは、ここでの「標準偏差」が X̄<sub>n</sub> 自身の標準偏差 σ ÷ √n（標準誤差と呼ばれます）になっている点です。</p>
+    <p>この節の見出しにある「和」の標準化は、同じ Z<sub>n</sub> を、和 S<sub>n</sub> ＝ X<sub>1</sub> ＋ X<sub>2</sub> ＋ … ＋ X<sub>n</sub> を使って書き換えたものです。X̄<sub>n</sub> ＝ S<sub>n</sub> ÷ n なので、E[S<sub>n</sub>] ＝ nμ・分散 ＝ nσ² となり、Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) を S<sub>n</sub> で表すと Z<sub>n</sub> ＝ (S<sub>n</sub> − nμ) ÷ (σ√n) になります。分子・分母を n で割ると元の式に戻ることから、2 つの式は同じ Z<sub>n</sub> を指す同値な表し方であることが確かめられます。</p>
     <table class="data-table">
       <caption>標準化の対応（1 個の観測値と、n 個の標本平均）</caption>
       <thead><tr><th></th><th>1 個の観測値 X</th><th>n 個の標本平均 X̄<sub>n</sub></th></tr></thead>
@@ -334,19 +336,19 @@
         <tr><th>標準化</th><td>Z ＝ (X − μ) ÷ σ</td><td>Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n)</td></tr>
       </tbody>
     </table>
-    <p>図2では、母集団の分布の形を変えても、n を大きくするほど標準化した標本平均の分布が標準正規分布の密度曲線に近づいていく様子を確かめられます。</p>
+    <p>図2では、同じ母集団（指数分布、偏った形）から n 個を取り出した標本平均を標準化した値 Z<sub>n</sub> について、n を大きくするほどその分布が標準正規分布の密度曲線に近づいていく様子を確かめられます。母集団の分布の形によらずに成り立つことは、この後の本文で説明します。</p>
 
     <div class="figure-card" id="fig2">
-      <div class="figure-caption">図2（操作できる図）：ある母集団分布（偏った形）から n 個を取り出した標本平均を標準化した値 Z<sub>n</sub> のヒストグラム（実線の枠の棒）と、標準正規分布 N(0, 1) の密度曲線（太線）の比較。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、ヒストグラムの形が変わります。横軸・縦軸の範囲は固定です。</div>
+      <div class="figure-caption">図2（操作できる図）：同じ母集団分布（指数分布、母平均3・母標準偏差3の偏った形）から n 個を取り出した標本平均を標準化した値 Z<sub>n</sub> のヒストグラム（実線の枠の棒）と、標準正規分布 N(0, 1) の密度曲線（太線）の比較。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、同じ母集団のまま n だけが変わり、ヒストグラムの形が変わります。横軸・縦軸の範囲は n によらず共通の固定値です。</div>
       <div class="ctl-label">標本サイズ n</div>
       <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig2-n"></div>
       <div id="clt-plot" class="dens"></div>
       <div class="legend-row"><span><span class="sw curve-sw"></span>N(0, 1) の密度</span><span><span class="sw bar-sw"></span>Z<sub>n</sub> のヒストグラム（10,000 回のシミュレーション）</span><span><span class="sw edge-sw"></span>範囲外の値を含む端のビン</span></div>
       <div class="stepper-display" id="clt-display" style="margin-top:12px;"></div>
-      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）と仮定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸・縦軸の範囲は n によらず固定（Z∈[−4, 4]）で、範囲外の値は縞模様の端のビンに含めて表示します。図の操作で得られた表示は保存されません。</div>
+      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は右に裾を引く分布のため、範囲外の値は常に右側でのみ生じ、縞模様の右端のビンに含めて表示します。図の操作で得られた表示は保存されません。</div>
     </div>
 
-    <p>母集団の分布がどんな形（偏った形や、左右非対称な形）でも、n が十分大きければ Z<sub>n</sub> の分布は同じように標準正規分布に近づきます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形（偏りの大きさなど）によって変わります。</p>
+    <p>この指数分布という 1 つの偏った母集団で確かめた「n を大きくすると Z<sub>n</sub> の分布が標準正規分布に近づく」という性質は、母集団の分布の形がどんな形（左右非対称な形や、他の偏った形）であっても成り立ちます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形（偏りの大きさなど）によって変わります。</p>
     <details class="more-precise">
       <summary>もっと正確に：母分散が有限かつ正であることの必要性</summary>
       <p>母分散 σ² が存在しない（無限大になる）分布や、σ² ＝ 0（確率変数が定数）の分布では、この形の中心極限定理は成り立ちません。σ² ＝ 0 のときは標準化の式の分母が 0 になり、定義できません。</p>
@@ -521,13 +523,19 @@ const EXT_LABEL={'random-variables#expectation':'前提「確率変数：期待�
 const S='law-large-numbers-clt#';
 function goReview(exId,sectionId){
   document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
-  pendingReturn={exId};const sec=document.getElementById(sectionId);
+  pendingReturn={exId};if(exId==='ie')pendingReturn.caseIndex=curCase;
+  const sec=document.getElementById(sectionId);
   let bar=sec.querySelector('.section-return');
   if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
   bar.innerHTML='演習の途中から復習しています。<button class="btn" type="button" onclick="returnToExercise()">演習に戻る</button>';
   bar.classList.add('show');const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
 }
-function returnToExercise(){if(!pendingReturn)return;document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;}
+function returnToExercise(){
+  if(!pendingReturn)return;
+  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  if(pendingReturn.exId==='ie'&&pendingReturn.caseIndex!==curCase){curCase=pendingReturn.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
+  const h=document.getElementById(pendingReturn.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});pendingReturn=null;
+}
 function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では該当単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
 document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
 function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
@@ -557,7 +565,7 @@ const EX={
   {t:'どちらも同じ散らばりになる。母平均と母標準偏差は変わらないので、標本平均の散らばりも変わらない',fb:'この選択肢は、個々の観測値の散らばりと、標本平均の散らばりを同じものとして扱っています。標本平均の散らばりは標本サイズnによって変わることを確かめてください。',refs:[S+'repeated-mean']},
   {t:'比べられない。異なるnの標本平均どうしは、単位が異なるため直接比較できない',fb:'この選択肢は、標本平均の単位がnによって変わるとしています。標本平均の単位は、元の観測値（この例ではg）と同じであることを確かめてください。',refs:[S+'repeated-mean']}]},
  ex2b:{choices:[{t:'n が大きいので、この標本平均は必ず母平均の 50 g にぴったり一致する',fb:'この選択肢は、大数の法則を「近づく」ではなく「一致する」という主張に言い換えています。1 回の試行で標本平均が母平均にぴったり一致することは保証されていないことを確かめてください。',refs:[S+'law-of-large-numbers']},
-  {t:'n が大きいかどうかに関係なく、標本平均はいつも母平均からランダムに大きくずれる',fb:'この選択肢は、大数の法則が主張する「n を大きくすると母平均に近づきやすくなる」という傾向を無視しています。n が大きいほど母平均から離れた値をとる頻度が減ることを確かめてください。',refs:[S+'law-of-large-numbers']},
+  {t:'n が大きいかどうかに関係なく、標本平均はいつも母平均からランダムに大きくずれる',fb:'この選択肢は、大数の法則が主張する「n を十分大きくしていくと母平均に近づきやすくなる」という傾向を無視しています。n を十分大きくしていくにつれて、母平均から離れた値をとる確率が0に近づくことを確かめてください。',refs:[S+'law-of-large-numbers']},
   {t:'n が大きいと、標本平均は母平均の近くに来やすくなるが、1 回の結果が必ず母平均に一致するわけではない',ok:true},
   {t:'n = 400 であれば、母平均 50 g より必ず大きい値になる',fb:'この選択肢は、標本平均が母平均より大きくなる方向を断定しています。標本平均が母平均より大きいか小さいかは、その回の抽出によって変わることを確かめてください。',refs:[S+'law-of-large-numbers']}]},
  ex2a:{choices:[{t:'独立同分布でありさえすれば使える。母平均が有限かどうかは関係ない',fb:'この選択肢は、母平均が有限であるという条件を省いています。母平均が無限大や未定義になる分布では、大数の法則の主張自体が成り立たないことを確かめてください。',refs:[S+'law-of-large-numbers']},
@@ -597,63 +605,68 @@ function fmt(x,d){d=d===undefined?2:d;return (Math.round(x*Math.pow(10,d))/Math.
 
 function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
 function normSample(rng,mu,sigma){const u1=Math.max(rng(),1e-9),u2=rng();const r=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);return mu+sigma*r;}
-const MU=50,SIGMA=2,TRIALS=40;
+const MU=50,SIGMA=2,MAXN=200;
 const NS1=[5,20,50,200];
-function llnSeries(n){const rng=mulberry32(1000+n);const arr=[];for(let t=0;t<TRIALS;t++){let s=0;for(let i=0;i<n;i++)s+=normSample(rng,MU,SIGMA);arr.push(s/n);}return arr;}
+const LLN_SEED=777;
+function llnBuildCumMean(){const rng=mulberry32(LLN_SEED);const cum=[];let s=0;for(let i=0;i<MAXN;i++){s+=normSample(rng,MU,SIGMA);cum.push(s/(i+1));}return cum;}
+const LLN_CUM=llnBuildCumMean();
 let llnN=5;
 function llnSet(n){const act=document.activeElement&&document.activeElement.closest('#fig1-n');llnN=n;llnRender();if(act){const b=document.querySelector(`#fig1-n button[data-v="${n}"]`);if(b)b.focus();}}
 function llnRender(){
   document.querySelectorAll('#fig1-n button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===llnN)));
-  const data=llnSeries(llnN);const se=SIGMA/Math.sqrt(llnN);
-  const yMin=MU-4*SIGMA,yMax=MU+4*SIGMA;
+  const se=SIGMA/Math.sqrt(llnN);
+  const yMin=MU-3*SIGMA,yMax=MU+3*SIGMA;
   const W=480,H=230,L=46,R=14,T=16,Bm=30,pw=W-L-R,ph=H-T-Bm;
-  const X=i=>L+pw*(i/(TRIALS-1)),Y=y=>T+ph*(1-(y-yMin)/(yMax-yMin));
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="標本サイズ n＝${llnN} のときの、40回分の標本平均の推移の折れ線グラフ">`;
+  const X=i=>L+pw*(i/(MAXN-1)),Y=y=>T+ph*(1-(y-yMin)/(yMax-yMin));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1本の観測列について、観測個数 nを1から200まで増やしたときの、標本平均の推移の折れ線グラフ。現在の n＝${llnN} の位置を縦線で示す">`;
   s+=`<line class="mean-line" x1="${L}" y1="${Y(MU)}" x2="${L+pw}" y2="${Y(MU)}"/>`;
-  let path='';data.forEach((v,i)=>{const x=X(i),y=Y(Math.max(yMin,Math.min(yMax,v)));path+=(i===0?'M':'L')+x+' '+y+' ';});
+  let path='';LLN_CUM.forEach((v,i)=>{const x=X(i),y=Y(Math.max(yMin,Math.min(yMax,v)));path+=(i===0?'M':'L')+x+' '+y+' ';});
   s+=`<path class="path" d="${path}"/>`;
-  data.forEach((v,i)=>{const x=X(i),y=Y(Math.max(yMin,Math.min(yMax,v)));s+=`<circle class="dot" cx="${x}" cy="${y}" r="2.2"/>`;});
+  const markX=X(llnN-1);
+  s+=`<line class="path alt" x1="${markX}" y1="${T}" x2="${markX}" y2="${Y(yMin)}"/>`;
+  const markY=Y(Math.max(yMin,Math.min(yMax,LLN_CUM[llnN-1])));
+  s+=`<circle class="dot" cx="${markX}" cy="${markY}" r="3.5"/>`;
   s+=`<line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L}" y2="${Y(yMax)}"/><line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L+pw}" y2="${Y(yMin)}"/>`;
-  [MU-4*SIGMA,MU-2*SIGMA,MU,MU+2*SIGMA,MU+4*SIGMA].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
-  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">試行回（回目）</text><text x="${L+4}" y="${T-4}">標本平均（g）</text></svg>`;
+  [MU-3*SIGMA,MU-SIGMA,MU,MU+SIGMA,MU+3*SIGMA].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">観測個数 n</text><text x="${L+4}" y="${T-4}">標本平均（g）</text></svg>`;
   document.getElementById('lln-plot').innerHTML=s;
-  const mean=data.reduce((a,b)=>a+b,0)/data.length;
-  const sd=Math.sqrt(data.reduce((a,b)=>a+(b-mean)*(b-mean),0)/data.length);
-  document.getElementById('lln-display').innerHTML=`n ＝ ${llnN}（標準誤差 σ÷√n ＝ ${fmt(se,3)} g）<br>40回分の標本平均の最小値 ${fmt(Math.min(...data),2)} g・最大値 ${fmt(Math.max(...data),2)} g<br>母平均（破線） ${MU} g`;
+  document.getElementById('lln-display').innerHTML=`n ＝ ${llnN}（標準誤差 σ÷√n ＝ ${fmt(se,3)} g）<br>ここまでの標本平均 X̄<sub>${llnN}</sub> ＝ ${fmt(LLN_CUM[llnN-1],3)} g（母平均との差 ${fmt(LLN_CUM[llnN-1]-MU,3)} g）<br>母平均（破線） ${MU} g</br>`;
 }
 document.getElementById('fig1-n').innerHTML=NS1.map(n=>`<button type="button" data-v="${n}" onclick="llnSet(${n})">n ＝ ${n}</button>`).join('');
 
 const NS2=[2,5,30,100];let cltN=2;
 function expSample(rng,rateInv){const u=Math.max(rng(),1e-9);return -rateInv*Math.log(u);}
 const POP_MU=3,POP_SIGMA=3,SIMS=10000;
+const CLT_ZMIN=-4,CLT_ZMAX=4,CLT_BINS=32,CLT_BW=(CLT_ZMAX-CLT_ZMIN)/CLT_BINS;
+const CLT_DENS_MAX=0.52;
 function cltSet(n){const act=document.activeElement&&document.activeElement.closest('#fig2-n');cltN=n;cltRender();if(act){const b=document.querySelector(`#fig2-n button[data-v="${n}"]`);if(b)b.focus();}}
 function cltRender(){
   document.querySelectorAll('#fig2-n button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cltN)));
   const rng=mulberry32(5000+cltN);const se=POP_SIGMA/Math.sqrt(cltN);const zs=[];
   for(let sidx=0;sidx<SIMS;sidx++){let sum=0;for(let i=0;i<cltN;i++)sum+=expSample(rng,POP_MU);const xbar=sum/cltN;zs.push((xbar-POP_MU)/se);}
-  const zMin=-4,zMax=4,BINS=32;const counts=new Array(BINS).fill(0);const bw=(zMax-zMin)/BINS;
-  let outOfRange=0;
-  zs.forEach(z=>{if(z<zMin){outOfRange++;counts[0]++;}else if(z>=zMax){outOfRange++;counts[BINS-1]++;}else{counts[Math.floor((z-zMin)/bw)]++;}});
-  const densMax=Math.max(...counts.map(c=>c/(zs.length*bw)),stdNormalPdf(0));
+  const counts=new Array(CLT_BINS).fill(0);
+  let lowOOR=0,highOOR=0;
+  zs.forEach(z=>{if(z<CLT_ZMIN){lowOOR++;counts[0]++;}else if(z>=CLT_ZMAX){highOOR++;counts[CLT_BINS-1]++;}else{counts[Math.floor((z-CLT_ZMIN)/CLT_BW)]++;}});
   const W=480,H=230,L=44,R=14,T=16,Bm=30,pw=W-L-R,ph=H-T-Bm;
-  const X=z=>L+pw*((z-zMin)/(zMax-zMin)),Y=d=>T+ph*(1-d/densMax);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="n＝${cltN} のときの、標準化した標本平均のヒストグラムと標準正規分布の密度曲線の比較">`;
-  counts.forEach((c,i)=>{const dens=c/(zs.length*bw);const x0=X(zMin+i*bw),x1=X(zMin+(i+1)*bw);const isEdge=(i===0||i===BINS-1)&&outOfRange>0;s+=`<rect class="bar${isEdge?' edge':''}" x="${x0}" y="${Y(dens)}" width="${Math.max(0,x1-x0-1)}" height="${Math.max(0,Y(0)-Y(dens))}"/>`;});
-  let path='';for(let i=0;i<=60;i++){const z=zMin+(zMax-zMin)*i/60;const x=X(z),y=Y(stdNormalPdf(z));path+=(i===0?'M':'L')+x+' '+y+' ';}
+  const X=z=>L+pw*((z-CLT_ZMIN)/(CLT_ZMAX-CLT_ZMIN)),Y=d=>T+ph*(1-Math.min(d,CLT_DENS_MAX)/CLT_DENS_MAX);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="n＝${cltN} のときの、標準化した標本平均のヒストグラムと標準正規分布の密度曲線の比較。縦軸・横軸はnによらず共通">`;
+  counts.forEach((c,i)=>{const dens=c/(zs.length*CLT_BW);const x0=X(CLT_ZMIN+i*CLT_BW),x1=X(CLT_ZMIN+(i+1)*CLT_BW);const isLowEdge=i===0&&lowOOR>0;const isHighEdge=i===CLT_BINS-1&&highOOR>0;s+=`<rect class="bar${(isLowEdge||isHighEdge)?' edge':''}" x="${x0}" y="${Y(dens)}" width="${Math.max(0,x1-x0-1)}" height="${Math.max(0,Y(0)-Y(dens))}"/>`;});
+  let path='';for(let i=0;i<=60;i++){const z=CLT_ZMIN+(CLT_ZMAX-CLT_ZMIN)*i/60;const x=X(z),y=Y(stdNormalPdf(z));path+=(i===0?'M':'L')+x+' '+y+' ';}
   s+=`<path class="curve" d="${path}"/>`;
   s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
   [-4,-2,0,2,4].forEach(v=>{s+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}</text>`;});
   s+=`<text x="${L+pw}" y="${T+10}" text-anchor="end">密度</text><text x="${L+pw}" y="${H-4}" text-anchor="end">Zₙ</text></svg>`;
   document.getElementById('clt-plot').innerHTML=s;
   const mean=zs.reduce((a,b)=>a+b,0)/zs.length;const sd=Math.sqrt(zs.reduce((a,b)=>a+(b-mean)*(b-mean),0)/zs.length);
-  const edgeNote=outOfRange>0?`<br>範囲外（|Zₙ|≥4）の ${outOfRange} 件（${(outOfRange/zs.length*100).toFixed(1)}%）は、縞模様で示す端のビンに含めて表示しています。`:'';
-  document.getElementById('clt-display').innerHTML=`n ＝ ${cltN}（母集団は指数分布（偏った分布）、母平均${POP_MU}・母標準偏差${POP_SIGMA}）<br>シミュレーションでの Zₙ の平均 ${fmt(mean,3)}・標準偏差 ${fmt(sd,3)}（標準正規分布は平均0・標準偏差1）${edgeNote}`;
+  const outOfRange=lowOOR+highOOR;
+  const edgeNote=outOfRange>0?`<br>範囲外（Zₙ≥4）の ${outOfRange} 件（${(outOfRange/zs.length*100).toFixed(1)}%）は、縞模様で示す右端のビンに含めて表示しています（この母集団は右に裾を引く分布のため、範囲外は右側のみで発生します）。`:'';
+  document.getElementById('clt-display').innerHTML=`n ＝ ${cltN}（母集団は指数分布（偏った分布）、母平均${POP_MU}・母標準偏差${POP_SIGMA}）<br>シミュレーションでの Zₙ の平均 ${fmt(mean,3)}・標準偏差 ${fmt(sd,3)}（標準正規分布は平均0・標準偏差1）<br>縦軸（密度）・横軸（Zₙ）の範囲は n によらず共通です。${edgeNote}`;
 }
 document.getElementById('fig2-n').innerHTML=NS2.map(n=>`<button type="button" data-v="${n}" onclick="cltSet(${n})">n ＝ ${n}</button>`).join('');
 
 const ITEMS=[
  {label:'判断1',cat:'大数の法則・中心極限定理の条件判断',
-  prompt:'ある確率変数の列 X_1, X_2, … は、各 X_i が直前の観測値に強く依存して決まり、独立とはみなせません。母平均は有限な値として存在します。この列の標本平均に大数の法則を適用できるかどうかについて、判断と理由の両方が正しいものを選んでください。',
+  prompt:'ある確率変数の列 X_1, X_2, … は、各 X_i が直前の観測値に強く依存して決まり、独立とはみなせません。母平均は有限な値として存在します。この単元で採用する独立同分布版の大数の法則を、この列の標本平均に適用できるかどうかについて、判断と理由の両方が正しいものを選んでください。',
   ex:{choices:[
    {t:'適用できる。母平均が有限であれば、独立性は関係ない',fb:'この選択肢は、独立同分布であることを条件から外しています。大数の法則は独立同分布であることを前提とすることを確かめてください。',refs:[S+'law-of-large-numbers']},
    {t:'適用できる。十分な回数の観測があれば、独立性がなくても標本平均は母平均に近づく',fb:'この選択肢は、観測回数を増やせば独立性の条件を省略できるとしています。独立同分布は大数の法則の前提条件であり、回数を増やすことでは代用できないことを確かめてください。',refs:[S+'law-of-large-numbers']},
@@ -695,22 +708,22 @@ const ITEMS=[
   steps:['標準誤差は σ÷√n ＝ 10÷√25 ＝ 10÷5 ＝ 2 です。'],
   summary:'標本平均の標準誤差 σ÷√n を計算しました。'},
  {label:'計算2',cat:'標準化・標準誤差の計算',
-  prompt:'独立同分布に従う母集団の母平均は100、母標準偏差は10です。n＝25個の標本平均が103だったとき、標準化した値 Z を求めてください。',
+  prompt:'独立同分布に従う別の母集団の母平均は80、母標準偏差は9です。n＝9個の標本平均が84.5だったとき、標準化した値 Z を求めてください。',
   label2:'Z =',unit:'（小数第2位まで）',ans:1.50,
   fb:'不正解です。標準誤差を先に求めたか、標本平均と母平均の差をその標準誤差で割ったかを確かめてください。',refs:[S+'clt-statement'],
-  steps:['標準誤差は σ÷√n ＝ 10÷√25 ＝ 2 です。','Z ＝ (103 − 100) ÷ 2 ＝ 3 ÷ 2 ＝ 1.50 です。'],
+  steps:['この問題の母集団は計算1とは別です。標準誤差は σ÷√n ＝ 9÷√9 ＝ 3 です。','Z ＝ (84.5 − 80) ÷ 3 ＝ 4.5 ÷ 3 ＝ 1.50 です。'],
   summary:'標準誤差を使って標本平均を標準化しました。'},
  {label:'計算3',cat:'標準化・標準誤差の計算',
-  prompt:'独立同分布に従う母集団の母平均は200、母標準偏差は15です。n＝25個の標本平均の標準誤差を求めてください。',
-  label2:'σ÷√n =',unit:'（小数で入力。割り切れる値です）',ans:3,
+  prompt:'独立同分布に従うさらに別の母集団の母平均は150、母標準偏差は24です。n＝16個の標本平均の標準誤差を求めてください。',
+  label2:'σ÷√n =',unit:'（小数で入力。割り切れる値です）',ans:6,
   fb:'不正解です。nの平方根を正しく求めたか、母標準偏差をその値で割ったかを確かめてください。',refs:[S+'clt-statement'],
-  steps:['標準誤差は σ÷√n ＝ 15÷√25 ＝ 15÷5 ＝ 3 です。'],
-  summary:'標本サイズやパラメータが変わっても、標準誤差の計算手順は同じであることを確かめました。'},
+  steps:['この問題の母集団は計算1・計算2とは別です。標準誤差は σ÷√n ＝ 24÷√16 ＝ 24÷4 ＝ 6 です。'],
+  summary:'母集団が変わっても、標準誤差の計算手順は同じであることを確かめました。'},
  {label:'計算4',cat:'標準化・標準誤差の計算',
-  prompt:'独立同分布に従う母集団の母平均は200、母標準偏差は15です。n＝25個の標本平均が194だったとき、標準化した値 Z を求めてください。',
-  label2:'Z =',unit:'（小数第2位まで）',ans:-2.00,
+  prompt:'独立同分布に従うさらに別の母集団の母平均は60、母標準偏差は20です。n＝25個の標本平均が50だったとき、標準化した値 Z を求めてください。',
+  label2:'Z =',unit:'（小数第2位まで）',ans:-2.50,
   fb:'不正解です。標本平均が母平均より小さいとき、標準化した値の符号がどうなるかを確かめてください。',refs:[S+'clt-statement'],
-  steps:['標準誤差は σ÷√n ＝ 15÷√25 ＝ 3 です。','Z ＝ (194 − 200) ÷ 3 ＝ (−6) ÷ 3 ＝ −2.00 です。'],
+  steps:['この問題の母集団は計算1〜計算3とは別です。標準誤差は σ÷√n ＝ 20÷√25 ＝ 4 です。','Z ＝ (50 − 60) ÷ 4 ＝ (−10) ÷ 4 ＝ −2.50 です。'],
   summary:'標本平均が母平均より小さい場合の、標準化した値の符号を確かめました。'}
 ];
 let curCase=0;
@@ -733,7 +746,7 @@ function checkIeNum(){
   else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
 }
 function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
-function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');if(pendingReturn&&pendingReturn.exId==='ie'){document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));pendingReturn=null;}renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
 
 ['ex1a','ex2a','ex2b','ex3b','ex4a','ex5a'].forEach(id=>renderChoice(id));
 llnRender();cltRender();caseButtons();renderCase();
