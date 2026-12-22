@@ -209,9 +209,9 @@
     <p>1 個ずつ部品を無作為に取り出していき、そのたびに「ここまでに取り出した個数 n」で標本平均 X̄<sub>n</sub> を計算し直すとします。これを観測を重ねながら繰り返すと、X̄<sub>n</sub> は n を増やすにつれてどのように動くでしょうか。図1で、1 本の観測列について n を増やしながら標本平均の推移を確かめてみましょう（図2では、これとは別に、一定の n で検査を取り直したときの標本平均の分布を扱います）。</p>
 
     <div class="figure-card" id="fig1">
-      <div class="figure-caption">図1（操作できる図）：同じ母集団（母平均 50 g・母標準偏差 2 g）から部品を 1 個ずつ無作為に取り出していく、1 本の観測列（200 個分）について、ここまでの標本平均 X̄<sub>n</sub> を n＝1 から n＝200 まで計算した推移。横軸は取り出した個数 n、縦軸はそのときまでの標本平均です。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、その時点までの折れ線が強調され、縦の目印線がその n の位置を示します。破線は母平均 50 g を示します。</div>
-      <div class="ctl-label">ここまでの観測個数 n</div>
-      <div class="pick" role="group" aria-label="観測個数 n の選択" id="fig1-n"></div>
+      <div class="figure-caption">図1（操作できる図）：同じ母集団（母平均 50 g・母標準偏差 2 g）から部品を 1 個ずつ無作為に取り出していく、1 本の観測列（200 個分）について、標本サイズ n＝1 から n＝200 までの標本平均 X̄<sub>n</sub> の推移を常に全区間表示します。横軸は標本サイズ n（取り出した個数）、縦軸はそのときまでの標本平均です。ボタン（Tab・Enter・Space でも操作可）で n を選ぶと、折れ線の表示範囲は変わらず、選んだ n の位置を縦の目印線と点だけが移動して示します。破線は母平均 50 g を示します。</div>
+      <div class="ctl-label">ここまでの標本サイズ n</div>
+      <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig1-n"></div>
       <div id="lln-plot" class="lines"></div>
       <div class="stepper-display" id="lln-display" style="margin-top:12px;"></div>
       <div class="ctl-row"><button class="btn ghost" type="button" onclick="llnSet(5)">初期状態に戻す</button></div>
@@ -226,7 +226,7 @@
 
     <div class="exercise-card" id="ex1a-card">
       <span class="exercise-label">演習 1A<span class="exercise-skill">判断：試行回数と標本平均のばらつき</span></span>
-      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">同じ母集団から標本平均を計算する検査を、n = 5 の場合と n = 50 の場合でそれぞれ多数回繰り返しました。2 つの標本平均の記録を比べたときに、散らばりの大小とその理由の両方が正しいものを選んでください。</p>
+      <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">独立同分布で、母標準偏差が有限かつ正の値である母集団から、標本サイズ n = 5 の場合と n = 50 の場合で、それぞれ標本平均を計算します。この 2 つの標本平均が理論上もつ標準偏差（標準誤差）の大小と、その理由の両方が正しいものを選んでください。</p>
       <ul class="choice-list" id="ex1a-choices"></ul>
       <div class="action-row">
         <button class="btn ghost" type="button" onclick="toggleSolution('ex1a')">解説を見る</button>
@@ -234,9 +234,9 @@
       </div>
       <div class="feedback-box" id="ex1a-feedback"></div>
       <div class="solution-body" id="ex1a-solution"><ol>
-        <li>標本サイズ n が大きいほど、標本平均の散らばりは小さくなります。</li>
-        <li>これは、個々の部品の重さの散らばりが変わるという意味ではありません。</li>
-      </ol><p>この問題では、標本平均の散らばりが標本サイズでどう変わるかを確かめました。</p></div>
+        <li>標本平均の理論上の標準偏差（標準誤差）は σ÷√n です。n が大きいほど標準誤差は小さくなります。</li>
+        <li>これは理論上の性質であり、実際に有限回だけ記録した標本平均どうしを比べると、偶然にこの大小関係が逆転して見えることもあります。</li>
+      </ol><p>この問題では、標本平均の標準誤差が標本サイズでどう変わるかを確かめました。</p></div>
     </div>
 
     <div class="exercise-card" id="ex1b-card">
@@ -300,7 +300,7 @@
 
     <div class="exercise-card" id="ex2b-card">
       <span class="exercise-label">演習 2B<span class="exercise-skill">判断：標本平均と母平均の関係の言い切り方</span></span>
-      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">独立同分布で母平均 50 g を持つ部品から、n = 400 個の標本平均を 1 回計算しました。この結果について、述べ方と理由の両方が正しいものを選んでください。</p>
+      <p class="exercise-prompt" id="ex2b-heading" tabindex="-1">独立同分布で母平均 50 g を持つ部品から、n = 400 個の標本平均を 1 回計算しました（母標準偏差は有限ですが、具体的な値は分かっていません）。この結果が「50 g に近い値になりやすい」かどうかについて、述べ方と理由の両方が正しいものを選んでください。</p>
       <ul class="choice-list" id="ex2b-choices"></ul>
       <div class="action-row">
         <button class="btn ghost" type="button" onclick="toggleSolution('ex2b')">解説を見る</button>
@@ -308,9 +308,9 @@
       </div>
       <div class="feedback-box" id="ex2b-feedback"></div>
       <div class="solution-body" id="ex2b-solution"><ol>
-        <li>n が大きいと、標本平均は母平均の近くに来やすくなります。</li>
-        <li>しかし「必ず一致する」「ぴったり 50 g になる」とは言えません。</li>
-      </ol><p>この問題では、大数の法則の主張を言い過ぎないことを確かめました。</p></div>
+        <li>大数の法則が保証するのは、n を大きくしていくにつれて、標本平均が母平均から固定した幅以上離れる確率が 0 に近づくという極限での性質です。</li>
+        <li>n = 400 という 1 つの値だけでは、母標準偏差の大きさが分からない限り、どの程度 50 g に近い値になりやすいかを判断できません（母標準偏差が非常に大きい分布では、n = 400 でも母平均から大きく離れた値になりやすいことがあります）。</li>
+      </ol><p>この問題では、大数の法則の極限での性質と、有限の n での実際の近さを混同しないことを確かめました。</p></div>
     </div>
   </div>
 </section>
@@ -345,7 +345,8 @@
       <div id="clt-plot" class="dens"></div>
       <div class="legend-row"><span><span class="sw curve-sw"></span>N(0, 1) の密度</span><span><span class="sw bar-sw"></span>Z<sub>n</sub> のヒストグラム（10,000 回のシミュレーション）</span><span><span class="sw edge-sw"></span>範囲外の値を含む端のビン</span></div>
       <div class="stepper-display" id="clt-display" style="margin-top:12px;"></div>
-      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は右に裾を引く分布のため、範囲外の値は常に右側でのみ生じ、縞模様の右端のビンに含めて表示します。図の操作で得られた表示は保存されません。</div>
+      <div class="ctl-row"><button class="btn ghost" type="button" onclick="cltSet(2)">初期状態に戻す</button></div>
+      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は0以上の値しかとらないため、Zₙ の理論上の下限は −μ√n÷σ で、n が大きいほど−4より小さくなり得ます。範囲外の値は左右どちらでも生じ得ますが、このシード・回数では右側に偏って現れており、縞模様で左右を区別して表示します（今回のシミュレーションでの実際の件数は表示欄で確認できます）。図の操作で得られた表示は保存されません。</div>
     </div>
 
     <p>この指数分布という 1 つの偏った母集団で確かめた「n を大きくすると Z<sub>n</sub> の分布が標準正規分布に近づく」という性質は、母集団の分布の形がどんな形（左右非対称な形や、他の偏った形）であっても成り立ちます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形（偏りの大きさなど）によって変わります。</p>
@@ -493,7 +494,10 @@
       <span class="ref-details">Barbara Illowsky・Susan Dean、第2版。標本平均の分布、標準誤差 σ/√n、中心極限定理の記述を照合。例・設問・表と図のデータは独自に作成しました。確認日：2026-12-21。</span></li>
     <li>OpenStax, <em>Introductory Statistics 2e</em>, §7.3 "Using the Central Limit Theorem"<br>
       <a href="https://openstax.org/books/introductory-statistics-2e/pages/7-3-using-the-central-limit-theorem" target="_blank" rel="noopener">openstax.org/books/introductory-statistics-2e/pages/7-3-using-the-central-limit-theorem</a>
-      <span class="ref-details">標準化した標本平均の計算、母分散が有限であることの位置づけを照合。確認日：2026-12-21。</span></li>
+      <span class="ref-details">標準化した標本平均の計算式を照合。なお、この節は母分散が有限かつ正であることを明示的な条件として述べていません。確認日：2026-12-22（記録訂正）。</span></li>
+    <li>MIT OpenCourseWare, 18.655 Mathematical Statistics (Spring 2016), Lecture Note 15 "The Central Limit Theorem"<br>
+      <a href="https://ocw.mit.edu/courses/18-655-mathematical-statistics-spring-2016/6c41b4096a836ff41f8de46cf54b5b7c_MIT18_655S16_LecNote15.pdf" target="_blank" rel="noopener">ocw.mit.edu/courses/18-655-mathematical-statistics-spring-2016/.../MIT18_655S16_LecNote15.pdf</a>
+      <span class="ref-details">有限かつ正の母分散を明示的な前提条件として述べている講義ノート。本教材で採用する中心極限定理の条件（独立同分布・有限かつ正の母分散）の出典として追加。確認日：2026-12-22。</span></li>
   </ul>
 </footer>
 </div>
@@ -560,13 +564,13 @@ function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='
 
 const EX={
  ex1a:{choices:[
-  {t:'n=5の記録の方が散らばりが大きい。標本サイズが小さいほど、1回あたりの標本平均が母平均から離れやすく、振れ幅が広がる',ok:true},
-  {t:'n=50の記録の方が散らばりが大きい。標本サイズが大きいほど、合計する値の個数が増えて振れ幅が広がる',fb:'この選択肢は、標本サイズと標本平均の散らばりの関係を逆にしています。標本平均は「合計」ではなく「平均」であることを確かめてください。',refs:[S+'repeated-mean']},
-  {t:'どちらも同じ散らばりになる。母平均と母標準偏差は変わらないので、標本平均の散らばりも変わらない',fb:'この選択肢は、個々の観測値の散らばりと、標本平均の散らばりを同じものとして扱っています。標本平均の散らばりは標本サイズnによって変わることを確かめてください。',refs:[S+'repeated-mean']},
+  {t:'n=5の標本平均の方が標準誤差（理論上の標準偏差）が大きい。標準誤差は σ÷√n であり、n が小さいほど大きくなる',ok:true},
+  {t:'n=50の標本平均の方が標準誤差が大きい。標本サイズが大きいほど、合計する値の個数が増えて標準誤差が大きくなる',fb:'この選択肢は、標本サイズと標準誤差の関係を逆にしています。標本平均は「合計」ではなく「平均」であり、標準誤差 σ÷√n は n が大きいほど小さくなることを確かめてください。',refs:[S+'repeated-mean']},
+  {t:'どちらも同じ標準誤差になる。母平均と母標準偏差は変わらないので、標準誤差も変わらない',fb:'この選択肢は、母集団の標準偏差と、標本平均の標準誤差を同じものとして扱っています。標準誤差 σ÷√n は標本サイズ n によって変わることを確かめてください。',refs:[S+'repeated-mean']},
   {t:'比べられない。異なるnの標本平均どうしは、単位が異なるため直接比較できない',fb:'この選択肢は、標本平均の単位がnによって変わるとしています。標本平均の単位は、元の観測値（この例ではg）と同じであることを確かめてください。',refs:[S+'repeated-mean']}]},
- ex2b:{choices:[{t:'n が大きいので、この標本平均は必ず母平均の 50 g にぴったり一致する',fb:'この選択肢は、大数の法則を「近づく」ではなく「一致する」という主張に言い換えています。1 回の試行で標本平均が母平均にぴったり一致することは保証されていないことを確かめてください。',refs:[S+'law-of-large-numbers']},
-  {t:'n が大きいかどうかに関係なく、標本平均はいつも母平均からランダムに大きくずれる',fb:'この選択肢は、大数の法則が主張する「n を十分大きくしていくと母平均に近づきやすくなる」という傾向を無視しています。n を十分大きくしていくにつれて、母平均から離れた値をとる確率が0に近づくことを確かめてください。',refs:[S+'law-of-large-numbers']},
-  {t:'n が大きいと、標本平均は母平均の近くに来やすくなるが、1 回の結果が必ず母平均に一致するわけではない',ok:true},
+ ex2b:{choices:[{t:'n = 400 という数字だけでは、どの程度50 gに近い値になりやすいかは判断できない。固定した幅を外れる確率がn→∞で0に近づくことと、有限のnでの実際の近さは別で、後者には母標準偏差の大きさなど他の情報も必要になる',ok:true},
+  {t:'n が大きいので、この標本平均は必ず母平均の 50 g にぴったり一致する',fb:'この選択肢は、大数の法則を「近づく」ではなく「一致する」という主張に言い換えています。1 回の試行で標本平均が母平均にぴったり一致することは保証されていないことを確かめてください。',refs:[S+'law-of-large-numbers']},
+  {t:'n が大きいかどうかに関係なく、標本平均はいつも母平均からランダムに大きくずれる',fb:'この選択肢は、大数の法則が主張する「n を十分大きくしていくと母平均に近づきやすくなる」という傾向を無視しています。n を十分大きくしていくにつれて、固定した幅を外れる確率が0に近づくことを確かめてください。',refs:[S+'law-of-large-numbers']},
   {t:'n = 400 であれば、母平均 50 g より必ず大きい値になる',fb:'この選択肢は、標本平均が母平均より大きくなる方向を断定しています。標本平均が母平均より大きいか小さいかは、その回の抽出によって変わることを確かめてください。',refs:[S+'law-of-large-numbers']}]},
  ex2a:{choices:[{t:'独立同分布でありさえすれば使える。母平均が有限かどうかは関係ない',fb:'この選択肢は、母平均が有限であるという条件を省いています。母平均が無限大や未定義になる分布では、大数の法則の主張自体が成り立たないことを確かめてください。',refs:[S+'law-of-large-numbers']},
   {t:'独立同分布で、かつ母平均が有限な値として存在する場面でのみ使える。どちらか一方が欠けていれば使えない',ok:true},
@@ -579,7 +583,7 @@ const EX={
  ex4a:{choices:[{t:'標本分布の平均も標準偏差も、部品1個の重さの分布とまったく同じになる',fb:'この選択肢は、標本平均の分布と個々の観測値の分布を同一視しています。標準誤差 σ÷√n が、nを大きくすると小さくなることを確かめてください。',refs:[S+'sampling-distribution']},
   {t:'標本分布の平均は母平均と同じ50 gだが、標準偏差（標準誤差）は2÷√100＝0.2 gで、部品1個の標準偏差2 gとは異なる',ok:true},
   {t:'標本分布の平均は母平均の100倍の5000 gになり、標準偏差は2 gのままである',fb:'この選択肢は、標本平均を標本の合計と取り違えています。標本平均は合計をnで割った値であり、平均の値はnによって変わらないことを確かめてください。',refs:[S+'sampling-distribution',S+'repeated-mean']},
-  {t:'標本分布の標準偏差は2÷100＝0.02 gで、部品1個の標準偏差2 gのちょうど100分の1になる',fb:'この選択肢は、標準誤差の式をσ÷nとして計算しています。標準誤差はσ÷√nであり、√100＝10で割ることを確かめてください。',refs:[S+'sampling-distribution',S+'clt-statement']}]},
+  {t:'標本分布の標準偏差は2÷100＝0.02 gで、部品1個の標準偏差2 gのちょうど100分の1になる',fb:'この選択肢は、標準誤差の式をσ÷nとして計算しています。標準誤差の正しい式の分母を確かめてください。',refs:[S+'sampling-distribution',S+'clt-statement']}]},
  ex5a:{choices:[{t:'正しい。標本サイズを大きくすれば、どんな母集団の分布でも最終的には正規分布に収束する',fb:'この選択肢は、中心極限定理が「個々の観測値」に対して成り立つとしています。中心極限定理が述べる対象が、標準化した標本平均であることを確かめてください。',refs:[S+'misconceptions',S+'clt-statement']},
   {t:'正しい。ただし収束するのは母平均が0のときだけである',fb:'この選択肢は、母平均の値によって中心極限定理の成否が変わるとしています。個々の観測値の分布がnによって変化しないことは、母平均の値に関係なく成り立つことを確かめてください。',refs:[S+'misconceptions']},
   {t:'誤りである。正規分布に近づいていくのは標準化した標本平均の分布であり、個々の観測値の分布はnを変えても元のままである',ok:true},
@@ -618,7 +622,7 @@ function llnRender(){
   const yMin=MU-3*SIGMA,yMax=MU+3*SIGMA;
   const W=480,H=230,L=46,R=14,T=16,Bm=30,pw=W-L-R,ph=H-T-Bm;
   const X=i=>L+pw*(i/(MAXN-1)),Y=y=>T+ph*(1-(y-yMin)/(yMax-yMin));
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1本の観測列について、観測個数 nを1から200まで増やしたときの、標本平均の推移の折れ線グラフ。現在の n＝${llnN} の位置を縦線で示す">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="1本の観測列について、標本サイズ n＝1から200までの標本平均の推移の折れ線グラフ（常に全区間を表示）。現在の n＝${llnN} の位置を縦線で示す">`;
   s+=`<line class="mean-line" x1="${L}" y1="${Y(MU)}" x2="${L+pw}" y2="${Y(MU)}"/>`;
   let path='';LLN_CUM.forEach((v,i)=>{const x=X(i),y=Y(Math.max(yMin,Math.min(yMax,v)));path+=(i===0?'M':'L')+x+' '+y+' ';});
   s+=`<path class="path" d="${path}"/>`;
@@ -628,7 +632,7 @@ function llnRender(){
   s+=`<circle class="dot" cx="${markX}" cy="${markY}" r="3.5"/>`;
   s+=`<line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L}" y2="${Y(yMax)}"/><line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L+pw}" y2="${Y(yMin)}"/>`;
   [MU-3*SIGMA,MU-SIGMA,MU,MU+SIGMA,MU+3*SIGMA].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
-  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">観測個数 n</text><text x="${L+4}" y="${T-4}">標本平均（g）</text></svg>`;
+  s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">標本サイズ n</text><text x="${L+4}" y="${T-4}">標本平均（g）</text></svg>`;
   document.getElementById('lln-plot').innerHTML=s;
   document.getElementById('lln-display').innerHTML=`n ＝ ${llnN}（標準誤差 σ÷√n ＝ ${fmt(se,3)} g）<br>ここまでの標本平均 X̄<sub>${llnN}</sub> ＝ ${fmt(LLN_CUM[llnN-1],3)} g（母平均との差 ${fmt(LLN_CUM[llnN-1]-MU,3)} g）<br>母平均（破線） ${MU} g</br>`;
 }
@@ -658,9 +662,13 @@ function cltRender(){
   s+=`<text x="${L+pw}" y="${T+10}" text-anchor="end">密度</text><text x="${L+pw}" y="${H-4}" text-anchor="end">Zₙ</text></svg>`;
   document.getElementById('clt-plot').innerHTML=s;
   const mean=zs.reduce((a,b)=>a+b,0)/zs.length;const sd=Math.sqrt(zs.reduce((a,b)=>a+(b-mean)*(b-mean),0)/zs.length);
-  const outOfRange=lowOOR+highOOR;
-  const edgeNote=outOfRange>0?`<br>範囲外（Zₙ≥4）の ${outOfRange} 件（${(outOfRange/zs.length*100).toFixed(1)}%）は、縞模様で示す右端のビンに含めて表示しています（この母集団は右に裾を引く分布のため、範囲外は右側のみで発生します）。`:'';
-  document.getElementById('clt-display').innerHTML=`n ＝ ${cltN}（母集団は指数分布（偏った分布）、母平均${POP_MU}・母標準偏差${POP_SIGMA}）<br>シミュレーションでの Zₙ の平均 ${fmt(mean,3)}・標準偏差 ${fmt(sd,3)}（標準正規分布は平均0・標準偏差1）<br>縦軸（密度）・横軸（Zₙ）の範囲は n によらず共通です。${edgeNote}`;
+  const theoryMinZ=-POP_MU*Math.sqrt(cltN)/POP_SIGMA;
+  const parts=[];
+  if(lowOOR>0)parts.push(`左側（Zₙ<−4）の ${lowOOR} 件（${(lowOOR/zs.length*100).toFixed(1)}%）`);
+  if(highOOR>0)parts.push(`右側（Zₙ≥4）の ${highOOR} 件（${(highOOR/zs.length*100).toFixed(1)}%）`);
+  const edgeNote=parts.length>0?`<br>今回のシミュレーションでは、${parts.join('・')}が、縞模様で示す端のビンに含まれています。`:'<br>今回のシミュレーションでは、範囲外（|Zₙ|≥4）の値はありませんでした。';
+  const theoryNote=`<br>理論上 Zₙ がとり得る最小値は −μ√n÷σ ＝ ${fmt(theoryMinZ,2)} です（この母集団は0以上の値しかとらないため）。n が大きいほどこの下限は−4より小さくなり、今回たまたま左側が0件でも、別のシミュレーションでは左側にも範囲外の値が生じ得ます。`;
+  document.getElementById('clt-display').innerHTML=`n ＝ ${cltN}（母集団は指数分布（偏った分布）、母平均${POP_MU}・母標準偏差${POP_SIGMA}）<br>シミュレーションでの Zₙ の平均 ${fmt(mean,3)}・標準偏差 ${fmt(sd,3)}（標準正規分布は平均0・標準偏差1）<br>縦軸（密度）・横軸（Zₙ）の範囲は n によらず共通です。${edgeNote}${theoryNote}`;
 }
 document.getElementById('fig2-n').innerHTML=NS2.map(n=>`<button type="button" data-v="${n}" onclick="cltSet(${n})">n ＝ ${n}</button>`).join('');
 
