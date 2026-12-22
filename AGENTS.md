@@ -38,6 +38,7 @@ GitHub Pagesで公開し、学習・採点・進捗保存をブラウザ内で�
 ## agents
 
 作業では`orchestrator`ルートエージェント、`worker`、`reviewer`を役割に応じて使う。実装レビューと計画レビューの両方で `gpt-6.2-sol` と `high` を使用する。
+世代にかかわらず`astra`モデルの利用を禁止する。
 
 - root の `orchestrator` はIssue全体の計画、委譲、進行管理、結果の評価を担当する。実装、リポジトリ走査、検索、Git 操作、テスト、Computer Use などの実作業は `worker` に委譲する。
 - `worker` は root orchestrator または reviewer から委譲された調査、実装、テスト、検証などの実作業を担当し、依頼元に根拠と結果を返す。
