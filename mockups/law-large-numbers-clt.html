@@ -203,7 +203,7 @@
   <h2 class="section-title" tabindex="-1">1. 反復試行と標本平均：試行回数を増やすと平均はどう動くか</h2>
   <p class="section-question">母平均 50 g・母標準偏差 2 g の部品から n 個を無作為に取り出す検査を繰り返すとき、標本平均はどのように振る舞うでしょうか？</p>
   <div class="section-body">
-    <p>ここで数えるのは、<strong>1 回の検査で取り出した n 個の重さの平均</strong>（標本平均）です。個々の部品 1 個の重さそのものとは、数える対象が違います。標本平均は、取り出す n 個が変われば値も変わる、1 つの確率変数です。</p>
+    <p>ここで数えるのは、<strong>1 回の検査で取り出した n 個の重さの平均</strong>（標本平均）です。個々の部品 1 個の重さそのものとは、数える対象が違います。標本平均は、取り出す n 個が変われば値も変わりうる、1 つの確率変数です。「変わりうる」であって「必ず変わる」わけではない点に注意してください。例えば n＝2 で重さ（g）が {48, 52} だったときの標本平均は 50 g、別の回に {49, 51} だったときの標本平均も 50 g で、取り出す 2 個の組が変わっても、標本平均はたまたま同じ値になることがあります。</p>
     <div class="formula-block">標本平均　X̄<sub>n</sub> ＝（X<sub>1</sub> ＋ X<sub>2</sub> ＋ … ＋ X<sub>n</sub>）÷ n
 　（X<sub>1</sub>, …, X<sub>n</sub> は同じ母集団から無作為に取り出した n 個の観測値）</div>
     <p>1 個ずつ部品を無作為に取り出していき、そのたびに「ここまでに取り出した個数 n」で標本平均 X̄<sub>n</sub> を計算し直すとします。これを観測を重ねながら繰り返すと、X̄<sub>n</sub> は n を増やすにつれてどのように動くでしょうか。図1で、1 本の観測列について n を増やしながら標本平均の推移を確かめてみましょう（図2では、これとは別に、一定の n で検査を取り直したときの標本平均の分布を扱います）。</p>
@@ -278,9 +278,9 @@
       </tbody>
     </table>
     <details class="more-precise">
-      <summary>もっと正確に：「近づく」の意味と、小さい n での具体例</summary>
-      <p>ここでいう「近づく」は、標本平均が母平均からある幅以上離れる確率が、n を大きくするにつれて 0 に近づいていく、という意味です（確率収束と呼ばれる考え方）。1 回ごとの試行で起きることを直接述べたものではなく、n → ∞ の極限での性質です。</p>
-      <p>例えば、表裏が公平なコイン（母平均 0.5、表を 1・裏を 0 とする独立同分布）で、標本平均が母平均 0.5 から 0.1 以上離れる確率を考えると、n＝2 では 0.5、n＝3 ではちょうど 1（必ず 0.1 以上離れる）になります。これは、n を 1 つ増やしただけでは確率が小さくなるとは限らないことを示す例であり、大数の法則の主張と矛盾しません。大数の法則が述べるのは、あくまで n を十分大きくしていったときの極限での振る舞いです。</p>
+      <summary>もっと正確に：「近づく」の意味と、小さい n に限らない具体例</summary>
+      <p>ここでいう「近づく」は、標本平均が母平均から固定した幅以上離れる確率が、n を大きくするにつれて 0 に近づいていく、という意味です（確率収束と呼ばれる考え方）。1 回ごとの試行で起きることを直接述べたものではなく、n → ∞ の極限での性質です。</p>
+      <p>例えば、表裏が公平なコイン（母平均 0.5、表を 1・裏を 0 とする独立同分布）で、標本平均が母平均 0.5 から 0.1 以上離れる確率を考えると、n＝2 では 0.5、n＝3 ではちょうど 1（必ず 0.1 以上離れる）になります。この非単調性は n が小さい場合に限った現象ではありません。任意の正の整数 m について、n を 5m − 1 から 5m に増やすと、この確率はかえって大きくなります（例：n＝4→5 で 0.625→1.000、n＝9→10 で 0.508→0.754、n＝14→15 で 0.424→0.607）。これは、n を 1 つ増やしただけでは確率が小さくなるとは限らないことを示す例であり、大数の法則の主張と矛盾しません。大数の法則が述べるのは、固定した幅から外れる確率が、n を十分大きくしていったときの極限で 0 に近づくという振る舞いです。</p>
     </details>
 
     <div class="exercise-card" id="ex2a-card">
@@ -318,14 +318,14 @@
 <!-- SECTION 3 -->
 <section class="lesson-section" id="clt-statement">
   <h2 class="section-title" tabindex="-1">3. 中心極限定理：標準化した和・平均の分布の近似</h2>
-  <p class="section-question">標本平均そのものの分布の形は、n が大きくなるとどんな形に近づいていくのでしょうか？</p>
+  <p class="section-question">標本平均を標準化した値の分布の形は、n が大きくなるとどんな形に近づいていくのでしょうか？</p>
   <div class="section-body">
-    <p>大数の法則は標本平均が「どこに近づくか」を述べますが、中心極限定理（CLT）は標本平均の分布が「どんな形に近づくか」を述べます。ここでも、まず条件を確かめます。</p>
+    <p>大数の法則は標本平均が「どこに近づくか」を述べますが、中心極限定理（CLT）は、標本平均を母平均に合わせて標準化した値の分布が「どんな形に近づくか」を述べます。標本平均 X̄<sub>n</sub> そのものの分布（標準化していないもの）は、大数の法則が述べる通り、n を大きくするにつれて母平均 μ の一点に集中していき、特定の形には近づきません。「どんな形に近づくか」を問えるのは、中心を μ に合わせ、広がりを標準誤差 σ÷√n で割って一定のスケールにそろえた Z<sub>n</sub> だけです。ここでも、まず条件を確かめます。</p>
     <div class="formula-block">① X<sub>1</sub>, X<sub>2</sub>, … は、互いに独立で同じ分布に従う（独立同分布）
 ② 母平均 μ と、有限かつ正の母分散 σ² ＞ 0 が存在する
 　→ 標準化した標本平均 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) の分布は、
 　　n → ∞ のとき標準正規分布 N(0, 1) に近づく（元の分布の形によらない）</div>
-    <p>標準化の式 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) は、normal-distribution で確かめた標準化 Z ＝ (X − μ) ÷ σ と同じ考え方です。違うのは、ここでの「標準偏差」が X̄<sub>n</sub> 自身の標準偏差 σ ÷ √n（標準誤差と呼ばれます）になっている点です。</p>
+    <p>標準化の式 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) は、normal-distribution で確かめた標準化 Z ＝ (X − μ) ÷ σ と同じ考え方です。違うのは、ここでの「標準偏差」が X̄<sub>n</sub> 自身の標準偏差 σ ÷ √n（標準誤差と呼ばれます）になっている点です。有限の n で標本平均 X̄<sub>n</sub> 自体を近似的に正規分布 N(μ, σ²/n) に従うものとして扱う場合も、この近似分布の分散 σ²/n は n によって変わります（n が大きいほど分散は小さくなります）。これは Z<sub>n</sub> の分布が標準正規分布 N(0, 1) という固定された分布に近づくのとは違う視点で、X̄<sub>n</sub> 自体のスケールで近似を考えるときの表し方です。</p>
     <p>この節の見出しにある「和」の標準化は、同じ Z<sub>n</sub> を、和 S<sub>n</sub> ＝ X<sub>1</sub> ＋ X<sub>2</sub> ＋ … ＋ X<sub>n</sub> を使って書き換えたものです。X̄<sub>n</sub> ＝ S<sub>n</sub> ÷ n なので、E[S<sub>n</sub>] ＝ nμ・分散 ＝ nσ² となり、Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) を S<sub>n</sub> で表すと Z<sub>n</sub> ＝ (S<sub>n</sub> − nμ) ÷ (σ√n) になります。分子・分母を n で割ると元の式に戻ることから、2 つの式は同じ Z<sub>n</sub> を指す同値な表し方であることが確かめられます。</p>
     <table class="data-table">
       <caption>標準化の対応（1 個の観測値と、n 個の標本平均）</caption>
@@ -553,8 +553,9 @@ function refreshSectionBar(sectionId){
   bar.innerHTML=label+'<button class="btn" type="button" onclick="returnToExercise()">前の画面に戻る</button>';
   bar.classList.add('show');
 }
-function goReview(exId,sectionId){
+function goReview(exId,sectionId,originEl){
   const entry={exId,sectionId};if(exId==='ie')entry.caseIndex=curCase;
+  if(originEl)entry.originFeedbackId=exId+'-feedback';
   returnStack.push(entry);
   refreshSectionBar(sectionId);
   const h=document.getElementById(sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
@@ -570,9 +571,12 @@ function returnToExercise(){
     return;
   }
   if(entry.exId==='ie'&&entry.caseIndex!==curCase){curCase=entry.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
+  let origin=null;
+  if(entry.originFeedbackId){const fb=document.getElementById(entry.originFeedbackId);if(fb)origin=fb.querySelector(`[data-origin="${entry.exId}|${entry.sectionId}"]`);}
+  if(origin){origin.scrollIntoView({block:'center'});origin.focus({preventScroll:true});return;}
   const h=document.getElementById(entry.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});
 }
-function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${key}')">${SECTION_LABEL[key]}を復習する</button>`;}const extSec=EXT_SECTION_ID[r];if(extSec){return `<br><button type="button" class="review-link" onclick="goReview('${exId}','${extSec}')">${EXT_LABEL[r]||r}を復習する（モックでは代表例を表示）</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では該当単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
+function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" data-origin="${exId}|${key}" onclick="goReview('${exId}','${key}',this)">${SECTION_LABEL[key]}を復習する</button>`;}const extSec=EXT_SECTION_ID[r];if(extSec){return `<br><button type="button" class="review-link" data-origin="${exId}|${extSec}" onclick="goReview('${exId}','${extSec}',this)">${EXT_LABEL[r]||r}を復習する（モックでは代表例を表示）</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では該当単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
 document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
 function toggleSolution(id){document.getElementById(id+'-solution').classList.toggle('show');}
 function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box show '+kind;fb.innerHTML=html;}
