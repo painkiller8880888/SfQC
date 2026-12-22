@@ -77,4 +77,10 @@ test('judgment choices provide feedback for each distractor',()=>{
     assert.ok(q.choiceFeedback.every(f=>f.misconception && f.reviewSectionRefs.length))
   }
   assert.throws(()=>generateLlnExercise('lln-judgment',4))
+  const shared=generateLlnExercise('lln-judgment',1)
+  assert.match(shared.prompt,/一組ごとにランダム/u)
+  assert.match(shared.solution,/固定した定数.*独立性は保たれます/u)
+  // Independent inputs with a shared, independent random offset have positive covariance.
+  const pairs=[-1,1].flatMap(x=>[-1,1].flatMap(y=>[-1,1].map(b=>[x+b,y+b])))
+  close(pairs.reduce((s,[x,y])=>s+x*y,0)/pairs.length,1)
 })
