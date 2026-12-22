@@ -156,7 +156,20 @@ if (typeof document !== 'undefined') {
     $('review').hidden = false
     $('reviewTitle').focus()
   }
-  $('back').onclick = () => { $('review').hidden = true; source?.focus() }
+  function closeReview() {
+    $('review').hidden = true
+    source = null
+  }
+  function closeReviewFor(container) {
+    if (!source || !container.contains(source)) return false
+    closeReview()
+    return true
+  }
+  $('back').onclick = () => {
+    const target = source
+    closeReview()
+    if (target?.isConnected) target.focus()
+  }
   function link(id) {
     const b = document.createElement('button')
     b.type='button'; b.textContent=names[id]+' を復習'
@@ -168,7 +181,7 @@ if (typeof document !== 'undefined') {
   function render(el, id) {
     const q = questions[id]
     el.innerHTML = ''
-    const prompt = document.createElement('p'); prompt.textContent=q.prompt; el.append(prompt)
+    const prompt = document.createElement('p'); prompt.textContent=q.prompt; prompt.tabIndex=-1; el.append(prompt)
     if (q.material) { const material=document.createElement('p');material.textContent=q.material;el.append(material) }
     const fields = document.createElement('div'); fields.className='choices'; el.append(fields)
     if (q.choices) q.choices.forEach((c,i)=>{
@@ -187,12 +200,19 @@ if (typeof document !== 'undefined') {
     const feedback=document.createElement('div');feedback.className='feedback';el.append(feedback)
     const solution=document.createElement('p');solution.hidden=true;solution.textContent=q.solution;el.append(solution)
     explain.onclick=()=>{solution.hidden=!solution.hidden;explain.textContent=solution.hidden?'解説を見る':'解説を閉じる'}
-    reset.onclick=()=>{fields.querySelectorAll('input').forEach(i=>{i.checked=false;if(i.type==='text')i.value=''});feedback.replaceChildren();solution.hidden=true;explain.textContent='解説を見る'}
+    reset.onclick=()=>{
+      const closed = closeReviewFor(feedback)
+      fields.querySelectorAll('input').forEach(i=>{i.checked=false;if(i.type==='text')i.value=''})
+      feedback.replaceChildren();solution.hidden=true;explain.textContent='解説を見る'
+      if (closed) reset.focus()
+    }
     grade.onclick=()=>{
       solution.hidden=true;explain.textContent='解説を見る'
       const selected=fields.querySelector('input:checked')
       const raw=fields.querySelector('input[type=text]')?.value.trim()
+      const closed = closeReviewFor(feedback)
       feedback.replaceChildren();feedback.className='feedback'
+      if (closed) grade.focus()
       const field = q.integer ? {id:'value',integer:true,roundingDigits:0} : {id:'value',roundingDigits:q.digits}
       const expected = {fieldId:'value',expected:q.answer,roundingDigits:field.roundingDigits,...(q.integer?{integer:true}:{})}
       const result = q.choices ? null : gradeNumericExerciseAnswers([field],[expected],{value:raw})
@@ -207,5 +227,11 @@ if (typeof document !== 'undefined') {
     }
   }
   document.querySelectorAll('.exercise').forEach(el=>render(el,el.dataset.q))
-  $('next').onclick=()=>{current=(current+1)%ids.length;render(document.querySelector('[data-q=independent]'),ids[current])}
+  $('next').onclick=()=>{
+    closeReview()
+    current=(current+1)%ids.length
+    const card = document.querySelector('[data-q=independent]')
+    render(card,ids[current])
+    card.querySelector('p').focus()
+  }
 }
