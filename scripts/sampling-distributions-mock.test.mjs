@@ -44,6 +44,14 @@ test('all four plot axes are unfilled and the chi-square exercise has a distinct
   close(upperProbability('t',1,2),0.5-1/(2*Math.sqrt(3)),1e-7)
   close(density('chi-square',0,2),0.5)
   close(density('f',0,2,6),1)
+  // Independently integrate F(2,2) over [0,4] for the exercise.
+  let cumulative=0
+  for(let i=0;i<20000;i++) cumulative+=density('f',(i+0.5)*4/20000,2,2)*4/20000
+  close(cumulative,4/5,1e-8)
+  close(upperProbability('chi-square',0,2),1,1e-7)
+  assert.equal(density('f',-2,2,2),0)
+  close((12/6)/(8/4),1)
+  close((12/4)/(8/4),12/8)
 })
 test('choice positions and distractor-specific feedback and review links', async () => {
   const html=await readFile(new URL('../mockups/sampling-distributions.html',import.meta.url),'utf8')
@@ -84,7 +92,9 @@ test('choice positions and distractor-specific feedback and review links', async
     d.getElementById('next').click()
     const f=d.querySelector('[data-q=independent]'), fi=f.querySelector('input')
     assert.match(f.textContent,/小数第 3 位/)
-    for(const [value,expected] of [['0.4995','正解'],['0.5004','正解'],['0.5005','不正解'],['NaN','回答を選ぶ'],['1e-3','回答を選ぶ']]) {
+    assert.match(f.textContent,/x = 4/)
+    assert.ok(![...d.querySelector('[data-curve=f] .cut').options].some(o=>o.value==='4'))
+    for(const [value,expected] of [['0.7995','正解'],['0.8004','正解'],['0.8005','不正解'],['0.800','正解'],['NaN','回答を選ぶ'],['1e-3','回答を選ぶ']]) {
       fi.value=value;f.querySelector('button').click()
       assert.ok(f.querySelector('.feedback').textContent.startsWith(expected))
     }

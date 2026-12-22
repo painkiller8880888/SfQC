@@ -48,7 +48,7 @@
 <div class="formula">Q = (n−1)S²/σ²　　自由度 ν = n−1</div>
 <p>カイ二乗分布は非負の値を取り、右に裾を引きます。自由度が増えると相対的な左右の偏りが小さくなります。母分散に関する方法で使います。</p>
 <div class="figure" data-curve="chi-square"></div>
-<p>自由度 2 では P(Q &gt; x) = exp(−x/2) です。x = 2 の上側確率は約 0.3679、累積確率は約 0.6321 です。</p>
+<p>自由度 2 では x ≥ 0 に対して P(Q &gt; x) = exp(−x/2) です。x = 2 の上側確率は約 0.3679、累積確率は約 0.6321 です。x &lt; 0 なら Q は非負なので上側確率は 1 です。</p>
 <details><summary>もっと正確に</summary><p>独立な正規標本の偏差平方和には n−1 の自由度があります。σ = 0 または n = 1 ではこの式を使用できません。</p></details>
 <div class="exercise" data-q="chi"></div><div class="links" data-related="descriptive-statistics"></div></section>
 <section id="f"><h2 tabindex="-1">4. F 分布</h2>
@@ -56,8 +56,8 @@
 <div class="formula">F = (U/ν₁)/(V/ν₂)</div>
 <p>F は正の値を取り、右に長い裾を持ちます。分子と分母の自由度で形が変わります。独立な正規標本の分散比を扱う方法で使います。自由度の順序は分子、分母です。</p>
 <div class="figure" data-curve="f"></div>
-<p>自由度がともに 2 の場合、P(F ≤ x) = x/(1+x) です。x = 3 なら累積確率は 0.75、上側確率は 0.25 です。</p>
-<details><summary>もっと正確に</summary><p>自由度はともに正で、比を構成する二つのカイ二乗変数は独立である必要があります。独立な正規標本の分散比では各標本が n ≥ 2、母分散が正であることを確認します。</p></details>
+<p>自由度がともに 2 の場合、x ≥ 0 で P(F ≤ x) = x/(1+x) です。x = 3 なら累積確率は 0.75、上側確率は 0.25 です。x &lt; 0 なら累積確率は 0 です。</p>
+<details><summary>もっと正確に</summary><p>自由度はともに正で、比を構成する二つのカイ二乗変数は独立である必要があります。互いに独立な二つの正規標本では、各標本サイズ n₁、n₂ が 2 以上、母分散 σ₁²、σ₂² が正のとき、(S₁²/σ₁²)/(S₂²/σ₂²) は自由度 (n₁−1, n₂−1) の F 分布に従います。自由度は分子、分母の順です。母分散が等しい場合は S₁²/S₂² に簡約されます。</p></details>
 <div class="exercise" data-q="f"></div><div class="links" data-related="population-sample"></div></section>
 <section id="practice"><h2>独立演習</h2><p>節内で理解した後、条件判断、標準誤差、分布の確率計算を別の数値でも練習します。正式実装では独立演習の履歴契約を利用します。このモックの回答は保存しません。</p>
 <button id="next" type="button">別の問題へ</button><div class="exercise" data-q="independent"></div></section>
