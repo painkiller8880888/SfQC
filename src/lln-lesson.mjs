@@ -45,7 +45,7 @@ export function llnLesson(sourceRefs) {
         ref('正規分布の形を復習する','normal-distribution#normal-model'),
         ex('standard-error'),ex('standardized-mean'),
       ]},
-      {sectionId:'sampling-distribution',title:'標本平均の分布を比べる',blocks:[
+      {sectionId:'sampling-distribution',title:'同じ条件での繰り返し抽出',blocks:[
         p('同じ n で独立に標本を取り、標本ごとに平均を求めると、その平均自体が確率変数になります。その分布を標本平均の標本分布と呼びます。個々の観測値の分布とは区別します。'),
         p('図では平均1、分散1の指数分布を使い、各 n で 2000 標本を生成します。標準化平均のヒストグラムと標準正規密度を比べましょう。縦軸は密度で、範囲外の件数も表示します。'),
         fig('clt-histogram'),

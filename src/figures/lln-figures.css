@@ -5,12 +5,26 @@
   border-radius: .6rem;
   min-width: 0;
 }
+.lln-plot {
+  width: 100%;
+  max-width: 36rem;
+  margin: 1rem auto;
+  background: #fff;
+  color: #243447;
+}
 .lln-figure svg {
   display: block;
   width: 100%;
   max-width: 36rem;
   height: auto;
-  margin: 1rem auto;
+  margin: 0;
+}
+.lln-figure .lln-axis-label {
+  margin: 0;
+  padding: .2rem .4rem;
+  text-align: center;
+  font-size: .875rem;
+  line-height: 1.4;
 }
 .lln-figure label {
   display: flex;

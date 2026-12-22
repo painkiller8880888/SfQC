@@ -11,6 +11,8 @@ export const llnSeed = 170169
 export const cltSeed = 169170
 export const sampleSizes = [1, 2, 5, 10, 30, 100]
 export const repetitions = 2000
+export const histogramDensityMax = .8
+export const plotColors = {background:'#ffffff', ink:'#243447', curve:'#005a9c', bar:'#e7b84a', edge:'#694400'}
 export function cumulativeMeans() {
   const next = uniformStream(llnSeed)
   let sum = 0
