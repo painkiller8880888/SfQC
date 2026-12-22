@@ -1,6 +1,6 @@
 # #171 標本分布モックの制作記録
 
-対象は [隔離モック](../mockups/sampling-distributions.html) とその CSS・JavaScript。正式収録は #172 の採用後の作業とする。registry、公開画面、採点・保存契約は変更しない。
+対象は [隔離モック](../mockups/sampling-distributions.html) とその CSS・JavaScript。#171 のモック採用・受入後、#172 で正式収録する。registry、公開画面、採点・保存契約は変更しない。
 
 ## 範囲と資料
 
@@ -18,7 +18,7 @@
 | χ² | 独立な正規標本、σ > 0、n ≥ 2。Q = (n−1)S²/σ²、自由度 n−1。自由度2で P(Q > 2)=exp(−1) ≈ 0.3679、累積は 1−上側。 |
 | F | 独立な χ²(ν₁)、χ²(ν₂) をそれぞれ正の自由度で割った比。分子と分母の順序を保持する。ν₁=ν₂=2 で G(x)=x/(1+x)、G(3)=0.75。分散比への適用では独立な正規標本と正の母分散を確認する。 |
 
-密度の縦軸は確率そのものではない。図の上側領域は表示範囲内の面積で、裾の全体は含まない。表を使う際は累積表の G(x) と上側表の 1−G(x) を区別する。モックの数値例は表示桁に丸め、χ²設問の許容差 0.0005 は小数第3位の丸め幅の半分とする。整数の標準誤差は実質的に一致を要求する。正式実装では既存の数値入力契約に合わせて境界を検証する。
+密度の縦軸は確率そのものではない。図の上側領域は表示範囲内の面積で、数値の上側確率は無限遠まで数値積分する。表を使う際は累積表の G(x) と上側表の 1−G(x) を区別する。χ²・F 設問は共通採点の十進丸めで小数第3位まで比較する。整数の標準誤差は整数採点を使う。
 
 ## 演習と引継ぎ
 
@@ -40,7 +40,7 @@ npm run build
 git diff --check
 ~~~
 
-対象 SHA を git archive で展開し、その展開先で npm ci と npm run build を実行する。標準 dist を別の一時検証用出力ツリーへコピーし、対象コミットのモックと依存ファイルだけを preview に追加する。追加ファイルの git hash-object と git rev-parse SHA:path が一致することを確認する。検証用ツリーは公開物に含めない。
+対象 SHA を git archive で展開し、その展開先で npm ci と npm run build を実行する。標準 dist を別の一時検証用出力ツリーへコピーする。対象コミットの mockups/sampling-distributions.html、.css、.mjs を出力ツリーの preview/ に、src/question-grading.mjs を src/ に追加する。採点モジュールに推移 import はない。追加ファイルごとに git hash-object と git rev-parse SHA:path の一致を確認する。開発時は Vite の /SfQC/mockups/sampling-distributions.html から相対 import が解決する。検証用ツリーは公開物に含めない。
 
 ~~~powershell
 git archive --format=zip --output=<source.zip> <SHA>

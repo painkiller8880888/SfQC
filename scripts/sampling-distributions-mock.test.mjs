@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { JSDOM } from 'jsdom'
-import { sampleMeans, density } from '../mockups/sampling-distributions.mjs'
+import { sampleMeans, density, upperProbability } from '../mockups/sampling-distributions.mjs'
 
 const close = (a,b,t=1e-10) => assert.ok(Math.abs(a-b)<t, `${a} versus ${b}`)
 test('fixed seed and standard error of independent normal means', () => {
@@ -39,6 +39,11 @@ test('all four plot axes are unfilled and the chi-square exercise has a distinct
   close(integral,Math.exp(-2.5),1e-8)
   assert.equal(Number(integral.toFixed(3)),0.082)
   assert.notEqual(Number(integral.toFixed(3)),Number(Math.exp(-1).toFixed(3)))
+  close(upperProbability('chi-square',2,2),Math.exp(-1),1e-7)
+  close(upperProbability('f',3,2,2),0.25,1e-7)
+  close(upperProbability('t',1,2),0.5-1/(2*Math.sqrt(3)),1e-7)
+  close(density('chi-square',0,2),0.5)
+  close(density('f',0,2,6),1)
 })
 test('choice positions and distractor-specific feedback and review links', async () => {
   const html=await readFile(new URL('../mockups/sampling-distributions.html',import.meta.url),'utf8')
@@ -47,7 +52,7 @@ test('choice positions and distractor-specific feedback and review links', async
   try {
     await import('../mockups/sampling-distributions.mjs?choices')
     const d=dom.window.document
-    assert.equal(d.querySelectorAll('svg .axis').length,4)
+    assert.equal([...d.querySelectorAll('svg')].filter(svg=>svg.querySelector('.axis')).length,4)
     const cases=[
       [d.querySelector('[data-q=t]'),1,['基本統計量','t 分布']],
       [d.querySelector('[data-q=f]'),2,['F 分布','カイ二乗分布']]
@@ -72,9 +77,28 @@ test('choice positions and distractor-specific feedback and review links', async
     }
     const card=d.querySelector('[data-q=chi]'), input=card.querySelector('input')
     assert.match(card.textContent,/Q > 5/)
-    for(const [value,expected] of [['0.082','正解'],['0.918','不正解'],['0.368','不正解']]) {
+    for(const [value,expected] of [['0.082','正解'],['0.0815','正解'],['0.0825','不正解'],['0.918','不正解'],['0.368','不正解'],['.082','回答を選ぶ']]) {
       input.value=value;card.querySelector('button').click()
       assert.ok(card.querySelector('.feedback').textContent.startsWith(expected))
+    }
+    d.getElementById('next').click()
+    const f=d.querySelector('[data-q=independent]'), fi=f.querySelector('input')
+    assert.match(f.textContent,/小数第 3 位/)
+    for(const [value,expected] of [['0.4995','正解'],['0.5004','正解'],['0.5005','不正解'],['NaN','回答を選ぶ'],['1e-3','回答を選ぶ']]) {
+      fi.value=value;f.querySelector('button').click()
+      assert.ok(f.querySelector('.feedback').textContent.startsWith(expected))
+    }
+    for(const fig of d.querySelectorAll('[data-curve]')) {
+      const before=fig.querySelector('.readout').textContent
+      fig.querySelector('.a').value='6';fig.querySelector('.cut').value='3'
+      fig.querySelector('.a').dispatchEvent(new dom.window.Event('change'))
+      const after=fig.querySelector('.readout').textContent
+      assert.notEqual(before,after)
+      assert.match(after,/境界 x = 3、密度 = \d\.\d{4}、上側確率 P\(X > 3\) ≈ 0\.\d{4}/)
+      assert.match(after,fig.dataset.curve==='t'?/表示範囲 -5〜5/:/表示範囲 0〜10/)
+      assert.ok(fig.querySelector('svg text[text-anchor="end"]'))
+      fig.querySelector('.reset').click()
+      assert.equal(fig.querySelector('.readout').textContent,before)
     }
   } finally { delete globalThis.document; dom.window.close() }
 })

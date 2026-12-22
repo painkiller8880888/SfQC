@@ -1,3 +1,5 @@
+import { gradeDecimalAnswer, gradeIntegerAnswer } from '../src/question-grading.mjs'
+
 export function randomGenerator(seed) {
   let state = seed >>> 0
   return () => {
@@ -34,10 +36,26 @@ export function density(kind, x, a, b = 2) {
   if (kind === 't') {
     return Math.exp(logGamma((a+1)/2)-logGamma(a/2)-0.5*Math.log(a*Math.PI)-(a+1)/2*Math.log1p(x*x/a))
   }
-  if (x <= 0) return 0
+  if (x < 0) return 0
+  if (x === 0) {
+    if (a < 2) return Infinity
+    if (a > 2) return 0
+    return kind === 'chi-square' ? 0.5 : 1
+  }
   if (kind === 'chi-square') return Math.exp((a/2-1)*Math.log(x)-x/2-a/2*Math.log(2)-logGamma(a/2))
   if (kind === 'f') return Math.exp(a/2*Math.log(a/b)+(a/2-1)*Math.log(x)-(a+b)/2*Math.log1p(a*x/b)-logGamma(a/2)-logGamma(b/2)+logGamma((a+b)/2))
   throw new RangeError('unknown distribution')
+}
+
+// Integrate the upper tail with x = cut + u/(1-u), 0 < u < 1.
+export function upperProbability(kind, cut, a, b = 2) {
+  const steps = 10000
+  let sum = 0
+  for (let i = 0; i < steps; i++) {
+    const u = (i + 0.5) / steps
+    sum += density(kind, cut + u / (1-u), a, b) / (1-u)**2
+  }
+  return sum / steps
 }
 
 const reviews = {
@@ -54,13 +72,13 @@ const reviews = {
 }
 const names = {'population-sample':'母集団と標本','descriptive-statistics':'基本統計量','random-variables':'確率変数',sampling:'サンプリング','normal-distribution':'正規分布','law-large-numbers-clt':'大数の法則と中心極限定理',common:'標本平均の分布',t:'t 分布','chi-square':'カイ二乗分布',f:'F 分布'}
 const questions = {
-  se: {prompt:'独立同分布で母標準偏差 10 g、n = 25 のとき、標本平均の標準誤差を g で求めてください。',answer:2,hint:'母標準偏差と標本サイズの平方根を確認してください。',solution:'10 ÷ √25 = 2 g です。',refs:['common','population-sample']},
+  se: {prompt:'独立同分布で母標準偏差 10 g、n = 25 のとき、標本平均の標準誤差を g で整数で求めてください。',answer:'2',integer:true,hint:'母標準偏差と標本サイズの平方根を確認してください。',solution:'10 ÷ √25 = 2 g です。',refs:['common','population-sample']},
   t: {prompt:'独立な正規標本が n = 8 個あります。母標準偏差が未知のとき、平均を標準化した統計量の分布と自由度を選んでください。',choices:['t 分布、自由度 8','t 分布、自由度 7','F 分布、自由度 7 と 8'],index:1,solution:'標本標準偏差を使う t 統計量の自由度は n−1 = 7 です。',refs:['t'],errors:{0:{hint:'標本分散を計算するときの自由度を確認してください。',refs:['descriptive-statistics']},2:{hint:'一つの平均を標準化する場合と二つの分散を比べる場合を確認してください。',refs:['t','f']}}},
-  chi: {prompt:'自由度 2 のカイ二乗分布で P(Q > 5) を小数第 3 位まで求めてください。電卓で指数を計算できます。',answer:0.082,tolerance:0.0005,hint:'求める領域と指数に代入する境界を確認してください。',solution:'上側確率は exp(−5/2) = exp(−2.5) ≈ 0.082 です。',refs:['chi-square','common']},
+  chi: {prompt:'自由度 2 のカイ二乗分布で P(Q > 5) を小数第 3 位まで求めてください。電卓で指数を計算できます。',answer:'0.0820849986238988',digits:3,hint:'求める領域と指数に代入する境界を確認してください。',solution:'上側確率は exp(−5/2) = exp(−2.5) ≈ 0.082 です。',refs:['chi-square','common']},
   f: {prompt:'独立なカイ二乗変数から作る F 分布の自由度が分子 4、分母 10 のとき、分布の表で指定する順序を選んでください。',choices:['10, 4','14, 1','4, 10'],index:2,solution:'F の自由度は分子、分母の順に指定します。',refs:['f'],errors:{0:{hint:'比の上下と自由度の対応を確認してください。',refs:['f']},1:{hint:'二つの自由度を足す必要があるか確認してください。',refs:['f','chi-square']}}},
-  independent: {prompt:'母標準偏差 12、独立同分布の標本サイズ 36 のとき、標本平均の標準誤差を求めてください。',answer:2,hint:'標本サイズと母標準偏差を確認してください。',solution:'12 ÷ √36 = 2 です。',refs:['common']},
+  independent: {prompt:'母標準偏差 12、独立同分布の標本サイズ 36 のとき、標本平均の標準誤差を整数で求めてください。',answer:'2',integer:true,hint:'標本サイズと母標準偏差を確認してください。',solution:'12 ÷ √36 = 2 です。',refs:['common']},
   independent2: {prompt:'独立な正規標本 n = 12、母分散は正とします。偏差平方和を母分散で割った量の分布を選んでください。',choices:['自由度 11 のカイ二乗分布','自由度 12 のカイ二乗分布','自由度 11 の t 分布'],index:0,solution:'偏差平方和を母分散で割ると自由度 n−1 = 11 のカイ二乗分布です。',refs:['chi-square'],errors:{1:{hint:'平均を標本から求めたときの自由度を確認してください。',refs:['descriptive-statistics','chi-square']},2:{hint:'平均の標準化と偏差平方和の標準化を区別してください。',refs:['chi-square','t']}}},
-  independent3: {prompt:'自由度 2、2 の F 分布で x = 1 の累積確率を求めてください。P(F ≤ x) = x/(1+x) を使えます。',answer:0.5,tolerance:0.0005,hint:'累積確率の式に境界値を代入して確認してください。',solution:'1/(1+1) = 0.5 です。',refs:['f']}
+  independent3: {prompt:'自由度 2、2 の F 分布で x = 1 の累積確率を小数第 3 位まで求めてください。P(F ≤ x) = x/(1+x) を使えます。',answer:'0.5',digits:3,hint:'累積確率の式に境界値を代入して確認してください。',solution:'1/(1+1) = 0.5 です。',refs:['f']}
 }
 
 if (typeof document !== 'undefined') {
@@ -96,24 +114,32 @@ if (typeof document !== 'undefined') {
       <label>上側の境界 <select class="cut"><option>1</option><option>2</option><option>3</option></select></label>
       <button type="button" class="reset">初期状態に戻す</button>
       <svg viewBox="0 0 360 205" role="img" aria-label="密度と上側領域"></svg>
-      <small>横軸は統計量、縦軸は密度。境界線の右側の斜線が上側領域です。表示範囲外にも確率があります。曲線は表示範囲内で描画します。</small>`
+      <p class="readout"></p>
+      <small class="scale"></small><br>
+      <small>横軸は統計量、縦軸は密度です。境界線の右側の斜線は表示範囲内の上側領域です。数値の上側確率は表示範囲外も含みます。密度は確率そのものではありません。曲線と確率は数値計算で近似します。操作結果は保存しません。 ${kind==='t'?'横軸の外にも両側の裾が続きます。':'横軸は 0 から表示します。ここで選べる自由度は 2 以上です。自由度が 2 未満の場合、カイ二乗では自由度、F では分子自由度に応じて 0 に近づく密度が発散します。'}</small>`
     const draw = () => {
       const a = +fig.querySelector('.a').value, b = +(fig.querySelector('.b')?.value ?? 2)
       const cut = +fig.querySelector('.cut').value
-      const lo = kind === 't' ? -5 : 0.02, hi = kind === 't' ? 5 : 10
+      const lo = kind === 't' ? -5 : 0, hi = kind === 't' ? 5 : 10
       const points = Array.from({length:201},(_,i)=>{
         const x = lo+(hi-lo)*i/200
         return [x,density(kind,x,a,b)]
       })
-      const ymax = Math.max(...points.map(p=>p[1]))*1.1
-      const pos = ([x,y]) => [35+(x-lo)/(hi-lo)*305,165-y/ymax*135]
+      const ymax = Math.ceil(Math.max(...points.map(p=>p[1]))*11)/10
+      const pos = ([x,y]) => [55+(x-lo)/(hi-lo)*280,165-y/ymax*135]
       const path = arr => arr.map((p,i)=>`${i?'L':'M'}${pos(p).join(' ')}`).join(' ')
-      const tail = points.filter(p=>p[0]>=cut)
+      const tail = [[cut,density(kind,cut,a,b)], ...points.filter(p=>p[0]>cut)]
       const xcut = pos([cut,0])[0]
+      const ticks = [0,ymax/2,ymax].map(y=>{
+        const py=pos([lo,y])[1]
+        return `<path class="axis" d="M50 ${py} H55"/><text x="47" y="${py+4}" text-anchor="end">${Number(y.toFixed(2))}</text>`
+      }).join('')
       fig.querySelector('svg').innerHTML = `<defs><pattern id="hatch-${kind}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" stroke="var(--accent)" stroke-width="1.5"/></pattern></defs>
-        <path d="${path(tail)} L340 165 L${pos(tail[0])[0]} 165 Z" fill="url(#hatch-${kind})"/>
-        <path class="axis" d="M35 20 V165 H340 M${xcut} 20 V165"/><path class="curve" d="${path(points)}"/>
-        <text x="2" y="18">密度</text><text x="30" y="181">${kind==='t'?'-5':'0'}</text><text x="${xcut}" y="181" text-anchor="middle">${cut}</text><text x="330" y="181">${hi}</text><text x="136" y="199">統計量</text>`
+        <path d="${path(tail)} L335 165 L${pos(tail[0])[0]} 165 Z" fill="url(#hatch-${kind})"/>
+        <path class="axis" d="M55 30 V165 H335 M${xcut} 30 V165"/><path class="curve" d="${path(points)}"/>${ticks}
+        <text x="4" y="18">密度</text><text x="55" y="181" text-anchor="middle">${lo}</text><text x="${xcut}" y="181" text-anchor="middle">${cut}</text><text x="335" y="181" text-anchor="middle">${hi}</text><text x="175" y="199" text-anchor="middle">統計量</text>`
+      fig.querySelector('.readout').textContent = `境界 x = ${cut}、密度 = ${density(kind,cut,a,b).toFixed(4)}、上側確率 P(X > ${cut}) ≈ ${upperProbability(kind,cut,a,b).toFixed(4)}。表示範囲 ${lo}〜${hi}。`
+      fig.querySelector('.scale').textContent = `縦軸の目盛 ${[0,ymax/2,ymax].map(y=>Number(y.toFixed(2))).join('、')}。`
     }
     fig.querySelectorAll('select').forEach(el=>el.onchange=draw)
     fig.querySelector('.reset').onclick=()=>{fig.querySelectorAll('select').forEach(el=>el.selectedIndex=0);draw()}
@@ -164,10 +190,11 @@ if (typeof document !== 'undefined') {
       const selected=fields.querySelector('input:checked')
       const raw=fields.querySelector('input[type=text]')?.value.trim()
       feedback.replaceChildren();feedback.className='feedback'
-      if ((q.choices && !selected) || (!q.choices && (!raw || !/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) || !Number.isFinite(Number(raw))))) {
+      const result = q.choices ? null : q.integer ? gradeIntegerAnswer(raw,q.answer) : gradeDecimalAnswer(raw,q.answer,q.digits)
+      if ((q.choices && !selected) || (!q.choices && result.status !== 'graded')) {
         feedback.textContent='回答を選ぶか、有効な数値を入力してください。';return
       }
-      const correct=q.choices ? +selected.value===q.index : Math.abs(Number(raw)-q.answer) <= (q.tolerance ?? 1e-9)
+      const correct=q.choices ? +selected.value===q.index : result.isCorrect
       feedback.classList.add(correct?'correct':'incorrect')
       const error = q.choices && !correct ? q.errors[+selected.value] : null
       feedback.append(document.createTextNode(correct?'正解です。解説で確認できます。':'不正解です。'+(error?.hint ?? q.hint ?? '分布の条件と自由度を確認してください。')))
