@@ -10,20 +10,22 @@
 <header><span>隔離モック · #171</span><button id="theme" type="button">Dark に切り替える</button></header>
 <main>
 <h1>標本分布</h1>
-<p>同じ製品を何度も抜き取って平均を求めると、平均も毎回変わります。その散らばりを何で表せるでしょうか。</p>
+<p>同じ母集団から製品を何度も抜き取って平均を求めると、平均は回ごとに変わりえます。その散らばりを何で表せるでしょうか。</p>
 <h2>この単元の目標</h2>
 <ul><li>観測値の分布と統計量の分布を区別し、標準誤差を計算する。</li><li>条件に応じて t・カイ二乗・F の分布と自由度を選び、確率を読む。</li></ul>
 <p>必須の前提</p><div class="links" id="prereqs"></div>
+<p>第1節では標本平均の分布と標準誤差、第2節では t 分布の条件と自由度、第3節ではカイ二乗分布で分散を扱う条件、第4節では F 分布の自由度の順序と確率を確かめます。最後に独立演習で条件判断と計算を練習します。</p>
 <nav aria-label="節"><a href="#common">共通</a><a href="#t">t</a><a href="#chi-square">カイ二乗</a><a href="#f">F</a><a href="#practice">独立演習</a></nav>
 <section id="common">
 <h2 tabindex="-1">1. 標本平均の分布</h2>
+<p>製品一つの重さと、繰り返し抽出した標本の平均では、散らばりをどう比べればよいでしょうか。</p>
 <p>製品の重さを考えます。母集団の分布は製品一つの重さの分布です。一度の標本には複数の重さがあり、その標本内の分布を作れます。抽出を繰り返して各回の平均を集めると、標本平均の分布ができます。</p>
 <div class="figure"><h3>反復抽出を観察する</h3>
 <p>母平均 50 g、母標準偏差 4 g の正規モデルから独立に抽出します。</p>
 <label>標本サイズ <select id="size"><option>4</option><option>16</option><option>64</option></select></label>
 <button id="resetPlot" type="button">初期状態に戻す</button>
 <svg id="hist" viewBox="0 0 360 222" role="img" aria-label="標本平均のヒストグラム"></svg>
-<p id="histText"></p><small>固定シード 171、各サイズ 1000 回。横軸は標本平均 34〜66 g、縦軸は回数。範囲外は集計して表示します。有限回の図は理論の証明ではありません。</small>
+<p id="histText"></p><small>固定シード 171、各サイズ 1000 回。横軸は標本平均 34〜66 g、縦軸は回数。範囲外は集計して表示します。操作結果は保存しません。有限回の図は理論の証明ではありません。</small>
 </div>
 <p>独立同分布で母分散が有限なら、標本平均 X̄ の分散は σ²/n、標準偏差は σ/√n です。この標準偏差を標準誤差と呼びます。</p>
 <div class="formula">Var(X̄) = σ²/n　　SE(X̄) = σ/√n</div>
@@ -35,6 +37,7 @@
 <div class="links" data-related="sampling normal-distribution law-large-numbers-clt"></div>
 </section>
 <section id="t"><h2 tabindex="-1">2. t 分布</h2>
+<p>母標準偏差が分からないとき、標本から求めた散らばりを使うと平均の標準化はどう変わるでしょうか。</p>
 <p>母標準偏差が未知のとき、正規母集団から独立に取った標本では、平均を標本標準偏差で標準化した値が t 分布に従います。</p>
 <div class="formula">T = (X̄ − μ)/(S/√n)　　自由度 ν = n−1</div>
 <p>S² = Σ(Xᵢ − X̄)²/(n−1) は標本分散、S はその平方根です。</p>
@@ -44,6 +47,7 @@
 <p>累積確率 G(x) = P(T ≤ x) と上側確率 P(T &gt; x) = 1−G(x) を区別します。自由度 1 の例では t は標準コーシー分布で、G(1) = 0.75、対称性から G(−1) = 0.25 です。</p>
 <div class="exercise" data-q="t"></div><div class="links" data-related="descriptive-statistics"></div></section>
 <section id="chi-square"><h2 tabindex="-1">3. カイ二乗分布</h2>
+<p>標本の散らばりを母分散と比べるとき、どんな量の分布を使えるでしょうか。</p>
 <p>分散に関する方法では標本分散 S² と母分散 σ² の比を使います。独立な正規標本、σ &gt; 0、n ≥ 2 のとき次の関係が成り立ちます。</p>
 <div class="formula">Q = (n−1)S²/σ²　　自由度 ν = n−1</div>
 <p>カイ二乗分布は非負の値を取り、右に裾を引きます。自由度が増えると相対的な左右の偏りが小さくなります。母分散に関する方法で使います。</p>
@@ -52,6 +56,7 @@
 <details><summary>もっと正確に</summary><p>独立な正規標本の偏差平方和には n−1 の自由度があります。σ = 0 または n = 1 ではこの式を使用できません。</p></details>
 <div class="exercise" data-q="chi"></div><div class="links" data-related="descriptive-statistics"></div></section>
 <section id="f"><h2 tabindex="-1">4. F 分布</h2>
+<p>二つの独立な標本の分散を比べるとき、分子と分母の条件をどう区別するでしょうか。</p>
 <p>独立な U ~ χ²(ν₁)、V ~ χ²(ν₂) をそれぞれ自由度で割り、その比を取ります。</p>
 <div class="formula">F = (U/ν₁)/(V/ν₂)</div>
 <p>F は正の値を取り、右に長い裾を持ちます。分子と分母の自由度で形が変わります。独立な正規標本の分散比を扱う方法で使います。自由度の順序は分子、分母です。</p>

@@ -61,6 +61,14 @@ test('choice positions and distractor-specific feedback and review links', async
     await import('../mockups/sampling-distributions.mjs?choices')
     const d=dom.window.document
     assert.equal([...d.querySelectorAll('svg')].filter(svg=>svg.querySelector('.axis')).length,4)
+    for (const id of ['common','t','chi-square','f']) {
+      assert.match(d.querySelector('#'+id+' h2 + p').textContent,/でしょうか。$/)
+      assert.ok(d.querySelector('#'+id+' .exercise'))
+    }
+    assert.match(d.querySelector('#common .figure').textContent,/操作結果は保存しません/)
+    const chiCard=d.querySelector('[data-q=chi]')
+    assert.match(chiCard.textContent,/x ≥ 0 のとき P\(Q > x\) = exp\(−x\/2\)/)
+    assert.ok(chiCard.querySelector('p:last-child').hidden)
     const cases=[
       [d.querySelector('[data-q=t]'),1,['基本統計量','t 分布']],
       [d.querySelector('[data-q=f]'),2,['F 分布','カイ二乗分布']]
@@ -76,6 +84,7 @@ test('choice positions and distractor-specific feedback and review links', async
         const feedback=card.querySelector('.feedback')
         assert.match(feedback.textContent,/不正解/)
         hints.push(feedback.firstChild.textContent)
+        assert.doesNotMatch(feedback.firstChild.textContent,/n−1 =|4, 10|自由度 11 のカイ二乗分布です/)
         assert.ok(feedback.textContent.includes(expected[j]))
         assert.equal(card.querySelector('p[hidden]')!==null,true)
       }
