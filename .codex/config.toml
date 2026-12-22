@@ -18,11 +18,12 @@ multi_agent = true
 [agents]
 enabled = true
 max_concurrent_threads_per_session = 10
+max_depth = 2
 
 [agents.worker]
-description = "リポジトリの調査、Git操作、実装、テストなどの実作業を担当するエージェント。"
+description = "root orchestrator または reviewer の handoff に従い、リポジトリの調査、Git操作、実装、テスト、検証を担当するエージェント。"
 config_file = "./agents/worker.toml"
 
 [agents.reviewer]
-description = "独立した視点から計画と差分をレビューするエージェント。受入条件、既存契約、回帰、テスト、利用経路を確認する。"
+description = "計画と差分の独立レビューを計画し、調査を worker に委譲して根拠を分析し、合否を判定するエージェント。"
 config_file = "./agents/reviewer.toml"
