@@ -98,9 +98,11 @@ if (typeof document !== 'undefined') {
       else bins[i]++
     }
     const max = Math.max(...bins, 1)
-    $('hist').innerHTML = bins.map((v,i)=>`<rect class="bar" x="${38+i*19}" y="${178-v/max*140}" width="17" height="${v/max*140}"/>`).join('') +
-      '<path class="axis" d="M38 32 V178 H342"/><text x="5" y="37">回数</text><text x="26" y="181">0</text><text x="34" y="194">34</text><text x="181" y="194">50</text><text x="326" y="194">66</text><text x="116" y="214">標本平均 (g)</text>' +
-      `<text x="3" y="53">${max}</text>`
+    const barHeight = count => count / max * 140
+    const barY = count => 178 - barHeight(count)
+    $('hist').innerHTML = bins.map((v,i)=>`<rect class="bar" x="${38+i*19}" y="${barY(v)}" width="17" height="${barHeight(v)}"/>`).join('') +
+      '<path class="axis" d="M38 32 V178 H342"/><text x="5" y="20">回数</text><text x="33" y="182" text-anchor="end">0</text><text x="34" y="194">34</text><text x="181" y="194">50</text><text x="326" y="194">66</text><text x="116" y="214">標本平均 (g)</text>' +
+      `<text class="max-count" x="33" y="${barY(max)+4}" text-anchor="end">${max}</text>`
     $('histText').textContent = `n = ${n}、理論上の標準誤差 = ${(4/Math.sqrt(n)).toFixed(2)} g、範囲外 = ${outside} 回。縦軸の最大目盛りはサイズごとに変わります。`
   }
   $('size').onchange = histogram

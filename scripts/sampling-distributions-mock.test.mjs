@@ -111,6 +111,21 @@ test('mock controls, grading, review and reset', async () => {
     const d=dom.window.document
     assert.equal(d.querySelectorAll('[data-curve] svg').length,3)
     const size=d.getElementById('size')
+    for (const n of ['4','16','64']) {
+      size.value=n;size.dispatchEvent(new dom.window.Event('change'))
+      const bars=[...d.querySelectorAll('#hist .bar')]
+      const top=Math.min(...bars.map(bar=>Number(bar.getAttribute('y'))))
+      const max=Number(d.querySelector('#hist .max-count').textContent)
+      const label=d.querySelector('#hist .max-count')
+      assert.equal(Number(label.getAttribute('y'))-4,top)
+      assert.equal(max,Math.max(...sampleMeans(+n).reduce((bins,x)=>{
+        const i=Math.floor((x-34)/2)
+        if(i>=0 && i<bins.length) bins[i]++
+        return bins
+      },Array(16).fill(0))))
+      assert.ok(top>=32)
+      assert.equal(label.getAttribute('text-anchor'),'end')
+    }
     size.value='64';size.dispatchEvent(new dom.window.Event('change'))
     assert.match(d.getElementById('histText').textContent,/0.50/)
     d.getElementById('resetPlot').click();assert.equal(size.value,'4')
