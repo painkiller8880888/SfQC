@@ -22,6 +22,8 @@ import {
 import { probabilityOverviewRows } from './probability-foundations-data.mjs'
 import { poissonLesson } from './poisson-lesson.mjs'
 import { normalLesson } from './normal-lesson.mjs'
+import { llnLesson } from './lln-lesson.mjs'
+import { llnCategories, llnInlineDefinitions, llnTypes } from './lln-exercises.mjs'
 import { normalCategories, normalInlineDefinitions, normalTypes } from './normal-exercises.mjs'
 import { poissonCategories, poissonInlineDefinitions, poissonTypes } from './poisson-exercises.mjs'
 import { binomialCategories, binomialInlineDefinitions, binomialTypes } from './binomial-exercises.mjs'
@@ -1924,7 +1926,7 @@ const lessons = [
   },
   poissonLesson(sourceRefsFor(['SRC-0023'])),
   plannedLesson('sampling-distributions', 'probability-distributions', '標本分布', '標本統計量の共通的な標本分布と標準誤差を説明し、t・カイ二乗・Fの節を条件に応じて使う。', ['common', 't', 'chi-square', 'f'], ['population-sample', 'descriptive-statistics', 'random-variables'], ['SRC-0024']),
-  plannedLesson('law-large-numbers-clt', 'probability-distributions', '大数の法則と中心極限定理', '大数の法則と中心極限定理の主張・条件・用途を区別する。', [], ['random-variables', 'descriptive-statistics'], ['SRC-0026']),
+  llnLesson(sourceRefsFor(['SRC-0026'])),
   plannedLesson('inference-basics', 'statistical-analysis', '推定と検定の基礎', '推定と検定、帰無仮説、信頼区間、p値、誤りの意味を説明する。', [], ['population-sample', 'probability-foundations'], ['SRC-0027']),
   plannedLesson('mean-inference', 'statistical-analysis', '母平均の推定・検定', '母平均の区間推定・検定を条件別に選び、計算と結論を解釈する。', ['z', 't', 'large-sample'], ['inference-basics', 'descriptive-statistics', 'sampling-distributions#common'], ['SRC-0028'], [
     { conditionId: 'mean-inference-z-normal-model', methodSectionRef: 'mean-inference#z', condition: '母標準偏差が既知で、正規母集団を仮定するz法を選ぶ場合。', prerequisiteRef: 'normal-distribution' },
@@ -2073,6 +2075,7 @@ const exerciseCatalog = {
     })),
     ...poissonCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'poisson-distribution', categoryId, title, exerciseIds })),
     ...normalCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'normal-distribution', categoryId, title, exerciseIds })),
+    ...llnCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'law-large-numbers-clt', categoryId, title, exerciseIds })),
     ...binomialCategories.map(({ id: categoryId, title, exerciseIds }) => ({
       lessonId: 'binomial-distribution', categoryId, title, exerciseIds,
     })),
@@ -2175,6 +2178,7 @@ const exerciseCatalog = {
     },
     { generatorId: 'poisson-independent', types: poissonTypes.map((type) => ({ ...type, mode: /** @type {'index' | 'seed'} */ (type.mode) })) },
     { generatorId: 'normal-independent', types: normalTypes },
+    { generatorId: 'lln-independent', types: llnTypes },
     { generatorId: 'binomial-independent', types: binomialTypes.map((type) => ({
       ...type, mode: /** @type {'index' | 'seed'} */ (type.mode),
     })) },
@@ -2527,6 +2531,13 @@ const exerciseCatalog = {
     ...binomialInlineDefinitions,
     ...poissonInlineDefinitions,
     ...normalInlineDefinitions,
+    ...llnInlineDefinitions,
+    ...llnTypes.map(({ typeId, mode, minimum, maximum }) => ({
+      lessonId: 'law-large-numbers-clt', exerciseId: typeId, revision: 1,
+      ...(typeId === 'lln-judgment' ? {} : { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') }),
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'lln-judgment' ? 'lln-judgment' : 'lln-calculation' },
+      generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'lln-independent', typeId, minimum, maximum },
+    })),
     ...normalTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'normal-distribution', exerciseId: typeId, revision: 1,
       ...(typeId === 'normal-judgment' ? {} : { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') }),
@@ -2559,7 +2570,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 16,
+  curriculumRevision: 17,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,
