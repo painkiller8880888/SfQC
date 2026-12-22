@@ -1,0 +1,17 @@
+:root{color-scheme:light;--bg:#faf9fc;--panel:#fff;--text:#1a1a1a;--muted:#46454f;--line:#8a8799;--accent:#5b3bd6;--soft:#efeafc;--good:#166038;--bad:#8f2a2a}
+[data-theme=dark]{color-scheme:dark;--bg:#15131c;--panel:#1d1a27;--text:#f1eff7;--muted:#c6c2d6;--line:#8f88a8;--accent:#b9a6ff;--soft:#2c2544;--good:#a4e8bf;--bad:#f3b3b3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 "Segoe UI",sans-serif;padding-bottom:4rem}
+header{background:var(--soft);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+main{max-width:760px;margin:auto;padding:20px}h1,h2,h3{line-height:1.4}section{margin:32px 0;scroll-margin-top:16px}
+nav,.links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}a{color:var(--accent)}
+button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;max-width:100%}button{cursor:pointer}button:hover{background:var(--soft)}
+:focus-visible, h2:focus{outline:3px solid var(--accent);outline-offset:3px}
+.figure,.exercise{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px;margin:16px 0}
+.formula{background:var(--soft);padding:12px;border-left:4px solid var(--accent);overflow-wrap:anywhere}
+svg{display:block;width:100%;max-width:520px;margin:12px auto;color:var(--text)}
+svg text{fill:currentColor;font:11px sans-serif}svg .axis{stroke:var(--line);stroke-width:1}svg .curve{stroke:var(--accent);stroke-width:2;fill:none}svg .bar{fill:var(--accent)}
+details{background:var(--soft);padding:10px;border-radius:6px}summary{cursor:pointer;font-weight:600}
+.feedback{margin:10px 0}.correct{color:var(--good)}.incorrect{color:var(--bad)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choices{display:grid;gap:8px}.choices label{display:flex;gap:8px;align-items:baseline}.choices input{flex:none}
+small{color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:420px){main{padding:12px}.figure,.exercise{padding:10px}}
