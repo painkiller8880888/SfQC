@@ -220,10 +220,10 @@
       <div class="fig-note">母集団は正規分布 N(50, 2²) と仮定し、固定したシード（777）による擬似乱数とBox-Muller変換で、母集団から独立に取り出した観測値を 200 個分生成し、その先頭 n 個の標本平均 X̄<sub>n</sub> を n＝1〜200 について計算して表示します（この 1 本の観測列は n を変えても再生成されません）。図の操作で得られた表示は保存されません。</div>
     </div>
 
-    <p>n を大きくすると、折れ線は母平均 50 g の破線の近くに収まりやすくなり、上下の振れ幅も小さくなります。ただし、n がどれだけ大きくても、ある n での標本平均が破線とぴったり一致するとは限りません。</p>
+    <p>図1は1本の累積平均の経路です。途中で母平均に近づいてから再び遠ざかることもあります。各 n で検査を独立に繰り返した場合の標本平均の分布は、母平均が μ、標準誤差が σ÷√n です（独立同分布で有限の母分散を持つ場合。式の説明は第3節）。この散らばりは n が大きいほど小さくなります。1本の経路が単調に近づくことや、母平均と一致することは保証されません。</p>
     <details class="more-precise">
       <summary>もっと正確に：「近づく」は「一致する」ではない</summary>
-      <p>大数の法則が述べるのは、n を大きくするにつれて標本平均が母平均から外れる確率が小さくなっていく、という性質です。ある1回の試行で、標本平均が母平均にぴったり一致することを保証するものではありません。</p>
+      <p>大数の法則が述べるのは、任意に固定した正の幅以上、標本平均が母平均から離れる確率が、n → ∞ で 0 に近づくという性質です。ある1回の試行で、標本平均が母平均にぴったり一致することを保証するものではありません。</p>
     </details>
 
     <div class="exercise-card" id="ex1a-card">
@@ -269,7 +269,7 @@
 ② 母平均 E[X] ＝ μ が有限な値として存在する
 　→ n → ∞ のとき、標本平均 X̄<sub>n</sub> は μ から固定した幅以上離れる確率が 0 に近づく（確率収束。収束の厳密な定義はこの教材では扱わない）</div>
     <p>①の独立同分布は、観測値どうしが互いに影響を与えず、同じ母集団から取り出されることを意味します。この教材では、1 節で扱った「同じ母集団から無作為に n 個を取り出す」検査が①を満たす場面として進めますが、無作為に取り出す操作だけでは独立性は自動的に保証されません（例えば、同じ集団から後戻りせずに連続して抜き取る場合など、抽出方法によっては独立にならないことがあります）。②の母平均が有限であることは、多くの実用的な場面で満たされますが、分布によっては母平均自体が定義できない場合もあり、その場合は大数の法則の対象外です。</p>
-    <p>重要なのは、大数の法則が保証するのは<strong>標本平均という統計量の振る舞い</strong>であって、<strong>個々の観測値 1 個 1 個が母平均に近づく</strong>という意味ではないことです。部品 1 個の重さは、n をいくら大きくしても母平均 50 g の近くに集まったりはしません。また、「固定した幅以上離れる確率が 0 に近づく」のは n → ∞ の極限での性質であり、n が小さいうちは、n を 1 つ増やしただけで確率が必ず小さくなるとは限りません。</p>
+    <p>重要なのは、大数の法則が保証するのは<strong>標本平均という統計量の振る舞い</strong>であって、<strong>個々の観測値 1 個 1 個が母平均に近づく</strong>という意味ではないことです。部品 1 個の重さは、n をいくら大きくしても母平均 50 g の近くに集まったりはしません。また、「固定した幅以上離れる確率が 0 に近づく」のは n → ∞ の極限での性質であり、n の大小にかかわらず、n を 1 つ増やしただけで確率が必ず小さくなるとは限りません。</p>
     <table class="data-table">
       <caption>大数の法則が使えるかの判断（対照の例）</caption>
       <thead><tr><th>確かめること</th><th>部品の重さの検査</th><th>使えないと考えられる例</th></tr></thead>
@@ -406,7 +406,7 @@
         <tr><th>平均</th><td>μ</td><td>μ（同じ）</td></tr>
       </tbody>
     </table>
-    <p>1 節の図1で、n を大きくすると折れ線の振れ幅が小さくなったのは、標本分布の散らばりが n とともに小さくなっているためです。一方、個々の部品 1 個の重さの散らばり（母標準偏差 2 g）は、n をいくら大きくしても変わりません。</p>
+    <p>第1節の図1は1本の累積平均の経路です。途中で母平均から再び離れることもあります。各 n で独立に標本を取り直したときの標本平均の分布では、標準誤差 σ÷√n が n とともに小さくなります。一方、個々の部品 1 個の重さの散らばり（母標準偏差 2 g）は、n をいくら大きくしても変わりません。</p>
     <details class="more-precise">
       <summary>もっと正確に：母標準偏差が未知の場合の扱い</summary>
       <p>実際の検査では母標準偏差 σ が分かっていないことも多く、その場合は標本から計算した標本標準偏差で σ を代用します。その代用にともなう分布の違い（t 分布など）は、この教材の対象外です。</p>
@@ -440,10 +440,10 @@
 　　個々の観測値 X の分布は、n を変えても変わらない
 
 誤解②：n ＝ 30 を超えれば、どんな場合でも近似が十分によい
-　→ 正しくは、必要な n の大きさは元の分布の偏りの程度によって異なり、
+　→ 正しくは、必要な n の大きさは元の分布の形や求める近似精度によって異なり、
 　　一律の基準（n ＝ 30 など）はこの教材では設けない</div>
     <p>1 節の図1は、1 本の観測列について標本サイズ n を増やしたときの標本平均（累積平均）の推移を描いたものであり、個々の部品 1 個 1 個の重さの分布そのものは図には表れていません。個々の観測値の分布は母集団の分布そのものであり、n を変えても変わらないことは、この節の本文で確かめた性質です。正規分布に近づいていくのは、あくまで標本平均を標準化した Z<sub>n</sub> の分布です。</p>
-    <p>3 節の図2は、1 つの母集団（指数分布）を固定して n だけを変えた比較であり、同じ n で母集団の分布の偏りの違いによる近似の良し悪しを比較することはできません。「必要な n の大きさが元の分布の偏りの程度によって異なる」ことは、図2で直接比較できる内容ではなく、本文で説明する一般的な性質として確かめてください。「n が一定数を超えれば必ず近似がよい」とは言えません。</p>
+    <p>3 節の図2は、1 つの母集団（指数分布）を固定して n だけを変えた比較であり、同じ n で母集団の分布の偏りの違いによる近似の良し悪しを比較することはできません。「必要な n の大きさが元の分布の形や求める近似精度によって異なる」ことは、図2で直接比較できる内容ではなく、本文で説明する一般的な性質として確かめてください。「n が一定数を超えれば必ず近似がよい」とは言えません。</p>
     <details class="more-precise">
       <summary>もっと正確に：シミュレーションは定理の証明ではない</summary>
       <p>図2のヒストグラムは、固定した乱数列を使った 1 回限りのシミュレーション結果です。別の乱数列を使えば細部は変わり得ます。シミュレーションは定理の振る舞いを確かめる材料であって、定理そのものの数学的な証明ではありません。</p>
@@ -546,45 +546,50 @@ function sectionReturnBarEl(sectionId){
   return bar;
 }
 function refreshSectionBar(sectionId){
-  const entriesHere=returnStack.filter(e=>e.sectionId===sectionId);
   const bar=sectionReturnBarEl(sectionId);
-  if(entriesHere.length===0){bar.classList.remove('show');return;}
-  const depth=returnStack.length;
-  const count=entriesHere.length;
-  const label=count>1?`演習の途中から、この節を経由する復習を${count}件行っています（全体で${depth}段階目）。`:(returnStack[returnStack.length-1]&&returnStack[returnStack.length-1].sectionId===sectionId&&depth>1?`演習の途中から、${depth}段階目の復習をしています。`:'演習の途中から復習しています。');
-  bar.innerHTML=label+'<button class="btn" type="button" onclick="returnToExercise()">前の画面に戻る</button>';
+  const top=returnStack[returnStack.length-1];
+  if(!top||top.sectionId!==sectionId){bar.classList.remove('show');return;}
+  bar.innerHTML='演習の途中から、'+returnStack.length+'段階目の復習をしています。<button class="btn" type="button" onclick="returnToExercise()">前の画面に戻る</button>';
   bar.classList.add('show');
 }
+function refreshReturnBars(){
+  document.querySelectorAll('.section-return').forEach(bar=>bar.classList.remove('show'));
+  const top=returnStack[returnStack.length-1];
+  if(top)refreshSectionBar(top.sectionId);
+}
+function captureExercise(id){
+  const fb=document.getElementById(id+'-feedback'),sol=document.getElementById(id+'-solution'),inp=document.getElementById(id+'-input');
+  return {caseIndex:curCase,choice:STATE[id],input:inp?.value,inputError:inp?.classList.contains('input-error'),feedback:fb?.innerHTML,feedbackClass:fb?.className,solutionClass:sol?.className};
+}
+function restoreExercise(id,snap){
+  if(id==='ie'){curCase=snap.caseIndex;renderCase();}
+  const ex=id==='ie'?ITEMS[curCase].ex:EX[id];
+  if(ex){renderChoice(id,ex);if(snap.choice!==undefined)applyPick(id,snap.choice);}
+  if(snap.choice===undefined)delete STATE[id];else STATE[id]=snap.choice;
+  const inp=document.getElementById(id+'-input');
+  if(inp&&snap.input!==undefined){inp.value=snap.input;inp.classList.toggle('input-error',!!snap.inputError);}
+  const fb=document.getElementById(id+'-feedback'),sol=document.getElementById(id+'-solution');
+  if(fb){fb.innerHTML=snap.feedback||'';fb.className=snap.feedbackClass||'feedback-box';}
+  if(sol)sol.className=snap.solutionClass||'solution-body';
+}
 function goReview(exId,sectionId,originEl){
-  const entry={exId,sectionId};if(exId==='ie')entry.caseIndex=curCase;
+  const entry={exId,sectionId,snapshot:captureExercise(exId)};
   if(originEl)entry.originFeedbackId=exId+'-feedback';
-  returnStack.push(entry);
-  refreshSectionBar(sectionId);
+  returnStack.push(entry);refreshReturnBars();
   const h=document.getElementById(sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
 }
 function findReviewOrigin(entry){
   if(!entry.originFeedbackId)return null;
   const fb=document.getElementById(entry.originFeedbackId);
-  if(!fb)return null;
-  return fb.querySelector(`[data-origin="${entry.exId}|${entry.sectionId}"]`);
+  return fb?.querySelector(`[data-origin="${entry.exId}|${entry.sectionId}"]`)||null;
 }
 function returnToExercise(){
-  if(returnStack.length===0)return;
-  const entry=returnStack.pop();
-  refreshSectionBar(entry.sectionId);
-  if(returnStack.length>0){
-    const prev=returnStack[returnStack.length-1];
-    refreshSectionBar(prev.sectionId);
-    if(entry.exId==='ie'&&entry.caseIndex!==curCase){curCase=entry.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
-    const origin=findReviewOrigin(entry);
-    if(origin){origin.scrollIntoView({block:'center'});origin.focus({preventScroll:true});return;}
-    const h=document.getElementById(prev.sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
-    return;
-  }
-  if(entry.exId==='ie'&&entry.caseIndex!==curCase){curCase=entry.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
+  if(!returnStack.length)return;
+  const entry=returnStack.pop();restoreExercise(entry.exId,entry.snapshot);refreshReturnBars();
   const origin=findReviewOrigin(entry);
-  if(origin){origin.scrollIntoView({block:'center'});origin.focus({preventScroll:true});return;}
-  const h=document.getElementById(entry.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});
+  const fallback=entry.exId==='ie'?document.getElementById('ie-heading'):document.getElementById(entry.exId+'-heading')?.closest('.lesson-section')?.querySelector('.section-title');
+  const target=origin||fallback||document.getElementById('independent').querySelector('.section-title');
+  target.scrollIntoView({block:'center'});target.focus({preventScroll:true});
 }
 function reviewLinks(exId,refs){return refs.map(r=>{if(r.startsWith(S)){const key=r.split('#')[1];return `<br><button type="button" class="review-link" data-origin="${exId}|${key}" onclick="goReview('${exId}','${key}',this)">${SECTION_LABEL[key]}を復習する</button>`;}const extSec=EXT_SECTION_ID[r];if(extSec){return `<br><button type="button" class="review-link" data-origin="${exId}|${extSec}" onclick="goReview('${exId}','${extSec}',this)">${EXT_LABEL[r]||r}を復習する（モックでは代表例を表示）</button>`;}return `<br><span class="review-ext">${EXT_LABEL[r]||r}を復習する（本実装では該当単元の節へ移動。モックでは移動しません）</span>`;}).join('');}
 document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const h=document.getElementById(a.dataset.jump).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});}));
@@ -629,13 +634,13 @@ function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='
 const EX={
  ex1a:{choices:[
   {t:'n=10の標本平均の方が標準誤差（理論上の標準偏差）が大きい。標準誤差は σ÷√n であり、n が小さいほど大きくなる',ok:true},
-  {t:'n=40の標本平均の方が標準誤差が大きい。標本サイズが大きいほど、合計する値の個数が増えて標準誤差が大きくなる',fb:'この選択肢は、標本平均を「合計」のように扱っています。標準誤差の式 σ÷√n に戻り、nが大きくなると分母がどう変化するかを確かめてください。',refs:[S+'repeated-mean']},
-  {t:'どちらも同じ標準誤差になる。母平均と母標準偏差は変わらないので、標準誤差も変わらない',fb:'この選択肢は、母集団の標準偏差と、標本平均の標準誤差を同じものとして扱っています。標準誤差 σ÷√n は標本サイズ n によって変わることを確かめてください。',refs:[S+'repeated-mean']},
-  {t:'比べられない。異なるnの標本平均どうしは、単位が異なるため直接比較できない',fb:'この選択肢は、標本平均の単位がnによって変わるとしています。標本平均の単位は、元の観測値（この例ではg）と同じであることを確かめてください。',refs:[S+'repeated-mean']}]},
- ex2b:{choices:[{t:'n = 400 という数字だけでは、どの程度50 gに近い値になりやすいかは判断できない。母標準偏差の大きさなど他の情報も必要になる',ok:true},
-  {t:'n が大きいので、この標本平均は必ず母平均の 50 g にぴったり一致する。大数の法則はそのことを保証している',fb:'この選択肢は、大数の法則を「近づく」ではなく「一致する」という主張に言い換えています。1 回の試行で標本平均が母平均にぴったり一致することは保証されていないことを確かめてください。',refs:[S+'law-of-large-numbers']},
-  {t:'n が大きいかどうかに関係なく、標本平均はいつも母平均からランダムに大きくずれる性質を持っている',fb:'この選択肢は、大数の法則が主張する「n を十分大きくしていくと母平均に近づきやすくなる」という傾向を無視しています。n を十分大きくしていくにつれて、固定した幅を外れる確率が0に近づくことを確かめてください。',refs:[S+'law-of-large-numbers']},
-  {t:'n = 400 であれば、標本平均は母平均 50 g より必ず大きい値になると決まっている',fb:'この選択肢は、標本平均が母平均より大きくなる方向を断定しています。標本平均が母平均より大きいか小さいかは、その回の抽出によって変わることを確かめてください。',refs:[S+'law-of-large-numbers']}]},
+  {t:'n=40の標本平均の方が標準誤差が大きい。標本サイズが大きいほど、合計する値の個数が増えて標準誤差が大きくなる',fb:'この選択肢は、標本平均を「合計」のように扱っています。標準誤差の式 σ÷√n に戻り、nが大きくなると分母がどう変化するかを確かめてください。',refs:[S+'clt-statement']},
+  {t:'どちらも同じ標準誤差になる。母平均と母標準偏差は変わらないので、標準誤差も変わらない',fb:'この選択肢は、母集団の標準偏差と、標本平均の標準誤差を同じものとして扱っています。標準誤差 σ÷√n は標本サイズ n によって変わることを確かめてください。',refs:[S+'clt-statement']},
+  {t:'比べられない。異なるnの標本平均どうしは、単位が異なるため直接比較できない',fb:'この選択肢は、標本平均の単位がnによって変わるとしています。標本平均の単位は、元の観測値（この例ではg）と同じであることを確かめてください。',refs:[S+'clt-statement']}]},
+ ex2b:{choices:[{t:'n = 400 だけでは近さの程度は判断できない。母標準偏差の大きさなど他の情報も必要になる',ok:true},
+  {t:'50 g にぴったり一致すると考えられる。標本サイズが大きいと平均のずれがなくなるためである',fb:'この選択肢は、近づきやすさと一致を同じものとして扱っています。1 回の検査について何が保証されるかを確かめてください。',refs:[S+'law-of-large-numbers']},
+  {t:'50 g からのずれは標本サイズに関係しない。平均と母平均は別の量であるためである',fb:'この選択肢は、標本サイズと標本平均の散らばりの関係を見落としています。固定した幅を外れる確率について確かめてください。',refs:[S+'law-of-large-numbers',S+'clt-statement']},
+  {t:'50 g より大きい値になりやすい。標本サイズが大きいと合計が増えるためである',fb:'この選択肢は、標本平均と合計の関係を取り違えています。合計をどのように平均に直すか確かめてください。',refs:[S+'law-of-large-numbers',S+'repeated-mean']} ]},
  ex2a:{choices:[{t:'独立同分布でありさえすれば使える。母平均が有限かどうかは関係ない',fb:'この選択肢は、母平均が有限であるという条件を省いています。母平均が無限大や未定義になる分布では、大数の法則の主張自体が成り立たないことを確かめてください。',refs:[S+'law-of-large-numbers']},
   {t:'独立同分布で、かつ母平均が有限な値として存在する場面でのみ使える。どちらか一方が欠けていれば使えない',ok:true},
   {t:'母平均が有限でありさえすれば使える。独立同分布かどうかは関係ない',fb:'この選択肢は、独立同分布であるという条件を省いています。観測値どうしが強く依存している場合、標本平均が母平均に近づくとは限らないことを確かめてください。',refs:[S+'law-of-large-numbers']},
@@ -695,6 +700,7 @@ function llnRender(){
   const markY=Y(Math.max(yMin,Math.min(yMax,LLN_CUM[llnN-1])));
   s+=`<circle class="dot" cx="${markX}" cy="${markY}" r="3.5"/>`;
   s+=`<line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L}" y2="${Y(yMax)}"/><line class="axis" x1="${L}" y1="${Y(yMin)}" x2="${L+pw}" y2="${Y(yMin)}"/>`;
+  [1,50,100,150,200].forEach(n=>{s+=`<text x="${X(n-1)}" y="${Y(yMin)+14}" text-anchor="middle">${n}</text>`;});
   [MU-3*SIGMA,MU-SIGMA,MU,MU+SIGMA,MU+3*SIGMA].forEach(v=>{s+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;});
   s+=`<text x="${L+pw}" y="${H-4}" text-anchor="end">標本サイズ n</text><text x="${L+4}" y="${T-4}">標本平均（g）</text></svg>`;
   document.getElementById('lln-plot').innerHTML=s;
@@ -728,6 +734,7 @@ function cltRender(){
   s+=`<path class="curve" d="${path}"/>`;
   s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
   [-4,-2,0,2,4].forEach(v=>{s+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}</text>`;});
+  [0,0.2,0.4].forEach(d=>{s+=`<text x="${L-5}" y="${Y(d)+4}" text-anchor="end">${d}</text>`;});
   s+=`<text x="${L+pw}" y="${T+10}" text-anchor="end">密度</text><text x="${L+pw}" y="${H-4}" text-anchor="end">Zₙ</text></svg>`;
   document.getElementById('clt-plot').innerHTML=s;
   const mean=zs.reduce((a,b)=>a+b,0)/zs.length;const sd=Math.sqrt(zs.reduce((a,b)=>a+(b-mean)*(b-mean),0)/zs.length);
@@ -824,7 +831,7 @@ function checkIeNum(){
   else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
 }
 function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
-function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');const ieEntries=returnStack.filter(e=>e.exId==='ie');if(ieEntries.length>0){returnStack=returnStack.filter(e=>e.exId!=='ie');const affectedSections=[...new Set(ieEntries.map(e=>e.sectionId))];affectedSections.forEach(refreshSectionBar);}renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');refreshReturnBars();renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
 
 ['ex1a','ex2a','ex2b','ex3b','ex4a','ex5a'].forEach(id=>renderChoice(id));
 llnRender();cltRender();caseButtons();renderCase();
