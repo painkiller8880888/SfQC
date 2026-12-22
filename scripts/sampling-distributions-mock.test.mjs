@@ -85,7 +85,7 @@ test('choice positions and distractor-specific feedback and review links', async
     }
     const card=d.querySelector('[data-q=chi]'), input=card.querySelector('input')
     assert.match(card.textContent,/Q > 5/)
-    for(const [value,expected] of [['0.082','正解'],['0.0815','正解'],['0.0825','不正解'],['0.918','不正解'],['0.368','不正解'],['.082','回答を選ぶ']]) {
+    for(const [value,expected] of [['0.082','正解'],['０．０８２','正解'],['0.0815','正解'],['0.0825','不正解'],['0.918','不正解'],['0.368','不正解'],['.082','回答を選ぶ'],['０．８．２','回答を選ぶ']]) {
       input.value=value;card.querySelector('button').click()
       assert.ok(card.querySelector('.feedback').textContent.startsWith(expected))
     }
@@ -94,7 +94,7 @@ test('choice positions and distractor-specific feedback and review links', async
     assert.match(f.textContent,/小数第 3 位/)
     assert.match(f.textContent,/x = 4/)
     assert.ok(![...d.querySelector('[data-curve=f] .cut').options].some(o=>o.value==='4'))
-    for(const [value,expected] of [['0.7995','正解'],['0.8004','正解'],['0.8005','不正解'],['0.800','正解'],['NaN','回答を選ぶ'],['1e-3','回答を選ぶ']]) {
+    for(const [value,expected] of [['0.7995','正解'],['0.8004','正解'],['0.8005','不正解'],['0.800','正解'],['０．８００','正解'],['０．７９９５','正解'],['０．８００５','不正解'],['NaN','回答を選ぶ'],['1e-3','回答を選ぶ'],['０．８．０','回答を選ぶ']]) {
       fi.value=value;f.querySelector('button').click()
       assert.ok(f.querySelector('.feedback').textContent.startsWith(expected))
     }

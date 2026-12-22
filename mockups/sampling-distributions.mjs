@@ -1,4 +1,4 @@
-import { gradeDecimalAnswer, gradeIntegerAnswer } from '../src/question-grading.mjs'
+import { gradeNumericExerciseAnswers } from '../src/question-grading.mjs'
 
 export function randomGenerator(seed) {
   let state = seed >>> 0
@@ -192,7 +192,9 @@ if (typeof document !== 'undefined') {
       const selected=fields.querySelector('input:checked')
       const raw=fields.querySelector('input[type=text]')?.value.trim()
       feedback.replaceChildren();feedback.className='feedback'
-      const result = q.choices ? null : q.integer ? gradeIntegerAnswer(raw,q.answer) : gradeDecimalAnswer(raw,q.answer,q.digits)
+      const field = q.integer ? {id:'value',integer:true,roundingDigits:0} : {id:'value',roundingDigits:q.digits}
+      const expected = {fieldId:'value',expected:q.answer,roundingDigits:field.roundingDigits,...(q.integer?{integer:true}:{})}
+      const result = q.choices ? null : gradeNumericExerciseAnswers([field],[expected],{value:raw})
       if ((q.choices && !selected) || (!q.choices && result.status !== 'graded')) {
         feedback.textContent='回答を選ぶか、有効な数値を入力してください。';return
       }
