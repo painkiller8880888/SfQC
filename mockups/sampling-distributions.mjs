@@ -55,11 +55,11 @@ const reviews = {
 const names = {'population-sample':'母集団と標本','descriptive-statistics':'基本統計量','random-variables':'確率変数',sampling:'サンプリング','normal-distribution':'正規分布','law-large-numbers-clt':'大数の法則と中心極限定理',common:'標本平均の分布',t:'t 分布','chi-square':'カイ二乗分布',f:'F 分布'}
 const questions = {
   se: {prompt:'独立同分布で母標準偏差 10 g、n = 25 のとき、標本平均の標準誤差を g で求めてください。',answer:2,hint:'母標準偏差と標本サイズの平方根を確認してください。',solution:'10 ÷ √25 = 2 g です。',refs:['common','population-sample']},
-  t: {prompt:'独立な正規標本が n = 8 個あります。母標準偏差が未知のとき、平均を標準化した統計量の分布と自由度を選んでください。',choices:['t 分布、自由度 7','t 分布、自由度 8','F 分布、自由度 7 と 8'],index:0,solution:'標本標準偏差を使う t 統計量の自由度は n−1 = 7 です。',refs:['t','descriptive-statistics']},
-  chi: {prompt:'自由度 2 のカイ二乗分布で P(Q > 2) を小数第 3 位まで求めてください。exp(−1) ≈ 0.367879 を使えます。',answer:0.368,tolerance:0.0005,hint:'求める領域が上側か累積かを確認してください。',solution:'上側確率は exp(−2/2) ≈ 0.368 です。',refs:['chi-square','common']},
-  f: {prompt:'独立なカイ二乗変数から作る F 分布の自由度が分子 4、分母 10 のとき、分布の表で指定する順序を選んでください。',choices:['4, 10','10, 4','14, 1'],index:0,solution:'F の自由度は分子、分母の順に指定します。',refs:['f','chi-square']},
+  t: {prompt:'独立な正規標本が n = 8 個あります。母標準偏差が未知のとき、平均を標準化した統計量の分布と自由度を選んでください。',choices:['t 分布、自由度 8','t 分布、自由度 7','F 分布、自由度 7 と 8'],index:1,solution:'標本標準偏差を使う t 統計量の自由度は n−1 = 7 です。',refs:['t'],errors:{0:{hint:'標本分散を計算するときの自由度を確認してください。',refs:['descriptive-statistics']},2:{hint:'一つの平均を標準化する場合と二つの分散を比べる場合を確認してください。',refs:['t','f']}}},
+  chi: {prompt:'自由度 2 のカイ二乗分布で P(Q > 5) を小数第 3 位まで求めてください。電卓で指数を計算できます。',answer:0.082,tolerance:0.0005,hint:'求める領域と指数に代入する境界を確認してください。',solution:'上側確率は exp(−5/2) = exp(−2.5) ≈ 0.082 です。',refs:['chi-square','common']},
+  f: {prompt:'独立なカイ二乗変数から作る F 分布の自由度が分子 4、分母 10 のとき、分布の表で指定する順序を選んでください。',choices:['10, 4','14, 1','4, 10'],index:2,solution:'F の自由度は分子、分母の順に指定します。',refs:['f'],errors:{0:{hint:'比の上下と自由度の対応を確認してください。',refs:['f']},1:{hint:'二つの自由度を足す必要があるか確認してください。',refs:['f','chi-square']}}},
   independent: {prompt:'母標準偏差 12、独立同分布の標本サイズ 36 のとき、標本平均の標準誤差を求めてください。',answer:2,hint:'標本サイズと母標準偏差を確認してください。',solution:'12 ÷ √36 = 2 です。',refs:['common']},
-  independent2: {prompt:'独立な正規標本 n = 12 から得た偏差平方和を母分散で割った量の分布を選んでください。',choices:['自由度 11 のカイ二乗分布','自由度 12 のカイ二乗分布','自由度 11 の t 分布'],index:0,solution:'偏差平方和を母分散で割ると自由度 n−1 = 11 のカイ二乗分布です。',refs:['chi-square']},
+  independent2: {prompt:'独立な正規標本 n = 12、母分散は正とします。偏差平方和を母分散で割った量の分布を選んでください。',choices:['自由度 11 のカイ二乗分布','自由度 12 のカイ二乗分布','自由度 11 の t 分布'],index:0,solution:'偏差平方和を母分散で割ると自由度 n−1 = 11 のカイ二乗分布です。',refs:['chi-square'],errors:{1:{hint:'平均を標本から求めたときの自由度を確認してください。',refs:['descriptive-statistics','chi-square']},2:{hint:'平均の標準化と偏差平方和の標準化を区別してください。',refs:['chi-square','t']}}},
   independent3: {prompt:'自由度 2、2 の F 分布で x = 1 の累積確率を求めてください。P(F ≤ x) = x/(1+x) を使えます。',answer:0.5,tolerance:0.0005,hint:'累積確率の式に境界値を代入して確認してください。',solution:'1/(1+1) = 0.5 です。',refs:['f']}
 }
 
@@ -169,8 +169,9 @@ if (typeof document !== 'undefined') {
       }
       const correct=q.choices ? +selected.value===q.index : Math.abs(Number(raw)-q.answer) <= (q.tolerance ?? 1e-9)
       feedback.classList.add(correct?'correct':'incorrect')
-      feedback.append(document.createTextNode(correct?'正解です。解説で確認できます。':'不正解です。'+(q.hint ?? '分布の条件と自由度を確認してください。')))
-      if (!correct) {const links=document.createElement('div');links.className='links';q.refs.forEach(r=>links.append(link(r)));feedback.append(links)}
+      const error = q.choices && !correct ? q.errors[+selected.value] : null
+      feedback.append(document.createTextNode(correct?'正解です。解説で確認できます。':'不正解です。'+(error?.hint ?? q.hint ?? '分布の条件と自由度を確認してください。')))
+      if (!correct) {const links=document.createElement('div');links.className='links';(error?.refs ?? q.refs).forEach(r=>links.append(link(r)));feedback.append(links)}
     }
   }
   document.querySelectorAll('.exercise').forEach(el=>render(el,el.dataset.q))

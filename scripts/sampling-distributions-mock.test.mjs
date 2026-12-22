@@ -29,6 +29,55 @@ test('density identities, support and degrees of freedom', () => {
   close(1-Math.exp(-1)+Math.exp(-1),1)
   close(3/(1+3)+1/(1+3),1)
 })
+test('all four plot axes are unfilled and the chi-square exercise has a distinct verified tail', async () => {
+  const css=await readFile(new URL('../mockups/sampling-distributions.css',import.meta.url),'utf8')
+  assert.match(css,/svg \.axis\{[^}]*fill:none/)
+  // Integrate the density independently of the exercise's exponential formula.
+  let integral=0
+  const step=0.001
+  for(let i=0;i<45000;i++) integral+=density('chi-square',5+(i+0.5)*step,2)*step
+  close(integral,Math.exp(-2.5),1e-8)
+  assert.equal(Number(integral.toFixed(3)),0.082)
+  assert.notEqual(Number(integral.toFixed(3)),Number(Math.exp(-1).toFixed(3)))
+})
+test('choice positions and distractor-specific feedback and review links', async () => {
+  const html=await readFile(new URL('../mockups/sampling-distributions.html',import.meta.url),'utf8')
+  const dom=new JSDOM(html)
+  globalThis.document=dom.window.document
+  try {
+    await import('../mockups/sampling-distributions.mjs?choices')
+    const d=dom.window.document
+    assert.equal(d.querySelectorAll('svg .axis').length,4)
+    const cases=[
+      [d.querySelector('[data-q=t]'),1,['基本統計量','t 分布']],
+      [d.querySelector('[data-q=f]'),2,['F 分布','カイ二乗分布']]
+    ]
+    d.getElementById('next').click()
+    cases.push([d.querySelector('[data-q=independent]'),0,['基本統計量','t 分布']])
+    for(const [card,correct,expected] of cases) {
+      const inputs=card.querySelectorAll('input[type=radio]')
+      const wrong=[0,1,2].filter(i=>i!==correct)
+      const hints=[]
+      for(const [j,i] of wrong.entries()) {
+        inputs[i].checked=true;card.querySelector('button').click()
+        const feedback=card.querySelector('.feedback')
+        assert.match(feedback.textContent,/不正解/)
+        hints.push(feedback.firstChild.textContent)
+        assert.ok(feedback.textContent.includes(expected[j]))
+        assert.equal(card.querySelector('p[hidden]')!==null,true)
+      }
+      assert.notEqual(hints[0],hints[1])
+      inputs[correct].checked=true;card.querySelector('button').click()
+      assert.match(card.querySelector('.feedback').textContent,/^正解/)
+    }
+    const card=d.querySelector('[data-q=chi]'), input=card.querySelector('input')
+    assert.match(card.textContent,/Q > 5/)
+    for(const [value,expected] of [['0.082','正解'],['0.918','不正解'],['0.368','不正解']]) {
+      input.value=value;card.querySelector('button').click()
+      assert.ok(card.querySelector('.feedback').textContent.startsWith(expected))
+    }
+  } finally { delete globalThis.document; dom.window.close() }
+})
 test('mock controls, grading, review and reset', async () => {
   const html=await readFile(new URL('../mockups/sampling-distributions.html',import.meta.url),'utf8')
   const dom=new JSDOM(html)
