@@ -64,6 +64,7 @@
 
 | 起点lessonId | 任意復習先 | 表示する場面 |
 |---|---|---|
+| law-large-numbers-clt#clt-statement | normal-distribution#normal-model | 標準正規分布の形を確認したい場合。 |
 | qc-seven-tools | descriptive-statistics | ヒストグラムや散布図を読む際に、中心・散らばりの見方を振り返る場合。 |
 | new-qc-tools | qc-seven-tools | 図表による整理の経験があると手順を理解しやすい場合。必修の順序にはしない。 |
 | control-charts | qc-seven-tools#graphs | 管理図の線・軸・記録値の見方を一般的なグラフから復習する場合。 |
@@ -101,6 +102,7 @@ sourceItemId欄・前提欄・条件付き経路・任意復習に記したsecti
 - binomial-distribution: binomial-model, point-probability, cumulative, mean-variance
 - poisson-distribution: poisson-model, point-probability, cumulative, mean-variance, binomial-approximation
 - normal-distribution: normal-model, standardization, probability-calc, normality-check
+- law-large-numbers-clt: repeated-mean, law-of-large-numbers, clt-statement, sampling-distribution, misconceptions
 - qc-seven-tools: pareto, cause-effect, check-sheet, histogram, scatter, graphs, stratification
 - new-qc-tools: affinity, relations, tree, matrix, arrow, pdpc, matrix-data
 - sampling-distributions: common, t, chi-square, f

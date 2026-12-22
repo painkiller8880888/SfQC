@@ -424,7 +424,7 @@ test('retired legacy URLs stay not-found after a full document load and reload',
 })
 
 test('the other included lesson overview and section URLs survive a full document reload', async () => {
-  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 13)
+  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 14)
   const server = await createAppTestServer()
   try {
     for (const { lesson, sectionId } of otherIncludedLessonRoutes) {
@@ -720,9 +720,9 @@ test('integrated learning map renders all registry lessons in five categories wi
     assert.equal(buttons.length, 34)
     assert.equal(new Set(ids).size, 34)
     assert.deepEqual([...ids].sort(), lessonRegistry.lessons.map((lesson) => lesson.lessonId).sort())
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 14)
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 20)
-    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 20)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 15)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 19)
+    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 19)
     assert.equal(app.host.querySelector('.map-selection').textContent.includes('おすすめの学習順を示しません'), true)
     assert.equal(app.host.querySelectorAll('.map-domain-grid svg').length, 0)
     assert.equal(buttonFor(app.host, '配置編集'), undefined)
@@ -2994,13 +2994,13 @@ test('course practice presents five categories, records one valid judgment, and 
 
     await click(linkFor(app.host, '進捗'))
     const categoryRows = [...app.host.querySelectorAll('.progress-subsection li')]
-    assert.equal(categoryRows.length, 26)
+    assert.equal(categoryRows.length, 28)
     const statisticsRows = categoryRows.filter((row) => /^(平均と偏差|データの変換|不偏分散|総合|分散と標準偏差)：/u.test(row.textContent))
     const ratioRows = categoryRows.filter((row) => /^(分母と比の意味|割合からの逆算|件数と率の比較|単位率と換算|計算条件と報告)：/u.test(row.textContent))
     assert.equal(statisticsRows.length, 5)
     assert.equal(ratioRows.length, 5)
     assert.match(statisticsRows[0].textContent, /0\/1回 · 正答率 0%/u)
-    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 25)
+    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 27)
     assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
       'answering a question must not mark the lesson manually complete')
   } finally {
@@ -3703,7 +3703,7 @@ test('registered ratio and statistics questions save first grades to progress an
     assert.match(progressRows.find((row) => row.startsWith('分母と比の意味：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('件数と率の比較：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('平均と偏差：')), /1\/1回 · 正答率 100%/u)
-    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 23)
+    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 25)
 
     await click(linkFor(app.host, 'データ管理'))
     const originalCreateObjectURL = URL.createObjectURL
@@ -4544,8 +4544,8 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     assert.match(mapOrder[7], /^役割の同定/u)
     assert.match(mapOrder[8], /^平均と偏差/u)
     assert.match(mapOrder[9], /^データの変換/u)
-    assert.deepEqual(mapOrder.slice(-11).map((row) => row.split('：')[0]), [
-      '比例配分', '確率の使い分けの判断', '確率の計算', '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算',
+    assert.deepEqual(mapOrder.slice(-13).map((row) => row.split('：')[0]), [
+      '比例配分', '確率の使い分けの判断', '確率の計算', '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算', '定理の条件判断', '標準化と標準誤差',
     ])
     assert.equal(buttonFor(app.host, '学習マップ順').getAttribute('aria-pressed'), 'true')
 
@@ -4559,7 +4559,7 @@ test('progress view toggles between map order and stable lowest-accuracy order',
       '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
       '数え方の判断', '順列・組合せの計算', '役割の同定',
       '誤差の原因', '抽出方式', '比例配分', '確率の使い分けの判断', '確率の計算',
-      '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算',
+      '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算', '定理の条件判断', '標準化と標準誤差',
     ])
 
     await click(buttonFor(app.host, '学習マップ順'))
@@ -4721,6 +4721,47 @@ test('normal exercises clear edited grades and restore nested review state', asy
       assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY),saved)
       if (!independent) assert.equal(saved,null)
     }
+  } finally { Math.random=random; await app.close() }
+})
+
+test('LLN figures and numeric practice preserve state across review and regeneration', async () => {
+  const app=await createHarness({viewportWidth:320,viewportHeight:820})
+  const {window}=app.dom
+  const random=Math.random
+  Math.random=()=>0.2
+  try {
+    await app.remountAt('#/lesson/law-large-numbers-clt/sampling-distribution')
+    const figure=app.host.querySelector('.lln-figure:has(select)')
+    const select=figure.querySelector('select')
+    await act(async()=>{select.value='30';select.dispatchEvent(new window.Event('change',{bubbles:true}))})
+    assert.match(figure.textContent,/標準化平均の理論平均0、分散1/u)
+    await click(figure.querySelector('button'))
+    assert.equal(select.value,'1')
+    await app.remountAt('#/course/law-large-numbers-clt/practice')
+    const card=()=>app.host.querySelector('.ds-practice-question[data-practice-category="1"]')
+    const instance=generateLessonExercise('law-large-numbers-clt',card().dataset.exerciseId,Number(card().dataset.practiceSeed))
+    const answer=getExerciseGradingData(instance).evaluation.answers[0].expected
+    const submit=()=>act(async()=>card().querySelector('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})))
+    await changeTextInput(window,card().querySelector('input[type="text"]'),answer)
+    await submit()
+    assert.match(card().querySelector('.ds-exercise-feedback').textContent,/正解/u)
+    const saved=window.localStorage.getItem(PRACTICE_RESULTS_KEY)
+    await click(card().querySelector('.ds-practice-question-heading a[href*="clt-statement"]'))
+    await settleEffects(window)
+    await click(app.host.querySelector('a[href*="normal-distribution/normal-model"][data-nav-intent="review"]'))
+    await settleEffects(window)
+    for(let i=0;i<2;i++) {
+      await click(app.host.querySelector('.return-navigation a[data-nav-intent="return"]'))
+      await settleEffects(window)
+    }
+    assert.match(card().querySelector('.ds-exercise-feedback').textContent,/正解/u)
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY),saved)
+    const key=()=>[card().dataset.exerciseId,card().dataset.practiceSeed]
+    const previous=key()
+    await click(buttonFor(card(),'この問題を入れ替える'))
+    assert.notDeepEqual(key(),previous)
+    await click(buttonFor(app.host,'別の問題にする（すべて）'))
+    assert.equal(window.localStorage.getItem(PRACTICE_RESULTS_KEY),saved)
   } finally { Math.random=random; await app.close() }
 })
 

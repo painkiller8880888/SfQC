@@ -15,6 +15,7 @@ import { RandomVariablesProcessVariance, RandomVariablesUniformDensity } from '.
 import { PoissonExposure, PoissonApproximation } from './poisson-figures'
 import { BinomialProbabilities, BinomialSequences } from './binomial-figures'
 import { NormalDensityFigure, NormalStandardFigure, NormalRegionFigure, NormalShapeFigure } from './normal-figures'
+import { RunningMeanFigure, CltHistogramFigure } from './lln-figures'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -23,6 +24,8 @@ export function FigureRef({ lesson, figureId }: Props) {
   const figure = lesson.figures.find((item) => item.figureId === figureId)
 
   if (!figure) return <p>参照先の図が見つかりません。</p>
+  if (figure.rendererRef === 'code:lln-running') return <RunningMeanFigure description={figure.altText} />
+  if (figure.rendererRef === 'code:clt-histogram') return <CltHistogramFigure description={figure.altText} />
   if (figure.rendererRef === 'code:normal-density') return <NormalDensityFigure description={figure.altText} />
   if (figure.rendererRef === 'code:normal-standardize') return <NormalStandardFigure description={figure.altText} />
   if (figure.rendererRef === 'code:normal-regions') return <NormalRegionFigure description={figure.altText} />
