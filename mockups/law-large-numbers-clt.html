@@ -225,7 +225,7 @@
     </details>
 
     <div class="exercise-card" id="ex1a-card">
-      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：試行回数と標本平均のばらつき</span></span>
+      <span class="exercise-label">演習 1A<span class="exercise-skill">判断：標本サイズと標準誤差の大小</span></span>
       <p class="exercise-prompt" id="ex1a-heading" tabindex="-1">独立同分布で、母標準偏差が有限かつ正の値である母集団から、標本サイズ n = 10 の場合と n = 40 の場合で、それぞれ標本平均を計算します。この 2 つの標本平均が理論上もつ標準偏差（標準誤差）の大小と、その理由の両方が正しいものを選んでください。</p>
       <ul class="choice-list" id="ex1a-choices"></ul>
       <div class="action-row">
@@ -343,13 +343,13 @@
       <div class="ctl-label">標本サイズ n</div>
       <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig2-n"></div>
       <div id="clt-plot" class="dens"></div>
-      <div class="legend-row"><span><span class="sw curve-sw"></span>N(0, 1) の密度</span><span><span class="sw bar-sw"></span>Z<sub>n</sub> のヒストグラム（10,000 回のシミュレーション）</span><span><span class="sw edge-sw"></span>範囲外の値を含む端のビン</span></div>
+      <div class="legend-row"><span><span class="sw curve-sw"></span>N(0, 1) の密度</span><span><span class="sw bar-sw"></span>Z<sub>n</sub> のヒストグラム（区間内の件数のみで計算。10,000 回のシミュレーション）</span><span><span class="sw edge-sw"></span>範囲外の値が存在する端のビン（件数は棒の高さに含まない）</span></div>
       <div class="stepper-display" id="clt-display" style="margin-top:12px;"></div>
       <div class="ctl-row"><button class="btn ghost" type="button" onclick="cltSet(2)">初期状態に戻す</button></div>
-      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は0以上の値しかとらないため、Zₙ の理論上の下限は −μ√n÷σ で、n が大きいほど−4より小さくなり得ます。範囲外の値は左右どちらでも生じ得ますが、このシード・回数では右側に偏って現れており、縞模様で左右を区別して表示します（今回のシミュレーションでの実際の件数は表示欄で確認できます）。図の操作で得られた表示は保存されません。</div>
+      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は0以上の値しかとらないため、Zₙ の理論上の下限は −μ√n÷σ で、n が大きいほど−4より小さくなり得ます。範囲外の値は左右どちらでも生じ得ますが、このシード・回数では右側に偏って現れており、端のビンは縞模様で範囲外の存在を示すだけで、その件数は棒の高さ（区間内の件数のみで計算）には含めていません。範囲外の実際の件数は表示欄で別途確認できます。図の操作で得られた表示は保存されません。</div>
     </div>
 
-    <p>この指数分布という 1 つの偏った母集団で確かめた「n を大きくすると Z<sub>n</sub> の分布が標準正規分布に近づく」という性質は、母集団の分布の形がどんな形（左右非対称な形や、他の偏った形）であっても成り立ちます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形（偏りの大きさなど）によって変わります。</p>
+    <p>この指数分布という 1 つの偏った母集団で確かめた「n を大きくすると Z<sub>n</sub> の分布が標準正規分布に近づく」という性質は、母集団の分布の形がどんな形（左右非対称な形や、左右対称な形も含む）であっても成り立ちます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形によって変わり、左右非対称かどうかだけでは決まりません。まれにしか起きない値の頻度や、その値の大きさ（分布の裾の重さ）なども影響します。どの確率をどの程度の精度で近似したいかによっても、十分とみなせる n は変わります。</p>
     <details class="more-precise">
       <summary>もっと正確に：母分散が有限かつ正であることの必要性</summary>
       <p>母分散 σ² が存在しない（無限大になる）分布や、σ² ＝ 0（確率変数が定数）の分布では、この形の中心極限定理は成り立ちません。σ² ＝ 0 のときは標準化の式の分母が 0 になり、定義できません。</p>
@@ -523,8 +523,8 @@
     <li><strong>独立演習の要否</strong>：設けることを提案します。理由：到達点が「独立同分布・有限な期待値/分散など採用する定理の条件を明示し、個々の観測値が正規分布になるという誤解や一律のn閾値を避ける」であり、値を変えた再演習が必要なため。カテゴリ案は「大数の法則・中心極限定理の条件判断」（選択式、4事例：条件①が崩れる場面／条件②（有限性）が崩れる場面／個々の観測値と標本平均の混同／n=30等の一律基準の誤り）と「標準化・標準誤差の計算」（数値入力4問：標準誤差の算出、標準化した値の算出、σが未知の場合の注意喚起を問わない範囲での計算）。本実装の seed 生成では、μ・σ・n を変えた入力を想定。</li>
     <li><strong>前提</strong>：registry・前提マップの既存宣言どおり <code>random-variables</code>・<code>descriptive-statistics</code> の単元前提で変更なし。本文で使う既存節は <code>random-variables#expectation</code>・<code>random-variables#variance</code>・<code>descriptive-statistics#mean</code>・<code>descriptive-statistics#standard-deviation</code>。<code>normal-distribution</code> は Issue の指定どおり第3節の比較・任意復習（<code>optionalReviews</code> の候補）に留め、必須前提にはしていません。前提・任意復習の宣言変更は本実装（#170）で §2.4・§8.2 に沿って registry・前提マップ・curriculumRevision と照合して扱います（モックでは宣言を変更しません）。</li>
     <li><strong>数値入力と誤答ヒント</strong>：#159 の numericErrorHint 契約を使う想定で、問題別の中立な確認箇所（標準誤差を計算したか、合計をnで割ったか、標準化の符号）と復習先を示し、正答・完成した途中式は自動表示しません。</li>
-    <li><strong>コード描画</strong>：図1（折れ線、SVG。nを変えると40回分の標本平均の系列と母平均の破線を表示）と図2（ヒストグラムと密度曲線の重ね描き、SVG。nを変えるとZ_nのヒストグラムの形が変わる）はすべてコード描画です。図の内容は表示欄の式・本文の表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です（registry の figure 定義案：<code>lln-repeated-mean</code>・<code>clt-standardized-histogram</code>、kind: 'cartesian'）。</li>
-    <li><strong>節内演習</strong>：計9問。第1節＝1A（判断：試行回数と散らばり）と1B（計算：標本平均）。第2節＝2A（判断：大数の法則の条件）と2B（判断：言い切り方）。第3節＝3A（計算：標準化）と3B（判断：中心極限定理の条件）。第4節＝4A（判断：標本分布と元の分布の区別）。第5節＝5A（判断：誤解①の指摘）。計算と判断を別の到達点として確かめるため、節ごとに2枠（4節のみ1枠）です（§2.3）。</li>
+    <li><strong>コード描画</strong>：図1（折れ線、SVG。1本の観測列（200個）について標本サイズn＝1〜200の累積標本平均を常に全区間表示し、選んだnの位置を縦の目印線と点で示す。母平均の破線も表示）と図2（ヒストグラムと密度曲線の重ね描き、SVG。nを変えるとZ_nのヒストグラムの形が変わる）はすべてコード描画です。図の内容は表示欄の式・本文の表でも分かります。本実装では <code>src/figures/</code> にレンダラーを置く想定です（registry の figure 定義案：<code>lln-cumulative-mean</code>・<code>clt-standardized-histogram</code>、kind: 'cartesian'）。</li>
+    <li><strong>節内演習</strong>：計8問。第1節＝1A（判断：標準誤差の大小）と1B（計算：標本平均）。第2節＝2A（判断：大数の法則の条件）と2B（判断：言い切り方）。第3節＝3A（計算：標準化）と3B（判断：中心極限定理の条件）。第4節＝4A（判断：標本分布と元の分布の区別）。第5節＝5A（判断：誤解①の指摘）。計算と判断を別の到達点として確かめるため、節ごとに2枠（4節・5節は1枠）です（§2.3）。</li>
     <li><strong>未検証</strong>：Chrome / Browser Use での 1280px/320px・Light/Dark の表示、キーボード操作・可視フォーカス、図の線・枠のコントラスト実測、ローカルの build/test（担当：所有者または指定担当。対象：このモックのコミット SHA、1280/320px × Light/Dark、初期化・境界（n の切り替え）・復習復帰・可視フォーカス）。本モックはモック作成者がコード上で確認したのみで、実画面は未確認です。</li>
     <li><strong>本モックで扱わないもの</strong>：registry の included 化、正式ルート・履歴・保存、revision と curriculumRevision の更新、前提・任意復習の宣言変更、標本分布の厳密な性質（標本分散の不偏性の証明など、#147 の横断整理・sampling-distributions 単元の範囲）、t分布・カイ二乗分布・F分布（sampling-distributions 単元の範囲）。</li>
   </ul>
@@ -537,28 +537,35 @@ const SECTION_LABEL={'repeated-mean':'第1節「反復試行と標本平均」',
 const EXT_LABEL={'random-variables#expectation':'前提「確率変数：期待値」','random-variables#variance':'前提「確率変数：分散と標準偏差」','descriptive-statistics#mean':'前提「基本統計量：平均」','descriptive-statistics#standard-deviation':'前提「基本統計量：標準偏差」','normal-distribution#standardization':'任意復習「正規分布：標準化」'};
 const EXT_SECTION_ID={'random-variables#variance':'prereq-random-variables-variance'};
 const S='law-large-numbers-clt#';
-function sectionReturnBar(sectionId){
+function sectionReturnBarEl(sectionId){
   const sec=document.getElementById(sectionId);
   let bar=sec.querySelector('.section-return');
   if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
   return bar;
 }
+function refreshSectionBar(sectionId){
+  const entriesHere=returnStack.filter(e=>e.sectionId===sectionId);
+  const bar=sectionReturnBarEl(sectionId);
+  if(entriesHere.length===0){bar.classList.remove('show');return;}
+  const depth=returnStack.length;
+  const count=entriesHere.length;
+  const label=count>1?`演習の途中から、この節を経由する復習を${count}件行っています（全体で${depth}段階目）。`:(returnStack[returnStack.length-1]&&returnStack[returnStack.length-1].sectionId===sectionId&&depth>1?`演習の途中から、${depth}段階目の復習をしています。`:'演習の途中から復習しています。');
+  bar.innerHTML=label+'<button class="btn" type="button" onclick="returnToExercise()">前の画面に戻る</button>';
+  bar.classList.add('show');
+}
 function goReview(exId,sectionId){
   const entry={exId,sectionId};if(exId==='ie')entry.caseIndex=curCase;
   returnStack.push(entry);
-  const bar=sectionReturnBar(sectionId);
-  const depth=returnStack.length;
-  bar.innerHTML=(depth>1?`演習の途中から、${depth}段階目の復習をしています。`:'演習の途中から復習しています。')+'<button class="btn" type="button" onclick="returnToExercise()">前の画面に戻る</button>';
-  bar.classList.add('show');const h=document.getElementById(sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+  refreshSectionBar(sectionId);
+  const h=document.getElementById(sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
 }
 function returnToExercise(){
   if(returnStack.length===0)return;
   const entry=returnStack.pop();
-  sectionReturnBar(entry.sectionId).classList.remove('show');
+  refreshSectionBar(entry.sectionId);
   if(returnStack.length>0){
     const prev=returnStack[returnStack.length-1];
-    const bar=sectionReturnBar(prev.sectionId);
-    bar.classList.add('show');
+    refreshSectionBar(prev.sectionId);
     const h=document.getElementById(prev.sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
     return;
   }
@@ -597,7 +604,7 @@ function resetNum(id){const inp=document.getElementById(id+'-input');inp.value='
 const EX={
  ex1a:{choices:[
   {t:'n=10の標本平均の方が標準誤差（理論上の標準偏差）が大きい。標準誤差は σ÷√n であり、n が小さいほど大きくなる',ok:true},
-  {t:'n=40の標本平均の方が標準誤差が大きい。標本サイズが大きいほど、合計する値の個数が増えて標準誤差が大きくなる',fb:'この選択肢は、標本サイズと標準誤差の関係を逆にしています。標本平均は「合計」ではなく「平均」であり、標準誤差 σ÷√n は n が大きいほど小さくなることを確かめてください。',refs:[S+'repeated-mean']},
+  {t:'n=40の標本平均の方が標準誤差が大きい。標本サイズが大きいほど、合計する値の個数が増えて標準誤差が大きくなる',fb:'この選択肢は、標本平均を「合計」のように扱っています。標準誤差の式 σ÷√n に戻り、nが大きくなると分母がどう変化するかを確かめてください。',refs:[S+'repeated-mean']},
   {t:'どちらも同じ標準誤差になる。母平均と母標準偏差は変わらないので、標準誤差も変わらない',fb:'この選択肢は、母集団の標準偏差と、標本平均の標準誤差を同じものとして扱っています。標準誤差 σ÷√n は標本サイズ n によって変わることを確かめてください。',refs:[S+'repeated-mean']},
   {t:'比べられない。異なるnの標本平均どうしは、単位が異なるため直接比較できない',fb:'この選択肢は、標本平均の単位がnによって変わるとしています。標本平均の単位は、元の観測値（この例ではg）と同じであることを確かめてください。',refs:[S+'repeated-mean']}]},
  ex2b:{choices:[{t:'n = 400 という数字だけでは、どの程度50 gに近い値になりやすいかは判断できない。母標準偏差の大きさなど他の情報も必要になる',ok:true},
@@ -607,7 +614,7 @@ const EX={
  ex2a:{choices:[{t:'独立同分布でありさえすれば使える。母平均が有限かどうかは関係ない',fb:'この選択肢は、母平均が有限であるという条件を省いています。母平均が無限大や未定義になる分布では、大数の法則の主張自体が成り立たないことを確かめてください。',refs:[S+'law-of-large-numbers']},
   {t:'独立同分布で、かつ母平均が有限な値として存在する場面でのみ使える。どちらか一方が欠けていれば使えない',ok:true},
   {t:'母平均が有限でありさえすれば使える。独立同分布かどうかは関係ない',fb:'この選択肢は、独立同分布であるという条件を省いています。観測値どうしが強く依存している場合、標本平均が母平均に近づくとは限らないことを確かめてください。',refs:[S+'law-of-large-numbers']},
-  {t:'どんな確率変数の列にも、常に使える',fb:'この選択肢は、大数の法則に条件がないとしています。独立同分布であることと、母平均が有限であることの両方が必要であることを確かめてください。',refs:[S+'law-of-large-numbers']}]},
+  {t:'どんな確率変数の列にも、常に使える',fb:'この選択肢は、大数の法則に条件がないとしています。この単元の本文で確かめた条件を、もう一度見直してください。',refs:[S+'law-of-large-numbers']}]},
  ex3b:{choices:[{t:'使える。母分散がいくつであっても、標本サイズを大きくすれば標準化できる',fb:'この選択肢は、母分散の有限性を条件から外しています。標準化の式 (X̄_n − μ)÷(σ÷√n) の分母に σ が含まれることを確かめてください。',refs:[S+'clt-statement']},
   {t:'使える。母分散の代わりに標本分散を使えば、常に標準正規分布に近づく',fb:'この選択肢は、母分散が無限大である問題を、別の指標に置き換えて解決するとしています。この教材で扱う通常の中心極限定理の前提に、母分散が有限であることが含まれることを確かめてください。',refs:[S+'clt-statement']},
   {t:'独立同分布でさえあれば、母分散に関係なく使える',fb:'この選択肢は、母分散に関する条件を独立同分布の条件に含めています。独立同分布であることと、母分散が有限かつ正であることは、別々に確かめる条件であることを確かめてください。',refs:[S+'clt-statement']},
@@ -698,9 +705,9 @@ function cltRender(){
   const theoryMinZ=-POP_MU*Math.sqrt(cltN)/POP_SIGMA;
   const canBeBelowNeg4=theoryMinZ<-4;
   const parts=[];
-  if(lowOOR>0)parts.push(`左側（Zₙ<−4）の ${lowOOR} 件（${(lowOOR/zs.length*100).toFixed(1)}%）`);
-  if(highOOR>0)parts.push(`右側（Zₙ≥4）の ${highOOR} 件（${(highOOR/zs.length*100).toFixed(1)}%）`);
-  const edgeNote=parts.length>0?`<br>今回のシミュレーションでは、${parts.join('・')}が、縞模様で示す端のビンに含まれています。`:'<br>今回のシミュレーションでは、範囲外（|Zₙ|≥4）の値はありませんでした。';
+  if(lowOOR>0)parts.push(`左側（Zₙ<−4）の ${lowOOR} 件（${(lowOOR/zs.length*100).toFixed(2)}%）`);
+  if(highOOR>0)parts.push(`右側（Zₙ≥4）の ${highOOR} 件（${(highOOR/zs.length*100).toFixed(2)}%）`);
+  const edgeNote=parts.length>0?`<br>今回のシミュレーションでは、${parts.join('・')}が範囲外でした（別集計。棒の高さには含まれません）。縞模様の端のビンは、範囲外の値が存在することを示す印であり、棒の高さは区間内の件数のみで計算しています。`:'<br>今回のシミュレーションでは、範囲外（|Zₙ|≥4）の値はありませんでした。';
   const theoryNote=canBeBelowNeg4?`<br>この n ＝ ${cltN} では、理論上 Zₙ がとり得る最小値は −μ√n÷σ ＝ ${fmt(theoryMinZ,2)} で、−4 を下回り得ます（この母集団は0以上の値しかとらないため）。今回のシミュレーションで左側の件数が0でも、別のシミュレーションでは左側にも範囲外の値が生じ得ます。`:`<br>この n ＝ ${cltN} では、理論上 Zₙ がとり得る最小値は −μ√n÷σ ＝ ${fmt(theoryMinZ,2)} で、−4 を下回ることはありません（左側の範囲外は理論上起こり得ません）。`;
   document.getElementById('clt-display').innerHTML=`n ＝ ${cltN}（母集団は指数分布（偏った分布）、母平均${POP_MU}・母標準偏差${POP_SIGMA}）<br>シミュレーションでの Zₙ の平均 ${fmt(mean,3)}・標準偏差 ${fmt(sd,3)}（標準正規分布は平均0・標準偏差1）<br>縦軸（密度）・横軸（Zₙ）の範囲は n によらず共通です。${edgeNote}${theoryNote}`;
 }
@@ -737,12 +744,12 @@ const ITEMS=[
  {label:'判断4',cat:'大数の法則・中心極限定理の条件判断',
   prompt:'ある教材が「標本サイズが30を超えれば、どんな母集団の分布でも中心極限定理による近似は常に十分な精度になる」と説明しているとします。この説明について、判断と理由の両方が正しいものを選んでください。',
   ex:{choices:[
-   {t:'正しい説明である。統計学ではn＝30が近似の十分性を保証する基準として定められている',fb:'この選択肢は、n＝30を万能な基準としています。必要なnの大きさは元の分布の偏りの程度によって異なり、この教材では一律の基準を設けないことを確かめてください。',refs:[S+'misconceptions']},
-   {t:'正しい説明である。ただし正規分布からの標本だけに当てはまる',fb:'この選択肢は、適用対象を正規分布に限定しています。中心極限定理は元の分布の形によらずに成り立つ一方、必要なnの大きさが分布の偏りで変わることが論点です。',refs:[S+'misconceptions']},
-   {t:'言い過ぎである。必要なnの大きさは元の分布の偏りの程度によって異なり、一律の基準はない',ok:true},
+   {t:'正しい説明である。統計学ではn＝30が近似の十分性を保証する基準として定められている',fb:'この選択肢は、n＝30を万能な基準としています。必要なnの大きさは元の分布の形によって異なり、この教材では一律の基準を設けないことを確かめてください。',refs:[S+'misconceptions']},
+   {t:'正しい説明である。ただし正規分布からの標本だけに当てはまる',fb:'この選択肢は、適用対象を正規分布に限定しています。中心極限定理は元の分布の形によらずに成り立つ一方、必要なnの大きさが分布の形で変わることが論点です。',refs:[S+'misconceptions']},
+   {t:'言い過ぎである。必要なnの大きさは元の分布の形によって異なり、一律の基準はない',ok:true},
    {t:'言い過ぎである。中心極限定理はどんなnでも近似にならないため',fb:'この選択肢は、中心極限定理そのものが近似にならないとしています。n → ∞ の極限では近似が正規分布に近づいていくこと自体は成り立ちます（1つnを増やすたびに単調によくなるとは限りませんが）。問題は一律の基準がないという点です。',refs:[S+'misconceptions']}]},
-  steps:['中心極限定理が述べるのは、n → ∞ の極限で近似が正規分布に近づいていくことであり、nを1つ増やすたびに近似が単調によくなっていくことではありません。','例えば公平なコイン（表を1・裏を0とする）では、標準化した標本平均が z＝0.1 以下になる累積確率は、n＝1で0.50、n＝2で0.75ですが、標準正規分布でのこの値（約0.54）と比べると、n＝2の方がn＝1よりもかえって離れています。','具体的にどのくらいのnで十分な精度になるかは、母集団の分布の偏りの程度によって変わり、この教材では、n＝30のような一律の基準は設けません。'],
-  summary:'「nが一定数を超えれば必ず近似が十分」という一律の基準がなく、近似の精度はnの増加に対して単調に改善するとは限らないことを確かめました。'},
+  steps:['中心極限定理が述べるのは、n → ∞ の極限で近似が正規分布に近づいていくことであり、nを1つ増やすたびに近似が単調によくなっていくことではありません。','例えば公平なコイン（表を1・裏を0とする）では、標準化した標本平均が z＝0.1 以下になる累積確率は、n＝1で0.50、n＝2で0.75ですが、標準正規分布でのこの値（約0.54）と比べると、n＝2の方がn＝1よりもかえって離れています。','必要なnの大きさは、分布が左右非対称かどうかだけで決まるわけではありません。例えば左右対称な母集団（0を確率0.9999、±1を各0.00005で取る）でも、n＝100で標本平均がちょうど0になる確率が約99%あるため、標準化した平均の0での累積確率は標準正規分布の値（0.5）から約0.495も離れます。まれにしか起きない値の頻度や大きさ（分布の裾の重さ）、どの確率をどの程度の精度で近似したいかによっても、必要なnは変わります。この教材では、n＝30のような一律の基準は設けません。'],
+  summary:'「nが一定数を超えれば必ず近似が十分」という一律の基準がなく、必要なnの大きさは分布の非対称性だけでなく、まれな値を含む分布の形にも依存することを確かめました。'},
  {label:'計算1',cat:'標準化・標準誤差の計算',
   prompt:'独立同分布に従う母集団の母平均は100、母標準偏差は10です。n＝25個の標本平均の標準誤差（標本平均の標準偏差）を求めてください。',
   label2:'σ÷√n =',unit:'（整数で入力できます）',ans:2,maxDecimals:0,
@@ -788,7 +795,7 @@ function checkIeNum(){
   else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
 }
 function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
-function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');const ieEntries=returnStack.filter(e=>e.exId==='ie');if(ieEntries.length>0){returnStack=returnStack.filter(e=>e.exId!=='ie');ieEntries.forEach(e=>sectionReturnBar(e.sectionId).classList.remove('show'));}renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');const ieEntries=returnStack.filter(e=>e.exId==='ie');if(ieEntries.length>0){returnStack=returnStack.filter(e=>e.exId!=='ie');const affectedSections=[...new Set(ieEntries.map(e=>e.sectionId))];affectedSections.forEach(refreshSectionBar);}renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
 
 ['ex1a','ex2a','ex2b','ex3b','ex4a','ex5a'].forEach(id=>renderChoice(id));
 llnRender();cltRender();caseButtons();renderCase();
