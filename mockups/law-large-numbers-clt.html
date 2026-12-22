@@ -150,6 +150,7 @@
   .dens .curve.alt { stroke: var(--color-text-muted); stroke-width: 2; stroke-dasharray: 5 3; }
   .dens .bar { fill: var(--color-primary-bg); stroke: var(--fig-path); stroke-width: 1.5; }
   .dens .bar.edge { fill: url(#edgeHatch); stroke: var(--fig-path); stroke-width: 1.5; stroke-dasharray: 2 2; }
+  .dens .edge-marker { fill: var(--color-error); stroke: var(--color-bg-secondary); stroke-width: 0.75; }
   .dens .axis { stroke: var(--fig-line); stroke-width: 1.5; }
   .dens text { fill: var(--color-text-secondary); font-size: 11px; font-family: var(--font-sans); }
   .legend-row { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; font-size:12.5px; color:var(--color-text-secondary); margin-top:6px; }
@@ -157,6 +158,7 @@
   .sw.curve-sw { background:transparent; border:none; border-bottom:3px solid var(--fig-path); height:0; }
   .sw.bar-sw { background:var(--color-primary-bg); border:1.5px solid var(--fig-path); }
   .sw.edge-sw { background:repeating-linear-gradient(45deg, var(--color-primary-bg), var(--color-primary-bg) 3px, var(--color-bg-tertiary) 3px, var(--color-bg-tertiary) 6px); border:1.5px solid var(--fig-path); }
+  .sw.marker-sw { background:transparent; border:none; width:auto; }
   .range-row { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; font-size:13.5px; margin-top:8px; }
   .range-row input[type=range] { width: min(240px, 60vw); }
   .range-row input[type=range]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
@@ -320,12 +322,12 @@
   <h2 class="section-title" tabindex="-1">3. 中心極限定理：標準化した和・平均の分布の近似</h2>
   <p class="section-question">標本平均を標準化した値の分布の形は、n が大きくなるとどんな形に近づいていくのでしょうか？</p>
   <div class="section-body">
-    <p>大数の法則は標本平均が「どこに近づくか」を述べますが、中心極限定理（CLT）は、標本平均を母平均に合わせて標準化した値の分布が「どんな形に近づくか」を述べます。標本平均 X̄<sub>n</sub> そのものの分布（標準化していないもの）は、大数の法則が述べる通り、n を大きくするにつれて母平均 μ の一点に集中していき、特定の形には近づきません。「どんな形に近づくか」を問えるのは、中心を μ に合わせ、広がりを標準誤差 σ÷√n で割って一定のスケールにそろえた Z<sub>n</sub> だけです。ここでも、まず条件を確かめます。</p>
+    <p>大数の法則は標本平均が「どこに近づくか」を述べますが、中心極限定理（CLT）は、標本平均を母平均に合わせて標準化した値の分布が「どんな形に近づくか」を述べます。標本平均 X̄<sub>n</sub> そのものの分布（標準化していないもの）は、n → ∞ という<strong>極限</strong>では、大数の法則が述べる通り母平均 μ の一点に集中する分布（退化分布）になり、特定の形には近づきません。これに対して、<strong>有限の n</strong> で X̄<sub>n</sub> がどんな分布に従うかは、元の母集団の分布によって決まります（例えば、独立な正規母集団からの標本であれば、X̄<sub>n</sub> は n の値によらず厳密に正規分布に従います）。「極限でどんな形に近づくか」を問えるのは、X̄<sub>n</sub> 自体ではなく、中心を μ に合わせ、広がりを標準誤差 σ÷√n で割って一定のスケールにそろえた Z<sub>n</sub> です。ここでも、まず条件を確かめます。</p>
     <div class="formula-block">① X<sub>1</sub>, X<sub>2</sub>, … は、互いに独立で同じ分布に従う（独立同分布）
 ② 母平均 μ と、有限かつ正の母分散 σ² ＞ 0 が存在する
 　→ 標準化した標本平均 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) の分布は、
 　　n → ∞ のとき標準正規分布 N(0, 1) に近づく（元の分布の形によらない）</div>
-    <p>標準化の式 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) は、normal-distribution で確かめた標準化 Z ＝ (X − μ) ÷ σ と同じ考え方です。違うのは、ここでの「標準偏差」が X̄<sub>n</sub> 自身の標準偏差 σ ÷ √n（標準誤差と呼ばれます）になっている点です。有限の n で標本平均 X̄<sub>n</sub> 自体を近似的に正規分布 N(μ, σ²/n) に従うものとして扱う場合も、この近似分布の分散 σ²/n は n によって変わります（n が大きいほど分散は小さくなります）。これは Z<sub>n</sub> の分布が標準正規分布 N(0, 1) という固定された分布に近づくのとは違う視点で、X̄<sub>n</sub> 自体のスケールで近似を考えるときの表し方です。</p>
+    <p>標準化の式 Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) は、normal-distribution で確かめた標準化 Z ＝ (X − μ) ÷ σ と同じ考え方です。違うのは、ここでの「標準偏差」が X̄<sub>n</sub> 自身の標準偏差 σ ÷ √n（標準誤差と呼ばれます）になっている点です。有限の n で X̄<sub>n</sub> 自体がどんな分布に従うかを考えるとき、母集団が正規分布であれば、X̄<sub>n</sub> は近似ではなく厳密に正規分布 N(μ, σ²/n) に従います（例えば図1の設定、母平均50 g・母標準偏差2 gの正規母集団なら、X̄<sub>n</sub> は各 n で厳密に N(50, 4/n) に従います）。母集団が正規分布でない場合は、X̄<sub>n</sub> が厳密に正規分布に従うとは限りませんが、n が十分大きければ近似的に N(μ, σ²/n) に従うとみなせることが多く、この近似分布の分散 σ²/n も n によって変わります（n が大きいほど分散は小さくなります）。これは、Z<sub>n</sub> の分布が n → ∞ で標準正規分布 N(0, 1) という固定された分布に収束するという話とは別の視点で、有限の n における X̄<sub>n</sub> 自体のスケールでの近似・厳密な分布を考えるときの表し方です。</p>
     <p>この節の見出しにある「和」の標準化は、同じ Z<sub>n</sub> を、和 S<sub>n</sub> ＝ X<sub>1</sub> ＋ X<sub>2</sub> ＋ … ＋ X<sub>n</sub> を使って書き換えたものです。X̄<sub>n</sub> ＝ S<sub>n</sub> ÷ n なので、E[S<sub>n</sub>] ＝ nμ・分散 ＝ nσ² となり、Z<sub>n</sub> ＝ (X̄<sub>n</sub> − μ) ÷ (σ ÷ √n) を S<sub>n</sub> で表すと Z<sub>n</sub> ＝ (S<sub>n</sub> − nμ) ÷ (σ√n) になります。分子・分母を n で割ると元の式に戻ることから、2 つの式は同じ Z<sub>n</sub> を指す同値な表し方であることが確かめられます。</p>
     <table class="data-table">
       <caption>標準化の対応（1 個の観測値と、n 個の標本平均）</caption>
@@ -343,10 +345,10 @@
       <div class="ctl-label">標本サイズ n</div>
       <div class="pick" role="group" aria-label="標本サイズ n の選択" id="fig2-n"></div>
       <div id="clt-plot" class="dens"></div>
-      <div class="legend-row"><span><span class="sw curve-sw"></span>N(0, 1) の密度</span><span><span class="sw bar-sw"></span>Z<sub>n</sub> のヒストグラム（区間内の件数のみで計算。10,000 回のシミュレーション）</span><span><span class="sw edge-sw"></span>範囲外の値が存在する端のビン（件数は棒の高さに含まない）</span></div>
+      <div class="legend-row"><span><span class="sw curve-sw"></span>N(0, 1) の密度</span><span><span class="sw bar-sw"></span>Z<sub>n</sub> のヒストグラム（区間内の件数のみで計算。10,000 回のシミュレーション）</span><span><span class="sw edge-sw"></span>範囲外の値が存在する端のビン（件数は棒の高さに含まない）</span><span><span class="sw marker-sw"></span>▲ 範囲外の値がある印（棒の高さとは無関係に表示）</span></div>
       <div class="stepper-display" id="clt-display" style="margin-top:12px;"></div>
       <div class="ctl-row"><button class="btn ghost" type="button" onclick="cltSet(2)">初期状態に戻す</button></div>
-      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は0以上の値しかとらないため、Zₙ の理論上の下限は −μ√n÷σ で、n が大きいほど−4より小さくなり得ます。範囲外の値は左右どちらでも生じ得ますが、このシード・回数では右側に偏って現れており、端のビンは縞模様で範囲外の存在を示すだけで、その件数は棒の高さ（区間内の件数のみで計算）には含めていません。範囲外の実際の件数は表示欄で別途確認できます。図の操作で得られた表示は保存されません。</div>
+      <div class="fig-note">母集団は指数分布（母平均3・母標準偏差3の偏った分布）で固定し、n ごとに固定したシード（5000＋n）による擬似乱数で、母集団から独立に取り出した n 個の標本平均を標準化する試行を10,000回繰り返した、1 回限りのシミュレーション結果であり、定理そのものの証明ではありません。横軸（Z∈[−4, 4]）・縦軸（密度 0〜0.52）の範囲は n によらず共通の固定値です。この母集団は0以上の値しかとらないため、Zₙ の理論上の下限は −μ√n÷σ で、n が大きいほど−4より小さくなり得ます。範囲外の値は左右どちらでも生じ得ますが、このシード・回数では右側に偏って現れており、端のビンは縞模様で範囲外の存在を示すだけで、その件数は棒の高さ（区間内の件数のみで計算）には含めていません。棒が低くて縞模様が見えにくい場合でも、該当する端の軸付近に固定サイズの▲印を表示し、範囲外の値があることを目視で確認できるようにしています。範囲外の実際の件数は表示欄で別途確認できます。図の操作で得られた表示は保存されません。</div>
     </div>
 
     <p>この指数分布という 1 つの偏った母集団で確かめた「n を大きくすると Z<sub>n</sub> の分布が標準正規分布に近づく」という性質は、母集団の分布の形がどんな形（左右非対称な形や、左右対称な形も含む）であっても成り立ちます。これが中心極限定理の「元の分布の形によらない」という部分です。ただし、どのくらいの n で十分近づくかは、元の分布の形によって変わり、左右非対称かどうかだけでは決まりません。まれにしか起きない値の頻度や、その値の大きさ（分布の裾の重さ）なども影響します。どの確率をどの程度の精度で近似したいかによっても、十分とみなせる n は変わります。</p>
@@ -560,6 +562,12 @@ function goReview(exId,sectionId,originEl){
   refreshSectionBar(sectionId);
   const h=document.getElementById(sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
 }
+function findReviewOrigin(entry){
+  if(!entry.originFeedbackId)return null;
+  const fb=document.getElementById(entry.originFeedbackId);
+  if(!fb)return null;
+  return fb.querySelector(`[data-origin="${entry.exId}|${entry.sectionId}"]`);
+}
 function returnToExercise(){
   if(returnStack.length===0)return;
   const entry=returnStack.pop();
@@ -567,12 +575,14 @@ function returnToExercise(){
   if(returnStack.length>0){
     const prev=returnStack[returnStack.length-1];
     refreshSectionBar(prev.sectionId);
+    if(entry.exId==='ie'&&entry.caseIndex!==curCase){curCase=entry.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
+    const origin=findReviewOrigin(entry);
+    if(origin){origin.scrollIntoView({block:'center'});origin.focus({preventScroll:true});return;}
     const h=document.getElementById(prev.sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
     return;
   }
   if(entry.exId==='ie'&&entry.caseIndex!==curCase){curCase=entry.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
-  let origin=null;
-  if(entry.originFeedbackId){const fb=document.getElementById(entry.originFeedbackId);if(fb)origin=fb.querySelector(`[data-origin="${entry.exId}|${entry.sectionId}"]`);}
+  const origin=findReviewOrigin(entry);
   if(origin){origin.scrollIntoView({block:'center'});origin.focus({preventScroll:true});return;}
   const h=document.getElementById(entry.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});
 }
@@ -583,14 +593,25 @@ function showFeedback(id,kind,html){const fb=document.getElementById(id+'-feedba
 function clearFeedback(id){const fb=document.getElementById(id+'-feedback');fb.className='feedback-box';fb.innerHTML='';document.getElementById(id+'-solution').classList.remove('show');}
 function parseStrictDecimal(raw,maxDecimals){
   const t=(raw||'').trim().replace(/^−/,'-');
-  if(!/^-?(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t===''||t==='.'||t==='-'||t==='-.')return {value:null,error:'format'};
+  if(t==='')return {value:null,error:'empty'};
+  if(!/^-?(0|[1-9]\d*)?(\.\d+)?$/.test(t)||t==='.'||t==='-'||t==='-.')return {value:null,error:'format'};
   const dotIdx=t.indexOf('.');
   if(maxDecimals!==undefined&&dotIdx>=0&&(t.length-dotIdx-1)>maxDecimals)return {value:null,error:'decimals'};
-  return {value:Number(t),error:null};
+  const n=Number(t);
+  if(!Number.isFinite(n))return {value:null,error:'overflow'};
+  return {value:n,error:null};
 }
 const near=(a,b)=>Math.abs(a-b)<1e-9;
 const FMT_ERR='半角数字・小数点・必要なら先頭の − (マイナス) で入力してください。';
+const EMPTY_ERR='まだ入力されていません。数値を入力してから採点してください。';
+const OVERFLOW_ERR='入力された数値が大きすぎて計算できません。桁数を確認してください。';
 const decimalsErr=(n)=>n===0?'整数で入力してください。':`小数第${n}位までで入力してください。`;
+function parseErrorMessage(r,maxDecimals){
+  if(r.error==='empty')return EMPTY_ERR;
+  if(r.error==='decimals')return decimalsErr(maxDecimals);
+  if(r.error==='overflow')return OVERFLOW_ERR;
+  return FMT_ERR;
+}
 const NUM={
   ex1b:{ans:50,maxDecimals:0,fb:'不正解です。5個の重さをすべて足したか、その合計を5で割ったかを確かめてください。',refs:[S+'repeated-mean']},
   ex3a:{ans:2.00,maxDecimals:2,fb:'不正解です。標準誤差 σ÷√n を先に計算したか、標本平均と母平均の差をその標準誤差で割ったかを確かめてください。',refs:[S+'clt-statement','random-variables#variance']}
@@ -598,7 +619,7 @@ const NUM={
 function checkNum(id){
   const inp=document.getElementById(id+'-input');const r=parseStrictDecimal(inp.value,NUM[id].maxDecimals);
   document.getElementById(id+'-solution').classList.remove('show');
-  if(r.error){inp.classList.add('input-error');showFeedback(id,'notice',r.error==='decimals'?decimalsErr(NUM[id].maxDecimals):FMT_ERR);return;}
+  if(r.error){inp.classList.add('input-error');showFeedback(id,'notice',parseErrorMessage(r,NUM[id].maxDecimals));return;}
   inp.classList.remove('input-error');
   if(near(r.value,NUM[id].ans)){showFeedback(id,'correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById(id+'-solution').classList.add('show');}
   else showFeedback(id,'incorrect',NUM[id].fb+reviewLinks(id,NUM[id].refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
@@ -698,7 +719,11 @@ function cltRender(){
   const X=z=>L+pw*((z-CLT_ZMIN)/(CLT_ZMAX-CLT_ZMIN)),Y=d=>T+ph*(1-Math.min(d,CLT_DENS_MAX)/CLT_DENS_MAX);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="n＝${cltN} のときの、標準化した標本平均のヒストグラムと標準正規分布の密度曲線の比較。縦軸・横軸はnによらず共通">`;
   s+=`<defs><pattern id="edgeHatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--color-primary-bg)"/><rect width="3" height="6" fill="var(--color-bg-tertiary)"/></pattern></defs>`;
-  counts.forEach((c,i)=>{const dens=c/(zs.length*CLT_BW);const x0=X(CLT_ZMIN+i*CLT_BW),x1=X(CLT_ZMIN+(i+1)*CLT_BW);const isLowEdge=i===0&&lowOOR>0;const isHighEdge=i===CLT_BINS-1&&highOOR>0;s+=`<rect class="bar${(isLowEdge||isHighEdge)?' edge':''}" x="${x0}" y="${Y(dens)}" width="${Math.max(0,x1-x0-1)}" height="${Math.max(0,Y(0)-Y(dens))}"/>`;});
+  let edgeMarkers='';
+  counts.forEach((c,i)=>{const dens=c/(zs.length*CLT_BW);const x0=X(CLT_ZMIN+i*CLT_BW),x1=X(CLT_ZMIN+(i+1)*CLT_BW);const isLowEdge=i===0&&lowOOR>0;const isHighEdge=i===CLT_BINS-1&&highOOR>0;s+=`<rect class="bar${(isLowEdge||isHighEdge)?' edge':''}" x="${x0}" y="${Y(dens)}" width="${Math.max(0,x1-x0-1)}" height="${Math.max(0,Y(0)-Y(dens))}"/>`;
+    if(isLowEdge||isHighEdge){const cx=(x0+x1)/2,markerTopY=Y(0)-14,markerBottomY=Y(0)-2;edgeMarkers+=`<polygon class="edge-marker" points="${cx-5},${markerBottomY} ${cx+5},${markerBottomY} ${cx},${markerTopY}"/>`;}
+  });
+  s+=edgeMarkers;
   let path='';for(let i=0;i<=60;i++){const z=CLT_ZMIN+(CLT_ZMAX-CLT_ZMIN)*i/60;const x=X(z),y=Y(stdNormalPdf(z));path+=(i===0?'M':'L')+x+' '+y+' ';}
   s+=`<path class="curve" d="${path}"/>`;
   s+=`<line class="axis" x1="${L}" y1="${Y(0)}" x2="${L+pw}" y2="${Y(0)}"/><line class="axis" x1="${L}" y1="${T}" x2="${L}" y2="${Y(0)}"/>`;
@@ -724,7 +749,7 @@ const ITEMS=[
    {t:'適用できる。母平均が有限であれば、独立性は関係ない',fb:'この選択肢は、独立同分布であることを条件から外しています。大数の法則は独立同分布であることを前提とすることを確かめてください。',refs:[S+'law-of-large-numbers']},
    {t:'適用できる。十分な回数の観測があれば、独立性がなくても標本平均は母平均に近づく',fb:'この選択肢は、観測回数を増やせば独立性の条件を省略できるとしています。独立同分布は大数の法則の前提条件であり、回数を増やすことでは代用できないことを確かめてください。',refs:[S+'law-of-large-numbers']},
    {t:'適用できない。条件①（独立同分布）が満たされていないため',ok:true},
-   {t:'適用できない。条件②（母平均が有限であること）が満たされていないため',fb:'この選択肢は、結論（適用できない）自体は正しいものの、理由を取り違えています。この場面で②（母平均が有限であること）は満たされており、欠けているのは①（独立同分布）であることを確かめてください。',refs:[S+'law-of-large-numbers']}]},
+   {t:'適用できない。条件②（母平均が有限であること）が満たされていないため',fb:'結論が正しくても、理由が誤っていれば判断全体としては正しいとは言えません。問題文で与えられている条件と、大数の法則の①②それぞれの条件を、もう一度照合してください。',refs:[S+'law-of-large-numbers']}]},
   steps:['大数の法則は、①独立同分布であること、②母平均が有限であることの両方を前提とします。','この場面では②は満たされていますが、①（独立性）が満たされていません。'],
   summary:'大数の法則の2つの条件のうち、どちらが欠けているかを判断しました。'},
  {label:'判断2',cat:'大数の法則・中心極限定理の条件判断',
@@ -732,7 +757,7 @@ const ITEMS=[
   ex:{choices:[
    {t:'適用できる。独立同分布でさえあれば、母分散の大きさに関係なく標準正規分布に近づく',fb:'この選択肢は、母分散が有限であることを条件から外しています。標準化の式の分母に母標準偏差 σ が含まれることを確かめてください。',refs:[S+'clt-statement']},
    {t:'適用できる。母分散の代わりに標本の範囲（最大値－最小値）を使えば標準化できる',fb:'この選択肢は、母分散が無限大である問題を、別の指標に置き換えて解決するとしています。この教材で扱う通常の中心極限定理は、母分散を使った標準化を前提にしていることを確かめてください。',refs:[S+'clt-statement']},
-   {t:'適用できない。母平均が有限であることも満たされていないため',fb:'この選択肢は、母平均についての記述を誤っています。この場面では母平均は有限であることが与えられており、欠けているのは母分散の有限性です。',refs:[S+'clt-statement']},
+   {t:'適用できない。母平均が有限であることも満たされていないため',fb:'結論が正しくても、理由が誤っていれば判断全体としては正しいとは言えません。問題文で与えられている条件を、もう一度確かめてください。',refs:[S+'clt-statement']},
    {t:'適用できない。母分散が無限大のため、標準化に使う標準誤差 σ÷√n 自体が定義できない',ok:true}]},
   steps:['中心極限定理（この教材の形）は、①独立同分布であること、②母平均と、有限かつ正の母分散が存在することを前提とします。','この場面では母分散が無限大のため、②が満たされず、標準化の式自体が定義できません。'],
   summary:'中心極限定理の前提のうち、母分散の有限性が欠けている場面を判断しました。'},
@@ -752,7 +777,7 @@ const ITEMS=[
    {t:'正しい説明である。ただし正規分布からの標本だけに当てはまる',fb:'この選択肢は、適用対象を正規分布に限定しています。中心極限定理は元の分布の形によらずに成り立つ一方、必要なnの大きさが分布の形で変わることが論点です。',refs:[S+'misconceptions']},
    {t:'言い過ぎである。必要なnの大きさは元の分布の形によって異なり、一律の基準はない',ok:true},
    {t:'言い過ぎである。中心極限定理はどんなnでも近似にならないため',fb:'この選択肢は、中心極限定理そのものが近似にならないとしています。n → ∞ の極限では近似が正規分布に近づいていくこと自体は成り立ちます（1つnを増やすたびに単調によくなるとは限りませんが）。問題は一律の基準がないという点です。',refs:[S+'misconceptions']}]},
-  steps:['中心極限定理が述べるのは、n → ∞ の極限で近似が正規分布に近づいていくことであり、nを1つ増やすたびに近似が単調によくなっていくことではありません。','例えば公平なコイン（表を1・裏を0とする）では、標準化した標本平均が z＝0.1 以下になる累積確率は、n＝1で0.50、n＝2で0.75ですが、標準正規分布でのこの値（約0.54）と比べると、n＝2の方がn＝1よりもかえって離れています。','必要なnの大きさは、分布が左右非対称かどうかだけで決まるわけではありません。例えば左右対称な母集団（0を確率0.9999、±1を各0.00005で取る）でも、n＝100で標本平均がちょうど0になる確率が約99%あるため、標準化した平均の0での累積確率は標準正規分布の値（0.5）から約0.495も離れます。まれにしか起きない値の頻度や大きさ（分布の裾の重さ）、どの確率をどの程度の精度で近似したいかによっても、必要なnは変わります。この教材では、n＝30のような一律の基準は設けません。'],
+  steps:['中心極限定理が述べるのは、n → ∞ の極限で標準化した標本平均 Z_n の分布が標準正規分布に近づいていくことです。標本平均そのもの（標準化前のX̄_n）は、この極限では母平均の一点に集中する分布になり、特定の形には近づきません。また、nを1つ増やすたびにZ_nの近似精度が単調によくなっていくわけでもありません。','例えば公平なコイン（表を1・裏を0とする）では、標準化した標本平均が z＝0.1 以下になる累積確率は、n＝1で0.50、n＝2で0.75ですが、標準正規分布でのこの値（約0.54）と比べると、n＝2の方がn＝1よりもかえって離れています。','必要なnの大きさは、分布が左右非対称かどうかだけで決まるわけではありません。例えば左右対称な母集団（0を確率0.9999、±1を各0.00005で取る）でも、n＝100で標本平均がちょうど0になる確率が約99%あるため、標準化した平均の0での累積確率は標準正規分布の値（0.5）から約0.495も離れます。まれにしか起きない値の頻度や大きさ（分布の裾の重さ）、どの確率をどの程度の精度で近似したいかによっても、必要なnは変わります。この教材では、n＝30のような一律の基準は設けません。'],
   summary:'「nが一定数を超えれば必ず近似が十分」という一律の基準がなく、必要なnの大きさは分布の非対称性だけでなく、まれな値を含む分布の形にも依存することを確かめました。'},
  {label:'計算1',cat:'標準化・標準誤差の計算',
   prompt:'独立同分布に従う母集団の母平均は100、母標準偏差は10です。n＝25個の標本平均の標準誤差（標本平均の標準偏差）を求めてください。',
@@ -793,7 +818,7 @@ function renderCase(){
 function checkIeNum(){
   const c=ITEMS[curCase];const inp=document.getElementById('ie-input');const r=parseStrictDecimal(inp.value,c.maxDecimals);
   document.getElementById('ie-solution').classList.remove('show');
-  if(r.error){inp.classList.add('input-error');showFeedback('ie','notice',r.error==='decimals'?decimalsErr(c.maxDecimals):FMT_ERR);return;}
+  if(r.error){inp.classList.add('input-error');showFeedback('ie','notice',parseErrorMessage(r,c.maxDecimals));return;}
   inp.classList.remove('input-error');
   if(near(r.value,c.ans)){showFeedback('ie','correct','正解です。解説で、計算の手順を確かめましょう。');document.getElementById('ie-solution').classList.add('show');}
   else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
