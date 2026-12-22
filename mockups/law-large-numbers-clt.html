@@ -242,7 +242,7 @@
     <div class="exercise-card" id="ex1b-card">
       <span class="exercise-label">演習 1B<span class="exercise-skill">計算：標本平均を求める</span></span>
       <p class="exercise-prompt" id="ex1b-heading" tabindex="-1">ある回の検査で、5 個の部品の重さ（g）が 48, 51, 49, 52, 50 でした。この回の標本平均（g）を求めてください。</p>
-      <div class="numeric-row"><label for="ex1b-input">X̄<sub>5</sub> =</label><input type="text" id="ex1b-input" inputmode="decimal"><span class="unit-suffix">g（小数で入力。割り切れる値です）</span></div>
+      <div class="numeric-row"><label for="ex1b-input">X̄<sub>5</sub> =</label><input type="text" id="ex1b-input" inputmode="decimal"><span class="unit-suffix">g（整数で入力できます）</span></div>
       <div class="action-row">
         <button class="btn" type="button" onclick="checkNum('ex1b')">採点する</button>
         <button class="btn ghost" type="button" onclick="toggleSolution('ex1b')">解説を見る</button>
@@ -537,21 +537,31 @@ const SECTION_LABEL={'repeated-mean':'第1節「反復試行と標本平均」',
 const EXT_LABEL={'random-variables#expectation':'前提「確率変数：期待値」','random-variables#variance':'前提「確率変数：分散と標準偏差」','descriptive-statistics#mean':'前提「基本統計量：平均」','descriptive-statistics#standard-deviation':'前提「基本統計量：標準偏差」','normal-distribution#standardization':'任意復習「正規分布：標準化」'};
 const EXT_SECTION_ID={'random-variables#variance':'prereq-random-variables-variance'};
 const S='law-large-numbers-clt#';
-function goReview(exId,sectionId){
-  const entry={exId};if(exId==='ie')entry.caseIndex=curCase;
-  returnStack.push(entry);
-  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+function sectionReturnBar(sectionId){
   const sec=document.getElementById(sectionId);
   let bar=sec.querySelector('.section-return');
   if(!bar){bar=document.createElement('div');bar.className='return-bar section-return';sec.querySelector('.section-title').insertAdjacentElement('afterend',bar);}
+  return bar;
+}
+function goReview(exId,sectionId){
+  const entry={exId,sectionId};if(exId==='ie')entry.caseIndex=curCase;
+  returnStack.push(entry);
+  const bar=sectionReturnBar(sectionId);
   const depth=returnStack.length;
   bar.innerHTML=(depth>1?`演習の途中から、${depth}段階目の復習をしています。`:'演習の途中から復習しています。')+'<button class="btn" type="button" onclick="returnToExercise()">前の画面に戻る</button>';
-  bar.classList.add('show');const h=sec.querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+  bar.classList.add('show');const h=document.getElementById(sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
 }
 function returnToExercise(){
   if(returnStack.length===0)return;
   const entry=returnStack.pop();
-  document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));
+  sectionReturnBar(entry.sectionId).classList.remove('show');
+  if(returnStack.length>0){
+    const prev=returnStack[returnStack.length-1];
+    const bar=sectionReturnBar(prev.sectionId);
+    bar.classList.add('show');
+    const h=document.getElementById(prev.sectionId).querySelector('.section-title');h.scrollIntoView({block:'start'});h.focus({preventScroll:true});
+    return;
+  }
   if(entry.exId==='ie'&&entry.caseIndex!==curCase){curCase=entry.caseIndex;renderCase();const b=document.querySelector(`#case-pick button[data-v="${curCase}"]`);if(b)b.setAttribute('aria-pressed','true');}
   const h=document.getElementById(entry.exId+'-heading');h.scrollIntoView({block:'center'});h.focus({preventScroll:true});
 }
@@ -730,12 +740,12 @@ const ITEMS=[
    {t:'正しい説明である。統計学ではn＝30が近似の十分性を保証する基準として定められている',fb:'この選択肢は、n＝30を万能な基準としています。必要なnの大きさは元の分布の偏りの程度によって異なり、この教材では一律の基準を設けないことを確かめてください。',refs:[S+'misconceptions']},
    {t:'正しい説明である。ただし正規分布からの標本だけに当てはまる',fb:'この選択肢は、適用対象を正規分布に限定しています。中心極限定理は元の分布の形によらずに成り立つ一方、必要なnの大きさが分布の偏りで変わることが論点です。',refs:[S+'misconceptions']},
    {t:'言い過ぎである。必要なnの大きさは元の分布の偏りの程度によって異なり、一律の基準はない',ok:true},
-   {t:'言い過ぎである。中心極限定理はどんなnでも近似にならないため',fb:'この選択肢は、中心極限定理そのものが近似にならないとしています。nを十分大きくすれば近似は良くなっていくこと自体は成り立ちます。問題は一律の基準がないという点です。',refs:[S+'misconceptions']}]},
-  steps:['中心極限定理は、nを大きくするにつれて近似が良くなっていくことを述べますが、具体的にどのくらいのnで十分かは、母集団の分布の偏りの程度によって変わります。','この教材では、n＝30のような一律の基準は設けません。'],
-  summary:'「nが一定数を超えれば必ず近似が十分」という一律の基準がないことを確かめました。'},
+   {t:'言い過ぎである。中心極限定理はどんなnでも近似にならないため',fb:'この選択肢は、中心極限定理そのものが近似にならないとしています。n → ∞ の極限では近似が正規分布に近づいていくこと自体は成り立ちます（1つnを増やすたびに単調によくなるとは限りませんが）。問題は一律の基準がないという点です。',refs:[S+'misconceptions']}]},
+  steps:['中心極限定理が述べるのは、n → ∞ の極限で近似が正規分布に近づいていくことであり、nを1つ増やすたびに近似が単調によくなっていくことではありません。','例えば公平なコイン（表を1・裏を0とする）では、標準化した標本平均が z＝0.1 以下になる累積確率は、n＝1で0.50、n＝2で0.75ですが、標準正規分布でのこの値（約0.54）と比べると、n＝2の方がn＝1よりもかえって離れています。','具体的にどのくらいのnで十分な精度になるかは、母集団の分布の偏りの程度によって変わり、この教材では、n＝30のような一律の基準は設けません。'],
+  summary:'「nが一定数を超えれば必ず近似が十分」という一律の基準がなく、近似の精度はnの増加に対して単調に改善するとは限らないことを確かめました。'},
  {label:'計算1',cat:'標準化・標準誤差の計算',
   prompt:'独立同分布に従う母集団の母平均は100、母標準偏差は10です。n＝25個の標本平均の標準誤差（標本平均の標準偏差）を求めてください。',
-  label2:'σ÷√n =',unit:'（小数で入力。割り切れる値です）',ans:2,maxDecimals:0,
+  label2:'σ÷√n =',unit:'（整数で入力できます）',ans:2,maxDecimals:0,
   fb:'不正解です。母標準偏差をnの平方根で割ったかを確かめてください。nそのもので割ると別の値になります。',refs:[S+'clt-statement'],
   steps:['標準誤差は σ÷√n ＝ 10÷√25 ＝ 10÷5 ＝ 2 です。'],
   summary:'標本平均の標準誤差 σ÷√n を計算しました。'},
@@ -747,7 +757,7 @@ const ITEMS=[
   summary:'標準誤差を使って標本平均を標準化しました。'},
  {label:'計算3',cat:'標準化・標準誤差の計算',
   prompt:'独立同分布に従うさらに別の母集団の母平均は150、母標準偏差は24です。n＝16個の標本平均の標準誤差を求めてください。',
-  label2:'σ÷√n =',unit:'（小数で入力。割り切れる値です）',ans:6,maxDecimals:0,
+  label2:'σ÷√n =',unit:'（整数で入力できます）',ans:6,maxDecimals:0,
   fb:'不正解です。nの平方根を正しく求めたか、母標準偏差をその値で割ったかを確かめてください。',refs:[S+'clt-statement'],
   steps:['この問題の母集団は計算1・計算2とは別です。標準誤差は σ÷√n ＝ 24÷√16 ＝ 24÷4 ＝ 6 です。'],
   summary:'母集団が変わっても、標準誤差の計算手順は同じであることを確かめました。'},
@@ -778,7 +788,7 @@ function checkIeNum(){
   else showFeedback('ie','incorrect',c.fb+reviewLinks('ie',c.refs)+'<br><small>正答と解説は「解説を見る」で確認できます。</small>');
 }
 function resetIe(){delete STATE.ie;clearFeedback('ie');renderCase();}
-function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');if(pendingReturn&&pendingReturn.exId==='ie'){document.querySelectorAll('.section-return').forEach(b=>b.classList.remove('show'));pendingReturn=null;}renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
+function setCase(k){if(k===curCase)return;curCase=k;delete STATE.ie;clearFeedback('ie');const ieEntries=returnStack.filter(e=>e.exId==='ie');if(ieEntries.length>0){returnStack=returnStack.filter(e=>e.exId!=='ie');ieEntries.forEach(e=>sectionReturnBar(e.sectionId).classList.remove('show'));}renderCase();const b=document.querySelector(`#case-pick button[data-v="${k}"]`);if(b)b.focus();}
 
 ['ex1a','ex2a','ex2b','ex3b','ex4a','ex5a'].forEach(id=>renderChoice(id));
 llnRender();cltRender();caseButtons();renderCase();
