@@ -27,15 +27,24 @@ export const reviewNotes = {
   },
 }
 
+// Local sections exist only in this mock. Prerequisite references resolve to published sections.
+export const reviewRefs = {
+  estimation: 'inference-basics#estimation',
+  testing: 'inference-basics#testing',
+  errors: 'inference-basics#errors',
+  'population-sample': 'population-sample#parameter-statistic',
+  'probability-foundations': 'probability-foundations#conditional',
+}
+
 /** @type {Question[]} */
 export const questions = [
   {
     id: 'interval', category: 'section',
-    prompt: '同じ手続きで多数の標本を取り、95%信頼区間を作ります。信頼水準は何を表しますか。',
+    prompt: '工程から100回独立に標本を取り、同じ方法で95%信頼区間を作ると92区間が真の母平均を含みました。結果の解釈を選んでください。',
     choices: [
-      { text: '作った区間が母平均を含む割合の長期的な性質' },
-      { text: '今回の母平均が区間内を移動する割合', hint: '母平均と抽出ごとに変わる量を整理しましょう。', refs: ['estimation', 'population-sample'] },
-      { text: '個々の製品の95%が入る範囲', hint: '製品の値と母平均の推定を区別しましょう。', refs: ['estimation', 'population-sample'] },
+      { text: '有限回の被覆割合は変動するため、この結果だけで手続きの信頼水準が誤りとはいえない' },
+      { text: '母平均が各回で変化したため8区間が外れた', hint: '反復抽出で固定する量と変わる量を確認しましょう。', refs: ['estimation', 'population-sample'] },
+      { text: '95%信頼区間なら必ず95区間が母平均を含むはずだ', hint: '長期的な割合と100回で観測する割合の違いを確認しましょう。', refs: ['estimation'] },
     ],
     correct: 0,
     explanation: '母平均は固定されています。同じ手続きで区間を作り続けると、母平均を含む割合は信頼水準に近づきます。',
@@ -43,11 +52,11 @@ export const questions = [
   },
   {
     id: 'p-value', category: 'section',
-    prompt: 'ある検定で p 値が 0.08 でした。p 値の意味として適切なものを選んでください。',
+    prompt: '工程の基準値を検定したところ p = 0.08 でした。担当者が「基準値が正しい確率は8%」と述べました。この説明をどう評価しますか。',
     choices: [
-      { text: '帰無仮説が正しい確率は8%', hint: '何を仮定して確率を求めたか確認しましょう。', refs: ['testing', 'probability-foundations'] },
-      { text: '帰無仮説の下で観測値以上に極端な結果が出る確率が8%' },
-      { text: '今回の判断が誤る確率は8%', hint: '結果の確率と判断の誤りを区別しましょう。', refs: ['testing', 'errors'] },
+      { text: '適切である', hint: '帰無仮説を条件にした確率と、結果を条件に仮説を考える向きを区別しましょう。', refs: ['testing', 'probability-foundations'] },
+      { text: '帰無仮説を仮定したときの結果の確率なので、その説明は適切でない' },
+      { text: '今回の判断が誤る確率を表すので、その説明は適切でない', hint: '統計量の裾の確率と判断の誤りの確率を区別しましょう。', refs: ['testing', 'errors'] },
     ],
     correct: 1,
     explanation: 'p 値は帰無仮説を仮定したときの統計量の裾の確率です。帰無仮説自体の確率を表しません。',
@@ -55,11 +64,11 @@ export const questions = [
   },
   {
     id: 'upper-example', category: 'section',
-    prompt: '上側を事前に選び、p = 0.0359、有意水準5%でした。母平均50 gについてどう判断しますか。',
+    prompt: '別工程の充填量が基準65 gを超えるか、事前に上側検定を選びました。p = 0.0446、有意水準5%です。どう判断しますか。',
     choices: [
       { text: '帰無仮説を棄却する' },
-      { text: '帰無仮説を棄却できない', hint: 'p 値と事前の有意水準を比較しましょう。', refs: ['testing'] },
-      { text: '母平均が50 gであることを証明した', hint: '検定が示せる結論の範囲を確認しましょう。', refs: ['errors'] },
+      { text: '帰無仮説を棄却できない', hint: '0.0446と5%を同じ尺度で比べ、棄却域との位置を確認しましょう。', refs: ['testing'] },
+      { text: '母平均が65 gであることを証明した', hint: '棄却・非棄却の判断から母平均の等しさを証明できるか確認しましょう。', refs: ['errors'] },
     ],
     correct: 0,
     explanation: '上側の p 値は0.05より小さいので、帰無仮説を棄却します。',
@@ -67,15 +76,27 @@ export const questions = [
   },
   {
     id: 'two-sided-example', category: 'section',
-    prompt: '両側を事前に選び、p = 0.0719、有意水準5%でした。母平均50 gについてどう判断しますか。',
+    prompt: '同じ別工程で基準65 gとの差を調べる両側検定を事前に選んだ場合、p = 0.0891、有意水準5%です。どう判断しますか。',
     choices: [
-      { text: '帰無仮説を棄却する', hint: '両側の p 値と有意水準を比較しましょう。', refs: ['testing'] },
+      { text: '帰無仮説を棄却する', hint: '両側の0.0891が0.05を下回るか確認しましょう。', refs: ['testing'] },
       { text: '帰無仮説を棄却できない' },
-      { text: '上側に変更して棄却する', hint: '検定の方向を決める時点を確認しましょう。', refs: ['testing', 'errors'] },
+      { text: '上側に変更して棄却する', hint: '結果を見て両側から上側へ変更すると事前の判断基準がどう変わるか確認しましょう。', refs: ['testing', 'errors'] },
     ],
     correct: 1,
-    explanation: '両側の p 値は0.05より大きいので棄却できません。両側95%信頼区間も50 gを含みます。',
+    explanation: '両側の p 値は0.05より大きいので棄却できません。対応する両側95%信頼区間は65 gを含みます。',
     refs: ['testing', 'estimation', 'errors'],
+  },
+  {
+    id: 'boundary', category: 'section',
+    prompt: '検定の判断規則を p ≤ α で棄却と事前に定めました。p = 0.05、α = 0.05 のときの判断を選んでください。',
+    choices: [
+      { text: '帰無仮説を棄却する' },
+      { text: '等しいので必ず棄却できない', hint: '事前の規則に等号が含まれるか確認しましょう。', refs: ['testing'] },
+      { text: '帰無仮説が5%の確率で正しい', hint: 'p 値と仮説自体の確率を区別しましょう。', refs: ['testing', 'probability-foundations'] },
+    ],
+    correct: 0,
+    explanation: 'ここで定めた規則は p ≤ α です。境界の等号を含むので棄却します。',
+    refs: ['testing'],
   },
   {
     id: 'non-rejection', category: 'section',
@@ -91,11 +112,11 @@ export const questions = [
   },
   {
     id: 'upper-test', category: 'hypothesis-conclusion',
-    prompt: '充填量が基準の80 gより多いかを調べると事前に決めました。上側検定で p = 0.03、有意水準5%です。適切な判断を選んでください。',
+    prompt: '充填量が基準の80 gより多いかを調べると事前に決めました。対応する上側検定で p = 0.03、有意水準5%でした。対立仮説と結論の組を選んでください。',
     choices: [
-      { text: '母平均が80 gより多いという証拠がある' },
-      { text: '母平均が80 gである確率は3%', hint: 'p 値が何の確率か確かめましょう。', refs: ['testing'] },
-      { text: '基準値との差は検出できない', hint: '事前に決めた有意水準と p 値を比べましょう。', refs: ['testing'] },
+      { text: 'μ > 80 g。増加を示す証拠がある' },
+      { text: 'μ ≠ 80 g。今回の判断が誤る確率は3%', hint: '調べたい方向と、p 値が条件とする仮説をそれぞれ確認しましょう。', refs: ['testing'] },
+      { text: 'μ > 80 g。増加を示す証拠は十分でない', hint: '事前に決めた有意水準と p 値を比べましょう。', refs: ['testing'] },
     ],
     correct: 0,
     explanation: '上側の p 値は有意水準より小さいので帰無仮説を棄却し、増加を示す証拠があると判断します。',
@@ -103,11 +124,11 @@ export const questions = [
   },
   {
     id: 'two-sided', category: 'hypothesis-conclusion',
-    prompt: '部品の平均径が10 mmと異なるかを両側で調べます。p = 0.07、有意水準5%です。適切な判断を選んでください。',
+    prompt: '部品の平均径が10 mmと異なるかを調べます。対応する両側検定で p = 0.07、有意水準5%です。対立仮説と結論の組を選んでください。',
     choices: [
-      { text: '平均径は10 mmと等しいと証明できた', hint: '非棄却から同等性を判断できるか確認しましょう。', refs: ['errors'] },
-      { text: '両側の差を示す十分な証拠は得られなかった' },
-      { text: '片側に変更して有意と判断する', hint: '裾を決める時点を確認しましょう。', refs: ['testing'] },
+      { text: 'μ = 10 mm。平均径が等しいと証明できた', hint: '非棄却から同等性を判断できるか確認しましょう。', refs: ['errors'] },
+      { text: 'μ ≠ 10 mm。差を示す十分な証拠は得られなかった' },
+      { text: 'μ > 10 mm。結果を見て片側に変更する', hint: '調べたい方向と裾を決める時点を確認しましょう。', refs: ['testing'] },
     ],
     correct: 1,
     explanation: '両側の p 値が有意水準を上回るため棄却できません。結果を見て検定の方向を変更しません。',
@@ -132,12 +153,12 @@ export const questions = [
 export function toExerciseQuestion(question) {
   const choices = question.choices.map((choice, index) => ({ id: String(index), text: choice.text }))
   return {
-    display: { prompt: question.prompt, response: { type: 'choice', choices }, reviewSectionRefs: question.refs },
+    display: { prompt: question.prompt, response: { type: 'choice', choices }, reviewSectionRefs: question.refs.map(ref => reviewRefs[/** @type {keyof typeof reviewRefs} */ (ref)]) },
     evaluation: { type: 'choice', correctChoiceId: String(question.correct) },
     solution: {
       explanation: question.explanation,
       choiceFeedback: question.choices.flatMap((choice, index) => choice.hint
-        ? [{ choiceId: String(index), misconception: choice.hint, reviewSectionRefs: choice.refs ?? question.refs }]
+        ? [{ choiceId: String(index), misconception: choice.hint, reviewSectionRefs: (choice.refs ?? question.refs).map(ref => reviewRefs[/** @type {keyof typeof reviewRefs} */ (ref)]) }]
         : []),
     },
   }

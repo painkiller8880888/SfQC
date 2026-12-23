@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { JSDOM } from 'jsdom'
-import { confidenceIntervals, drawSampleMeans, questions, reviewNotes, toExerciseQuestion } from '../mockups/inference-basics-data.mjs'
+import { confidenceIntervals, drawSampleMeans, questions, reviewNotes, reviewRefs, toExerciseQuestion } from '../mockups/inference-basics-data.mjs'
+import { getExerciseCatalogErrors } from '../src/lesson-contract.mjs'
+import { lessonRegistry } from '../src/lesson-registry.mjs'
 
 test('independent normal samples and confidence intervals are reproducible', () => {
   assert.deepEqual(drawSampleMeans(16), drawSampleMeans(16))
@@ -56,6 +58,43 @@ test('each choice has a unique answer and each distractor has review guidance', 
   assert.equal(questions.filter(q => q.category === 'hypothesis-conclusion').length, 2)
 })
 
+test('the existing exercise validator resolves mock sections and actual prerequisite sections', () => {
+  const sectionIds = ['estimation', 'testing', 'errors']
+  const planned = lessonRegistry.lessons.find(lesson => lesson.lessonId === 'inference-basics')
+  const mockLesson = {
+    ...planned,
+    availability: 'included',
+    declaredSectionIds: sectionIds,
+    sections: sectionIds.map(sectionId => ({
+      sectionId, title: sectionId,
+      blocks: [{ kind: 'paragraph', parts: [{ kind: 'text', text: '隔離モックの説明' }] }],
+    })),
+    figures: [],
+  }
+  const lessons = lessonRegistry.lessons.map(lesson => lesson === planned ? mockLesson : lesson)
+  const independent = questions.filter(question => question.category === 'hypothesis-conclusion')
+  const catalog = {
+    categories: [{ lessonId: 'inference-basics', categoryId: 'hypothesis-conclusion', title: '仮説と結論',
+      exerciseIds: independent.map(question => question.id) }],
+    generators: [],
+    definitions: questions.map(question => ({
+      lessonId: 'inference-basics', exerciseId: question.id, revision: 1,
+      placement: question.category === 'hypothesis-conclusion'
+        ? { kind: 'category', categoryId: 'hypothesis-conclusion' }
+        : { kind: 'section', sectionId: 'estimation' },
+      generation: { kind: 'fixed', question: toExerciseQuestion(question) },
+    })),
+  }
+  assert.deepEqual(getExerciseCatalogErrors(catalog, lessons), [])
+  const broken = structuredClone(catalog)
+  broken.definitions[0].generation.question.display.reviewSectionRefs = ['inference-basics#missing']
+  broken.definitions[0].generation.question.solution.choiceFeedback[0].reviewSectionRefs = ['population-sample#missing']
+  const errors = getExerciseCatalogErrors(broken, lessons)
+  assert.ok(errors.some(error => error.includes('display.reviewSectionRefs')))
+  assert.ok(errors.some(error => error.includes('solution.choiceFeedback')))
+  assert.equal(reviewRefs['population-sample'], 'population-sample#parameter-statistic')
+})
+
 test('both candidates, figure, all answers, review and retry use temporary state', async () => {
   const html = await readFile(new URL('../mockups/inference-basics.html', import.meta.url), 'utf8')
   const dom = new JSDOM(html, { url: 'http://localhost/SfQC/mockups/inference-basics.html' })
@@ -85,7 +124,7 @@ test('both candidates, figure, all answers, review and retry use temporary state
     assert.equal(d.getElementById('interval-plot').innerHTML, original)
     for (const question of questions) {
       const sectionIndex = question.category === 'hypothesis-conclusion' ? 3
-        : question.id === 'interval' ? 0 : ['p-value', 'upper-example', 'two-sided-example'].includes(question.id) ? 1 : 2
+        : question.id === 'interval' ? 0 : ['p-value', 'upper-example', 'two-sided-example', 'boundary'].includes(question.id) ? 1 : 2
       d.querySelectorAll('#navigation button')[sectionIndex].click()
       const card = question.category === 'section'
         ? d.querySelector('[data-question="' + question.id + '"]')
@@ -112,6 +151,8 @@ test('both candidates, figure, all answers, review and retry use temporary state
           review.focus()
           review.click()
           assert.equal(d.getElementById('review').hidden, false)
+          const link = d.getElementById('review-link')
+          if (!link.hidden) assert.match(link.getAttribute('href'), /\.\.\/index\.html#\/lesson\/(population-sample|probability-foundations)\/[a-z-]+/)
           d.getElementById('back').click()
           assert.equal(d.getElementById('review').hidden, true)
           assert.equal(d.activeElement, review)

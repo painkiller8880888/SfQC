@@ -1,4 +1,4 @@
-import { confidenceIntervals, questions, reviewNotes, toExerciseQuestion } from './inference-basics-data.mjs'
+import { confidenceIntervals, questions, reviewNotes, reviewRefs, toExerciseQuestion } from './inference-basics-data.mjs'
 
 /** @typedef {import('./inference-basics-data.mjs').Question} Question */
 /** @typedef {'A' | 'B'} Candidate */
@@ -44,11 +44,12 @@ content.innerHTML = `
     <p>同じ充填量について、基準の50 gと食い違う証拠があるかを調べます。帰無仮説 H₀ は母平均 μ = 50 gです。両側の対立仮説は μ ≠ 50 g、上側なら μ &gt; 50 gです。調べたい方向と有意水準は観測前に決めます。</p>
     <p>標本平均51.8 g、標準誤差1 gなら z = (51.8 − 50)/1 = 1.8 です。p 値は H₀ の下で、観測した統計量と同程度以上に対立仮説に沿って極端な結果が出る確率です。</p>
     <div class="formula">上側 P(Z ≥ 1.8) ≈ 0.0359<br>両側 P(|Z| ≥ 1.8) ≈ 0.0719</div>
-    <p>p 値は H₀ が正しい確率や、今回の判断が誤っている確率ではありません。</p>
+    <p>この例の判断規則は p ≤ α で棄却、p > α で非棄却です。p 値は H₀ が正しい確率や、今回の判断が誤っている確率ではありません。</p>
     <div class="inference-exercise" data-question="upper-example"></div>
     <div class="inference-exercise" data-question="two-sided-example"></div>
     <p>両側95%信頼区間に基準値50 gが含まれるかも、両側検定の判断と対応します。</p>
     <div class="inference-exercise" data-question="p-value"></div>
+    <div class="inference-exercise" data-question="boundary"></div>
   </section>
   <section id="errors">
     <h2 tabindex="-1">判断の誤り</h2>
@@ -107,11 +108,18 @@ function drawFigure() {
 
 /** @param {string} ref @param {HTMLElement} origin */
 function openReview(ref, origin) {
-  const note = reviewNotes[/** @type {keyof typeof reviewNotes} */ (ref)]
+  const key = Object.keys(reviewRefs).find(key => reviewRefs[/** @type {keyof typeof reviewRefs} */ (key)] === ref)
+  if (!key) throw new Error('復習先が見つかりません')
+  const note = reviewNotes[/** @type {keyof typeof reviewNotes} */ (key)]
   if (!note) throw new Error('復習先が見つかりません')
   reviewOrigin = origin
   element('review-title').textContent = note.title
   element('review-text').textContent = note.text
+  const link = /** @type {HTMLAnchorElement} */ (element('review-link'))
+  const [lessonId, sectionId] = ref.split('#')
+  link.hidden = lessonId === 'inference-basics'
+  if (!link.hidden) link.href = '../index.html#/lesson/' + lessonId + '/' + sectionId
+  else link.removeAttribute('href')
   element('review').hidden = false
   element('review-title').focus()
   element('review').scrollIntoView?.({ block: 'start' })
@@ -164,7 +172,9 @@ function renderQuestion(card, question) {
         hint.textContent = detail.misconception
         feedback.append(hint)
         for (const ref of detail.reviewSectionRefs ?? []) {
-          const note = reviewNotes[/** @type {keyof typeof reviewNotes} */ (ref)]
+          const key = Object.keys(reviewRefs).find(key => reviewRefs[/** @type {keyof typeof reviewRefs} */ (key)] === ref)
+          if (!key) throw new Error('復習先が見つかりません')
+          const note = reviewNotes[/** @type {keyof typeof reviewNotes} */ (key)]
           const button = document.createElement('button')
           button.type = 'button'
           button.textContent = note.title + ' を復習'
