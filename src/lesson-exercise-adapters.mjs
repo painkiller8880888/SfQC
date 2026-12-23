@@ -21,6 +21,7 @@ import { generateRandomVariablesExercise } from './random-variables-exercises.mj
 import { generatePoissonExercise } from './poisson-exercises.mjs'
 import { generateNormalExercise } from './normal-exercises.mjs'
 import { generateLlnExercise } from './lln-exercises.mjs'
+import { generateSamplingDistributionExercise } from './sampling-distributions-exercises.mjs'
 import { generateBinomialExercise } from './binomial-exercises.mjs'
 
 function qualifyReviewRefs(definition, refs = []) {
@@ -190,6 +191,7 @@ export const lessonExerciseGenerators = Object.freeze({
   'poisson-independent': (definition, input) => adaptQuestion(definition, generatePoissonExercise(definition.generation.typeId, input)),
   'normal-independent': (definition, input) => adaptQuestion(definition, generateNormalExercise(definition.generation.typeId, input)),
   'lln-independent': (definition, input) => adaptQuestion(definition, generateLlnExercise(definition.generation.typeId, input)),
+  'sampling-distributions-independent': (definition, input) => adaptQuestion(definition, generateSamplingDistributionExercise(definition.generation.typeId, input)),
   'binomial-independent': (definition, input) => adaptQuestion(
     definition,
     generateBinomialExercise(definition.generation.typeId, input),

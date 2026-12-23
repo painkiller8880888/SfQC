@@ -424,7 +424,7 @@ test('retired legacy URLs stay not-found after a full document load and reload',
 })
 
 test('the other included lesson overview and section URLs survive a full document reload', async () => {
-  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 14)
+  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 15)
   const server = await createAppTestServer()
   try {
     for (const { lesson, sectionId } of otherIncludedLessonRoutes) {
@@ -720,9 +720,9 @@ test('integrated learning map renders all registry lessons in five categories wi
     assert.equal(buttons.length, 34)
     assert.equal(new Set(ids).size, 34)
     assert.deepEqual([...ids].sort(), lessonRegistry.lessons.map((lesson) => lesson.lessonId).sort())
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 15)
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 19)
-    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 19)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 16)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 18)
+    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 18)
     assert.equal(app.host.querySelector('.map-selection').textContent.includes('おすすめの学習順を示しません'), true)
     assert.equal(app.host.querySelectorAll('.map-domain-grid svg').length, 0)
     assert.equal(buttonFor(app.host, '配置編集'), undefined)
@@ -1056,16 +1056,16 @@ test('map detail follows the 768px breakpoint and restores focus when resizing h
   }
 })
 
-test('map detail prerequisite buttons select known planned lessons without leaving the map', async () => {
+test('map detail prerequisite buttons select an included lesson without leaving the map', async () => {
   const app = await createHarness({ url: 'https://sfqc.test/SfQC/#/map' })
   try {
     await click(app.host.querySelector('[data-lesson-id="mean-inference"]'))
     await click(buttonFor(app.host, '選択範囲'))
     const samplingButton = buttonFor(app.host.querySelector('.lesson-detail-card'), '標本分布')
-    assert.ok(samplingButton, 'a planned prerequisite can be selected in map detail')
+    assert.ok(samplingButton, 'an included prerequisite can be selected in map detail')
     assert.equal(samplingButton.tagName, 'BUTTON')
     assert.equal(app.host.querySelector('.lesson-detail-card a[href="#/lesson/sampling-distributions/common"]'), null,
-      'map-only selection does not expose an unavailable lesson URL')
+      'map selection uses a button to keep the current map view')
     await click(samplingButton)
     await settleEffects(app.dom.window)
     assert.equal(app.dom.window.location.hash, '#/map')
@@ -2994,13 +2994,13 @@ test('course practice presents five categories, records one valid judgment, and 
 
     await click(linkFor(app.host, '進捗'))
     const categoryRows = [...app.host.querySelectorAll('.progress-subsection li')]
-    assert.equal(categoryRows.length, 28)
+    assert.equal(categoryRows.length, 31)
     const statisticsRows = categoryRows.filter((row) => /^(平均と偏差|データの変換|不偏分散|総合|分散と標準偏差)：/u.test(row.textContent))
     const ratioRows = categoryRows.filter((row) => /^(分母と比の意味|割合からの逆算|件数と率の比較|単位率と換算|計算条件と報告)：/u.test(row.textContent))
     assert.equal(statisticsRows.length, 5)
     assert.equal(ratioRows.length, 5)
     assert.match(statisticsRows[0].textContent, /0\/1回 · 正答率 0%/u)
-    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 27)
+    assert.equal(categoryRows.filter((row) => /記録なし（0回）/u.test(row.textContent)).length, 30)
     assert.match(app.host.querySelector('.progress-card').textContent, /未完了/u,
       'answering a question must not mark the lesson manually complete')
   } finally {
@@ -3703,7 +3703,7 @@ test('registered ratio and statistics questions save first grades to progress an
     assert.match(progressRows.find((row) => row.startsWith('分母と比の意味：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('件数と率の比較：')), /0\/1回 · 正答率 0%/u)
     assert.match(progressRows.find((row) => row.startsWith('平均と偏差：')), /1\/1回 · 正答率 100%/u)
-    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 25)
+    assert.equal(progressRows.filter((row) => row.includes('記録なし（0回）')).length, 28)
 
     await click(linkFor(app.host, 'データ管理'))
     const originalCreateObjectURL = URL.createObjectURL
@@ -4544,8 +4544,8 @@ test('progress view toggles between map order and stable lowest-accuracy order',
     assert.match(mapOrder[7], /^役割の同定/u)
     assert.match(mapOrder[8], /^平均と偏差/u)
     assert.match(mapOrder[9], /^データの変換/u)
-    assert.deepEqual(mapOrder.slice(-13).map((row) => row.split('：')[0]), [
-      '比例配分', '確率の使い分けの判断', '確率の計算', '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算', '定理の条件判断', '標準化と標準誤差',
+    assert.deepEqual(mapOrder.slice(-16).map((row) => row.split('：')[0]), [
+      '比例配分', '確率の使い分けの判断', '確率の計算', '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算', '条件と分布の判断', '標準誤差', '分布の確率', '定理の条件判断', '標準化と標準誤差',
     ])
     assert.equal(buttonFor(app.host, '学習マップ順').getAttribute('aria-pressed'), 'true')
 
@@ -4559,7 +4559,7 @@ test('progress view toggles between map order and stable lowest-accuracy order',
       '分母と比の意味', '割合からの逆算', '件数と率の比較', '単位率と換算', '計算条件と報告',
       '数え方の判断', '順列・組合せの計算', '役割の同定',
       '誤差の原因', '抽出方式', '比例配分', '確率の使い分けの判断', '確率の計算',
-      '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算', '定理の条件判断', '標準化と標準誤差',
+      '確率分布の判断', '期待値・分散の計算', '正規モデルの判断', '正規分布の計算', '二項モデルの判断', '二項分布の計算', 'ポアソンモデルの判断', 'ポアソン分布の計算', '条件と分布の判断', '標準誤差', '分布の確率', '定理の条件判断', '標準化と標準誤差',
     ])
 
     await click(buttonFor(app.host, '学習マップ順'))

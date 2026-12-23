@@ -65,6 +65,9 @@
 | 起点lessonId | 任意復習先 | 表示する場面 |
 |---|---|---|
 | law-large-numbers-clt#clt-statement | normal-distribution#normal-model | 標準正規分布の形を確認したい場合。 |
+| sampling-distributions#common | sampling#design | 非復元抽出で独立性が変わる場合に抽出方法を確認する。 |
+| sampling-distributions#t | normal-distribution#normal-model | 正規母集団の形を確認したい場合。 |
+| sampling-distributions#common | law-large-numbers-clt#clt-statement | 標準化平均の正規近似の条件を確認したい場合。 |
 | qc-seven-tools | descriptive-statistics | ヒストグラムや散布図を読む際に、中心・散らばりの見方を振り返る場合。 |
 | new-qc-tools | qc-seven-tools | 図表による整理の経験があると手順を理解しやすい場合。必修の順序にはしない。 |
 | control-charts | qc-seven-tools#graphs | 管理図の線・軸・記録値の見方を一般的なグラフから復習する場合。 |

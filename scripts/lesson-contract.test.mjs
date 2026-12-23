@@ -32,7 +32,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
   assert.equal(validateLessonRegistry(lessonRegistryFixture), true)
   assert.equal(validateLessonRegistry(lessonRegistry), true)
   assert.equal(lessonRegistry.lessons.length, 34)
-  assert.equal(lessonRegistry.curriculumRevision, 17)
+  assert.equal(lessonRegistry.curriculumRevision, 18)
   assert.ok(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds.includes('variance'))
   assert.ok(lesson(lessonRegistry, 'math-algebra-sigma').declaredSectionIds.includes('sigma'))
   assert.deepEqual(lesson(lessonRegistry, 'descriptive-statistics').declaredSectionIds, ['mean', 'deviation', 'variance', 'standard-deviation'])
@@ -53,6 +53,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
     ['poisson-distribution', ['poisson-model', 'point-probability', 'cumulative', 'mean-variance', 'binomial-approximation']],
     ['normal-distribution', ['normal-model', 'standardization', 'probability-calc', 'normality-check']],
     ['law-large-numbers-clt', ['repeated-mean','law-of-large-numbers','clt-statement','sampling-distribution','misconceptions']],
+    ['sampling-distributions', ['common', 't', 'chi-square', 'f']],
     ['binomial-distribution', ['binomial-model', 'point-probability', 'cumulative', 'mean-variance']],
   ])
   const includedLessons = lessonRegistry.lessons.filter((item) => item.availability === 'included')
@@ -65,10 +66,11 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       continue
     }
     const expectedRevision = item.lessonId === 'data-types' ? 10
+      : item.lessonId === 'sampling-distributions' ? 5
       : item.lessonId === 'population-sample' ? 3
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
-          : item.lessonId === 'poisson-distribution' || item.lessonId === 'normal-distribution' || item.lessonId === 'law-large-numbers-clt' || item.lessonId === 'math-counting' ? 1
+      : item.lessonId === 'poisson-distribution' || item.lessonId === 'normal-distribution' || item.lessonId === 'law-large-numbers-clt' || item.lessonId === 'math-counting' ? 1
           : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
       : item.lessonId === 'math-algebra-sigma' ? 3
       : item.lessonId === 'sampling' || item.lessonId === 'probability-foundations' ? 1 : 2
@@ -154,6 +156,12 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
         ['expectation-weighted-sum', 'expectation-vs-sample-mean'],
         ['variance-weighted-squared-deviations', 'standard-deviation-unit'],
       ])
+    } else if (item.lessonId === 'sampling-distributions') {
+      assert.equal(item.figures.length, 4)
+      assert.equal(item.references.length, 5)
+      assert.deepEqual(item.commonPrerequisites, ['population-sample', 'descriptive-statistics', 'random-variables'])
+      assert.deepEqual(item.sourceItemIds, ['SRC-0024'])
+      assert.deepEqual(item.sections.map(section => section.blocks.filter(block => block.kind === 'exerciseSlot').length), [2, 2, 1, 2])
     } else if (item.lessonId === 'law-large-numbers-clt') {
       assert.equal(item.figures.length, 2)
       assert.deepEqual(item.commonPrerequisites, ['random-variables','descriptive-statistics'])
@@ -191,12 +199,13 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
     'probability-calculation', 'counting-judgment', 'counting-calculation', 'role-identification',
     'error-cause', 'sampling-method', 'proportional-allocation',
     'distribution-judgment', 'expectation-variance-calculation',
-    'poisson-judgment', 'poisson-calculation', 'normal-judgment', 'normal-calculation', 'lln-judgment', 'lln-calculation', 'binomial-judgment', 'binomial-calculation',
+    'poisson-judgment', 'poisson-calculation', 'normal-judgment', 'normal-calculation', 'lln-judgment', 'lln-calculation',
+    'sampling-distribution-judgment', 'sampling-distribution-error', 'sampling-distribution-probability', 'binomial-judgment', 'binomial-calculation',
   ])
   assert.deepEqual(lessonRegistry.exerciseCatalog.definitions
     .filter(({ placement }) => placement.kind === 'section').map(({ exerciseId }) => exerciseId),
-['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'product-rule', 'permutation-calculation', 'permutation-zero', 'combination-calculation', 'choosing-method-repetition', 'choosing-method-too-many', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'sample-space-equal-outcomes', 'sample-space-uniform-pick', 'complement-addition-union', 'complement-addition-disjoint', 'conditional-denominator', 'conditional-direction', 'independence-product', 'independence-vs-exclusive', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity', 'random-variable-classification', 'distribution-total-probability', 'distribution-point-probability', 'expectation-weighted-sum', 'expectation-vs-sample-mean', 'variance-weighted-squared-deviations', 'standard-deviation-unit', 'model-conditions', 'point-calculation', 'point-reasoning', 'tail-calculation', 'tail-reasoning', 'variance-calculation', 'mean-reasoning', 'count-or-product', 'exposure-mean', 'point-calculation', 'factorial-reasoning', 'complement-calculation', 'outside-table', 'exposure-variance', 'moment-reasoning', 'approximation-judgment', 'density-point', 'spread-compare', 'standardize-value', 'standardize-error', 'upper-tail', 'interval-probability', 'rounding-comparison', 'model-selection', 'model-observation', 'mean-calculation', 'lln-condition', 'lln-claim', 'standard-error', 'standardized-mean', 'distribution-role', 'finite-sample', 'normal-exact'])
-  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 145)
+['identify-observation-unit', 'defect-aggregation', 'classify-record', 'operations', 'units-additive', 'units-multiplicative', 'squares-check', 'square-roots-check', 'sign-parens-check', 'units-review-check', 'summation-range', 'expression-reading', 'solve-for-measurement', 'square-order', 'first-error', 'mean-deviation-sum', 'product-rule', 'permutation-calculation', 'permutation-zero', 'combination-calculation', 'choosing-method-repetition', 'choosing-method-too-many', 'ratio', 'reverse', 'comparing', 'rate-units', 'rounding-zero', 'mean', 'deviation', 'variance', 'standard-deviation', 'sample-space-equal-outcomes', 'sample-space-uniform-pick', 'complement-addition-union', 'complement-addition-disjoint', 'conditional-denominator', 'conditional-direction', 'independence-product', 'independence-vs-exclusive', 'identify-population', 'identify-sampling-unit', 'sample-mean', 'parameter-or-statistic', 'choose-estimation-target', 'error-cause-classification', 'sample-size-and-bias', 'proportional-allocation-inline', 'systematic-sampling-periodicity', 'random-variable-classification', 'distribution-total-probability', 'distribution-point-probability', 'expectation-weighted-sum', 'expectation-vs-sample-mean', 'variance-weighted-squared-deviations', 'standard-deviation-unit', 'model-conditions', 'point-calculation', 'point-reasoning', 'tail-calculation', 'tail-reasoning', 'variance-calculation', 'mean-reasoning', 'count-or-product', 'exposure-mean', 'point-calculation', 'factorial-reasoning', 'complement-calculation', 'outside-table', 'exposure-variance', 'moment-reasoning', 'approximation-judgment', 'density-point', 'spread-compare', 'standardize-value', 'standardize-error', 'upper-tail', 'interval-probability', 'rounding-comparison', 'model-selection', 'model-observation', 'mean-calculation', 'lln-condition', 'lln-claim', 'standard-error', 'standardized-mean', 'distribution-role', 'finite-sample', 'normal-exact', 'sampling-mean-judgment', 'sampling-mean-se', 'sampling-t-judgment', 'sampling-t-probability', 'sampling-chi-probability', 'sampling-f-judgment', 'sampling-f-probability'])
+  assert.equal(lessonRegistry.exerciseCatalog.definitions.length, 156)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
     generatorId === 'descriptive-statistics-independent').types.length, 15)
   assert.equal(lessonRegistry.exerciseCatalog.generators.find(({ generatorId }) =>
