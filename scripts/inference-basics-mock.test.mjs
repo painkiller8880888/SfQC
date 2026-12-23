@@ -1,0 +1,136 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { JSDOM } from 'jsdom'
+import { confidenceIntervals, drawSampleMeans, questions, reviewNotes, toExerciseQuestion } from '../mockups/inference-basics-data.mjs'
+
+test('independent normal samples and confidence intervals are reproducible', () => {
+  assert.deepEqual(drawSampleMeans(16), drawSampleMeans(16))
+  assert.notDeepEqual(drawSampleMeans(16, 20, 190), drawSampleMeans(16))
+  assert.throws(() => drawSampleMeans(0), RangeError)
+  assert.throws(() => confidenceIntervals(16, 80), RangeError)
+  for (const size of [4, 16, 64]) {
+    for (const [confidence, critical] of [[90, 1.644853627], [95, 1.959963985], [99, 2.575829304]]) {
+      const result = confidenceIntervals(size, confidence)
+      assert.equal(result.intervals.length, 20)
+      assert.equal(result.standardError, 4 / Math.sqrt(size))
+      assert.equal(result.covered, result.intervals.filter(i => i.lower <= 50 && i.upper >= 50).length)
+      for (const interval of result.intervals) {
+        assert.ok(Math.abs(interval.upper - interval.mean - critical * result.standardError) < 1e-12)
+        assert.ok(Math.abs(interval.mean - interval.lower - critical * result.standardError) < 1e-12)
+        assert.equal(interval.covers, interval.lower <= 50 && interval.upper >= 50)
+      }
+    }
+  }
+  const outside = confidenceIntervals(4, 99).intervals.filter(i => i.lower < 44 || i.upper > 56)
+  assert.ok(outside.length > 0)
+})
+
+test('normal tails, interval and test agree for the worked example', () => {
+  // Independently integrate the standard normal density from 0 to z.
+  const z = (51.8 - 50) / (4 / Math.sqrt(16))
+  let area = 0
+  const steps = 10000
+  for (let i = 0; i < steps; i++) {
+    const x = z * (i + 0.5) / steps
+    area += Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * z / steps
+  }
+  assert.ok(Math.abs((0.5 - area) - 0.03593) < 0.00001)
+  assert.ok(Math.abs(2 * (0.5 - area) - 0.07186) < 0.00001)
+  assert.ok(0.5 - area < 0.05 && 2 * (0.5 - area) > 0.05)
+  assert.ok(51.8 - 1.96 < 50 && 51.8 + 1.96 > 50)
+})
+
+test('each choice has a unique answer and each distractor has review guidance', () => {
+  for (const question of questions) {
+    const definition = toExerciseQuestion(question)
+    assert.equal(definition.evaluation.type, 'choice')
+    assert.ok(question.correct >= 0 && question.correct < question.choices.length)
+    for (const [index, choice] of question.choices.entries()) {
+      if (index === question.correct) continue
+      assert.ok(choice.hint)
+      assert.ok(choice.refs.length)
+      for (const ref of choice.refs) assert.ok(reviewNotes[ref])
+    }
+  }
+  assert.equal(questions.filter(q => q.category === 'hypothesis-conclusion').length, 2)
+})
+
+test('both candidates, figure, all answers, review and retry use temporary state', async () => {
+  const html = await readFile(new URL('../mockups/inference-basics.html', import.meta.url), 'utf8')
+  const dom = new JSDOM(html, { url: 'http://localhost/SfQC/mockups/inference-basics.html' })
+  globalThis.document = dom.window.document
+  try {
+    await import('../mockups/inference-basics.mjs')
+    const d = dom.window.document
+    assert.equal(d.getElementById('estimation').hidden, false)
+    assert.equal(d.getElementById('testing').hidden, true)
+    d.querySelector('#estimation .sequence button').click()
+    assert.equal(d.getElementById('testing').hidden, false)
+    d.querySelectorAll('#candidates button')[1].click()
+    assert.match(d.querySelector('#navigation button').textContent, /どの範囲/)
+    assert.equal(d.querySelector('#estimation .sequence button'), null)
+    d.querySelectorAll('#navigation button')[2].click()
+    const size = d.getElementById('size')
+    const confidence = d.getElementById('confidence')
+    const original = d.getElementById('interval-plot').innerHTML
+    size.value = '4'
+    confidence.value = '90'
+    size.dispatchEvent(new dom.window.Event('change'))
+    assert.notEqual(d.getElementById('interval-plot').innerHTML, original)
+    assert.ok(d.querySelector('#interval-plot .miss'))
+    assert.ok(d.querySelector('#interval-plot .interval'))
+    assert.match(d.getElementById('plot-summary').textContent, /2.00 g/)
+    d.getElementById('reset-figure').click()
+    assert.equal(d.getElementById('interval-plot').innerHTML, original)
+    for (const question of questions) {
+      const sectionIndex = question.category === 'hypothesis-conclusion' ? 3
+        : question.id === 'interval' ? 0 : ['p-value', 'upper-example', 'two-sided-example'].includes(question.id) ? 1 : 2
+      d.querySelectorAll('#navigation button')[sectionIndex].click()
+      const card = question.category === 'section'
+        ? d.querySelector('[data-question="' + question.id + '"]')
+        : d.getElementById('independent-question')
+      if (question.category === 'hypothesis-conclusion' && question.id === 'two-sided') {
+        d.getElementById('next-question').click()
+      }
+      const inputs = [...card.querySelectorAll('input')]
+      const grade = card.querySelector('.grade')
+      const solution = card.querySelector('.solution')
+      const explanation = card.querySelector('.explanation')
+      assert.equal(solution.hidden, true)
+      for (const [index, input] of inputs.entries()) {
+        input.checked = true
+        grade.click()
+        if (index === question.correct) {
+          assert.match(card.querySelector('.feedback').textContent, /正解です/)
+        } else {
+          assert.match(card.querySelector('.feedback').textContent, /不正解です/)
+          assert.equal(explanation.hidden, true)
+          assert.equal(explanation.textContent, '')
+          const review = card.querySelector('.feedback button')
+          assert.ok(review)
+          review.focus()
+          review.click()
+          assert.equal(d.getElementById('review').hidden, false)
+          d.getElementById('back').click()
+          assert.equal(d.getElementById('review').hidden, true)
+          assert.equal(d.activeElement, review)
+          assert.equal(input.checked, true)
+        }
+        assert.equal(solution.hidden, false)
+      }
+      solution.click()
+      assert.equal(explanation.hidden, false)
+      assert.equal(explanation.textContent, question.explanation)
+      inputs[0].dispatchEvent(new dom.window.Event('change'))
+      assert.equal(explanation.hidden, true)
+      assert.equal(solution.hidden, true)
+    }
+    d.getElementById('theme').click()
+    assert.equal(d.documentElement.dataset.theme, 'dark')
+    assert.equal(dom.window.localStorage.length, 0)
+  } finally {
+    delete globalThis.document
+    dom.window.close()
+  }
+})
