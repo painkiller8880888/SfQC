@@ -68,7 +68,7 @@
 - PR #186 base `a254ddd1efd65b4f7be090c458be9b3aece97de1`、head `c24aa80e95a7b9a54b1a96f20542663608b9af54`、merge `a18835b8d3e6fb90b3f79ee872829bd5f81987d7`。head と merge の比較は変更0件。[PR CI](https://github.com/painkiller8880888/SfQC/actions/runs/51251583001) 成功、[main Pages Actions](https://github.com/painkiller8880888/SfQC/actions/runs/51262857240) build / deploy 成功。
 - 2026-12-23 06:17 UTC、[公開版](https://painkiller8880888.github.io/SfQC/) を Chrome 320px Light で確認。16/18、マップから5単元、標本分布 common/t/chi-square/f、二項・Poisson の狭幅図とグリッド、LLN の変更選択肢を照合した。画面にSHA表示がなく deploy と版固有の表示で照合した。既存の手動完了1/34を保護した。
 - 公開版の採点・誤答復習・復帰・テーマ切替は未実施。同一実装ツリーの production preview と自動テストの証拠を [#173](https://github.com/painkiller8880888/SfQC/issues/173#issuecomment-7982021603) に記録した。各本実装で関連回帰を確認し、#201 で公開版の操作を追跡する。
-- 対象headの Chrome preview は二項・ポアソンの4条件と操作を確認。残る3単元の4条件、14図・11カテゴリ・復習復帰は影響を照合して先行 `0cade5a1` の証拠を使用。初回判定・25件上限・教材間分離・手動完了・保存復元は自動テストの範囲。[所有者の実機確認](https://github.com/painkiller8880888/SfQC/pull/186#issuecomment-7981747859) は端末・幅・操作別詳細が未記載で、その範囲は特定できない。
+- PR #186 の head の Chrome preview は二項・ポアソンの4条件と操作を確認。残る3単元の4条件、14図・11カテゴリ・復習復帰は影響を照合して先行 `0cade5a1` の証拠を使用。初回判定・25件上限・教材間分離・手動完了・保存復元は自動テストの範囲。[所有者の実機確認](https://github.com/painkiller8880888/SfQC/pull/186#issuecomment-7981747859) は端末・幅・操作別詳細が未記載で、その範囲は特定できない。
 
 ## Chrome の検証と証拠
 
