@@ -77,6 +77,9 @@ test('choice positions and distractor-specific feedback and review links', async
     cases.push([d.querySelector('[data-q=independent]'),0,['基本統計量','t 分布']])
     for(const [card,correct,expected] of cases) {
       const inputs=card.querySelectorAll('input[type=radio]')
+      if (card.dataset.q === 'f') {
+        assert.deepEqual([...card.querySelectorAll('.choices label')].map(el=>el.textContent),['10, 4','14, 14','4, 10'])
+      }
       const wrong=[0,1,2].filter(i=>i!==correct)
       const hints=[]
       for(const [j,i] of wrong.entries()) {
@@ -86,6 +89,10 @@ test('choice positions and distractor-specific feedback and review links', async
         hints.push(feedback.firstChild.textContent)
         assert.doesNotMatch(feedback.firstChild.textContent,/n−1 =|4, 10|自由度 11 のカイ二乗分布です/)
         assert.ok(feedback.textContent.includes(expected[j]))
+        if (card.dataset.q === 'f' && i === 1) {
+          assert.match(feedback.firstChild.textContent,/分子と分母の自由度を足した値を両方/)
+          assert.deepEqual([...feedback.querySelectorAll('button')].map(b=>b.textContent),['F 分布 を復習','カイ二乗分布 を復習'])
+        }
         assert.equal(card.querySelector('p[hidden]')!==null,true)
       }
       assert.notEqual(hints[0],hints[1])
