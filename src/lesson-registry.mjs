@@ -23,6 +23,8 @@ import { probabilityOverviewRows } from './probability-foundations-data.mjs'
 import { poissonLesson } from './poisson-lesson.mjs'
 import { normalLesson } from './normal-lesson.mjs'
 import { llnLesson } from './lln-lesson.mjs'
+import { samplingDistributionsLesson } from './sampling-distributions-lesson.mjs'
+import { samplingDistributionCategories, samplingDistributionInlineDefinitions, samplingDistributionTypes } from './sampling-distributions-exercises.mjs'
 import { llnCategories, llnInlineDefinitions, llnTypes } from './lln-exercises.mjs'
 import { normalCategories, normalInlineDefinitions, normalTypes } from './normal-exercises.mjs'
 import { poissonCategories, poissonInlineDefinitions, poissonTypes } from './poisson-exercises.mjs'
@@ -1925,7 +1927,7 @@ const lessons = [
     }],
   },
   poissonLesson(sourceRefsFor(['SRC-0023'])),
-  plannedLesson('sampling-distributions', 'probability-distributions', '標本分布', '標本統計量の共通的な標本分布と標準誤差を説明し、t・カイ二乗・Fの節を条件に応じて使う。', ['common', 't', 'chi-square', 'f'], ['population-sample', 'descriptive-statistics', 'random-variables'], ['SRC-0024']),
+  samplingDistributionsLesson(sourceRefsFor(['SRC-0024'])),
   llnLesson(sourceRefsFor(['SRC-0026'])),
   plannedLesson('inference-basics', 'statistical-analysis', '推定と検定の基礎', '推定と検定、帰無仮説、信頼区間、p値、誤りの意味を説明する。', [], ['population-sample', 'probability-foundations'], ['SRC-0027']),
   plannedLesson('mean-inference', 'statistical-analysis', '母平均の推定・検定', '母平均の区間推定・検定を条件別に選び、計算と結論を解釈する。', ['z', 't', 'large-sample'], ['inference-basics', 'descriptive-statistics', 'sampling-distributions#common'], ['SRC-0028'], [
@@ -2076,6 +2078,7 @@ const exerciseCatalog = {
     ...poissonCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'poisson-distribution', categoryId, title, exerciseIds })),
     ...normalCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'normal-distribution', categoryId, title, exerciseIds })),
     ...llnCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'law-large-numbers-clt', categoryId, title, exerciseIds })),
+    ...samplingDistributionCategories.map(({ id: categoryId, title, exerciseIds }) => ({ lessonId: 'sampling-distributions', categoryId, title, exerciseIds })),
     ...binomialCategories.map(({ id: categoryId, title, exerciseIds }) => ({
       lessonId: 'binomial-distribution', categoryId, title, exerciseIds,
     })),
@@ -2179,6 +2182,7 @@ const exerciseCatalog = {
     { generatorId: 'poisson-independent', types: poissonTypes.map((type) => ({ ...type, mode: /** @type {'index' | 'seed'} */ (type.mode) })) },
     { generatorId: 'normal-independent', types: normalTypes },
     { generatorId: 'lln-independent', types: llnTypes },
+    { generatorId: 'sampling-distributions-independent', types: samplingDistributionTypes },
     { generatorId: 'binomial-independent', types: binomialTypes.map((type) => ({
       ...type, mode: /** @type {'index' | 'seed'} */ (type.mode),
     })) },
@@ -2532,6 +2536,13 @@ const exerciseCatalog = {
     ...poissonInlineDefinitions,
     ...normalInlineDefinitions,
     ...llnInlineDefinitions,
+    ...samplingDistributionInlineDefinitions,
+    ...samplingDistributionTypes.map(({ typeId, mode, minimum, maximum }) => ({
+      lessonId: 'sampling-distributions', exerciseId: typeId, revision: 1,
+      ...(mode === 'seed' ? { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') } : {}),
+      placement: { kind: /** @type {'category'} */ ('category'), categoryId: samplingDistributionCategories.find(category => category.exerciseIds.includes(typeId))?.id ?? '' },
+      generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'sampling-distributions-independent', typeId, minimum, maximum },
+    })),
     ...llnTypes.map(({ typeId, mode, minimum, maximum }) => ({
       lessonId: 'law-large-numbers-clt', exerciseId: typeId, revision: 1,
       ...(typeId === 'lln-judgment' ? {} : { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') }),
@@ -2570,7 +2581,7 @@ const exerciseCatalog = {
 
 /** @type {LessonRegistry} */
 export const lessonRegistry = {
-  curriculumRevision: 17,
+  curriculumRevision: 18,
   officialSourceItemIds: Array.from({ length: 64 }, (_, index) => `SRC-${String(index + 1).padStart(4, '0')}`),
   sources: sourceDocuments,
   lessons,

@@ -424,7 +424,7 @@ test('retired legacy URLs stay not-found after a full document load and reload',
 })
 
 test('the other included lesson overview and section URLs survive a full document reload', async () => {
-  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 14)
+  assert.equal(new Set(otherIncludedLessonRoutes.map(({ lesson }) => lesson.lessonId)).size, 15)
   const server = await createAppTestServer()
   try {
     for (const { lesson, sectionId } of otherIncludedLessonRoutes) {
@@ -720,9 +720,9 @@ test('integrated learning map renders all registry lessons in five categories wi
     assert.equal(buttons.length, 34)
     assert.equal(new Set(ids).size, 34)
     assert.deepEqual([...ids].sort(), lessonRegistry.lessons.map((lesson) => lesson.lessonId).sort())
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 15)
-    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 19)
-    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 19)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'included').length, 16)
+    assert.equal(lessonRegistry.lessons.filter((lesson) => lesson.availability === 'planned').length, 18)
+    assert.equal(app.host.querySelectorAll('.map-lesson-availability').length, 18)
     assert.equal(app.host.querySelector('.map-selection').textContent.includes('おすすめの学習順を示しません'), true)
     assert.equal(app.host.querySelectorAll('.map-domain-grid svg').length, 0)
     assert.equal(buttonFor(app.host, '配置編集'), undefined)

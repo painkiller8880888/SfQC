@@ -16,6 +16,7 @@ import { PoissonExposure, PoissonApproximation } from './poisson-figures'
 import { BinomialProbabilities, BinomialSequences } from './binomial-figures'
 import { NormalDensityFigure, NormalStandardFigure, NormalRegionFigure, NormalShapeFigure } from './normal-figures'
 import { RunningMeanFigure, CltHistogramFigure } from './lln-figures'
+import { SamplingDistributionFigure, SamplingMeanFigure } from './sampling-distributions-figures'
 
 type IncludedLesson = Extract<LessonDefinition, { availability: 'included' }>
 type Props = { lesson: IncludedLesson; figureId: string }
@@ -25,6 +26,10 @@ export function FigureRef({ lesson, figureId }: Props) {
 
   if (!figure) return <p>参照先の図が見つかりません。</p>
   if (figure.rendererRef === 'code:lln-running') return <RunningMeanFigure description={figure.altText} />
+  if (figure.rendererRef === 'code:sampling-sample-means') return <SamplingMeanFigure description={figure.altText} />
+  if (figure.rendererRef === 'code:sampling-t') return <SamplingDistributionFigure description={figure.altText} kind="t" />
+  if (figure.rendererRef === 'code:sampling-chi-square') return <SamplingDistributionFigure description={figure.altText} kind="chi-square" />
+  if (figure.rendererRef === 'code:sampling-f') return <SamplingDistributionFigure description={figure.altText} kind="f" />
   if (figure.rendererRef === 'code:clt-histogram') return <CltHistogramFigure description={figure.altText} />
   if (figure.rendererRef === 'code:normal-density') return <NormalDensityFigure description={figure.altText} />
   if (figure.rendererRef === 'code:normal-standardize') return <NormalStandardFigure description={figure.altText} />
