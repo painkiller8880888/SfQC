@@ -14,7 +14,7 @@ function numeric(prompt, answer, label, digits, steps, sections, hint) {
   return {
     type: 'numeric', prompt, fields: [{ label, unit: '', roundingDigits: digits }],
     answers: [String(answer)], steps, solution: steps.at(-1),
-    reviewSectionRefs: ref(...sections), numericErrorHint: hint,
+    reviewSectionRefs: ref(...sections), numericErrorHint: hint + '「確認する節」から関連する説明を開けます。',
   }
 }
 
@@ -79,7 +79,7 @@ function fixedDefinition([exerciseId, sectionId, question]) {
       choiceId: 'choice-' + choiceIndex, ...feedback,
     })) } : {}),
   }
-  return { lessonId: id, exerciseId, revision: 1, ...(!isChoice ? { answerEditPolicy: 'clear-feedback' } : {}),
+  return { lessonId: id, exerciseId, revision: isChoice ? 1 : 2, ...(!isChoice ? { answerEditPolicy: 'clear-feedback' } : {}),
     placement: { kind: 'section', sectionId }, generation: { kind: 'fixed', question: {
       display: { prompt: question.prompt, response, reviewSectionRefs: question.reviewSectionRefs }, evaluation, solution,
     } } }

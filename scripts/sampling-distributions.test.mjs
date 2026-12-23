@@ -114,6 +114,7 @@ test('registered questions have complete explanations and review links', () => {
         assert.ok(solution.choiceFeedback.every(item => item.reviewSectionRefs.length))
       } else {
         assert.ok(solution.numericErrorHint)
+        assert.match(solution.numericErrorHint, /「確認する節」/u)
         assert.equal(display.response.fields[0].roundingDigits, evaluation.answers[0].roundingDigits)
       }
     }
