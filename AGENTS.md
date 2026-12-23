@@ -5,7 +5,8 @@
 ## Read first
 
 - `.codex/config.toml` - 作業におけるモデル選択についての設定
-- [`README.md`](README.md#現行の作業と文書の優先順位) — 現行作業の入口（親Issue #161、先行ゲート #162、子Issue #162〜#173）
+- [`README.md`](README.md#現行の作業と文書の優先順位) — 現行作業の入口（親Issue #187、先行ゲート #188、子Issue #188〜#201）
+- [第3期の制作入口と引継ぎ](docs/PHASE_3_PRODUCTION_GATE.md) — 契約照合、前期公開証拠、制作順と検証手順
 - [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md) — 現行の教材制作基準。16単元の制作上の評価と統合受入の追跡は付録D・Eを参照
 - [`docs/INDEPENDENT_EXERCISE_STANDARD.md`](docs/INDEPENDENT_EXERCISE_STANDARD.md) — 独立演習の技術契約
 - `docs/curriculum/` — 前提マップと公式範囲対応表。Draft表記でもcurriculum契約テストの入力
@@ -99,7 +100,8 @@ Issue番号だけの依頼（例 `#123`）や、番号を指定した実装・�
 
 | 分類 | 正本・例 | 扱い |
 |---|---|---|
-| 現行作業 | [親Issue #161](https://github.com/painkiller8880888/SfQC/issues/161) と子Issue [#162〜#173](https://github.com/painkiller8880888/SfQC/issues/162) | #161が5単元の範囲と共通受入条件、各子Issueが個別の目的・依存・許可範囲・受入条件を定めます。#162は先行ゲートです。各Issueを原則1PRで進め、モック採用と本実装受入を分けます。順序はREADMEを参照してください。 |
+| 現行作業 | [親Issue #187](https://github.com/painkiller8880888/SfQC/issues/187) と子Issue [#188〜#201](https://github.com/painkiller8880888/SfQC/issues/188) | #187が6単元の範囲と共通受入条件、各子Issueが個別の目的・依存・許可範囲・受入条件を定めます。#188は先行ゲートです。各Issueを原則1PRで進め、モック採用と本実装受入を分けます。順序はREADMEと[第3期の制作入口](docs/PHASE_3_PRODUCTION_GATE.md)を参照してください。 |
+| 第2期の完了記録 | [親Issue #161](https://github.com/painkiller8880888/SfQC/issues/161)、[#173](https://github.com/painkiller8880888/SfQC/issues/173#issuecomment-7982021603)、[PR #186](https://github.com/painkiller8880888/SfQC/pull/186) | 5単元の統合受入・公開版証拠を引き継ぎます。公開版の未実施操作は #201 で追跡します。 |
 | 前期の完了記録 | [#135](https://github.com/painkiller8880888/SfQC/issues/135)、[#147](https://github.com/painkiller8880888/SfQC/issues/147)、[PR #158](https://github.com/painkiller8880888/SfQC/pull/158) | 前期の受入とガイドライン付録Dの評価を履歴として参照します。引継ぎの確認範囲はREADMEに記録します。 |
 | 完了したマップ再設計と現行マップ契約 | [親Issue #101](https://github.com/painkiller8880888/SfQC/issues/101) と子Issue [#102](https://github.com/painkiller8880888/SfQC/issues/102)、[#103](https://github.com/painkiller8880888/SfQC/issues/103)、[#104](https://github.com/painkiller8880888/SfQC/issues/104) | マップ再設計の作業は完了しています。2026-11-17の後続判断は、#43と下記移行計画の前提表示・マップ進捗保存・マップ／詳細の正答率表示に関する該当契約を置き換え、該当するマップ機能の現行契約として引き続き参照します。 |
 | 基本統計量移行の完了記録 | [`docs/ISSUE_81_MIGRATION_PLAN.md`](docs/ISSUE_81_MIGRATION_PLAN.md) | 親Issue #94配下で完了した移行順と契約を記録します。2026-11-17の後続決定により、マップの前提表示・配置保存・正答率表示に関する該当箇所は現行契約ではありません。それ以外の受入条件と変更していない既存契約は維持します。 |
