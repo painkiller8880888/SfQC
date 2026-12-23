@@ -153,6 +153,22 @@ test('registered questions have complete explanations and review links', () => {
   }
 })
 
+test('lesson references and sample-mean figure identify their units and sources', () => {
+  const lesson = lessonRegistry.lessons.find(item => item.lessonId === 'sampling-distributions')
+  const figure = lesson.figures.find(item => item.figureId === 'sample-means')
+  assert.deepEqual(figure.variables.map(variable => variable.unit), ['g', '1/g'])
+  assert.deepEqual(figure.axes.map(axis => axis.label), ['標本平均（g）', '密度（1/g）'])
+  for (const page of ['eda3664.htm', 'eda3665.htm', 'eda3666.htm']) {
+    const reference = lesson.references.find(item => item.url.endsWith(page))
+    assert.ok(reference)
+    assert.match(reference.details, /確認日 2026-12-23/u)
+  }
+  const fText = lesson.sections.find(section => section.sectionId === 'f').blocks
+    .filter(block => block.kind === 'paragraph').flatMap(block => block.parts.map(part => part.text)).join(' ')
+  assert.match(fText, /累積確率 P\(F≤x\) か上側確率 P\(F>x\)/u)
+  assert.match(fText, /1−p/u)
+})
+
 test('the fixed standard error uses integer grading and differs from the worked example', () => {
   const instance = generateLessonExercise('sampling-distributions', 'sampling-mean-se')
   const display = getExerciseQuestionDisplay(instance)

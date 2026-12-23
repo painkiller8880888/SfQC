@@ -57,16 +57,16 @@ export function SamplingMeanFigure({ description }: { description: string }) {
   return <figure className="lln-figure">
     <figcaption>{description}</figcaption>
     <div className="lln-plot" ref={ref}>
-      <p className="lln-axis-label">密度</p>
+      <p className="lln-axis-label">密度（1/g）</p>
       <Plot width={width} min={min} max={max} yMax={yMax} ticks={width < 260 ? [34, 50, 66] : [34, 42, 50, 58, 66]}>
         {counts.map((count, i) => <rect key={i} x={x(min + i)} y={y(count / values.length)} width={x(min + i + 1) - x(min + i)} height={bottom - y(count / values.length)} fill={fill} stroke={edge} strokeWidth="1" />)}
         <line x1={x(50)} x2={x(50)} y1={top} y2={bottom} stroke={blue} strokeWidth="2" strokeDasharray="5 4" />
       </Plot>
-      <p className="lln-axis-label">標本平均</p>
+      <p className="lln-axis-label">標本平均（g）</p>
     </div>
     <label>標本数 n <select value={n} onChange={e => setN(Number(e.target.value))}>{samplingSizes.map(v => <option key={v}>{v}</option>)}</select></label>
-    <p>母平均50、母標準偏差4の正規母集団。反復 {samplingRepetitions} 回、seed {samplingSeed}。破線は母平均。階級幅1、表示範囲 [34, 66)、範囲外 {outside} 件。</p>
-    <p>反復結果の平均 {average.toFixed(3)}、分散 {variance.toFixed(3)}。標本平均の理論分散 {(16 / n).toFixed(3)}、標準誤差 {(4 / Math.sqrt(n)).toFixed(3)}。</p>
+    <p>母平均50 g、母標準偏差4 gの正規母集団。反復 {samplingRepetitions} 回、seed {samplingSeed}。破線は母平均。階級幅1 g、表示範囲 [34, 66) g、範囲外 {outside} 件。</p>
+    <p>反復結果の平均 {average.toFixed(3)} g、分散 {variance.toFixed(3)} g²。標本平均の理論分散 {(16 / n).toFixed(3)} g²、標準誤差 {(4 / Math.sqrt(n)).toFixed(3)} g。</p>
     <button type="button" onClick={() => setN(1)}>初期値に戻す</button>
   </figure>
 }

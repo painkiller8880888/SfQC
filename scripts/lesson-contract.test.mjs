@@ -66,7 +66,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       continue
     }
     const expectedRevision = item.lessonId === 'data-types' ? 10
-      : item.lessonId === 'sampling-distributions' ? 4
+      : item.lessonId === 'sampling-distributions' ? 5
       : item.lessonId === 'population-sample' ? 3
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
@@ -158,7 +158,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       ])
     } else if (item.lessonId === 'sampling-distributions') {
       assert.equal(item.figures.length, 4)
-      assert.equal(item.references.length, 2)
+      assert.equal(item.references.length, 5)
       assert.deepEqual(item.commonPrerequisites, ['population-sample', 'descriptive-statistics', 'random-variables'])
       assert.deepEqual(item.sourceItemIds, ['SRC-0024'])
       assert.deepEqual(item.sections.map(section => section.blocks.filter(block => block.kind === 'exerciseSlot').length), [2, 2, 1, 2])
