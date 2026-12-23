@@ -24,6 +24,7 @@
 .binomial-sequences small { display: block; }
 .binomial-chart { display: block; width: 100%; max-width: 520px; margin: auto; }
 .binomial-chart text { fill: currentColor; font-size: 11px; }
+.binomial-chart.is-narrow text { font-size: 12px; }
 .binomial-chart .grid { stroke: currentColor; opacity: .85; }
 .binomial-chart .bar { fill: transparent; stroke: currentColor; stroke-width: 1.4; }
 .binomial-chart .bar.selected { fill: currentColor; stroke-width: 2.5; }

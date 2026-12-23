@@ -1841,7 +1841,7 @@ const lessons = [
     lessonId: 'binomial-distribution',
     title: '二項分布',
     domain: 'probability-distributions',
-    revision: 3,
+    revision: 4,
     learningObjectives: [
       '固定回数の二値試行で独立性と一定確率を確認し、二項分布を適用できるか判断する。',
       '組合せ数と1通りの確率から点確率を求め、以下・以上と余事象を区別する。',

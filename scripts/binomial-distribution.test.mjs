@@ -6,6 +6,26 @@ import { binomialCandidates, binomialInlineDefinitions, binomialTypes, generateB
 import { gradeDecimalAnswer } from '../src/question-grading.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { getExerciseQuestionDisplay } from '../src/lesson-contract.mjs'
+import { createProbabilityChartLayout } from '../src/figures/probability-chart-layout.mjs'
+
+test('probability chart labels fit narrow layouts and retain both endpoints', () => {
+  for (const width of [160, 185, 240, 319, 320, 520]) {
+    for (let count = 2; count <= 13; count += 1) {
+      const layout = createProbabilityChartLayout(width, count)
+      assert.equal(layout.ticks[0], 0)
+      assert.equal(layout.ticks.at(-1), count - 1)
+      assert.equal(layout.positions.length, count)
+      assert.ok(layout.positions[0] > layout.left)
+      assert.ok(layout.positions.at(-1) < layout.right)
+      for (let index = 1; index < layout.ticks.length; index += 1) {
+        const distance = layout.positions[layout.ticks[index]] - layout.positions[layout.ticks[index - 1]]
+        assert.ok(distance >= 17, `width ${width}, count ${count}: overlapping labels`)
+      }
+    }
+  }
+  assert.equal(createProbabilityChartLayout(185, 13).width, 185)
+  assert.equal(createProbabilityChartLayout(520, 13).width, 320)
+})
 
 test('binomial and Poisson chart grids contrast with both themes while bars remain stronger', () => {
   const chartStyles = readFileSync(new URL('../src/figures/binomial-figures.css', import.meta.url), 'utf8')

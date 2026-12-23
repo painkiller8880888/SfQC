@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { binomialEvent, binomialWeights, exactDecimal, figureProbability } from '../binomial-distribution.mjs'
+import { ProbabilityBars } from './probability-bars'
 import './binomial-figures.css'
 
 const probabilities = [0, 1, 3, 5, 8, 10]
@@ -43,9 +44,7 @@ export function BinomialProbabilities({ description }: { description: string }) 
   const [k, setK] = useState(1)
   const [mode, setMode] = useState('ge')
   const { numerators, denominator, selected, sum, complement } = binomialEvent(n, p, k, mode)
-  const height = 180
-  const baseline = 205
-  const step = 260 / (n + 1)
+  const values = numerators.map(value => Number(value) / Number(denominator))
   const total = numerators.reduce((a, b) => a + b, 0n)
   const selectedValues = selected.flatMap((value, index) => value ? [index] : [])
   const complementValues = selected.flatMap((value, index) => value ? [] : [index])
@@ -74,23 +73,7 @@ export function BinomialProbabilities({ description }: { description: string }) 
       {modes.map((item) => <button type="button" key={item.id} aria-pressed={mode === item.id}
         onClick={() => setMode(item.id)}>{item.label}</button>)}
     </div>
-    <svg viewBox="0 0 320 240" className="binomial-chart" role="img" aria-label="点確率の棒グラフ">
-      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((value) => <g key={value}>
-        <line x1="38" x2="298" y1={baseline - value * height} y2={baseline - value * height} className="grid" />
-        <text x="33" y={baseline - value * height + 4} textAnchor="end">{value.toFixed(1)}</text>
-      </g>)}
-      {numerators.map((value, index) => {
-        const barHeight = Number(value) / Number(denominator) * height
-        const x = 38 + step * (index + 0.5)
-        return <g key={index}>
-          <rect x={x - step * 0.32} y={baseline - barHeight} width={step * 0.64} height={barHeight}
-            className={selected[index] ? 'bar selected' : 'bar'} />
-          <text x={x} y="221" textAnchor="middle">{index}</text>
-        </g>
-      })}
-      <text x="38" y="13">確率</text>
-      <text x="298" y="237" textAnchor="end">不適合回数</text>
-    </svg>
+    <ProbabilityBars series={[values]} selected={selected} axisLabel="不適合回数" barRatio={0.64} />
     {n <= 6 && <p className="binomial-values">
       棒の値　{numerators.map((value, index) => <span key={index}>X={index}：{format(value)} </span>)}
     </p>}
