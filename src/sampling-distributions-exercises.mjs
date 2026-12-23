@@ -1,9 +1,9 @@
 const id = 'sampling-distributions'
-const ref = (...sections) => sections.map(section => id + '#' + section)
+const ref = (...sections) => sections.map(section => section.includes('#') ? section : id + '#' + section)
 
-function choice(prompt, choices, answer, solution, sections, mistakes) {
+function choice(prompt, choices, answer, solution, sections, mistakes, previewSections = sections) {
   return {
-    type: 'choice', prompt, choices, answer, solution, steps: [solution], reviewSectionRefs: ref(...sections),
+    type: 'choice', prompt, choices, answer, solution, steps: [solution], reviewSectionRefs: ref(...previewSections),
     choiceFeedback: choices.flatMap((_, choiceIndex) => choiceIndex === answer ? [] : [{
       choiceIndex, misconception: mistakes[choiceIndex], reviewSectionRefs: ref(...sections),
     }]),
@@ -22,15 +22,15 @@ const judgments = [
   choice('同じ母集団から独立に n 個ずつ繰り返し抽出し、各回の平均を記録しました。記録の分布を選んでください。',
     ['母集団の個々の値の分布', '標本平均の標本分布', '一回の標本内の値の分布'], 1,
     '各回から得た平均を一つずつ記録した分布です。', ['common'],
-    ['個々の値と各回の平均を区別しましょう。', '', '一回の標本内にある値と、複数回の平均を区別しましょう。']),
+    ['個々の値と各回の平均を区別しましょう。', '', '一回の標本内にある値と、複数回の平均を区別しましょう。'], ['random-variables#distribution']),
   choice('独立な正規標本が n＝9 個あります。母標準偏差が未知で、標本標準偏差は正です。平均の標準化に使う分布を選んでください。',
     ['自由度9の t 分布', '自由度8の t 分布', '自由度8のカイ二乗分布'], 1,
     '標本標準偏差で平均を標準化すると、自由度 n−1＝8 の t 分布になります。', ['t'],
-    ['平均を求めた後の偏差の制約を確認しましょう。', '', 'カイ二乗統計量は偏差平方和を使います。']),
+    ['平均を求めた後の偏差の制約を確認しましょう。', '', 'カイ二乗統計量は偏差平方和を使います。'], ['common']),
   choice('独立な正規標本 n＝12、母分散は正です。偏差平方和を母分散で割った量の分布を選んでください。',
     ['自由度11のカイ二乗分布', '自由度12のカイ二乗分布', '自由度11の t 分布'], 0,
     '偏差平方和は (n−1)S² なので、自由度 n−1＝11 のカイ二乗分布です。', ['chi-square'],
-    ['', '偏差の和が0になる制約を確認しましょう。', '平均の標準化と偏差平方和を区別しましょう。']),
+    ['', '偏差の和が0になる制約を確認しましょう。', '平均の標準化と偏差平方和を区別しましょう。'], ['common']),
   choice('独立なカイ二乗変数から F 統計量を作ります。分子の自由度は4、分母は10です。表に指定する順序を選んでください。',
     ['10、4', '4、10', '14、14'], 1,
     'F 分布は分子、分母の自由度をこの順で指定します。', ['f'],
@@ -45,7 +45,7 @@ const fixed = [
   ['sampling-mean-judgment', 'common', choice('母集団から同じ数ずつ3回抽出し、各回の平均を求めました。平均のばらつきを考えるときに見る対象を選んでください。',
     ['3回の標本平均', '1回目の個々の値', '母集団の個々の値'], 0,
     '各回の平均を並べると、標本平均のばらつきを調べられます。', ['common'],
-    ['', '一回の標本内の値を見ています。', '母集団の値と各回の平均を区別しましょう。'])],
+    ['', '一回の標本内の値を見ています。', '母集団の値と各回の平均を区別しましょう。'], ['random-variables#distribution'])],
   ['sampling-mean-se', 'common', numeric('独立同分布の測定値の母標準偏差が8 g、標本数が16です。標準誤差をgで求めてください。',
     2, '標準誤差（g）', 0, ['√16＝4です。', '8/4＝2 gです。'], ['common'], '母標準偏差と標本数の平方根を確認しましょう。')],
   ['sampling-t-judgment', 't', choice('独立な正規標本 n＝6 で母標準偏差が未知です。標本標準偏差は正です。平均の標準化で使う自由度を選んでください。',
@@ -79,7 +79,8 @@ function fixedDefinition([exerciseId, sectionId, question]) {
       choiceId: 'choice-' + choiceIndex, ...feedback,
     })) } : {}),
   }
-  return { lessonId: id, exerciseId, revision: isChoice ? 1 : 2, ...(!isChoice ? { answerEditPolicy: 'clear-feedback' } : {}),
+  return { lessonId: id, exerciseId, revision: isChoice && exerciseId !== 'sampling-mean-judgment' ? 1 : 2,
+    ...(!isChoice ? { answerEditPolicy: 'clear-feedback' } : {}),
     placement: { kind: 'section', sectionId }, generation: { kind: 'fixed', question: {
       display: { prompt: question.prompt, response, reviewSectionRefs: question.reviewSectionRefs }, evaluation, solution,
     } } }

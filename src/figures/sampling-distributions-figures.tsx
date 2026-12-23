@@ -74,7 +74,7 @@ export function SamplingMeanFigure({ description }: { description: string }) {
 export function SamplingDistributionFigure({ description, kind }: { description: string; kind: SamplingDistribution }) {
   const [a, setA] = useState(2)
   const [b, setB] = useState(2)
-  const [cut, setCut] = useState(2)
+  const [cut, setCut] = useState(2.5)
   const { ref, width } = usePlotWidth()
   const min = kind === 't' ? -4 : 0, max = kind === 't' ? 4 : 8
   const yMax = kind === 't' ? 0.5 : kind === 'chi-square' ? 0.6 : 1.1
@@ -86,7 +86,7 @@ export function SamplingDistributionFigure({ description, kind }: { description:
   })
   const tail = [[x(cut), bottom], [x(cut), y(samplingDensity(kind, cut, a, b))],
     ...points.filter(([px]) => px > x(cut)), [x(max), bottom]]
-  const reset = () => { setA(2); setB(2); setCut(2) }
+  const reset = () => { setA(2); setB(2); setCut(2.5) }
   return <figure className="lln-figure">
     <figcaption>{description}</figcaption>
     <div className="lln-plot" ref={ref}>

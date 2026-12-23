@@ -120,3 +120,14 @@ test('registered questions have complete explanations and review links', () => {
     }
   }
 })
+
+test('distribution judgment links preserve the answer until grading', () => {
+  const first = generateSamplingDistributionExercise('sampling-distribution-judgment', 0)
+  assert.deepEqual(first.reviewSectionRefs, ['random-variables#distribution'])
+  for (const index of [1, 2]) {
+    const question = generateSamplingDistributionExercise('sampling-distribution-judgment', index)
+    assert.deepEqual(question.reviewSectionRefs, ['sampling-distributions#common'])
+    assert.ok(question.choiceFeedback.every(item =>
+      item.reviewSectionRefs.some(reference => reference !== 'sampling-distributions#common')))
+  }
+})

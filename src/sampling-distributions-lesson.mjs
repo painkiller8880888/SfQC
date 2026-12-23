@@ -18,7 +18,7 @@ function distributionFigure(id, label) {
 export function samplingDistributionsLesson(sourceRefs) {
   return {
     availability: 'included', lessonId: 'sampling-distributions', title: '標本分布',
-    domain: 'probability-distributions', revision: 1,
+    domain: 'probability-distributions', revision: 2,
     learningObjectives: [
       '母集団、標本内の値、標本統計量の分布を区別する。',
       '標本平均の分散と標準誤差を条件に合わせて求める。',
