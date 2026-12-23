@@ -5,7 +5,7 @@ import { samplingSizes, samplingRepetitions, samplingSeed } from '../src/samplin
 import { generateSamplingDistributionExercise } from '../src/sampling-distributions-exercises.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { getExerciseQuestionDisplay, getExerciseGradingData } from '../src/lesson-contract.mjs'
-import { gradeDecimalAnswer } from '../src/question-grading.mjs'
+import { gradeDecimalAnswer, gradeNumericExerciseAnswers } from '../src/question-grading.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 
 const close = (actual, expected, tolerance = 1e-8) => assert.ok(Math.abs(actual - expected) < tolerance, actual + ' vs ' + expected)
@@ -115,9 +115,26 @@ test('registered questions have complete explanations and review links', () => {
       } else {
         assert.ok(solution.numericErrorHint)
         assert.match(solution.numericErrorHint, /「確認する節」/u)
+        assert.ok(solution.steps.every(step => step !== solution.explanation))
         assert.equal(display.response.fields[0].roundingDigits, evaluation.answers[0].roundingDigits)
       }
     }
+  }
+})
+
+test('the fixed standard error uses integer grading and differs from the worked example', () => {
+  const instance = generateLessonExercise('sampling-distributions', 'sampling-mean-se')
+  const display = getExerciseQuestionDisplay(instance)
+  const { evaluation } = getExerciseGradingData(instance)
+  assert.match(display.prompt, /10 g、標本数が25/u)
+  assert.match(display.prompt, /整数/u)
+  assert.equal(display.response.fields[0].integer, true)
+  assert.equal(evaluation.answers[0].integer, true)
+  const grade = answer => gradeNumericExerciseAnswers(display.response.fields, evaluation.answers, { 'answer-1': answer })
+  assert.deepEqual(grade('2'), { status: 'graded', isCorrect: true })
+  assert.deepEqual(grade('3'), { status: 'graded', isCorrect: false })
+  for (const answer of ['1.5', '1.6', '2.4', '2.49']) {
+    assert.deepEqual(grade(answer), { status: 'invalid', reason: 'invalid-answer-format' })
   }
 })
 
