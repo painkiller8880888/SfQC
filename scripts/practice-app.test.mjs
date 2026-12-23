@@ -1056,16 +1056,16 @@ test('map detail follows the 768px breakpoint and restores focus when resizing h
   }
 })
 
-test('map detail prerequisite buttons select known planned lessons without leaving the map', async () => {
+test('map detail prerequisite buttons select an included lesson without leaving the map', async () => {
   const app = await createHarness({ url: 'https://sfqc.test/SfQC/#/map' })
   try {
     await click(app.host.querySelector('[data-lesson-id="mean-inference"]'))
     await click(buttonFor(app.host, '選択範囲'))
     const samplingButton = buttonFor(app.host.querySelector('.lesson-detail-card'), '標本分布')
-    assert.ok(samplingButton, 'a planned prerequisite can be selected in map detail')
+    assert.ok(samplingButton, 'an included prerequisite can be selected in map detail')
     assert.equal(samplingButton.tagName, 'BUTTON')
     assert.equal(app.host.querySelector('.lesson-detail-card a[href="#/lesson/sampling-distributions/common"]'), null,
-      'map-only selection does not expose an unavailable lesson URL')
+      'map selection uses a button to keep the current map view')
     await click(samplingButton)
     await settleEffects(app.dom.window)
     assert.equal(app.dom.window.location.hash, '#/map')
