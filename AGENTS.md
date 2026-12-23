@@ -6,7 +6,7 @@
 
 - `.codex/config.toml` - 作業におけるモデル選択についての設定
 - [`README.md`](README.md#現行の作業と文書の優先順位) — 現行作業の入口（親Issue #161、先行ゲート #162、子Issue #162〜#173）
-- [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md) — 現行の教材制作基準。前期までの11単元で照合済み。今回の5単元は未検証
+- [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md) — 現行の教材制作基準。16単元の制作上の評価と統合受入の追跡は付録D・Eを参照
 - [`docs/INDEPENDENT_EXERCISE_STANDARD.md`](docs/INDEPENDENT_EXERCISE_STANDARD.md) — 独立演習の技術契約
 - `docs/curriculum/` — 前提マップと公式範囲対応表。Draft表記でもcurriculum契約テストの入力
 - `docs/` — プロジェクトの実装計画と完了記録
@@ -106,7 +106,7 @@ Issue番号だけの依頼（例 `#123`）や、番号を指定した実装・�
 | 確定済み契約 | 明示的な設計判断を記録したIssue（例: [完了した#43](https://github.com/painkiller8880888/SfQC/issues/43)） | 既存境界として保ちます。変更が必要な場合は明示的な設計判断を経ます。 |
 | 教材データの実装正本・現在の挙動 | [`src/lesson-registry.mjs`](src/lesson-registry.mjs)、contract、validator、`scripts/*test.mjs` | registryを教材データの正本とし、contract・validator・テストで形式、参照、依存、curriculum資料との整合を確認します。実装やテストだけで設計判断の妥当性を決めません。 |
 | 教育方針 | [`docs/PROJECT_CHARTER_DRAFT.md`](docs/PROJECT_CHARTER_DRAFT.md) | 解説→演習→誤答feedback→関連解説・前提復習→再演習の方針を参照します。§3/§6/§9の初期画面・進捗・フェーズ案は確定仕様ではありません。 |
-| 現行の教材作成ガイドライン | [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md)、[Issue #108の後続判断](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)、[Issue #118](https://github.com/painkiller8880888/SfQC/issues/118)、[PR #134](https://github.com/painkiller8880888/SfQC/pull/134) | v1を教材制作基準として適用します。実証範囲は前期までの11単元です。前期の5単元の適用評価はガイドライン付録Dに記録されています。今回の5単元は #173 で評価し、今後の改訂は根拠と影響範囲を記録します。 |
+| 現行の教材作成ガイドライン | [`docs/LESSON_AUTHORING_GUIDELINES.md`](docs/LESSON_AUTHORING_GUIDELINES.md)、[Issue #108の後続判断](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)、[Issue #118](https://github.com/painkiller8880888/SfQC/issues/118)、[PR #134](https://github.com/painkiller8880888/SfQC/pull/134) | v1を教材制作基準として適用します。制作上の評価範囲は16単元です。前期と第2期の適用評価はガイドライン付録D・Eに記録します。統合受入は #173 で追跡し、今後の改訂は根拠と影響範囲を記録します。 |
 | 独立演習の技術契約 | [`docs/INDEPENDENT_EXERCISE_STANDARD.md`](docs/INDEPENDENT_EXERCISE_STANDARD.md) | 生成、採点、履歴、保存、バックアップ、復帰の共通契約を定めます。教材固有の目的・採否・受入条件は親Issueと各子Issueに従います。 |
 | 現役の教育照合資料 | [`docs/curriculum/PREREQUISITE_MAP_DRAFT.md`](docs/curriculum/PREREQUISITE_MAP_DRAFT.md)、[`docs/curriculum/SYLLABUS_MAPPING_DRAFT.md`](docs/curriculum/SYLLABUS_MAPPING_DRAFT.md) | 前提マップは単元・節・依存、シラバス対応表は公式項目・出典との照合に使います。Draft表記でもcurriculum契約テストの入力です。パス、見出し、表構造、教育根拠を変更する場合はregistry・contract・validator・テストとの整合を確認します。 |
 | P2.1完了記録 | [Issue #43](https://github.com/painkiller8880888/SfQC/issues/43)、[`docs/P2_1_IMPLEMENTATION_PLAN.md`](docs/P2_1_IMPLEMENTATION_PLAN.md) | 確定契約と過去の実行順を記録します。過去の実行順を現行の作業計画とは扱いません。 |

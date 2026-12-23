@@ -1,10 +1,79 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { binomialEvent, binomialWeights, exactDecimal, figureProbability, roundedProbability } from '../src/binomial-distribution.mjs'
 import { binomialCandidates, binomialInlineDefinitions, binomialTypes, generateBinomialExercise } from '../src/binomial-exercises.mjs'
 import { gradeDecimalAnswer } from '../src/question-grading.mjs'
 import { generateLessonExercise } from '../src/lesson-exercise-adapters.mjs'
 import { getExerciseQuestionDisplay } from '../src/lesson-contract.mjs'
+import { createProbabilityChartLayout } from '../src/figures/probability-chart-layout.mjs'
+
+test('probability chart labels fit narrow layouts and retain both endpoints', () => {
+  for (const width of [160, 185, 240, 319, 320, 520]) {
+    for (let count = 2; count <= 13; count += 1) {
+      const layout = createProbabilityChartLayout(width, count)
+      assert.equal(layout.ticks[0], 0)
+      assert.equal(layout.ticks.at(-1), count - 1)
+      assert.equal(layout.positions.length, count)
+      assert.ok(layout.positions[0] > layout.left)
+      assert.ok(layout.positions.at(-1) < layout.right)
+      for (let index = 1; index < layout.ticks.length; index += 1) {
+        const distance = layout.positions[layout.ticks[index]] - layout.positions[layout.ticks[index - 1]]
+        assert.ok(distance >= 17, `width ${width}, count ${count}: overlapping labels`)
+      }
+    }
+  }
+  assert.equal(createProbabilityChartLayout(185, 13).width, 185)
+  assert.equal(createProbabilityChartLayout(520, 13).width, 320)
+})
+
+test('binomial and Poisson chart grids contrast with both themes while bars remain stronger', () => {
+  const chartStyles = readFileSync(new URL('../src/figures/binomial-figures.css', import.meta.url), 'utf8')
+  const themeStyles = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+  const gridStyle = chartStyles.match(/\.binomial-chart \.grid\s*\{([^}]*)\}/)?.[1]
+  assert.ok(gridStyle)
+  assert.match(gridStyle, /stroke:\s*currentColor/)
+  const opacity = Number(gridStyle.match(/opacity:\s*([\d.]+)/)?.[1])
+  assert.ok(opacity > 0 && opacity < 1)
+
+  function channels(color) {
+    assert.match(color, /^#[\da-f]{6}$/i)
+    return color.slice(1).match(/../g).map(channel => parseInt(channel, 16))
+  }
+
+  function luminance(color) {
+    const linear = color.map(channel => {
+      const value = channel / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+  }
+
+  function contrast(first, second) {
+    const firstLuminance = luminance(first)
+    const secondLuminance = luminance(second)
+    return (Math.max(firstLuminance, secondLuminance) + 0.05)
+      / (Math.min(firstLuminance, secondLuminance) + 0.05)
+  }
+
+  const themes = [
+    themeStyles.match(/^:root\s*\{([^}]*)\}/)?.[1],
+    themeStyles.match(/:root\[data-theme="dark"\],\s*\.app-shell\[data-theme="dark"\]\s*\{([^}]*)\}/)?.[1],
+  ]
+  for (const theme of themes) {
+    assert.ok(theme)
+    const token = name => channels(theme.match(new RegExp(`--${name}:\\s*(#[\\da-f]{6});`, 'i'))?.[1] ?? '')
+    const foreground = token('text')
+    for (const surface of ['page-background', 'surface', 'surface-subtle']) {
+      const background = token(surface)
+      const grid = foreground.map((channel, index) =>
+        Math.round(channel * opacity + background[index] * (1 - opacity)))
+      const gridContrast = contrast(grid, background)
+      assert.ok(gridContrast >= 3, `${surface} grid contrast: ${gridContrast}`)
+      assert.ok(contrast(foreground, background) > gridContrast, `${surface} bars should stand out`)
+    }
+  }
+})
 
 // Enumerate complete sequences independently of the combination formula.
 function enumerate(n, tenths) {

@@ -1841,7 +1841,7 @@ const lessons = [
     lessonId: 'binomial-distribution',
     title: '二項分布',
     domain: 'probability-distributions',
-    revision: 2,
+    revision: 4,
     learningObjectives: [
       '固定回数の二値試行で独立性と一定確率を確認し、二項分布を適用できるか判断する。',
       '組合せ数と1通りの確率から点確率を求め、以下・以上と余事象を区別する。',
@@ -2544,7 +2544,7 @@ const exerciseCatalog = {
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'sampling-distributions-independent', typeId, minimum, maximum },
     })),
     ...llnTypes.map(({ typeId, mode, minimum, maximum }) => ({
-      lessonId: 'law-large-numbers-clt', exerciseId: typeId, revision: 1,
+      lessonId: 'law-large-numbers-clt', exerciseId: typeId, revision: typeId === 'lln-judgment' ? 2 : 1,
       ...(typeId === 'lln-judgment' ? {} : { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') }),
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'lln-judgment' ? 'lln-judgment' : 'lln-calculation' },
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'lln-independent', typeId, minimum, maximum },

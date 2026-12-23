@@ -11,7 +11,7 @@ const figure = figureId => ({ kind: 'figureRef', figureId })
 export function poissonLesson(sourceRefs) {
   return {
     availability: /** @type {'included'} */ ('included'), lessonId: 'poisson-distribution', title: 'ポアソン分布',
-    domain: /** @type {'probability-distributions'} */ ('probability-distributions'), revision: 1,
+    domain: /** @type {'probability-distributions'} */ ('probability-distributions'), revision: 3,
     learningObjectives: [
       '一定の率、独立な増分、微小区画で複数件が生じる確率の条件を確認し、曝露量から期待件数を求める。',
       '点確率と累積確率を計算し、期待値・分散・標準偏差を単位とともに説明する。',

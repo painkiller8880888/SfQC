@@ -66,11 +66,13 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       continue
     }
     const expectedRevision = item.lessonId === 'data-types' ? 10
+      : item.lessonId === 'binomial-distribution' ? 4
+      : item.lessonId === 'poisson-distribution' ? 3
       : item.lessonId === 'sampling-distributions' ? 5
       : item.lessonId === 'population-sample' ? 3
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
-      : item.lessonId === 'poisson-distribution' || item.lessonId === 'normal-distribution' || item.lessonId === 'law-large-numbers-clt' || item.lessonId === 'math-counting' ? 1
+      : item.lessonId === 'normal-distribution' || item.lessonId === 'law-large-numbers-clt' || item.lessonId === 'math-counting' ? 1
           : item.lessonId === 'math-arithmetic' || item.lessonId === 'math-powers-roots' ? 4
       : item.lessonId === 'math-algebra-sigma' ? 3
       : item.lessonId === 'sampling' || item.lessonId === 'probability-foundations' ? 1 : 2

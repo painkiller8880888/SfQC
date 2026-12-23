@@ -14,7 +14,7 @@ GitHub Pagesで公開し、学習・採点・進捗保存をブラウザ内で�
 
 ## 現行の作業と文書の優先順位
 
-現行の教材制作基準は[教材作成ガイドライン v1](docs/LESSON_AUTHORING_GUIDELINES.md)です。既存6単元と前期の新規5単元、計11単元で照合済みです。前期の評価と規則維持の根拠は付録Dにあります。今回の5単元は今後の制作で実証し、[#173](https://github.com/painkiller8880888/SfQC/issues/173) で評価します。生成・採点・履歴・保存・バックアップ・復帰の契約は[独立演習の標準仕様](docs/INDEPENDENT_EXERCISE_STANDARD.md)を参照してください。
+現行の教材制作基準は[教材作成ガイドライン v1](docs/LESSON_AUTHORING_GUIDELINES.md)です。既存6単元、前期5単元、第2期5単元の計16単元で制作上の適用を評価しました。付録D・Eに評価と規則維持の根拠を記録します。第2期の統合受入と公開版確認は [#173](https://github.com/painkiller8880888/SfQC/issues/173) で追跡します。生成・採点・履歴・保存・バックアップ・復帰の契約は[独立演習の標準仕様](docs/INDEPENDENT_EXERCISE_STANDARD.md)を参照してください。
 
 現在の作業は[親Issue #161](https://github.com/painkiller8880888/SfQC/issues/161)と子Issue #162〜#173で追跡します。親Issueが共通範囲と受入条件、各子Issueが目的・依存・許可範囲・受入条件を定めます。原則1 Issueにつき1 PRとし、モックの採用と本実装の受入を分けます。各着手時に詳細計画と検証計画をIssueコメントへ記録します。
 
@@ -60,7 +60,7 @@ GitHub Pagesで公開し、学習・採点・進捗保存をブラウザ内で�
 正本と参照先は次のとおりです。
 
 - 作業範囲と受入条件は#161および各子Issueに従います。完了したマップ再設計は[親Issue #101](https://github.com/painkiller8880888/SfQC/issues/101)と子Issue [#102](https://github.com/painkiller8880888/SfQC/issues/102)、[#103](https://github.com/painkiller8880888/SfQC/issues/103)、[#104](https://github.com/painkiller8880888/SfQC/issues/104)を参照してください。#101の2026-11-17の後続判断は、前提表示、マップ進捗保存、マップ／詳細の正答率表示に関する現行契約として引き続き適用します。
-- ガイドラインv1は[Issue #108の後続判断](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)に沿って適用します。制定・既存教材への適用根拠は[Issue #118](https://github.com/painkiller8880888/SfQC/issues/118)と[PR #134](https://github.com/painkiller8880888/SfQC/pull/134)にあります。検証済みの範囲は前期までの11単元です。前期の5単元はガイドライン付録Dを参照してください。
+- ガイドラインv1は[Issue #108の後続判断](https://github.com/painkiller8880888/SfQC/issues/108#issuecomment-7153999701)に沿って適用します。制定・既存教材への適用根拠は[Issue #118](https://github.com/painkiller8880888/SfQC/issues/118)と[PR #134](https://github.com/painkiller8880888/SfQC/pull/134)にあります。制作上の評価範囲は16単元です。前期と第2期の評価はガイドライン付録D・Eを参照してください。
 - 教育上の前提と単元・節参照は[前提マップ](docs/curriculum/PREREQUISITE_MAP_DRAFT.md)、公式項目との照合は[シラバス対応表](docs/curriculum/SYLLABUS_MAPPING_DRAFT.md)を参照します。Draft表記でもcurriculum契約テストの入力です。教材データの実装正本は[`src/lesson-registry.mjs`](src/lesson-registry.mjs)、構造・参照の検証はcontract、validator、関連テストが担います。
 - 教育方針は[プロジェクト基本方針Draft](docs/PROJECT_CHARTER_DRAFT.md)を参照します。初期画面、進捗、フェーズの案は確定仕様ではありません。
 - P2.1の確定契約と完了状況は[親Issue #43](https://github.com/painkiller8880888/SfQC/issues/43)、過去の実行順は[P2.1実装計画の完了記録](docs/P2_1_IMPLEMENTATION_PLAN.md)を参照してください。基本統計量移行の完了記録は[3段階の移行計画](docs/ISSUE_81_MIGRATION_PLAN.md)と[調査報告](docs/ISSUE_81_INVESTIGATION_REPORT.md)にあります。比較モックの適用範囲と既存契約の確認記録は[こちら](docs/MVP_DESIGN_DRAFT.md#mock-contract-snapshot)です。legacy資料と旧パスの案内は履歴であり、現行の実装指示ではありません。文書の分類と優先順位は[AGENTS.md](AGENTS.md#文書の優先順位)を参照してください。
