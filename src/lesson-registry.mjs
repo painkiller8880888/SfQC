@@ -2544,7 +2544,7 @@ const exerciseCatalog = {
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'sampling-distributions-independent', typeId, minimum, maximum },
     })),
     ...llnTypes.map(({ typeId, mode, minimum, maximum }) => ({
-      lessonId: 'law-large-numbers-clt', exerciseId: typeId, revision: 1,
+      lessonId: 'law-large-numbers-clt', exerciseId: typeId, revision: typeId === 'lln-judgment' ? 2 : 1,
       ...(typeId === 'lln-judgment' ? {} : { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') }),
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: typeId === 'lln-judgment' ? 'lln-judgment' : 'lln-calculation' },
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'lln-independent', typeId, minimum, maximum },
