@@ -14,6 +14,10 @@ function usePlotWidth() {
     if (!element) return
     const measure = () => setWidth(Math.max(140, Math.floor(element.getBoundingClientRect().width)))
     measure()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure)
+      return () => window.removeEventListener('resize', measure)
+    }
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
