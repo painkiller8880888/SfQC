@@ -2,7 +2,7 @@ import { uniformStream } from './lln-data.mjs'
 
 export const samplingSeed = 171
 export const samplingRepetitions = 1000
-export const samplingSizes = [1, 4, 16, 36]
+export const samplingSizes = [1, 5, 16, 36]
 
 // Box–Muller draws from a normal population with mean 50 and standard deviation 4.
 export function sampleMeans(n) {

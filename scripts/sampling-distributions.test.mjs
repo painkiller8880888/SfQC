@@ -85,11 +85,42 @@ test('all generated inputs use distinct data from worked examples and correct an
       assert.ok(numbers.length > 0)
     }
   }
-  assert.deepEqual(seen.map(set => set.size), [20, 8, 7])
+  assert.deepEqual(seen.map(set => set.size), [20, 5, 4])
   for (const type of types) {
     assert.deepEqual(generateSamplingDistributionExercise(type, 1), generateSamplingDistributionExercise(type, 1))
     assert.throws(() => generateSamplingDistributionExercise(type, 0))
     assert.throws(() => generateSamplingDistributionExercise(type, 65536))
+  }
+})
+
+test('figure controls do not display answers to fixed or generated numeric questions', () => {
+  const answers = new Set(['2', String(1 / 6), String(Math.exp(-2.5)), '0.8'])
+  for (let seed = 1; seed <= 65535; seed++) {
+    for (const type of ['sampling-distribution-se', 'sampling-distribution-chi', 'sampling-distribution-f']) {
+      answers.add(generateSamplingDistributionExercise(type, seed).answers[0])
+    }
+  }
+  const displayed = []
+  for (const kind of ['t', 'chi-square', 'f']) {
+    for (const a of [2, 6, 12]) {
+      for (const b of kind === 'f' ? [2, 6, 12] : [2]) {
+        for (const cut of [1, 2, 3]) {
+          const upper = samplingUpperTail(kind, cut, a, b)
+          displayed.push(upper.toFixed(4), (1 - upper).toFixed(4))
+        }
+      }
+    }
+  }
+  for (const n of samplingSizes) {
+    const values = sampleMeans(n)
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length
+    const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length
+    displayed.push(mean.toFixed(3), variance.toFixed(3), (16 / n).toFixed(3), (4 / Math.sqrt(n)).toFixed(3))
+  }
+  for (const answer of answers) {
+    for (const value of displayed) {
+      assert.equal(gradeDecimalAnswer(value, answer, 3).isCorrect, false, value + ' / ' + answer)
+    }
   }
 })
 

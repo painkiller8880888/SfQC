@@ -35,10 +35,10 @@ const judgments = [
     ['10、4', '4、10', '14、14'], 1,
     'F 分布は分子、分母の自由度をこの順で指定します。', ['f'],
     ['分子と分母の順序を確認しましょう。', '', '二つの自由度はそれぞれ使います。']),
-  choice('母集団の二つの値は0と2です。両方を非復元抽出したとき、標本平均の分散を選んでください。',
-    ['0', '母分散の半分', '母分散と同じ'], 0,
-    '全数を取り出すので平均は常に1で、分散は0です。', ['common'],
-    ['', '独立同分布の式を非復元抽出に使えるか確認しましょう。', '全数抽出で平均が変わるか確認しましょう。']),
+  choice('母集団の測定値は4、7、10です。3個すべてを非復元抽出したとき、標本平均の分散を選んでください。',
+    ['0', '2', '6'], 0,
+    '全数を取り出すので平均は常に7です。平均が変わらないため、その分散は0です。', ['common'],
+    ['', '母分散を標本数で割る式の独立性を確認しましょう。', '個々の値の分散と、標本平均の分散を区別しましょう。']),
 ]
 
 const fixed = [
@@ -84,7 +84,7 @@ function fixedDefinition([exerciseId, sectionId, question]) {
       choiceId: 'choice-' + choiceIndex, ...feedback,
     })) } : {}),
   }
-  return { lessonId: id, exerciseId, revision: isChoice ? (exerciseId === 'sampling-mean-judgment' ? 2 : 1) : 4,
+  return { lessonId: id, exerciseId, revision: isChoice ? (exerciseId === 'sampling-mean-judgment' ? 2 : 1) : 5,
     ...(!isChoice ? { answerEditPolicy: 'clear-feedback' } : {}),
     placement: { kind: 'section', sectionId }, generation: { kind: 'fixed', question: {
       display: { prompt: question.prompt, response, reviewSectionRefs: question.reviewSectionRefs }, evaluation, solution,
@@ -110,7 +110,7 @@ export function generateSamplingDistributionExercise(typeId, input) {
   }
   if (!Number.isInteger(input) || input < 1 || input > 65535) throw new RangeError('invalid seed')
   if (typeId === 'sampling-distribution-se') {
-    const sigma = [3, 6, 9, 12, 15][(input - 1) % 5]
+    const sigma = [7, 11, 13, 17, 19][(input - 1) % 5]
     const root = [2, 3, 5, 6][Math.floor((input - 1) / 5) % 4]
     const se = sigma / root
     return numeric('独立同分布の母標準偏差は ' + sigma + ' g、標本数は ' + root ** 2 + ' です。標準誤差を小数第3位まで求めてください。',
@@ -119,8 +119,8 @@ export function generateSamplingDistributionExercise(typeId, input) {
       '独立な測定値の平均がどの程度ばらつくかを標準誤差で表す問題です。')
   }
   if (typeId === 'sampling-distribution-chi') {
-    // Avoid the worked example x=3 and the inline exercise x=5.
-    const x = [1, 2, 4, 6, 7, 8, 9, 10][(input - 1) % 8]
+    // The figure uses 1, 2, 3, and the inline exercise uses 5.
+    const x = [4, 7, 8, 9, 10][(input - 1) % 5]
     const value = Math.exp(-x / 2)
     return numeric('自由度2のカイ二乗分布で P(Q>' + x + ') を小数第3位まで求めてください。上側確率は exp(−x/2) です。',
       String(value), '上側確率', 3, ['境界を指数に代入します。', 'exp(−' + x + '/2) ≈ ' + value.toFixed(3) + 'です。'],
@@ -128,7 +128,7 @@ export function generateSamplingDistributionExercise(typeId, input) {
       '自由度2のカイ二乗分布の上側確率を、指数式で求める問題です。')
   }
   if (typeId === 'sampling-distribution-f') {
-    const x = [1, 2, 5, 6, 7, 8, 9][(input - 1) % 7]
+    const x = [5, 6, 8, 9][(input - 1) % 4]
     const value = x / (1 + x)
     return numeric('自由度 (2, 2) の F 分布で P(F≤' + x + ') を小数第3位まで求めてください。累積確率は x/(1+x) です。',
       String(value), '累積確率', 3, ['境界を累積確率の式に代入します。', x + '/(1+' + x + ') ≈ ' + value.toFixed(3) + 'です。'],

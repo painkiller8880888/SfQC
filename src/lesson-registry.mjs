@@ -2538,7 +2538,7 @@ const exerciseCatalog = {
     ...llnInlineDefinitions,
     ...samplingDistributionInlineDefinitions,
     ...samplingDistributionTypes.map(({ typeId, mode, minimum, maximum }) => ({
-      lessonId: 'sampling-distributions', exerciseId: typeId, revision: mode === 'seed' ? 4 : 2,
+      lessonId: 'sampling-distributions', exerciseId: typeId, revision: mode === 'seed' ? 5 : 3,
       ...(mode === 'seed' ? { answerEditPolicy: /** @type {'clear-feedback'} */ ('clear-feedback') } : {}),
       placement: { kind: /** @type {'category'} */ ('category'), categoryId: samplingDistributionCategories.find(category => category.exerciseIds.includes(typeId))?.id ?? '' },
       generation: { kind: /** @type {'index' | 'seed'} */ (mode), generatorId: 'sampling-distributions-independent', typeId, minimum, maximum },

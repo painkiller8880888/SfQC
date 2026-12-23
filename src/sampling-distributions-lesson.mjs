@@ -18,7 +18,7 @@ function distributionFigure(id, label) {
 export function samplingDistributionsLesson(sourceRefs) {
   return {
     availability: 'included', lessonId: 'sampling-distributions', title: '標本分布',
-    domain: 'probability-distributions', revision: 2,
+    domain: 'probability-distributions', revision: 3,
     learningObjectives: [
       '母集団、標本内の値、標本統計量の分布を区別する。',
       '標本平均の分散と標準誤差を条件に合わせて求める。',
@@ -40,7 +40,8 @@ export function samplingDistributionsLesson(sourceRefs) {
     sections: [
       { sectionId: 'common', title: '標本平均と標準誤差', blocks: [
         p('母集団の分布、ある一回の標本内の値の分布、繰り返し抽出した標本統計量の分布は、それぞれ何を数えているでしょうか。'),
-        p('母集団は調べたい対象全体です。一回の標本には複数の観測値があり、その平均を一つ記録します。同じ方法で抽出を繰り返して得る平均の分布が、標本平均の標本分布です。'),
+        p('母集団は調べたい対象全体です。母集団の分布は母集団の個々の値の分布です。一標本内の分布は、一回の抽出で得た個々の観測値の分布です。'),
+        p('一回ごとに平均を一つ記録し、同じ条件で抽出を繰り返します。こうして得た平均の分布が、標本平均の標本分布です。分散など別の統計量を毎回計算すれば、その統計量の標本分布を考えられます。'),
         { kind: 'table', caption: '繰り返した標本の例', columns: ['抽出回', '観測値', '標本平均'], rows: [['1', '48、52', '50'], ['2', '49、55', '52'], ['3', '45、51', '48']] },
         figure('sample-means'),
         p('独立同分布で母平均 μ、有限の母分散 σ² を持つ観測を n 個取ると、平均の期待値は μ、分散は σ²/n です。平均の標準偏差を標準誤差と呼びます。母標準偏差 σ＝8、n＝16 なら分散は4、標準誤差は2です。'),

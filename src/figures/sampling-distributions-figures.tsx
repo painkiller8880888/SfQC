@@ -74,7 +74,7 @@ export function SamplingMeanFigure({ description }: { description: string }) {
 export function SamplingDistributionFigure({ description, kind }: { description: string; kind: SamplingDistribution }) {
   const [a, setA] = useState(2)
   const [b, setB] = useState(2)
-  const [cut, setCut] = useState(2.5)
+  const [cut, setCut] = useState(1)
   const { ref, width } = usePlotWidth()
   const min = kind === 't' ? -4 : 0, max = kind === 't' ? 4 : 8
   const yMax = kind === 't' ? 0.5 : kind === 'chi-square' ? 0.6 : 1.1
@@ -86,7 +86,7 @@ export function SamplingDistributionFigure({ description, kind }: { description:
   })
   const tail = [[x(cut), bottom], [x(cut), y(samplingDensity(kind, cut, a, b))],
     ...points.filter(([px]) => px > x(cut)), [x(max), bottom]]
-  const reset = () => { setA(2); setB(2); setCut(2.5) }
+  const reset = () => { setA(2); setB(2); setCut(1) }
   return <figure className="lln-figure">
     <figcaption>{description}</figcaption>
     <div className="lln-plot" ref={ref}>
@@ -98,9 +98,9 @@ export function SamplingDistributionFigure({ description, kind }: { description:
       </Plot>
       <p className="lln-axis-label">統計量 x</p>
     </div>
-    <label>自由度{kind === 'f' ? '（分子）' : ''} <select value={a} onChange={e => setA(Number(e.target.value))}>{(kind === 't' ? [1, 2, 6, 12] : [2, 6, 12]).map(v => <option key={v}>{v}</option>)}</select></label>
+    <label>自由度{kind === 'f' ? '（分子）' : ''} <select value={a} onChange={e => setA(Number(e.target.value))}>{[2, 6, 12].map(v => <option key={v}>{v}</option>)}</select></label>
     {kind === 'f' && <label>自由度（分母） <select value={b} onChange={e => setB(Number(e.target.value))}>{[2, 6, 12].map(v => <option key={v}>{v}</option>)}</select></label>}
-    <label>境界 x {cut.toFixed(1)} <input type="range" min={kind === 't' ? -3 : 0} max={kind === 't' ? 3 : 7} step="0.1" value={cut} onChange={e => setCut(Number(e.target.value))} /></label>
+    <label>上側の境界 x <select value={cut} onChange={e => setCut(Number(e.target.value))}>{[1, 2, 3].map(v => <option key={v}>{v}</option>)}</select></label>
     <p>青線は密度、色付きの領域は表示範囲内の上側。P(X &gt; {cut.toFixed(1)}) ≈ {samplingUpperTail(kind, cut, a, b).toFixed(4)}。確率は表示範囲外の裾も含みます。</p>
     <p>横軸 {min}〜{max}。図の操作は保存されません。</p>
     <button type="button" onClick={reset}>初期値に戻す</button>

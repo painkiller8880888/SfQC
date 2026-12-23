@@ -66,6 +66,7 @@ test('fixture and included lessons satisfy the contract and keep other lessons p
       continue
     }
     const expectedRevision = item.lessonId === 'data-types' ? 10
+      : item.lessonId === 'sampling-distributions' ? 3
       : item.lessonId === 'population-sample' ? 3
       : item.lessonId === 'descriptive-statistics' ? 8
         : item.lessonId === 'math-ratios-percentages' ? 4
