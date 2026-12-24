@@ -219,7 +219,7 @@ test('each numerical example uses its own normal model and rounded tail probabil
     ['p-value', upperTail(z(62, 60, 7.12, 25)), '0.0801'],
     ['upper-example', upperTail(z(51.2, 50, 4, 64)), '0.0082'],
     ['two-sided-example', 2 * upperTail(z(51.2, 50, 4, 64)), '0.0164'],
-    ['upper-test', upperTail(z(80.94, 80, 4, 64)), '0.0301'],
+    ['upper-test', upperTail(z(80.64, 80, 4, 64)), '0.1003'],
     ['two-sided', 2 * upperTail(z(10.22, 10, 0.5, 25)), '0.0278'],
   ]
   for (const [id, p, displayed] of examples) {
@@ -228,7 +228,7 @@ test('each numerical example uses its own normal model and rounded tail probabil
     assert.ok(question.prompt.includes(displayed))
     assert.match(question.prompt, /母標準偏差[はが]既知.*独立な正規標本/u)
     assert.match(question.prompt, /z 検定/u)
-    assert.equal(p <= 0.05, ['upper-example', 'two-sided-example', 'upper-test', 'two-sided'].includes(id))
+    assert.equal(p <= 0.05, ['upper-example', 'two-sided-example', 'two-sided'].includes(id))
   }
   const p = upperTail(z(30.59, 30, 4, 64))
   const q = upperTail(z(30.94, 30, 4, 64))
@@ -244,10 +244,42 @@ test('each numerical example uses its own normal model and rounded tail probabil
 
   const independent = questions.find(item => item.id === 'two-sided')
   assert.equal(independent.correct, 1)
-  assert.match(independent.choices[1].text, /μ ≠ 10 mm.*H₀ の下の両側裾確率.*差の証拠がある/u)
+  assert.match(independent.choices[1].text, /μ ≠ 10 mm.*H₀ の下の両側裾確率.*0\.0278 ≤ 0\.05.*差の証拠がある/u)
   assert.match(independent.choices[3].text, /μ ≠ 10 mm.*H₀ が正しい確率/u)
   assert.match(independent.choices[3].hint, /条件.*事象/u)
   assert.equal(independent.steps.length, 2)
+})
+
+test('independent decisions require the direction and comparison for each scenario', () => {
+  const upper = questions.find(question => question.id === 'upper-test')
+  const twoSided = questions.find(question => question.id === 'two-sided')
+  assert.match(upper.prompt, /80 gより多いか.*既知の4 g.*独立な正規標本64個の平均は80\.64 g.*0\.1003.*5%/u)
+  assert.match(twoSided.prompt, /10 mmと異なるか.*既知の0\.5 mm.*独立な正規標本25個の平均は10\.22 mm.*0\.0278.*5%/u)
+  assert.deepEqual(upper.choices.map(choice => choice.text), [
+    'μ > 80 g。0.1003 > 0.05なので非棄却し、増加の証拠は不足',
+    'μ ≠ 80 g。0.1003 > 0.05なので非棄却し、差の証拠は不足',
+    'μ > 80 g。0.1003 ≤ 0.05なので棄却し、増加の証拠がある',
+    'μ > 80 g。0.1003 > 0.05なので非棄却し、基準との同等性を確認',
+    'μ > 80 g。0.1003 > 0.05なので非棄却し、H₀ が正しいと確認',
+  ])
+  assert.match(upper.choices[1].hint, /方向と裾/u)
+  assert.match(upper.choices[2].hint, /大小と判断規則/u)
+  assert.match(upper.choices[3].hint, /同等性.*非棄却|非棄却.*同等性/u)
+  assert.match(upper.choices[4].hint, /H₀ が正しい.*検定/u)
+  for (const choice of twoSided.choices) {
+    assert.match(choice.text, /^μ [>≠] 10 mm。p は H₀.*。0\.0278 [≤>] 0\.05なので(?:非棄却|棄却)し、/u)
+  }
+  const evidence = choice => /証拠がある/u.test(choice.text)
+  assert.equal(evidence(upper.choices[upper.correct]), false)
+  assert.equal(evidence(twoSided.choices[twoSided.correct]), true)
+  for (const fixedAnswer of [true, false]) {
+    const candidates = [upper, twoSided].map(question => question.choices
+      .map((choice, index) => ({ index, evidence: evidence(choice) }))
+      .filter(choice => choice.evidence === fixedAnswer))
+    assert.ok(candidates.some((choices, index) => !choices.some(choice => choice.index === [upper, twoSided][index].correct)))
+  }
+  assert.equal(upper.steps.length, 2)
+  assert.equal(twoSided.steps.length, 2)
 })
 
 test('the existing exercise validator resolves mock sections and actual prerequisite sections', () => {
