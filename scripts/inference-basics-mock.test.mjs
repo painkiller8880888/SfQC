@@ -6,6 +6,14 @@ import { confidenceIntervals, drawSampleMeans, questions, reviewNotes, reviewRef
 import { getExerciseCatalogErrors } from '../src/lesson-contract.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 
+test('review notes include the rules needed for estimation and test decisions', () => {
+  assert.match(reviewNotes.estimation.text, /標準誤差は σ\/√n/u)
+  assert.match(reviewNotes.estimation.text, /標本平均 ± 1.96 × 標準誤差/u)
+  for (const note of [reviewNotes.testing, reviewNotes.errors]) {
+    assert.match(note.text, /p ≤ α なら(?:帰無仮説を)?棄却し、p > α なら非棄却/u)
+  }
+})
+
 test('independent normal samples and confidence intervals are reproducible', () => {
   assert.deepEqual(drawSampleMeans(16), drawSampleMeans(16))
   assert.notDeepEqual(drawSampleMeans(16, 20, 190), drawSampleMeans(16))
@@ -363,6 +371,26 @@ test('both candidates, figure, all answers, review and retry use temporary state
       assert.equal(steps.hidden, true)
       assert.equal(steps.textContent, '')
     }
+    // Changing an answer during review removes the original review button.
+    // Return to the selected answer and keep it available for another attempt.
+    d.querySelectorAll('#navigation button')[0].click()
+    const card = d.querySelector('[data-question="interval"]')
+    const inputs = card.querySelectorAll('input')
+    inputs[0].click()
+    card.querySelector('.grade').click()
+    const originalReview = card.querySelector('.feedback button')
+    originalReview.click()
+    inputs[1].click()
+    assert.equal(originalReview.isConnected, false)
+    let scrolled = false
+    inputs[1].scrollIntoView = () => { scrolled = true }
+    d.getElementById('back').click()
+    assert.equal(d.activeElement, inputs[1])
+    assert.equal(inputs[1].checked, true)
+    assert.equal(scrolled, true)
+    card.querySelector('.grade').click()
+    assert.match(card.querySelector('.feedback').textContent, /正解です/u)
+
     // A switch starts the same comparison from a clean state in either direction.
     for (const target of [0, 1, 0]) {
       const candidates = () => d.querySelectorAll('#candidates button')

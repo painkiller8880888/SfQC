@@ -74,7 +74,7 @@ content.innerHTML = `
 let candidate = 'A'
 let activeSection = 'estimation'
 let practiceIndex = 0
-/** @type {HTMLElement | null} */
+/** @type {{ button: HTMLElement, card: HTMLElement } | null} */
 let reviewOrigin = null
 
 function drawFigure() {
@@ -107,13 +107,13 @@ function drawFigure() {
   element('plot-summary').textContent = `標準誤差 ${standardError.toFixed(2)} g。母平均を含む区間 ${covered}/${intervals.length} 回（${(100 * covered / intervals.length).toFixed(0)}%）。`
 }
 
-/** @param {string} ref @param {HTMLElement} origin */
-function openReview(ref, origin) {
+/** @param {string} ref @param {HTMLElement} origin @param {HTMLElement} card */
+function openReview(ref, origin, card) {
   const key = Object.keys(reviewRefs).find(key => reviewRefs[/** @type {keyof typeof reviewRefs} */ (key)] === ref)
   if (!key) throw new Error('復習先が見つかりません')
   const note = reviewNotes[/** @type {keyof typeof reviewNotes} */ (key)]
   if (!note) throw new Error('復習先が見つかりません')
-  reviewOrigin = origin
+  reviewOrigin = { button: origin, card }
   element('review-title').textContent = note.title
   element('review-text').textContent = note.text
   const link = /** @type {HTMLAnchorElement} */ (element('review-link'))
@@ -184,7 +184,7 @@ function renderQuestion(card, question) {
           const button = document.createElement('button')
           button.type = 'button'
           button.textContent = note.title + ' を復習'
-          button.onclick = () => openReview(ref, button)
+          button.onclick = () => openReview(ref, button, card)
           feedback.append(button)
         }
       }
@@ -309,8 +309,16 @@ element('reset-figure').onclick = () => {
 }
 element('back').onclick = () => {
   element('review').hidden = true
-  reviewOrigin?.focus()
-  reviewOrigin?.scrollIntoView?.({ block: 'nearest' })
+  if (reviewOrigin) {
+    const { button, card } = reviewOrigin
+    const target = /** @type {HTMLElement | null} */ (button.isConnected && !button.closest('[hidden]')
+      ? button
+      : card.querySelector('input:checked') ?? card.querySelector('.grade'))
+    if (target && target.isConnected && !target.closest('[hidden]')) {
+      target.focus({ preventScroll: true })
+      target.scrollIntoView?.({ block: 'nearest' })
+    }
+  }
   reviewOrigin = null
 }
 element('next-question').onclick = () => {
