@@ -53,7 +53,7 @@ test('confidence interval exercise distinguishes one fixed interval from long-ru
   assert.deepEqual([run[6].lower.toFixed(2), run[6].upper.toFixed(2)], ['50.17', '54.09'])
   assert.ok(run[6].lower > 50)
   assert.equal(interval.correct, 1)
-  assert.match(interval.prompt, /母平均を50 gに固定.*100回.*92区間.*第7回.*50\.17〜54\.09 g/u)
+  assert.match(interval.prompt, /母平均を50 gに固定.*母標準偏差4 g.*16個.*100回.*92区間.*第7回.*50\.17〜54\.09 g/u)
   assert.ok(interval.choices.every(choice =>
     /^第7回の区間は.+。母平均は(?:固定です|各回で変わります)。方法の長期被覆割合は約95%で、100回(?:なら必ず95回が含み、92回は起こりません|中92回は有限回の結果として起こりえます)。$/u.test(choice.text)))
   const lengths = interval.choices.map(choice => choice.text.length)
@@ -107,9 +107,9 @@ test('each choice has a unique answer and each distractor has review guidance', 
 test('p-value and non-rejection exercises use their provided data to determine the conclusion', () => {
   const pValue = questions.find(question => question.id === 'p-value')
   const nonRejection = questions.find(question => question.id === 'non-rejection')
-  assert.match(pValue.prompt, /上側検定.*62秒.*p = 0\.08.*5%/u)
+  assert.match(pValue.prompt, /上側検定.*7\.12秒.*正規標本25個.*62秒.*H₀: μ ≤ 60.*H₁: μ > 60.*p ≈ 0\.0801.*5%/u)
   assert.equal(pValue.correct, 1)
-  assert.match(pValue.choices[pValue.correct].text, /帰無仮説の下で.*62秒以上.*5%を超える/u)
+  assert.match(pValue.choices[pValue.correct].text, /境界 μ = 60 の下で.*62秒以上.*5%を超える/u)
   assert.equal(pValue.steps?.length, 2)
 
   const alpha = 0.05
@@ -122,9 +122,10 @@ test('p-value and non-rejection exercises use their provided data to determine t
   assert.deepEqual([rejects(0.12), rejects(0.03)], [false, true])
   assert.deepEqual([rejects(0.03), rejects(0.12)], [true, false])
   assert.equal(nonRejection.correct, 0)
-  assert.match(nonRejection.prompt, /30\.4 g.*0\.12.*31\.1 g.*0\.03/u)
+  assert.match(nonRejection.prompt, /母標準偏差は既知の4 g.*正規標本は64個.*30\.59 g.*0\.12.*30\.94 g.*0\.03/u)
   assert.match(nonRejection.choices[nonRejection.correct].text, /Pは超過の証拠が不足し、Qは超過の証拠がある/u)
-  assert.match(nonRejection.choices[nonRejection.correct].text, /同等性は証明しない/u)
+  assert.match(nonRejection.choices[2].hint, /非棄却.*同等性/u)
+  assert.match(nonRejection.explanation, /非棄却.*同等性の証明ではありません/u)
   assert.equal(nonRejection.steps?.length, 2)
 })
 
@@ -132,9 +133,9 @@ test('upper-tail and equality-boundary exercises pair each judgement with an equ
   const upper = questions.find(question => question.id === 'upper-example')
   const boundary = questions.find(question => question.id === 'boundary')
   assert.equal(upper.correct, 1)
-  assert.match(upper.prompt, /標本平均は65\.8 g、p = 0\.0446.*判定と根拠/u)
+  assert.match(upper.prompt, /母標準偏差は既知の4 g.*正規標本64個の平均は65\.85 g.*p ≈ 0\.0446.*判定と根拠/u)
   assert.ok(upper.choices.every(choice =>
-    /p 値は帰無仮説の下で(?:標本平均|母平均)が65\.8 g以上(?:となる|になる)確率。0\.0446 (?:≤|>) 0\.05なので(?:棄却|非棄却)/u.test(choice.text)))
+    /境界 μ = 65 で(?:標本平均|母平均)が65\.85 g以上(?:となる|になる)確率。0\.0446 (?:≤|>) 0\.05なので(?:棄却|非棄却)/u.test(choice.text)))
   const upperLengths = upper.choices.map(choice => choice.text.length)
   assert.ok(Math.max(...upperLengths) - Math.min(...upperLengths) <= 15)
   assert.match(upper.choices[0].hint, /母平均/u)
@@ -147,6 +148,45 @@ test('upper-tail and equality-boundary exercises pair each judgement with an equ
   assert.ok(Math.max(...boundaryLengths) - Math.min(...boundaryLengths) <= 10)
   assert.match(boundary.choices[0].hint, /p値/u)
   assert.match(boundary.choices[2].hint, /等号/u)
+})
+
+test('each numerical example uses its own normal model and rounded tail probability', () => {
+  // Integrate the normal density independently of the displayed p values.
+  const upperTail = z => {
+    let area = 0
+    const steps = 100000
+    for (let i = 0; i < steps; i++) {
+      const x = z * (i + 0.5) / steps
+      area += Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * z / steps
+    }
+    return 0.5 - area
+  }
+  const z = (mean, nullMean, sigma, n) => (mean - nullMean) / (sigma / Math.sqrt(n))
+  const examples = [
+    ['p-value', upperTail(z(62, 60, 7.12, 25)), '0.0801'],
+    ['upper-example', upperTail(z(65.85, 65, 4, 64)), '0.0446'],
+    ['two-sided-example', 2 * upperTail(z(65.85, 65, 4, 64)), '0.0891'],
+    ['upper-test', upperTail(z(80.94, 80, 4, 64)), '0.0301'],
+    ['two-sided', 2 * upperTail(z(10.18, 10, 0.5, 25)), '0.0719'],
+  ]
+  for (const [id, p, displayed] of examples) {
+    const question = questions.find(item => item.id === id)
+    assert.equal(p.toFixed(4), displayed)
+    assert.ok(question.prompt.includes(displayed))
+    assert.match(question.prompt, /母標準偏差[はが]既知.*独立な正規標本.*z 検定/u)
+    assert.equal(p <= 0.05, ['upper-example', 'upper-test'].includes(id))
+  }
+  const p = upperTail(z(30.59, 30, 4, 64))
+  const q = upperTail(z(30.94, 30, 4, 64))
+  assert.deepEqual([p.toFixed(2), q.toFixed(2)], ['0.12', '0.03'])
+  assert.ok(p > 0.05 && q <= 0.05)
+  assert.ok(65.85 - 1.96 * 0.5 < 65 && 65 < 65.85 + 1.96 * 0.5)
+
+  const twoSided = questions.find(item => item.id === 'two-sided-example')
+  assert.equal(twoSided.correct, 1)
+  assert.ok(twoSided.choices.every(choice => /^(両側のまま|結果を見て上側へ変更)。\d\.\d{4} (≤|>) 0\.05なので(棄却|非棄却)/u.test(choice.text)))
+  assert.match(twoSided.choices[0].hint, /0\.0891と0\.05/u)
+  assert.match(twoSided.choices[2].hint, /方向を変更/u)
 })
 
 test('the existing exercise validator resolves mock sections and actual prerequisite sections', () => {
