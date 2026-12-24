@@ -81,6 +81,30 @@ test('each choice has a unique answer and each distractor has review guidance', 
   assert.equal(questions.filter(q => q.category === 'hypothesis-conclusion').length, 2)
 })
 
+test('p-value and non-rejection exercises use their provided data to determine the conclusion', () => {
+  const pValue = questions.find(question => question.id === 'p-value')
+  const nonRejection = questions.find(question => question.id === 'non-rejection')
+  assert.match(pValue.prompt, /上側検定.*62秒.*p = 0\.08.*5%/u)
+  assert.equal(pValue.correct, 1)
+  assert.match(pValue.choices[pValue.correct].text, /帰無仮説の下で.*62秒以上.*5%を超える/u)
+  assert.equal(pValue.steps?.length, 2)
+
+  const alpha = 0.05
+  const rejects = p => p <= alpha
+  assert.equal(rejects(0.08), false)
+  assert.equal(rejects(0.02), true)
+  assert.equal(rejects(0.12), false)
+  assert.equal(rejects(0.03), true)
+  assert.notEqual(rejects(0.12), rejects(0.03))
+  assert.deepEqual([rejects(0.12), rejects(0.03)], [false, true])
+  assert.deepEqual([rejects(0.03), rejects(0.12)], [true, false])
+  assert.equal(nonRejection.correct, 0)
+  assert.match(nonRejection.prompt, /30\.4 g.*0\.12.*31\.1 g.*0\.03/u)
+  assert.match(nonRejection.choices[nonRejection.correct].text, /Pは超過の証拠が不足し、Qは超過の証拠がある/u)
+  assert.match(nonRejection.choices[nonRejection.correct].text, /同等性は証明しない/u)
+  assert.equal(nonRejection.steps?.length, 2)
+})
+
 test('the existing exercise validator resolves mock sections and actual prerequisite sections', () => {
   const sectionIds = ['estimation', 'testing', 'errors']
   const planned = lessonRegistry.lessons.find(lesson => lesson.lessonId === 'inference-basics')
