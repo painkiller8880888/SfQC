@@ -70,6 +70,8 @@ test('each choice has a unique answer and each distractor has review guidance', 
   for (const question of questions) {
     const definition = toExerciseQuestion(question)
     assert.equal(definition.evaluation.type, 'choice')
+    assert.ok(definition.display.response.type === 'choice')
+    assert.ok(definition.display.response.choices.every(choice => choice.id.startsWith('inference-basics-mock-data-choice-')))
     assert.ok(question.correct >= 0 && question.correct < question.choices.length)
     for (const [index, choice] of question.choices.entries()) {
       if (index === question.correct) continue

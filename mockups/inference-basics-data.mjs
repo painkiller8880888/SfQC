@@ -54,9 +54,9 @@ export const questions = [
     id: 'p-value', category: 'section',
     prompt: '洗浄工程は60秒の上限を超えるかを事前に上側検定で調べます。標本25個の平均は62秒、p = 0.08、有意水準は5%でした。担当者の「基準値が正しい確率は8%」という報告を評価してください。',
     choices: [
-      { text: '帰無仮説の真偽の確率は8%。5%を超えるので上限超過の証拠は不足', hint: 'この選択肢は結果を条件に仮説の確率を考えています。p 値で条件に置くものを確認しましょう。', refs: ['testing', 'probability-foundations'] },
-      { text: '帰無仮説の下で標本平均62秒以上になる確率は8%。5%を超えるので、超過の証拠は不足' },
-      { text: '今回の検定で判断を誤る確率は8%。5%を超えるので上限超過の証拠は不足', hint: 'この選択肢は p 値を今回の判断が誤る確率としています。裾の事象と判断の誤りを区別しましょう。', refs: ['testing', 'errors'] },
+      { text: '帰無仮説の下で標本平均62秒以下となる確率は8%。5%を超えるので超過の証拠は不足', hint: 'この選択肢は62秒以下の下側の裾を選んでいます。上側の目的に対して観測値のどちら側を数えるか確認しましょう。', refs: ['testing'] },
+      { text: '帰無仮説の下で標本平均62秒以上となる確率は8%。5%を超えるので超過の証拠は不足' },
+      { text: '帰無仮説の下で標本平均60秒以上となる確率は8%。5%を超えるので超過の証拠は不足', hint: 'この選択肢は観測値62秒でなく上限60秒を確率の境界にしています。p 値で比べる観測値を確認しましょう。', refs: ['testing'] },
     ],
     correct: 1,
     explanation: 'この上側検定の p 値は、帰無仮説の下で標本平均が観測値62秒以上になる確率です。p = 0.08 は有意水準0.05より大きく、超過を示す証拠は十分でありません。p 値は帰無仮説自体の確率ではありません。',
@@ -167,18 +167,23 @@ export const questions = [
 // The mock questions follow the existing display, evaluation and solution contract.
 /** @param {Question} question @returns {ExerciseQuestion} */
 export function toExerciseQuestion(question) {
-  const choices = question.choices.map((choice, index) => ({ id: String(index), text: choice.text }))
+  const choices = question.choices.map((choice, index) => ({ id: mockChoiceId(index), text: choice.text }))
   return {
     display: { prompt: question.prompt, response: { type: 'choice', choices }, reviewSectionRefs: question.refs.map(ref => reviewRefs[/** @type {keyof typeof reviewRefs} */ (ref)]) },
-    evaluation: { type: 'choice', correctChoiceId: String(question.correct) },
+    evaluation: { type: 'choice', correctChoiceId: mockChoiceId(question.correct) },
     solution: {
       explanation: question.explanation,
       ...(question.steps ? { steps: [...question.steps] } : {}),
       choiceFeedback: question.choices.flatMap((choice, index) => choice.hint
-        ? [{ choiceId: String(index), misconception: choice.hint, reviewSectionRefs: (choice.refs ?? question.refs).map(ref => reviewRefs[/** @type {keyof typeof reviewRefs} */ (ref)]) }]
+        ? [{ choiceId: mockChoiceId(index), misconception: choice.hint, reviewSectionRefs: (choice.refs ?? question.refs).map(ref => reviewRefs[/** @type {keyof typeof reviewRefs} */ (ref)]) }]
         : []),
     },
   }
+}
+
+/** @param {number} index */
+function mockChoiceId(index) {
+  return 'inference-basics-mock-data-choice-' + index
 }
 
 /** @param {number} size @param {number} repetitions @param {number} seed */

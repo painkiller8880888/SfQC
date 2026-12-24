@@ -29,6 +29,7 @@ test('check-build rejects development-only JavaScript and CSS markers', async ()
       ['この考え方を理解できた', /production JavaScript must not include the development-only comparison preview/u],
       ['inference-figure', /production assets must not include the inference comparison mock/u],
       ['interval-plot', /production assets must not include the inference comparison mock/u],
+      ['inference-basics-mock-data-choice-1', /production assets must not include the inference comparison mock/u],
     ]) {
       await writeFile(join(nestedDirectory, 'chunk.js'), marker)
       const result = spawnSync(process.execPath, [fileURLToPath(new URL('./check-build.mjs', import.meta.url))], {
