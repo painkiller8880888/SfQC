@@ -43,6 +43,27 @@ test('normal tails, interval and test agree for the worked example', () => {
   assert.ok(51.8 - 1.96 < 50 && 51.8 + 1.96 > 50)
 })
 
+test('confidence interval exercise distinguishes one fixed interval from long-run coverage', () => {
+  const interval = questions.find(question => question.id === 'interval')
+  assert.match(reviewNotes.estimation.text, /一つの区間が母数を含むかどうかは位置関係/u)
+  assert.match(reviewNotes.estimation.text, /手続きが長期的に母数を含む区間を作る割合が信頼水準/u)
+  const means = drawSampleMeans(16, 100, 4)
+  const run = means.map(mean => ({ lower: mean - 1.96, upper: mean + 1.96 }))
+  assert.equal(run.filter(value => value.lower <= 50 && 50 <= value.upper).length, 92)
+  assert.deepEqual([run[6].lower.toFixed(2), run[6].upper.toFixed(2)], ['50.17', '54.09'])
+  assert.ok(run[6].lower > 50)
+  assert.equal(interval.correct, 1)
+  assert.match(interval.prompt, /母平均を50 gに固定.*100回.*92区間.*第7回.*50\.17〜54\.09 g/u)
+  assert.ok(interval.choices.every(choice =>
+    /^第7回の区間は.+。母平均は(?:固定です|各回で変わります)。方法の長期被覆割合は約95%で、100回(?:なら必ず95回が含み、92回は起こりません|中92回は有限回の結果として起こりえます)。$/u.test(choice.text)))
+  const lengths = interval.choices.map(choice => choice.text.length)
+  assert.ok(Math.max(...lengths) - Math.min(...lengths) <= 15)
+  assert.match(interval.choices[0].hint, /長期.*有限回/u)
+  assert.match(interval.choices[2].hint, /一つの区間/u)
+  assert.match(interval.choices[3].hint, /母平均/u)
+  assert.equal(interval.steps?.length, 2)
+})
+
 test('closed coverage and the rejection rule differ at the matching critical endpoint', () => {
   // Use the same two-sided normal critical value for both procedures.
   const mean = 52
@@ -172,8 +193,12 @@ test('both candidates, figure, all answers, review and retry use temporary state
   try {
     await import('../mockups/inference-basics.mjs')
     const d = dom.window.document
+    assert.match(d.body.textContent, /母平均を50 gに固定し/u)
+    assert.match(d.body.textContent, /反復回数が有限なので被覆割合は信頼水準と一致しない/u)
+    assert.match(d.body.textContent, /得られた区間に固定した母平均が95%の確率で入るという意味ではありません/u)
     assert.equal(d.getElementById('estimation').hidden, false)
     assert.equal(d.getElementById('testing').hidden, true)
+    assert.match(d.getElementById('plot-summary').textContent, /母平均を含む区間 19\/20 回/u)
     d.querySelector('#estimation .sequence button').click()
     assert.equal(d.getElementById('testing').hidden, false)
     d.querySelectorAll('#candidates button')[1].click()
@@ -257,7 +282,7 @@ test('both candidates, figure, all answers, review and retry use temporary state
       assert.equal(card.querySelector('input:checked'), null)
       assert.equal(card.querySelector('.explanation').textContent, '')
       assert.equal(card.querySelector('.solution').hidden, true)
-      inputs[1].click()
+      inputs[(questions.find(question => question.id === 'interval').correct + 1) % inputs.length].click()
       card.querySelector('.grade').click()
       card.querySelector('.solution').click()
       assert.equal(card.querySelector('.explanation').hidden, false)
