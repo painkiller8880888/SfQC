@@ -107,6 +107,27 @@ test('p-value and non-rejection exercises use their provided data to determine t
   assert.equal(nonRejection.steps?.length, 2)
 })
 
+test('upper-tail and equality-boundary exercises pair each judgement with an equally detailed reason', () => {
+  const upper = questions.find(question => question.id === 'upper-example')
+  const boundary = questions.find(question => question.id === 'boundary')
+  assert.equal(upper.correct, 1)
+  assert.match(upper.prompt, /標本平均は65\.8 g、p = 0\.0446.*判定と根拠/u)
+  assert.ok(upper.choices.every(choice =>
+    /p 値は帰無仮説の下で(?:標本平均|母平均)が65\.8 g以上(?:となる|になる)確率。0\.0446 (?:≤|>) 0\.05なので(?:棄却|非棄却)/u.test(choice.text)))
+  const upperLengths = upper.choices.map(choice => choice.text.length)
+  assert.ok(Math.max(...upperLengths) - Math.min(...upperLengths) <= 15)
+  assert.match(upper.choices[0].hint, /母平均/u)
+  assert.match(upper.choices[2].hint, /0\.0446/u)
+  assert.equal(boundary.correct, 1)
+  assert.match(boundary.prompt, /p ≤ α.*p = 0\.05、α = 0\.05.*判定と根拠/u)
+  assert.ok(boundary.choices.every(choice =>
+    /^p = 0\.05とα = 0\.05が等しいので(?:棄却|非棄却).+、.+/u.test(choice.text)))
+  const boundaryLengths = boundary.choices.map(choice => choice.text.length)
+  assert.ok(Math.max(...boundaryLengths) - Math.min(...boundaryLengths) <= 10)
+  assert.match(boundary.choices[0].hint, /p値/u)
+  assert.match(boundary.choices[2].hint, /等号/u)
+})
+
 test('the existing exercise validator resolves mock sections and actual prerequisite sections', () => {
   const sectionIds = ['estimation', 'testing', 'errors']
   const planned = lessonRegistry.lessons.find(lesson => lesson.lessonId === 'inference-basics')
