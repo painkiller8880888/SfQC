@@ -86,6 +86,10 @@ test('quality scenarios distinguish a false rejection from a missed difference',
   }
   assert.equal(question.choices[question.correct].text, 'P：第 I 種（50 gで棄却）。Q：第 II 種（51 gで非棄却）')
   assert.ok(question.choices.every(choice => /^P：(第 I 種|第 II 種|正しい判断)（50 gで棄却）。Q：(第 I 種|第 II 種|正しい判断)（51 gで非棄却）$/u.test(choice.text)))
+  for (const choice of question.choices.filter((_, index) => index !== question.correct)) {
+    assert.match(choice.hint, /母平均と H₀ の関係.*p と α/u)
+    assert.doesNotMatch(choice.hint, /逆|第 I 種|第 II 種/u)
+  }
   assert.equal(question.steps.length, 2)
 })
 
@@ -158,13 +162,13 @@ test('upper-tail and equality-boundary exercises pair each judgement with an equ
   const upper = questions.find(question => question.id === 'upper-example')
   const boundary = questions.find(question => question.id === 'boundary')
   assert.equal(upper.correct, 1)
-  assert.match(upper.prompt, /母標準偏差は既知の4 g.*正規標本64個の平均は65\.85 g.*p ≈ 0\.0446.*判定と根拠/u)
+  assert.match(upper.prompt, /母標準偏差は既知の4 g.*正規標本64個の平均は51\.2 g.*p ≈ 0\.0082.*判定と根拠/u)
   assert.ok(upper.choices.every(choice =>
-    /境界 μ = 65 で(?:標本平均|母平均)が65\.85 g以上(?:となる|になる)確率。0\.0446 (?:≤|>) 0\.05なので(?:棄却|非棄却)/u.test(choice.text)))
+    /境界 μ = 50 で(?:標本平均|母平均)が51\.2 g以上(?:となる|になる)確率。0\.0082 (?:≤|>) 0\.05なので(?:棄却|非棄却)/u.test(choice.text)))
   const upperLengths = upper.choices.map(choice => choice.text.length)
   assert.ok(Math.max(...upperLengths) - Math.min(...upperLengths) <= 15)
   assert.match(upper.choices[0].hint, /母平均/u)
-  assert.match(upper.choices[2].hint, /0\.0446/u)
+  assert.match(upper.choices[2].hint, /0\.0082/u)
   assert.equal(boundary.correct, 1)
   assert.match(boundary.prompt, /p ≤ α.*p = 0\.05、α = 0\.05.*判定と根拠/u)
   assert.ok(boundary.choices.every(choice =>
@@ -189,29 +193,37 @@ test('each numerical example uses its own normal model and rounded tail probabil
   const z = (mean, nullMean, sigma, n) => (mean - nullMean) / (sigma / Math.sqrt(n))
   const examples = [
     ['p-value', upperTail(z(62, 60, 7.12, 25)), '0.0801'],
-    ['upper-example', upperTail(z(65.85, 65, 4, 64)), '0.0446'],
-    ['two-sided-example', 2 * upperTail(z(65.85, 65, 4, 64)), '0.0891'],
+    ['upper-example', upperTail(z(51.2, 50, 4, 64)), '0.0082'],
+    ['two-sided-example', 2 * upperTail(z(51.2, 50, 4, 64)), '0.0164'],
     ['upper-test', upperTail(z(80.94, 80, 4, 64)), '0.0301'],
-    ['two-sided', 2 * upperTail(z(10.18, 10, 0.5, 25)), '0.0719'],
+    ['two-sided', 2 * upperTail(z(10.22, 10, 0.5, 25)), '0.0278'],
   ]
   for (const [id, p, displayed] of examples) {
     const question = questions.find(item => item.id === id)
     assert.equal(p.toFixed(4), displayed)
     assert.ok(question.prompt.includes(displayed))
-    assert.match(question.prompt, /母標準偏差[はが]既知.*独立な正規標本.*z 検定/u)
-    assert.equal(p <= 0.05, ['upper-example', 'upper-test'].includes(id))
+    assert.match(question.prompt, /母標準偏差[はが]既知.*独立な正規標本/u)
+    assert.match(question.prompt, /z 検定/u)
+    assert.equal(p <= 0.05, ['upper-example', 'two-sided-example', 'upper-test', 'two-sided'].includes(id))
   }
   const p = upperTail(z(30.59, 30, 4, 64))
   const q = upperTail(z(30.94, 30, 4, 64))
   assert.deepEqual([p.toFixed(2), q.toFixed(2)], ['0.12', '0.03'])
   assert.ok(p > 0.05 && q <= 0.05)
-  assert.ok(65.85 - 1.96 * 0.5 < 65 && 65 < 65.85 + 1.96 * 0.5)
+  assert.ok(51.2 - 1.96 * 0.5 > 50)
 
   const twoSided = questions.find(item => item.id === 'two-sided-example')
-  assert.equal(twoSided.correct, 1)
+  assert.equal(twoSided.correct, 0)
   assert.ok(twoSided.choices.every(choice => /^(両側のまま|結果を見て上側へ変更)。\d\.\d{4} (≤|>) 0\.05なので(棄却|非棄却)/u.test(choice.text)))
-  assert.match(twoSided.choices[0].hint, /0\.0891と0\.05/u)
+  assert.match(twoSided.choices[1].hint, /0\.0164と0\.05/u)
   assert.match(twoSided.choices[2].hint, /方向を変更/u)
+
+  const independent = questions.find(item => item.id === 'two-sided')
+  assert.equal(independent.correct, 1)
+  assert.match(independent.choices[1].text, /μ ≠ 10 mm.*H₀ の下の両側裾確率.*差の証拠がある/u)
+  assert.match(independent.choices[3].text, /μ ≠ 10 mm.*H₀ が正しい確率/u)
+  assert.match(independent.choices[3].hint, /条件.*事象/u)
+  assert.equal(independent.steps.length, 2)
 })
 
 test('the existing exercise validator resolves mock sections and actual prerequisite sections', () => {
