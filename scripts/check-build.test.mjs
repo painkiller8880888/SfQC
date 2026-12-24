@@ -27,6 +27,8 @@ test('check-build rejects development-only JavaScript and CSS markers', async ()
       ['sfqc-preview=descriptive-statistics', /production JavaScript must not include the development-only comparison preview/u],
       ['descriptive-statistics-preview-content', /production JavaScript must not include the development-only comparison preview/u],
       ['この考え方を理解できた', /production JavaScript must not include the development-only comparison preview/u],
+      ['inference-figure', /production assets must not include the inference comparison mock/u],
+      ['interval-plot', /production assets must not include the inference comparison mock/u],
     ]) {
       await writeFile(join(nestedDirectory, 'chunk.js'), marker)
       const result = spawnSync(process.execPath, [fileURLToPath(new URL('./check-build.mjs', import.meta.url))], {
@@ -36,6 +38,11 @@ test('check-build rejects development-only JavaScript and CSS markers', async ()
       assert.match(result.stderr, message)
     }
 
+    await writeFile(join(nestedDirectory, 'chunk.js'), 'hypothesis-conclusion')
+    const categoryResult = spawnSync(process.execPath, [fileURLToPath(new URL('./check-build.mjs', import.meta.url))], {
+      encoding: 'utf8',
+    })
+    assert.equal(categoryResult.status, 0, categoryResult.stderr)
     await writeFile(join(nestedDirectory, 'chunk.js'), 'safe')
     for (const marker of ['.screen-wide-preview{padding:0}', '.descriptive-statistics-preview-content{padding:0}', '.descriptive-statistics-preview-exercise{padding:0}']) {
       await writeFile(join(nestedDirectory, 'preview.css'), marker)

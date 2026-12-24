@@ -47,7 +47,7 @@ content.innerHTML = `
     <p>この例の判断規則は p ≤ α で棄却、p > α で非棄却です。p 値は H₀ が正しい確率や、今回の判断が誤っている確率ではありません。</p>
     <div class="inference-exercise" data-question="upper-example"></div>
     <div class="inference-exercise" data-question="two-sided-example"></div>
-    <p>両側95%信頼区間に基準値50 gが含まれるかも、両側検定の判断と対応します。</p>
+    <p>この例の基準値50 gは両側95%信頼区間の内部にあるため、対応する両側検定では非棄却です。同じ方法で対応づけた区間では、基準値が端点または区間外なら p ≤ α となり棄却します。閉区間の被覆には端点も含みますが、この判断規則では等号で棄却します。丸めた端点だけで判断せず、丸める前の p 値を確認しましょう。</p>
     <div class="inference-exercise" data-question="p-value"></div>
     <div class="inference-exercise" data-question="boundary"></div>
   </section>

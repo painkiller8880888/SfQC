@@ -43,6 +43,29 @@ test('normal tails, interval and test agree for the worked example', () => {
   assert.ok(51.8 - 1.96 < 50 && 51.8 + 1.96 > 50)
 })
 
+test('closed coverage and the rejection rule differ at the matching critical endpoint', () => {
+  // Use the same two-sided normal critical value for both procedures.
+  const mean = 52
+  const standardError = 1
+  const critical = 2
+  const lower = mean - critical * standardError
+  const upper = mean + critical * standardError
+  const alpha = 0.0455002638963584 // P(|Z| >= 2)
+  for (const [nullMean, covered, rejected] of [[51, true, false], [50, true, true], [49, false, true]]) {
+    const z = Math.abs(mean - nullMean) / standardError
+    let area = 0
+    const steps = 100000
+    for (let i = 0; i < steps; i++) {
+      const x = z * (i + 0.5) / steps
+      area += Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * z / steps
+    }
+    // Numerical integration can move an exact boundary by a few floating-point units.
+    const p = Math.abs(z - critical) < 1e-12 ? alpha : 1 - 2 * area
+    assert.equal(lower <= nullMean && nullMean <= upper, covered)
+    assert.equal(p <= alpha, rejected)
+  }
+})
+
 test('each choice has a unique answer and each distractor has review guidance', () => {
   for (const question of questions) {
     const definition = toExerciseQuestion(question)

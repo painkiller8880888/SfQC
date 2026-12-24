@@ -39,7 +39,7 @@ assert.match(allStyles, /\.ds-practice-question/u, 'production CSS should includ
 assert.match(allStyles, /\.interactive-variance-comparison/u, 'production CSS should include interactive course figures')
 assert.doesNotMatch(allStyles, /\.screen-wide-preview|\.descriptive-statistics-preview(?:-content|-exercise|-references)?(?:[\s>{.:,])/u,
   'production CSS must not include development-only comparison preview styles')
-assert.doesNotMatch(html + allJavaScript + allStyles, /inference-basics-mock|inference-figure|interval-plot|hypothesis-conclusion/u,
+assert.doesNotMatch(html + allJavaScript + allStyles, /inference-basics-mock|inference-basics\.mjs|inference-basics\.html|inference-figure|interval-plot/u,
   'production assets must not include the inference comparison mock')
 await assert.rejects(access(new URL('../dist/mockups/', import.meta.url)), { code: 'ENOENT' },
   'isolated mock entries must not be published')
