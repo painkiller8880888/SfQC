@@ -138,24 +138,29 @@ function renderQuestion(card, question) {
     <button class="grade" type="button">回答を確認</button>
     <div class="feedback"></div>
     <button class="solution" type="button" hidden>解説を開く</button>
-    <p class="explanation" hidden></p>`
+    <p class="explanation" hidden></p>
+    <ol class="solution-steps" hidden></ol>`
   const grade = /** @type {HTMLButtonElement} */ (card.querySelector('.grade'))
   const solution = /** @type {HTMLButtonElement} */ (card.querySelector('.solution'))
   const explanation = /** @type {HTMLElement} */ (card.querySelector('.explanation'))
+  const steps = /** @type {HTMLElement} */ (card.querySelector('.solution-steps'))
   const feedback = /** @type {HTMLElement} */ (card.querySelector('.feedback'))
   const correctChoiceId = definition.evaluation.correctChoiceId
-  card.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
-    feedback.replaceChildren()
+  function clearSolution() {
     solution.hidden = true
     explanation.hidden = true
     explanation.textContent = ''
+    steps.hidden = true
+    steps.replaceChildren()
+  }
+  card.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
+    feedback.replaceChildren()
+    clearSolution()
   }))
   grade.onclick = () => {
     const selected = /** @type {HTMLInputElement | null} */ (card.querySelector('input:checked'))
     feedback.replaceChildren()
-    solution.hidden = true
-    explanation.hidden = true
-    explanation.textContent = ''
+    clearSolution()
     if (!selected) {
       feedback.textContent = '回答を選んでください。'
       return
@@ -188,6 +193,13 @@ function renderQuestion(card, question) {
   solution.onclick = () => {
     explanation.textContent = definition.solution.explanation
     explanation.hidden = false
+    steps.replaceChildren()
+    for (const step of definition.solution.steps ?? []) {
+      const item = document.createElement('li')
+      item.textContent = step
+      steps.append(item)
+    }
+    steps.hidden = !steps.childElementCount
   }
 }
 
@@ -256,7 +268,19 @@ function renderCandidates() {
     button.textContent = option === 'A' ? '候補 A · 順次型' : '候補 B · 問い選択型'
     button.setAttribute('aria-pressed', String(candidate === option))
     button.onclick = () => {
+      if (candidate === option) return
       candidate = option
+      // Switching candidates starts a fresh comparison from the same initial state.
+      practiceIndex = 0
+      document.querySelectorAll('[data-question]').forEach(node => {
+        const card = /** @type {HTMLElement} */ (node)
+        renderQuestion(card, findQuestion(card.dataset.question ?? ''))
+      })
+      renderPractice()
+      const size = /** @type {HTMLSelectElement} */ (element('size'))
+      const confidence = /** @type {HTMLSelectElement} */ (element('confidence'))
+      size.value = '16'
+      confidence.value = '95'
       renderCandidates()
       showSection('estimation')
     }

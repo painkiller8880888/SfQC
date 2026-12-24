@@ -2,7 +2,7 @@ import { createSamplingRandom } from '../src/figures/sampling-figure-data.mjs'
 
 /** @typedef {import('../src/lesson-contract.d.mts').ExerciseQuestion} ExerciseQuestion */
 /** @typedef {{ text: string, hint?: string, refs?: string[] }} Choice */
-/** @typedef {{ id: string, category: 'section' | 'hypothesis-conclusion', prompt: string, choices: Choice[], correct: number, explanation: string, refs: string[] }} Question */
+/** @typedef {{ id: string, category: 'section' | 'hypothesis-conclusion', prompt: string, choices: Choice[], correct: number, explanation: string, steps?: string[], refs: string[] }} Question */
 
 export const reviewNotes = {
   estimation: {
@@ -43,8 +43,8 @@ export const questions = [
     prompt: '工程から100回独立に標本を取り、同じ方法で95%信頼区間を作ると92区間が真の母平均を含みました。結果の解釈を選んでください。',
     choices: [
       { text: '92区間という結果は有限回の抽出の変動で起こりうる' },
-      { text: '母平均が各回で変化したため8区間が外れた', hint: '反復抽出で固定する量と変わる量を確認しましょう。', refs: ['estimation', 'population-sample'] },
-      { text: '95%信頼区間なら必ず95区間が母平均を含むはずだ', hint: '長期的な割合と100回で観測する割合の違いを確認しましょう。', refs: ['estimation'] },
+      { text: '母平均が各回で変化したため8区間が外れた', hint: '母平均を各回で変える選択肢です。固定した母平均と、抽出ごとに変わる標本・区間を区別しましょう。', refs: ['estimation', 'population-sample'] },
+      { text: '95%信頼区間なら必ず95区間が母平均を含むはずだ', hint: '100回の被覆数を95に固定する選択肢です。長期の被覆割合と有限回の件数が一致するとは限るか考えましょう。', refs: ['estimation'] },
     ],
     correct: 0,
     explanation: '母平均は固定されています。同じ手続きで区間を作り続けると、母平均を含む割合は信頼水準に近づきます。',
@@ -54,9 +54,9 @@ export const questions = [
     id: 'p-value', category: 'section',
     prompt: '工程の基準値を検定したところ p = 0.08 でした。担当者が「基準値が正しい確率は8%」と述べました。この説明をどう評価しますか。',
     choices: [
-      { text: '適切である。観測結果をもとに基準値が正しい確率を表している', hint: '帰無仮説を条件にした確率と、結果を条件に仮説を考える向きを区別しましょう。', refs: ['testing', 'probability-foundations'] },
+      { text: '適切である。観測結果をもとに基準値が正しい確率を表している', hint: 'この選択肢は結果を条件に仮説の確率を考えています。p 値で条件に置くものと確率を求める対象を区別しましょう。', refs: ['testing', 'probability-foundations'] },
       { text: '不適切である。帰無仮説の下で観測結果と同程度以上に極端な結果が出る確率を表す' },
-      { text: '不適切である。今回の検定で下した判断が誤る確率を表している', hint: '統計量の裾の確率と判断の誤りの確率を区別しましょう。', refs: ['testing', 'errors'] },
+      { text: '不適切である。今回の検定で下した判断が誤る確率を表している', hint: 'この選択肢は p 値を今回の判断が誤る確率としています。統計量の裾と判断の誤りが表す事象を区別しましょう。', refs: ['testing', 'errors'] },
     ],
     correct: 1,
     explanation: 'p 値は帰無仮説を仮定したときの統計量の裾の確率です。帰無仮説自体の確率を表しません。',
@@ -67,8 +67,8 @@ export const questions = [
     prompt: '別工程の充填量が基準65 gを超えるか、事前に上側検定を選びました。p = 0.0446、有意水準5%です。どう判断しますか。',
     choices: [
       { text: '帰無仮説を棄却する' },
-      { text: '帰無仮説を棄却できない', hint: '0.0446と5%を同じ尺度で比べ、棄却域との位置を確認しましょう。', refs: ['testing'] },
-      { text: '母平均が65 gであることを証明した', hint: '棄却・非棄却の判断から母平均の等しさを証明できるか確認しましょう。', refs: ['errors'] },
+      { text: '帰無仮説を棄却できない', hint: 'この選択肢は p 値を棄却の基準より大きいとして扱っています。0.0446と5%を同じ尺度で比べましょう。', refs: ['testing'] },
+      { text: '母平均が65 gであることを証明した', hint: 'この選択肢は検定の判断を母平均の等しさの証明としています。検定から言える範囲を確認しましょう。', refs: ['errors'] },
     ],
     correct: 0,
     explanation: '上側の p 値は0.05より小さいので、帰無仮説を棄却します。',
@@ -78,9 +78,9 @@ export const questions = [
     id: 'two-sided-example', category: 'section',
     prompt: '同じ別工程で基準65 gとの差を調べる両側検定を事前に選んだ場合、p = 0.0891、有意水準5%です。どう判断しますか。',
     choices: [
-      { text: '帰無仮説を棄却する', hint: '両側の0.0891が0.05を下回るか確認しましょう。', refs: ['testing'] },
+      { text: '帰無仮説を棄却する', hint: 'この選択肢は両側の p 値を棄却の基準以下として扱っています。0.0891と0.05を比べましょう。', refs: ['testing'] },
       { text: '帰無仮説を棄却できない' },
-      { text: '上側に変更して棄却する', hint: '結果を見て両側から上側へ変更すると事前の判断基準がどう変わるか確認しましょう。', refs: ['testing', 'errors'] },
+      { text: '上側に変更して棄却する', hint: 'この選択肢は結果を見て検定の方向を変更しています。裾を決める時点と事前の判断基準を確認しましょう。', refs: ['testing', 'errors'] },
     ],
     correct: 1,
     explanation: '両側の p 値は0.05より大きいので棄却できません。対応する両側95%信頼区間は65 gを含みます。',
@@ -91,8 +91,8 @@ export const questions = [
     prompt: '検定の判断規則を p ≤ α で棄却と事前に定めました。p = 0.05、α = 0.05 のときの判断を選んでください。',
     choices: [
       { text: '帰無仮説を棄却する' },
-      { text: '等しいので必ず棄却できない', hint: '事前の規則に等号が含まれるか確認しましょう。', refs: ['testing'] },
-      { text: '帰無仮説が5%の確率で正しい', hint: 'p 値と仮説自体の確率を区別しましょう。', refs: ['testing', 'probability-foundations'] },
+      { text: '等しいので必ず棄却できない', hint: 'この選択肢は等しい場合を棄却から除いています。事前の規則に等号が含まれるか確認しましょう。', refs: ['testing'] },
+      { text: '帰無仮説が5%の確率で正しい', hint: 'この選択肢は p 値を仮説自体の確率としています。何を条件とする確率か確認しましょう。', refs: ['testing', 'probability-foundations'] },
     ],
     correct: 0,
     explanation: 'ここで定めた規則は p ≤ α です。境界の等号を含むので棄却します。',
@@ -102,8 +102,8 @@ export const questions = [
     id: 'non-rejection', category: 'section',
     prompt: '有意水準5%で帰無仮説を棄却できませんでした。どの結論が適切ですか。',
     choices: [
-      { text: '基準値と同等であることが証明された', hint: '証拠が不足した場合に言える範囲を確認しましょう。', refs: ['errors', 'testing'] },
-      { text: '対立仮説が誤りであることが証明された', hint: '仮説を棄却できない場合の限界を確認しましょう。', refs: ['errors'] },
+      { text: '基準値と同等であることが証明された', hint: 'この選択肢は差を検出できないことを同等性の証明としています。同等性の検証に必要な条件を確認しましょう。', refs: ['errors', 'testing'] },
+      { text: '対立仮説が誤りであることが証明された', hint: 'この選択肢は非棄却から対立仮説の否定まで結論しています。検出力と判断の関係を確認しましょう。', refs: ['errors'] },
       { text: '帰無仮説を棄却するだけの証拠が得られなかった' },
     ],
     correct: 2,
@@ -115,32 +115,40 @@ export const questions = [
     prompt: '充填量が基準の80 gより多いかを調べると事前に決めました。対応する上側検定で p = 0.03、有意水準5%でした。対立仮説と結論の組を選んでください。',
     choices: [
       { text: 'μ > 80 g。増加を示す十分な証拠がある' },
-      { text: 'μ ≠ 80 g。差を示す十分な証拠がある', hint: '調べたい方向と、指定した対立仮説の方向を確認しましょう。', refs: ['testing'] },
-      { text: 'μ > 80 g。増加を示す証拠は十分でない', hint: '事前に決めた有意水準と p 値を比べましょう。', refs: ['testing'] },
+      { text: 'μ ≠ 80 g。差を示す十分な証拠がある', hint: 'この選択肢は増加を調べる問いに両側の対立仮説を当てています。調べたい方向を確認しましょう。', refs: ['testing'] },
+      { text: 'μ > 80 g。増加を示す証拠は十分でない', hint: 'この選択肢は p 値が有意水準を超える場合と同じ結論です。事前の有意水準と p 値を比べましょう。', refs: ['testing'] },
     ],
     correct: 0,
     explanation: '上側の p 値は有意水準より小さいので帰無仮説を棄却し、増加を示す証拠があると判断します。',
+    steps: [
+      '80 gより多いかという目的から、対立仮説を μ > 80 g と定めます。',
+      'p = 0.03 は α = 0.05 以下なので H₀ を棄却し、増加を示す証拠があると判断します。',
+    ],
     refs: ['testing'],
   },
   {
     id: 'two-sided', category: 'hypothesis-conclusion',
     prompt: '部品の平均径が10 mmと異なるかを調べます。対応する両側検定で p = 0.07、有意水準5%です。対立仮説と結論の組を選んでください。',
     choices: [
-      { text: 'μ = 10 mm。平均径が等しいと証明できた', hint: '非棄却から同等性を判断できるか確認しましょう。', refs: ['errors'] },
+      { text: 'μ = 10 mm。平均径が等しいと証明できた', hint: 'この選択肢は等しさを対立仮説とし、非棄却を等しさの証明としています。仮説の方向と判断の限界を確認しましょう。', refs: ['errors', 'testing'] },
       { text: 'μ ≠ 10 mm。差を示す十分な証拠は得られなかった' },
-      { text: 'μ > 10 mm。増加を示す十分な証拠がある', hint: '調べたい方向と裾を決める時点を確認しましょう。', refs: ['testing'] },
+      { text: 'μ > 10 mm。増加を示す十分な証拠がある', hint: 'この選択肢は差を調べる問いを増加に限っています。事前の方向と p 値が示す証拠を確認しましょう。', refs: ['testing'] },
     ],
     correct: 1,
     explanation: '両側の p 値が有意水準を上回るため棄却できません。結果を見て検定の方向を変更しません。',
+    steps: [
+      '10 mmと異なるかという目的から、対立仮説を μ ≠ 10 mm と定めます。',
+      'p = 0.07 は α = 0.05 より大きいので H₀ を棄却できず、差を示す十分な証拠は得られないと判断します。',
+    ],
     refs: ['testing', 'errors'],
   },
   {
     id: 'error-type', category: 'section',
     prompt: '帰無仮説が真のときに棄却することを何と呼びますか。',
     choices: [
-      { text: '第 II 種の誤り', hint: '仮説が真かどうかと判断の組合せを確認しましょう。', refs: ['errors'] },
+      { text: '第 II 種の誤り', hint: 'この選択肢は帰無仮説が真の場合の棄却を第 II 種としています。第 II 種での仮説と判断の組合せを確認しましょう。', refs: ['errors'] },
       { text: '第 I 種の誤り' },
-      { text: '正しい判断', hint: '帰無仮説が真の場合の棄却を考えましょう。', refs: ['errors'] },
+      { text: '正しい判断', hint: 'この選択肢は真の帰無仮説を棄却する判断を正しいとしています。仮説の真偽と判断を照合しましょう。', refs: ['errors'] },
     ],
     correct: 1,
     explanation: '帰無仮説が真なのに棄却する誤りが第 I 種です。指定した対立値が真なのに非棄却なら第 II 種です。',
@@ -157,6 +165,7 @@ export function toExerciseQuestion(question) {
     evaluation: { type: 'choice', correctChoiceId: String(question.correct) },
     solution: {
       explanation: question.explanation,
+      ...(question.steps ? { steps: [...question.steps] } : {}),
       choiceFeedback: question.choices.flatMap((choice, index) => choice.hint
         ? [{ choiceId: String(index), misconception: choice.hint, reviewSectionRefs: (choice.refs ?? question.refs).map(ref => reviewRefs[/** @type {keyof typeof reviewRefs} */ (ref)]) }]
         : []),
