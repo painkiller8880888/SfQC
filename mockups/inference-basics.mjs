@@ -154,6 +154,11 @@ function renderQuestion(card, question) {
     steps.hidden = true
     steps.replaceChildren()
   }
+  /** @param {HTMLElement} message */
+  function focusResult(message) {
+    message.focus({ preventScroll: true })
+    message.scrollIntoView?.({ block: 'start' })
+  }
   card.querySelectorAll('input').forEach(input => input.addEventListener('change', () => {
     feedback.replaceChildren()
     clearSolution()
@@ -162,15 +167,18 @@ function renderQuestion(card, question) {
     const selected = /** @type {HTMLInputElement | null} */ (card.querySelector('input:checked'))
     feedback.replaceChildren()
     clearSolution()
+    const message = document.createElement('p')
+    message.className = 'feedback-message'
+    message.tabIndex = -1
+    feedback.append(message)
     if (!selected) {
-      feedback.textContent = '回答を選んでください。'
+      message.textContent = '回答を選んでください。'
+      focusResult(message)
       return
     }
     const correct = selected.value === correctChoiceId
     feedback.className = 'feedback ' + (correct ? 'correct' : 'incorrect')
-    const message = document.createElement('p')
     message.textContent = correct ? '正解です。' : '不正解です。関連する考え方を確認して再挑戦できます。'
-    feedback.append(message)
     if (!correct) {
       const detail = definition.solution.choiceFeedback?.find(item => item.choiceId === selected.value)
       if (detail) {
@@ -190,6 +198,7 @@ function renderQuestion(card, question) {
       }
     }
     solution.hidden = false
+    focusResult(message)
   }
   solution.onclick = () => {
     explanation.textContent = definition.solution.explanation
@@ -253,10 +262,21 @@ function renderNavigation() {
     if (candidate === 'A' && index < sections.length - 1) {
       const next = document.createElement('button')
       next.type = 'button'
+      next.className = 'next-section'
       next.textContent = '次へ · ' + sections[index + 1].title
       next.onclick = () => showSection(sections[index + 1].id)
       sequence.append(next)
     }
+    const returnToNavigation = document.createElement('button')
+    returnToNavigation.type = 'button'
+    returnToNavigation.className = 'return-to-navigation'
+    returnToNavigation.textContent = '候補・問いの選択へ戻る'
+    returnToNavigation.onclick = () => {
+      const selected = /** @type {HTMLElement | null} */ (element('candidates').querySelector('[aria-pressed="true"]'))
+      selected?.focus({ preventScroll: true })
+      selected?.scrollIntoView?.({ block: 'start' })
+    }
+    sequence.append(returnToNavigation)
   }
 }
 

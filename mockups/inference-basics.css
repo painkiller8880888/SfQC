@@ -29,12 +29,12 @@ header { justify-content: space-between; padding: 10px 16px; background: var(--s
 main { max-width: 800px; margin: auto; padding: 20px; }
 h1, h2, h3 { line-height: 1.4; }
 section { margin: 32px 0; scroll-margin-top: 16px; }
-h2[tabindex], h3[tabindex], button, select, input, a { scroll-margin: 16px; }
+h2[tabindex], h3[tabindex], .feedback-message, button, select, input, a { scroll-margin: 16px; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 button, select, input { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; max-width: 100%; }
 button { cursor: pointer; }
 button:hover, button[aria-pressed=true] { background: var(--soft); }
-:focus-visible, h2:focus, h3:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
+:focus-visible, h2:focus, h3:focus, .feedback-message:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
 .inference-figure, .inference-exercise { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
 .formula { background: var(--soft); border-left: 4px solid var(--accent); padding: 12px; overflow-wrap: anywhere; }
 .controls, nav { margin: 12px 0; }

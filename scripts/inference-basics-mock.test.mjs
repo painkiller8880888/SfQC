@@ -76,9 +76,10 @@ test('confidence interval exercise distinguishes one fixed interval from long-ru
   assert.deepEqual([run[6].lower.toFixed(2), run[6].upper.toFixed(2)], ['50.17', '54.09'])
   assert.ok(run[6].lower > 50)
   assert.equal(interval.correct, 1)
-  assert.match(interval.prompt, /母平均を50 gに固定.*母標準偏差4 g.*16個.*100回.*92区間.*第7回.*50\.17〜54\.09 g/u)
+  assert.match(interval.prompt, /母平均を50 gに固定.*母標準偏差4 g.*16個.*第7回.*50\.17〜54\.09 g.*100回/u)
+  assert.doesNotMatch(interval.prompt, /92区間/u)
   assert.ok(interval.choices.every(choice =>
-    /^第7回の区間は.+。母平均は(?:固定です|各回で変わります)。方法の長期被覆割合は約95%で、100回(?:なら必ず95回が含み、92回は起こりません|中92回は有限回の結果として起こりえます)。$/u.test(choice.text)))
+    /^第7回の区間は.+。母平均は(?:固定です|各回で変わります)。長期被覆割合は約95%で、100回(?:では必ず95区間が母平均を含みます|で含む区間の本数は変わりえます)。$/u.test(choice.text)))
   const lengths = interval.choices.map(choice => choice.text.length)
   assert.ok(Math.max(...lengths) - Math.min(...lengths) <= 15)
   assert.match(interval.choices[0].hint, /長期.*有限回/u)
@@ -237,9 +238,9 @@ test('each numerical example uses its own normal model and rounded tail probabil
 
   const twoSided = questions.find(item => item.id === 'two-sided-example')
   assert.equal(twoSided.correct, 0)
-  assert.ok(twoSided.choices.every(choice => /^(両側のまま|結果を見て上側へ変更)。\d\.\d{4} (≤|>) 0\.05なので(棄却|非棄却)/u.test(choice.text)))
+  assert.ok(twoSided.choices.every(choice => /^(両側のまま|上側のまま)。\d\.\d{4} (≤|>) 0\.05なので(棄却|非棄却)/u.test(choice.text)))
   assert.match(twoSided.choices[1].hint, /0\.0164と0\.05/u)
-  assert.match(twoSided.choices[2].hint, /方向を変更/u)
+  assert.match(twoSided.choices[2].hint, /方向を決める時点.*事前/u)
 
   const independent = questions.find(item => item.id === 'two-sided')
   assert.equal(independent.correct, 1)
@@ -303,7 +304,9 @@ test('both candidates, figure, all answers, review and retry use temporary state
     assert.equal(d.getElementById('testing').hidden, false)
     d.querySelectorAll('#candidates button')[1].click()
     assert.match(d.querySelector('#navigation button').textContent, /どの範囲/)
-    assert.equal(d.querySelector('#estimation .sequence button'), null)
+    assert.equal(d.querySelector('#estimation .sequence .next-section'), null)
+    d.querySelector('#estimation .return-to-navigation').click()
+    assert.equal(d.activeElement, d.querySelector('#candidates [aria-pressed="true"]'))
     d.querySelectorAll('#navigation button')[2].click()
     const size = d.getElementById('size')
     const confidence = d.getElementById('confidence')
@@ -338,6 +341,7 @@ test('both candidates, figure, all answers, review and retry use temporary state
       for (const [index, input] of inputs.entries()) {
         input.checked = true
         grade.click()
+        assert.equal(d.activeElement, card.querySelector('.feedback-message'))
         if (index === question.correct) {
           assert.match(card.querySelector('.feedback').textContent, /正解です/)
         } else {
