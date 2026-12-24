@@ -64,6 +64,31 @@ test('confidence interval exercise distinguishes one fixed interval from long-ru
   assert.equal(interval.steps?.length, 2)
 })
 
+test('quality scenarios distinguish a false rejection from a missed difference', () => {
+  const question = questions.find(item => item.id === 'error-type')
+  const cases = [
+    { mean: 51.1, truth: 50, p: 0.0278, rejected: true, type: '第 I 種' },
+    { mean: 50.8, truth: 51, p: 0.1096, rejected: false, type: '第 II 種' },
+  ]
+  for (const example of cases) {
+    const z = Math.abs(example.mean - 50) / (4 / Math.sqrt(64))
+    let area = 0
+    const steps = 100000
+    for (let i = 0; i < steps; i++) {
+      const x = z * (i + 0.5) / steps
+      area += Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * z / steps
+    }
+    const p = 1 - 2 * area
+    assert.ok(Math.abs(p - example.p) < 0.00005)
+    assert.equal(p <= 0.05, example.rejected)
+    assert.equal(example.truth === 50 ? (example.rejected ? '第 I 種' : '正しい判断')
+      : (example.rejected ? '正しい判断' : '第 II 種'), example.type)
+  }
+  assert.equal(question.choices[question.correct].text, 'P：第 I 種（50 gで棄却）。Q：第 II 種（51 gで非棄却）')
+  assert.ok(question.choices.every(choice => /^P：(第 I 種|第 II 種|正しい判断)（50 gで棄却）。Q：(第 I 種|第 II 種|正しい判断)（51 gで非棄却）$/u.test(choice.text)))
+  assert.equal(question.steps.length, 2)
+})
+
 test('closed coverage and the rejection rule differ at the matching critical endpoint', () => {
   // Use the same two-sided normal critical value for both procedures.
   const mean = 52
