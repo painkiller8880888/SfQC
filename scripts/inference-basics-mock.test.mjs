@@ -43,6 +43,21 @@ test('normal tails, interval and test agree for the worked example', () => {
   assert.ok(51.8 - 1.96 < 50 && 51.8 + 1.96 > 50)
 })
 
+test('point and interval estimates use the sample mean and its standard error', () => {
+  const question = questions.find(item => item.id === 'point-and-interval')
+  const mean = 12.30
+  const standardError = 0.5 / Math.sqrt(25)
+  const interval = [mean - 1.96 * standardError, mean + 1.96 * standardError]
+  assert.equal(standardError, 0.1)
+  assert.deepEqual(interval.map(value => value.toFixed(2)), ['12.10', '12.50'])
+  assert.equal(question.choices[question.correct].text, '点推定 12.30 mm、両側95%信頼区間 12.10〜12.50 mm')
+  assert.ok(question.choices.every(choice => /^点推定 \d+\.\d{2} mm、両側95%信頼区間 \d+\.\d{2}〜\d+\.\d{2} mm$/u.test(choice.text)))
+  assert.match(question.choices[0].hint, /端点.*点推定/u)
+  assert.match(question.choices[1].hint, /母標準偏差.*標準誤差/u)
+  assert.match(question.choices[3].hint, /信頼水準.*係数/u)
+  assert.equal(question.steps.length, 2)
+})
+
 test('confidence interval exercise distinguishes one fixed interval from long-run coverage', () => {
   const interval = questions.find(question => question.id === 'interval')
   assert.match(reviewNotes.estimation.text, /一つの区間が母数を含むかどうかは位置関係/u)
@@ -296,7 +311,7 @@ test('both candidates, figure, all answers, review and retry use temporary state
     assert.equal(d.getElementById('interval-plot').innerHTML, original)
     for (const question of questions) {
       const sectionIndex = question.category === 'hypothesis-conclusion' ? 3
-        : question.id === 'interval' ? 0 : ['p-value', 'upper-example', 'two-sided-example', 'boundary'].includes(question.id) ? 1 : 2
+        : ['point-and-interval', 'interval'].includes(question.id) ? 0 : ['p-value', 'upper-example', 'two-sided-example', 'boundary'].includes(question.id) ? 1 : 2
       d.querySelectorAll('#navigation button')[sectionIndex].click()
       const card = question.category === 'section'
         ? d.querySelector('[data-question="' + question.id + '"]')

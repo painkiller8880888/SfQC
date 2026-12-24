@@ -37,6 +37,7 @@ content.innerHTML = `
       <small>横軸は44〜56 g、縦方向は抽出回です。固定シードで20回を再現します。反復回数が有限なので被覆割合は信頼水準と一致しないことがあります。</small>
     </div>
     <p>95%信頼水準は、同じ抽出と区間作成を繰り返したとき、母平均を含む区間の割合が長期的に約95%になることを表します。得られた区間に固定した母平均が95%の確率で入るという意味ではありません。</p>
+    <div class="inference-exercise" data-question="point-and-interval"></div>
     <div class="inference-exercise" data-question="interval"></div>
   </section>
   <section id="testing">
