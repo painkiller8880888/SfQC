@@ -6,6 +6,16 @@ import { confidenceIntervals, drawSampleMeans, questions, reviewNotes, reviewRef
 import { getExerciseCatalogErrors } from '../src/lesson-contract.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 
+test('the always-visible comparison describes the decisions without revealing independent answers', async () => {
+  const html = await readFile(new URL('../mockups/inference-basics.html', import.meta.url), 'utf8')
+  const document = new JSDOM(html).window.document
+  const comparison = [...document.querySelectorAll('section')].find(section => section.querySelector('h2')?.textContent === '候補の比較と引継ぎ')
+  assert.ok(comparison)
+  assert.match(comparison.textContent, /充填量と部品径/u)
+  assert.match(comparison.textContent, /目的から検定の方向を定め/u)
+  assert.doesNotMatch(comparison.textContent, /上側|下側|両側|片側|0\.1003|0\.0278|μ\s*[>≠≤]/u)
+})
+
 test('review notes include the rules needed for estimation and test decisions', () => {
   assert.match(reviewNotes.estimation.text, /母標準偏差 σ が既知の正規母集団から独立に n 個を抽出したとき/u)
   assert.match(reviewNotes.estimation.text, /標準誤差は σ\/√n/u)
