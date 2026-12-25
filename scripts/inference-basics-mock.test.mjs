@@ -77,6 +77,7 @@ test('confidence interval exercise distinguishes one fixed interval from long-ru
   assert.ok(run[6].lower > 50)
   assert.equal(interval.correct, 1)
   assert.match(interval.prompt, /母平均を50 gに固定.*母標準偏差4 g.*16個.*第7回.*50\.17〜54\.09 g.*100回/u)
+  assert.match(interval.prompt, /図とは別の充填量のシミュレーション/u)
   assert.doesNotMatch(interval.prompt, /92区間/u)
   assert.ok(interval.choices.every(choice =>
     /^第7回の区間は.+。母平均は(?:固定です|各回で変わります)。長期被覆割合は約95%で、100回(?:では必ず95区間が母平均を含みます|で含む区間の本数は変わりえます)。$/u.test(choice.text)))
