@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.inference-mock.tsbuildinfo",
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["mockups/inference-basics.mjs", "mockups/inference-basics-data.mjs"]
+}
