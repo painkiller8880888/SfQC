@@ -7,8 +7,9 @@ import { getExerciseCatalogErrors } from '../src/lesson-contract.mjs'
 import { lessonRegistry } from '../src/lesson-registry.mjs'
 
 test('review notes include the rules needed for estimation and test decisions', () => {
+  assert.match(reviewNotes.estimation.text, /母標準偏差 σ が既知の正規母集団から独立に n 個を抽出したとき/u)
   assert.match(reviewNotes.estimation.text, /標準誤差は σ\/√n/u)
-  assert.match(reviewNotes.estimation.text, /標本平均 ± 1.96 × 標準誤差/u)
+  assert.match(reviewNotes.estimation.text, /この条件で、母平均の両側95%信頼区間は標本平均 ± 1.96 × 標準誤差で近似/u)
   for (const note of [reviewNotes.testing, reviewNotes.errors]) {
     assert.match(note.text, /p ≤ α なら(?:帰無仮説を)?棄却し、p > α なら非棄却/u)
   }
